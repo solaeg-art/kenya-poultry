@@ -52,6 +52,22 @@ def log_request(actor, *, farmer_id, request_type, channel, received_at=None):
 
 
 @transaction.atomic
+def log_party_request(actor, *, party_id, request_type, channel, received_at=None):
+    """A helper, supplier or agrovet contact person's own rights request,
+    through the same log and 14-day clock as farmers (Q-067). komy checks
+    identity through the party's signed-in account or a call."""
+    policy.require_komy(actor, "rights.log_party")
+    received_at = received_at or clock.now()
+    with policy.system_scope("rights.log_party"):
+        request = DataSubjectRequest.objects.create(
+            party_id=party_id, request_type=request_type, channel=channel, received_at=received_at,
+            retain_until=three_years_from(received_at),
+        )
+    audit.event(actor, "rights.party_logged", record=request, type=request_type)
+    return request
+
+
+@transaction.atomic
 def verify(actor, request_id, code):
     """komy enters the code the farmer read back (by call, or through the
     helper). A wrong or expired code verifies nothing."""
