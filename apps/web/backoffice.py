@@ -271,7 +271,9 @@ def orders(request):
              "below minimum" if o.below_minimum_flagged_at and not o.supplier_decision else (o.supplier_decision or "")]
             for o in policy.orders(actor).order_by("-created_at")]
     held = [(str(o.id), f"{o.product.name} / {o.supplier.organisation}") for o in GroupOrder.objects.filter(state="held")]
-    return page(request, "Orders", tables=[table("Orders", ["Id", "Input", "Group", "Supplier", "State", "Locked",
+    from apps.sms.catalogue import ROLE_STATEMENT
+
+    return page(request, "Orders", text=[ROLE_STATEMENT["en"]], tables=[table("Orders", ["Id", "Input", "Group", "Supplier", "State", "Locked",
                                                             "Reference", "Guardrail", "After go-ahead"], rows)],
                 forms=[form("/komy/orders/", "Cancel held order", [field("order", "Held order", "select", held)])] if held else [])
 

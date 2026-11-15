@@ -337,7 +337,7 @@ def order_totals(order, at=None):
     with policy.system_scope("order.totals"):
         live = [
             line for line in order.lines.all()
-            if line.joined_at < at and (line.left_at is None or line.left_at >= at)
+            if line.joined_at <= at and (line.left_at is None or line.left_at > at)
             and line.status in (OrderLine.JOINED, OrderLine.LEFT, OrderLine.DROPPED)
         ]
     return len(live), sum(line.quantity for line in live), live

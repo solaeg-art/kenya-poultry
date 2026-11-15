@@ -149,10 +149,10 @@ def order_detail(request, order_id):
     order = policy.order(actor, order_id)
     rows = policy.line_rows(actor, order) if actor.role in (policy.ROLE_SUPPLIER, policy.ROLE_PICKUP) else []
     helper_lines = []
+    shares = {str(k): v for k, v in delivery.cost_shares(order).items()}
     if actor.role == policy.ROLE_HELPER:
-        helper_lines = policy.line_rows(actor, order)
+        helper_lines = [{**row, "share": shares.get(row["line_id"])} for row in policy.line_rows(actor, order)]
     farmers_count, quantity, _ = ordering.order_totals(order)
-    shares = {}
     return render(request, "web/order_detail.html", {
         "order": order, "rows": rows, "helper_lines": helper_lines, "farmers_count": farmers_count,
         "quantity": quantity, "role_statement": ROLE_STATEMENT["en"], "shares": shares,
