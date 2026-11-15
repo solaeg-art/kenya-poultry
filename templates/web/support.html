@@ -1,0 +1,5 @@
+{% extends "web/base.html" %}{% block content %}<h1>Ask komy for support</h1><form method="post">{% csrf_token %}
+<label>For farmer (optional)<br><select name="farmer"><option value="">myself</option>{% for c in cards %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label><br>
+<label>Category<br><select name="category"><option>order</option><option>registration</option><option>delivery</option><option>other</option></select></label><br>
+<label>What is the problem?<br><textarea name="summary" rows="3" cols="30"></textarea></label><br><button>Send</button></form>
+<p>komy answers within 24 working hours.</p>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "web/base.html" %}{% block content %}<h1>{{ card.name }}</h1><table>{% for k, v in card.items %}{% if k != "id" %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endif %}{% endfor %}</table>
+{% if orders %}<h2>Open orders in this farmer's group</h2><ul>{% for o in orders %}<li><a href="/orders/{{ o.id }}/">{{ o.product.name }}: KES {{ o.locked_price }}, closes {{ o.close_at|date:"D d M" }}</a></li>{% endfor %}</ul>{% endif %}
+{% if lines %}<h2>Order lines</h2><table>{% for l in lines %}<tr><td>{{ l.input }}</td><td>{{ l.quantity }}</td><td>{{ l.status }} / {{ l.order_state }}</td><td>
+{% if l.status == "joined" and l.order_state == "open" %}<form class="inline" method="post" action="/lines/{{ l.id }}/leave/">{% csrf_token %}<button>Leave order</button></form>{% endif %}
+{% if l.status == "joined" and l.order_state == "going_ahead" %}<form class="inline" method="post" action="/lines/{{ l.id }}/dropout/">{% csrf_token %}<button>Record dropout</button></form>{% endif %}
+{% if l.order_state == "delivered" %}<form class="inline" method="post" action="/lines/{{ l.id }}/problem/">{% csrf_token %}<select name="problem_type"><option value="late">late</option><option value="short">short</option><option value="wrong_item">wrong item</option></select><input name="quantity" size="4" placeholder="qty"><button>Record problem</button></form>{% endif %}
+</td></tr>{% endfor %}</table>{% endif %}
+<p class="role">{{ role_statement }}</p>{% endblock %}

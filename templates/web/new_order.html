@@ -1,0 +1,6 @@
+{% extends "web/base.html" %}{% block content %}<h1>New group order</h1>
+<form method="post">{% csrf_token %}<label>Group<br><select name="group">{% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></label><br>
+<label>Input<br><select name="product">{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label><br>
+<label>Locked unit price (KES)<br><input name="locked_price" required></label><br><label>Delivery cost for the whole order (KES)<br><input name="delivery_cost" required></label><br>
+<label>Delivery date (at least 2 full days after the closing date, 7 days from opening)<br><input name="delivery_date" type="date" required></label><br>
+<label>Your minimum quantity<br><input name="minimum_quantity" type="number" min="1" required></label><br><button>Open the order</button></form>{% endblock %}

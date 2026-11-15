@@ -1,0 +1,3 @@
+{% extends "web/base.html" %}{% block content %}<h1>Orders</h1><table><tr><th>Input</th><th>Group</th><th>State</th><th>Locked</th><th>Reference</th></tr>
+{% for o in orders %}<tr><td><a href="/orders/{{ o.id }}/">{{ o.product.name }}</a></td><td>{{ o.group.name }}</td><td>{{ o.state }}</td><td>{{ o.locked_price }}</td><td>{{ o.reference_price|default:"-" }}</td></tr>{% empty %}<tr><td>No orders.</td></tr>{% endfor %}</table>
+<p class="role">{{ role_statement }}</p>{% endblock %}

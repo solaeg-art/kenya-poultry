@@ -1,0 +1,12 @@
+{% extends "web/base.html" %}{% block content %}<h1>Register a farmer</h1>
+{% if error %}<p class="msg error">{{ error }}</p>{% endif %}
+<p>Only farmers on a phone only they use can join for now.</p>
+<form method="post">{% csrf_token %}
+<label>Name<br><input name="name" required></label><br><label>County<br><input name="county" value="Nakuru" required></label><br>
+<label>Location<br><input name="location"></label><br>
+<label>Segment<br><select name="segment"><option value="broiler">Broiler</option><option value="layer">Layer</option><option value="kienyeji">Kienyeji</option></select></label><br>
+<label>Birds per cycle<br><input name="flock_size" type="number" min="1" required></label><br>
+<label>Language<br><select name="language"><option value="en">English</option><option value="sw">Kiswahili</option></select></label><br>
+<label>Farmer's phone<br><input name="phone" inputmode="tel" required></label><br>
+<label>Group<br><select name="group"><option value="">(komy assigns)</option>{% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></label><br>
+<button>Send code and notice to the farmer</button></form>{% endblock %}

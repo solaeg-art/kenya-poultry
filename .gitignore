@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+staticfiles/
+var/
+.env
+*.env
+.pytest_cache/
+evidence/output/

@@ -1,0 +1,12 @@
+from django.contrib import admin
+from django.urls import include, path
+
+from apps.ops import views as ops_views
+from apps.sms import views as sms_views
+
+urlpatterns = [
+    path("config-admin/", admin.site.urls),
+    path("sms/webhook/<str:token>/", sms_views.webhook, name="sms-webhook"),
+    path("health/", ops_views.health, name="health"),
+    path("", include("apps.web.urls")),
+]

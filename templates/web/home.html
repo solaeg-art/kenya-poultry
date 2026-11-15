@@ -1,0 +1,5 @@
+{% extends "web/base.html" %}{% block content %}<h1>Welcome</h1><ul>
+{% if role == "helper" %}<li><a href="/farmers/register/">Register a farmer</a></li><li><a href="/farmers/">My farmers</a></li><li><a href="/problems/">Problems</a></li><li><a href="/support/">Ask komy for support</a></li>{% endif %}
+{% if role == "supplier" %}<li><a href="/prices/">Posted prices</a></li><li><a href="/orders/new/">New group order</a></li><li><a href="/orders/">My orders</a></li><li><a href="/problems/">Problems</a></li>{% endif %}
+{% if role == "pickup" %}<li><a href="/orders/">Deliveries to my pickup point</a></li>{% endif %}
+</ul>{% endblock %}

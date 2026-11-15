@@ -1,0 +1,2 @@
+{% extends "web/base.html" %}{% block content %}<h1>Sign in</h1>
+<form method="post">{% csrf_token %}<label>Phone number<br><input name="phone" inputmode="tel" required></label><br><button>Send code</button></form>{% endblock %}

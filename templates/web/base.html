@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Nakuru group buying{% endblock %}</title>
+<style>
+:root{--fg:#1d1d1b;--bg:#fff;--muted:#5f5f5a;--line:#d9d9d4;--accent:#2f6b3a;--warn:#8a3b12}
+@media (prefers-color-scheme:dark){:root{--fg:#ecece8;--bg:#161615;--muted:#a8a8a2;--line:#3a3a37;--accent:#7dbb86;--warn:#e39a6f}}
+body{font:16px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);margin:0 auto;max-width:44rem;padding:0 1rem 3rem}
+header{display:flex;gap:1rem;align-items:baseline;border-bottom:1px solid var(--line);padding:.6rem 0;flex-wrap:wrap}
+a{color:var(--accent)} h1{font-size:1.3rem} table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:.35rem;text-align:left;vertical-align:top}
+input,select,button,textarea{font:inherit;padding:.4rem;margin:.15rem 0;max-width:100%}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:4px;padding:.45rem .8rem}
+.role{border:1px solid var(--line);padding:.6rem;font-size:.9rem;color:var(--muted)}
+.msg{padding:.4rem;border-left:3px solid var(--accent)} .error{border-color:var(--warn);color:var(--warn)}
+form.inline{display:inline}
+</style></head><body>
+<header><strong>Nakuru group buying</strong>
+{% if actor %}<span>Role: {{ actor.role }}</span>
+{% if actor.role == "komy" %}<a href="/komy/">Back office</a>{% else %}<a href="/">Home</a><a href="/farmers/">Farmers</a><a href="/orders/">Orders</a>{% endif %}
+<a href="/signout/">Sign out</a>{% endif %}</header>
+{% for m in messages %}<p class="msg {{ m.tags }}">{{ m }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</body></html>

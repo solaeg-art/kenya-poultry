@@ -1,0 +1,7 @@
+Django==5.2.19
+django-otp==1.7.5
+gunicorn==27.0.1
+psycopg[binary]==3.3.9
+pytest==9.2.0
+pytest-django==4.14.0
+qrcode==8.2

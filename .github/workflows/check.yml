@@ -1,0 +1,39 @@
+# The build: every test and build check runs against PostgreSQL with
+# synthetic data only. A failing build check fails the build (VER-102,
+# VER-016, VER-030, VER-015, VER-020).
+name: check
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      NAKURU_ENV_FILE: /tmp/ci.env
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Create CI roles (synthetic, throwaway credentials)
+        env:
+          PGPASSWORD: ci-only-not-a-secret
+        run: |
+          psql -h localhost -U postgres -c "CREATE ROLE nakuru_app NOLOGIN; CREATE ROLE nakuru_retention NOLOGIN;"
+          psql -h localhost -U postgres -c "CREATE ROLE nakuru_owner LOGIN CREATEDB PASSWORD 'ci-owner' IN ROLE nakuru_app, nakuru_retention;"
+          psql -h localhost -U postgres -c "GRANT nakuru_app, nakuru_retention TO nakuru_owner;"
+          psql -h localhost -U postgres -c "CREATE ROLE nakuru_ledger_owner LOGIN CREATEDB PASSWORD 'ci-ledger-owner';"
+          psql -h localhost -U postgres -c "CREATE ROLE nakuru_ledger_app LOGIN PASSWORD 'ci-ledger-app';"
+          psql -h localhost -U postgres -c "GRANT nakuru_ledger_app TO nakuru_ledger_owner;"
+          printf '%s\n' NAKURU_DB_HOST=localhost NAKURU_DB_PORT=5432 NAKURU_DB_NAME=nakuru \
+            NAKURU_DB_OWNER_USER=nakuru_owner NAKURU_DB_OWNER_PASSWORD=ci-owner \
+            NAKURU_LEDGER_OWNER_USER=nakuru_ledger_owner NAKURU_LEDGER_OWNER_PASSWORD=ci-ledger-owner \
+            NAKURU_LEDGER_APP_USER=nakuru_ledger_app NAKURU_LEDGER_APP_PASSWORD=ci-ledger-app \
+            NAKURU_SECRET_KEY=ci-only NAKURU_PHONE_LOOKUP_KEY=ci-only NAKURU_SMS_WEBHOOK_TOKEN=ci-only > /tmp/ci.env
+      - run: python -m pytest --create-db

@@ -1,0 +1,4 @@
+{% extends "web/base.html" %}{% block content %}<h1>Single-buyer prices</h1><p>Post your standard price for one buyer, ex-depot, with delivery shown separately.</p>
+<form method="post">{% csrf_token %}<select name="product">{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
+<input name="price" placeholder="price KES" required size="9"> <input name="delivery_cost" placeholder="delivery KES" size="9"> <button>Post</button></form>
+<table><tr><th>Product</th><th>Ex-depot</th><th>Delivery</th><th>Posted</th></tr>{% for h in history %}<tr><td>{{ h.product.name }}</td><td>{{ h.ex_depot_price }}</td><td>{{ h.delivery_cost }}</td><td>{{ h.posted_at|date:"d M Y H:i" }}</td></tr>{% endfor %}</table>{% endblock %}

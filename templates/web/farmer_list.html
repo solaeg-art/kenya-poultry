@@ -1,0 +1,2 @@
+{% extends "web/base.html" %}{% block content %}<h1>Farmers</h1><table>
+{% for c in cards %}<tr>{% for k, v in c.items %}{% if k == "name" %}<td><a href="/farmers/{{ c.id }}/">{{ v }}</a></td>{% elif k != "id" %}<td>{{ v }}</td>{% endif %}{% endfor %}</tr>{% empty %}<tr><td>No farmers.</td></tr>{% endfor %}</table>{% endblock %}

@@ -1,0 +1,2 @@
+{% extends "web/base.html" %}{% block content %}<h1>Delivery problems</h1><table><tr><th>Order</th><th>Type</th><th>Quantity</th><th>Recorded</th></tr>
+{% for p in problems %}<tr><td><a href="/orders/{{ p.order }}/">{{ p.order|truncatechars:9 }}</a></td><td>{{ p.type }}</td><td>{{ p.quantity|default:"-" }}</td><td>{{ p.recorded_at|date:"d M Y" }}</td></tr>{% empty %}<tr><td>None.</td></tr>{% endfor %}</table>{% endblock %}
