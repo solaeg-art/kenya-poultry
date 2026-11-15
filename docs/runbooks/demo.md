@@ -1,0 +1,51 @@
+# Local demo
+
+A clickable copy of the platform on komy's PC with synthetic people and
+numbers only (ADR-003). It uses its own databases (`nakuru_demo`,
+`nakuru_demo_ledger`, `nakuru_demo_ledger_copy`), so the staging databases
+and their evidence are never touched. Never run it on a shared or hosted
+machine.
+
+## Start
+PostgreSQL must be running (see [staging-setup.md](staging-setup.md)). Then, from the repository:
+
+```
+set NAKURU_PROCESS=owner
+.venv\Scripts\python manage.py seed_demo --reset --settings=config.settings.demo
+set NAKURU_PROCESS=web
+.venv\Scripts\python manage.py runserver 127.0.0.1:8000 --settings=config.settings.demo
+```
+
+`--reset` drops and rebuilds the three demo databases. Run it again at any
+time for a fresh demo.
+
+## Use
+- Open http://127.0.0.1:8000/demo/phones/. It stands in for everyone's
+  phones: each SMS the platform sent, newest first, and a box to reply from
+  that phone through the real SMS webhook. Opening it also runs the worker's
+  SMS send step.
+- Sign in at http://127.0.0.1:8000/signin/ with one of the numbers below, then
+  read the sign-in code on the demo phones page.
+- komy also needs the authenticator code, which the demo phones page shows
+  (demo only).
+
+| Number | Who | Sign in as |
+| --- | --- | --- |
+| +254799100000 | komy | back office |
+| +254799100005 | Demo Helper Njeri | helper |
+| +254799100001 | Demo Agrovet Bahati | pickup |
+| +254799100003 | Demo Feeds Ltd | supplier (feed) |
+| +254799100004 | Demo Vet Supplies, licensed agrovet | supplier (non-prescription) |
+| +254799100010 to +254799100021 | 12 registered farmers (SMS only) | |
+| +254799100022 | Demo Farmer Mwangi, waiting to reply | reply "code ACCEPT" from the demo phones page |
+
+## What is in it
+- Demo Group Bahati, with pickup at Demo Agrovet Bahati. There is also a second group with no farmers.
+- A feed order from two weeks ago that went ahead and was delivered:
+  - 11 farmers took part.
+  - 9 lines were collected and 1 was not.
+  - 1 short delivery was recorded.
+- An open order for vitamin powder, a non-prescription item, with 4 farmers so far.
+
+## Not in the demo
+The worker is not running, so scheduled jobs such as order close, retention and the digest do not run by themselves. Only the SMS send step runs, and only when the demo phones page is opened.
