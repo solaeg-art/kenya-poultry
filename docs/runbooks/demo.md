@@ -7,14 +7,18 @@ and their evidence are never touched. Never run it on a shared or hosted
 machine.
 
 ## Start
-PostgreSQL must be running (see [staging-setup.md](staging-setup.md)). Then, from the repository:
+PostgreSQL must be running (see [staging-setup.md](staging-setup.md)). Then,
+in PowerShell (the default Windows terminal):
 
 ```
-set NAKURU_PROCESS=owner
-.venv\Scripts\python manage.py seed_demo --reset --settings=config.settings.demo
-set NAKURU_PROCESS=web
-.venv\Scripts\python manage.py runserver 127.0.0.1:8000 --settings=config.settings.demo
+cd C:\Users\melko\Desktop\Claude\nakuru-poultry-platform
+$env:NAKURU_PROCESS = "owner"; .venv\Scripts\python manage.py seed_demo --reset --settings=config.settings.demo
+$env:NAKURU_PROCESS = "web"; .venv\Scripts\python manage.py runserver 127.0.0.1:8000 --settings=config.settings.demo
 ```
+
+In Command Prompt (cmd.exe), put `set NAKURU_PROCESS=owner` (or `web`) on
+its own line instead of the `$env:` part. The server keeps running in that
+terminal; press Ctrl+C to stop it.
 
 `--reset` drops and rebuilds the three demo databases. Run it again at any
 time for a fresh demo.
