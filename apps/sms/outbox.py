@@ -105,7 +105,7 @@ def send_due(limit=100):
                         row.failed_at = clock.now()
                         failed += 1
                         SmsMessage.objects.filter(outbox_id=row.id).update(status="failed")
-                        transaction.on_commit(lambda rid=row.id: alerts.send("sms_failed", f"Outbound SMS {rid} failed after retries."))
+                        alerts.send("sms_failed", f"Outbound SMS {row.id} failed after retries.")
                     else:
                         row.next_attempt_at = clock.now() + dt.timedelta(minutes=RETRY_DELAYS_MINUTES[row.attempts - 1])
                     row.save()

@@ -75,7 +75,6 @@ def _send_notice_and_code(farmer, number, purpose=OneTimeCode.PURPOSE_REGISTRATI
     outbox.queue_template(number, "reg.code", farmer.language, {}, farmer=farmer, code=(purpose, farmer.id))
 
 
-@transaction.atomic
 def register(actor, *, name, county, segment, flock_size, language, phone, location="", group=None,
              lead_farmer_party=None):
     """Called from the helper screen (or komy's back office)."""
@@ -99,12 +98,15 @@ def register(actor, *, name, county, segment, flock_size, language, phone, locat
             farmer = existing.farmer
             current = farmer.periods.order_by("-joined_at").first()
             if farmer.is_registered and current is not None and current.left_at is not None:
-                return _start_rejoin(actor, farmer, number)
+                with transaction.atomic():
+                    return _start_rejoin(actor, farmer, number)
             # Another farmer is on this phone: the shared-phone message
-            # (Q-071) goes to the number; nothing about this person is kept.
+            # (Q-071) goes to the number and the helper sees it; nothing
+            # about the refused person is kept (Q-077 (3)).
             outbox.queue_raw(number, _shared_phone_text(language), "reg.shared_phone")
             raise PhoneRefused(_shared_phone_text("en"))
 
+    with policy.system_scope("registration.create"), transaction.atomic():
         now = clock.now()
         farmer = Farmer.objects.create(
             name=name.strip(),
