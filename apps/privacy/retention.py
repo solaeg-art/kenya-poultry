@@ -98,7 +98,7 @@ def tombstone_parties(today=None):
             party.phone = ""
             party.tombstoned_at = clock.now()
             party.save(update_fields=["contact_name", "phone", "tombstoned_at"])
-            Account.objects.filter(party=party).update(is_active=False, phone=f"tombstone-{party.id}")
+            Account.objects.filter(party=party).update(is_active=False, phone=f"t-{party.id.hex[:18]}")
             done += 1
     return done
 

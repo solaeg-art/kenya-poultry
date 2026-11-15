@@ -135,17 +135,25 @@ class StandInLedger(Ledger):
         return len(new)
 
     def sequence_check(self):
+        """Gaps inside each store, entries the copy lacks up to its latest
+        copied number, and mismatched entry ids between the two stores."""
         problems = []
-        stores = {}
-        for store in ("primary", "copy"):
-            entries = self.read_from(1, store)
-            stores[store] = {e.seq: e.entry_id for e in entries}
-            seqs = sorted(stores[store])
+        stores = {store: {e.seq: e.entry_id for e in self.read_from(1, store)} for store in ("primary", "copy")}
+        for store, entries in stores.items():
+            seqs = sorted(entries)
             if seqs:
-                expected = set(range(seqs[0], seqs[-1] + 1))
-                missing = sorted(expected - set(seqs))
+                missing = sorted(set(range(seqs[0], seqs[-1] + 1)) - set(seqs))
                 if missing:
                     problems.append({"store": store, "missing": missing})
+        copy_max = max(stores["copy"], default=0)
+        lacking = sorted(seq for seq in stores["primary"] if seq <= copy_max and seq not in stores["copy"])
+        inner = next((p for p in problems if p["store"] == "copy"), None)
+        extra = [seq for seq in lacking if not inner or seq not in inner["missing"]]
+        if extra:
+            if inner:
+                inner["missing"] = sorted(set(inner["missing"]) | set(extra))
+            else:
+                problems.append({"store": "copy", "missing": extra})
         for seq, entry_id in stores["copy"].items():
             if seq in stores["primary"] and stores["primary"][seq] != entry_id:
                 problems.append({"store": "copy", "mismatch": seq})

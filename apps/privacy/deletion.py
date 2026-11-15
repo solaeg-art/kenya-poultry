@@ -8,7 +8,6 @@ daily totals contribution, then every farmer-linked concept handled as the
 kept). Kept de-identified records are new rows with new ids; old rows are
 deleted, so the old ids in the ledger and backups point to nothing kept.
 """
-import datetime as dt
 import uuid
 
 from django.db import connection, transaction
@@ -29,7 +28,7 @@ from apps.farmers.models import (
 )
 from apps.ledger import writeahead
 from apps.ops.models import BreachRecord
-from apps.orders.models import DeliveryNoticeSent, DeliveryProblem, Deposit, GroupOrder, OrderLine
+from apps.orders.models import DeliveryNoticeSent, DeliveryProblem, Deposit, OrderLine
 from apps.privacy import pilot
 from apps.privacy.models import (
     DataSubjectRequest,
@@ -82,49 +81,56 @@ def run_scheduled(now=None):
 
 
 def delete_farmer(request_id):
+    """Run the procedure for a verified deletion request."""
     with policy.system_scope("deletion"), transaction.atomic():
         request = DataSubjectRequest.objects.select_for_update().get(id=request_id)
         farmer = Farmer.objects.select_for_update().get(id=request.farmer_id)
-
         # Step 1: pre-deletion consent check. Financing is off, so there are
         # no lender reads; the result is recorded without identity.
         check = {"lender_reads": 0, "passed": True}
         # Write-ahead: the ledger entry is confirmed before anything commits.
         writeahead.entry("deidentify", [farmer.id, request.id], {"consent_check": check})
-
-        with connection.cursor() as cursor:
-            cursor.execute("SET LOCAL ROLE nakuru_retention")
-
-        DeletionCheck.objects.create(deletion_request_id=request.id, lender_reads=0, passed=True,
-                                     retain_until=three_years_from())
-        # Step 3: the farmer's contribution to the daily totals, in this same
-        # transaction (Q-065).
-        lines = list(OrderLine.objects.filter(farmer=farmer).select_related("order", "order__product"))
-        pilot.add_to_totals(pilot.measures_for_lines(lines))
-
-        # Step 4: every farmer-linked concept per the 05 Retention table.
-        pseudonym = uuid.uuid4()
-        record_ids = _deidentify_concepts(farmer, request, lines, pseudonym)
-
-        # Event and access logs: shared marker, no actor id, quarter times.
-        _deidentify_logs(farmer.id, record_ids)
-
-        # The request itself becomes an accountability record without
-        # identity (new row, new id).
-        received = request.received_at
-        days = (clock.now() - received).days
-        DataSubjectRequest.objects.create(
-            request_type=request.request_type, channel=request.channel, received_at=_qdt(received),
-            done_at=_qdt(clock.now()), result="deleted", deidentified=True, quarter_received=_q(received),
-            days_to_answer=days, retain_until=three_years_from(_q(received)),
-        )
-        DataSubjectRequest.objects.filter(farmer=farmer).delete()
-        farmer.delete()
+        pseudonym = deidentify(farmer, request.id, check)
     audit.event(None, "job.deletion_done", count=1)
     return pseudonym
 
 
-def _deidentify_concepts(farmer, request, lines, pseudonym):
+def deidentify(farmer, request_id, check):
+    """Steps 1, 3, 4 and 5 for one farmer, inside the caller's transaction.
+    Also used by ledger replay after a restore, with the consent-check
+    result taken from the entry's payload, never recomputed (05 Replay)."""
+    with connection.cursor() as cursor:
+        cursor.execute("SET LOCAL ROLE nakuru_retention")
+    request = DataSubjectRequest.objects.filter(id=request_id).first()
+    DeletionCheck.objects.create(deletion_request_id=request_id, lender_reads=check.get("lender_reads", 0),
+                                 passed=check.get("passed", True), retain_until=three_years_from())
+    # Step 3: the farmer's contribution to the daily totals, in this same
+    # transaction (Q-065).
+    lines = list(OrderLine.objects.filter(farmer=farmer).select_related("order", "order__product"))
+    pilot.add_to_totals(pilot.measures_for_lines(lines))
+
+    # Step 4: every farmer-linked concept per the 05 Retention table.
+    pseudonym = uuid.uuid4()
+    record_ids = _deidentify_concepts(farmer, request_id, lines, pseudonym)
+
+    # Event and access logs: shared marker, no actor id, quarter times.
+    _deidentify_logs(farmer.id, record_ids)
+
+    # The request itself becomes an accountability record without identity
+    # (new row, new id).
+    if request is not None:
+        received = request.received_at
+        DataSubjectRequest.objects.create(
+            request_type=request.request_type, channel=request.channel, received_at=_qdt(received),
+            done_at=_qdt(clock.now()), result="deleted", deidentified=True, quarter_received=_q(received),
+            days_to_answer=(clock.now() - received).days, retain_until=three_years_from(_q(received)),
+        )
+    DataSubjectRequest.objects.filter(farmer=farmer).delete()
+    farmer.delete()
+    return pseudonym
+
+
+def _deidentify_concepts(farmer, request_id, lines, pseudonym):
     """Returns the ids of the farmer's records, so log entries naming them
     can be marked too."""
     ids = {str(farmer.id)}
@@ -137,7 +143,7 @@ def _deidentify_concepts(farmer, request, lines, pseudonym):
     phones_ = list(Phone.objects.filter(farmer=farmer))
     ids.update(str(p.id) for p in phones_)
     OneTimeCode.objects.filter(owner_id=farmer.id).delete()
-    OneTimeCode.objects.filter(owner_id=request.id).delete()
+    OneTimeCode.objects.filter(owner_id=request_id).delete()
 
     # Flock size history: band only.
     kept(DeidentifiedRecord.KIND_FLOCK, farmer.created_at, segment=farmer.segment, band=flock_band(farmer.flock_size))
@@ -245,6 +251,3 @@ def _deidentify_logs(farmer_id, record_ids):
                     entry.detail = {}
                 entry.save(using=alias)
 
-
-def unused():
-    return dt, GroupOrder
