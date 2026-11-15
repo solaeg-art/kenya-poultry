@@ -216,8 +216,11 @@ def weekly_digest(week_start):
             {"order": str(p.order_id), "type": p.problem_type, "supplier": str(p.order.supplier_id)}
             for p in DeliveryProblem.objects.filter(recorded_at__gte=start, recorded_at__lt=end).select_related("order")
         ]
+        # Active farmers: those with a line in an order that was open, or
+        # closed, at some point during the week.
         active = (
-            Farmer.objects.filter(order_lines__joined_at__gte=start, order_lines__joined_at__lt=end).distinct().count()
+            Farmer.objects.filter(order_lines__order__opened_at__lt=end, order_lines__order__close_at__gte=start)
+            .distinct().count()
         )
     return {
         "week_start": week_start.isoformat(),
