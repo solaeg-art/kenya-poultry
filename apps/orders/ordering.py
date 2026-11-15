@@ -14,7 +14,7 @@ from apps.core.retention import three_years_from
 from apps.farmers.membership import new_ref
 from apps.farmers.models import Farmer
 from apps.orders import catalogue
-from apps.orders.models import Deposit, GroupOrder, OrderLine, PostedPrice, Product, SupplierProblemTally
+from apps.orders.models import Deposit, GroupOrder, OrderLine, PostedPrice, SupplierProblemTally
 from apps.sms import outbox
 
 CLOSE_AFTER = dt.timedelta(days=7)

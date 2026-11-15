@@ -28,7 +28,6 @@ from apps.sms import inbound
 from apps.sms import standin as sms
 from apps.sms.models import OutboxMessage, SmsMessage
 from tests import factories
-from tests.test_task001_access import signed_in_client
 
 pytestmark = pytest.mark.django_db(databases=["default", "audit"])
 

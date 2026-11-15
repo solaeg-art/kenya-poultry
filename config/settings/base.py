@@ -136,6 +136,7 @@ ADMIN_ALLOWLIST = {
 # aggregator vendor is chosen until SPIKE-002; staging uses the stand-in.
 SMS_ADAPTER = "apps.sms.standin.StandInAdapter"
 SMS_WEBHOOK_TOKEN = env("NAKURU_SMS_WEBHOOK_TOKEN")
+UPTIME_TOKEN = env("NAKURU_UPTIME_TOKEN")
 SMS_WEBHOOK_ALLOWED_IPS = ["127.0.0.1"]
 SMS_MAX_RETRIES = 3
 SMS_RETRY_WINDOW_SECONDS = 30 * 60

@@ -10,7 +10,7 @@ from decimal import ROUND_DOWN, Decimal
 
 from django.db import IntegrityError, transaction
 
-from apps.core import alerts, audit, clock, policy
+from apps.core import audit, clock, policy
 from apps.core.models import WeeklyDigest
 from apps.core.retention import three_years_from
 from apps.farmers.models import Farmer
@@ -248,6 +248,3 @@ def send_weekly_digest(week_start):
         send_mail("[platform] weekly digest", "\n".join(lines), settings.DEFAULT_FROM_EMAIL, [settings.KOMY_ALERT_EMAIL])
     return digest
 
-
-def unused():  # keep alerts import referenced for future escalations
-    return alerts

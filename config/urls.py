@@ -8,5 +8,6 @@ urlpatterns = [
     path("config-admin/", admin.site.urls),
     path("sms/webhook/<str:token>/", sms_views.webhook, name="sms-webhook"),
     path("health/", ops_views.health, name="health"),
+    path("ops/uptime/<str:token>/", ops_views.uptime_result, name="uptime-result"),
     path("", include("apps.web.urls")),
 ]

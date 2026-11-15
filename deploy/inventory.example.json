@@ -1,0 +1,14 @@
+{
+  "environment": "production (EXAMPLE ONLY: placeholder values until SPIKE-008 and SPIKE-002 report)",
+  "components": {
+    "application_host": {"provider": "PLACEHOLDER Kenyan container host", "location": "Nairobi", "country": "KE", "stores_or_processes_personal_data": true},
+    "database": {"provider": "PLACEHOLDER managed PostgreSQL with point-in-time recovery", "location": "Nairobi", "country": "KE", "stores_or_processes_personal_data": true},
+    "backups_and_wal_archive": {"provider": "PLACEHOLDER backup store", "location": "Nairobi, second site", "country": "KE", "stores_or_processes_personal_data": true},
+    "application_logs": {"provider": "PLACEHOLDER host log service, 14-day retention", "location": "Nairobi", "country": "KE", "stores_or_processes_personal_data": false},
+    "ledger_store_primary": {"provider": "PLACEHOLDER write-once store", "location": "Nairobi", "country": "KE", "stores_or_processes_personal_data": true},
+    "ledger_store_copy": {"provider": "PLACEHOLDER second provider or host", "location": "Mombasa", "country": "KE", "stores_or_processes_personal_data": true},
+    "sms_aggregator": {"provider": "PLACEHOLDER Kenyan aggregator chosen after SPIKE-002", "location": "Nairobi", "country": "KE", "stores_or_processes_personal_data": true},
+    "uptime_monitor": {"provider": "PLACEHOLDER uptime monitor (checks /health/ only)", "location": "any", "country": "US", "stores_or_processes_personal_data": false},
+    "alert_channels": {"provider": "PLACEHOLDER email provider and the aggregator for SMS; payloads carry no personal data", "location": "Nairobi", "country": "KE", "stores_or_processes_personal_data": false}
+  }
+}
