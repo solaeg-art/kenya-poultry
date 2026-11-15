@@ -1,0 +1,61 @@
+# Helper guide: registering, joining and leaving / Mwongozo wa msaidizi: kusajili, kujiunga na kuondoka
+
+The Swahili text is a draft until komy approves it (LP-7).
+Maandishi ya Kiswahili ni rasimu hadi komy ayaidhinishe.
+
+## English
+
+**Register a farmer.** Only farmers in Nakuru County, and broiler farmers
+with at most 500 birds per cycle, can join. The farmer must use a phone only
+they use: a phone already registered to someone else is refused for now.
+Enter the details; the farmer gets the joining notice and a code by SMS.
+**Only the farmer replies** "code ACCEPT" from their own phone, within 15
+minutes. Never reply for them and never ask for the code. Your screen shows
+"waiting for the farmer's reply" until they do.
+
+**Join a farmer to an order.** Open an order of the farmer's group, choose
+the farmer and the quantity. The farmer gets an SMS with the input, quantity,
+locked price, single-buyer reference, delivery date, pickup agrovet and a
+reference such as K7Q2.
+
+**Leaving.** Until the order closes (7 days after it opened), the farmer can
+leave: you press "Leave", or the farmer replies "CANCEL K7Q2" (the reference
+in their order SMS). Leaving an order never takes them out of the pilot.
+After close, a farmer who drops out settles with the supplier; record it as
+a dropout.
+
+**Problems.** After delivery, record late, short or wrong-item deliveries
+for your farmers. komy contacts the supplier once for each problem.
+
+**Your duties.** Act only for farmers who chose you. Report a lost phone to
+komy within 24 hours. Pay nothing and collect no money: farmers pay the
+supplier directly.
+
+## Kiswahili (rasimu)
+
+**Sajili mkulima.** Wakulima wa Kaunti ya Nakuru pekee, na wafugaji wa
+kuku wa nyama wenye kuku wasiozidi 500 kwa mzunguko, wanaweza kujiunga.
+Mkulima lazima atumie simu anayoitumia yeye peke yake: simu iliyosajiliwa
+kwa mtu mwingine inakataliwa kwa sasa. Andika taarifa zake; mkulima anapata
+taarifa ya kujiunga na namba kwa SMS. **Mkulima pekee ndiye anajibu** "namba
+KUBALI" kutoka simu yake, ndani ya dakika 15. Usimjibie kamwe wala usiombe
+namba. Skrini yako inaonyesha "inasubiri jibu la mkulima" hadi ajibu.
+
+**Mjiunge mkulima kwenye oda.** Fungua oda ya kikundi cha mkulima, chagua
+mkulima na kiasi. Mkulima anapata SMS yenye bidhaa, kiasi, bei iliyofungwa,
+bei ya mnunuzi mmoja, tarehe ya kuleta, agrovet wa kuchukulia na kumbukumbu
+kama K7Q2.
+
+**Kuondoka.** Hadi oda ifungwe (siku 7 baada ya kufunguliwa), mkulima
+anaweza kuondoka: unabonyeza "Ondoka", au mkulima anajibu "GHAIRI K7Q2"
+(kumbukumbu iliyo kwenye SMS ya oda). Kuondoka kwenye oda hakumtoi kwenye
+majaribio. Baada ya kufunga, mkulima anayejitoa anamalizana na msambazaji;
+rekodi kama kujitoa.
+
+**Matatizo.** Baada ya kuleta, rekodi bidhaa zilizochelewa, pungufu au
+zisizo sahihi kwa wakulima wako. komy anawasiliana na msambazaji mara moja
+kwa kila tatizo.
+
+**Wajibu wako.** Fanya kazi kwa niaba ya wakulima waliokuchagua tu. Ripoti
+simu iliyopotea kwa komy ndani ya saa 24. Usilipe wala usikusanye pesa:
+wakulima wanamlipa msambazaji moja kwa moja.

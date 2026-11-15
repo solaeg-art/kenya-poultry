@@ -1,0 +1,23 @@
+# Runbooks
+
+Handover material for the maintainer (Q-075: komy maintains the platform
+after the MVP, at least one maintenance session a month through the 3-year
+retention period). Each runbook says what to look at, what to do, and what
+to record. None of them involves real personal data outside production, and
+no credential is ever written into this repository.
+
+| Runbook | When |
+| --- | --- |
+| [outage.md](outage.md) | uptime alert, outage entry opened |
+| [sms-failure.md](sms-failure.md) | SMS failure alert, SMS outage entry, a farmer says no SMS came |
+| [lost-helper-phone.md](lost-helper-phone.md) | a helper reports a lost or stolen phone |
+| [back-office-recovery.md](back-office-recovery.md) | komy loses the phone, the authenticator, or access |
+| [breach.md](breach.md) | any suspected personal data breach |
+| [restore.md](restore.md) | database loss or corruption; ledger store loss |
+| [data-subject-requests.md](data-subject-requests.md) | a farmer or party asks to see, correct or delete data |
+| [pilot-report.md](pilot-report.md) | producing the pilot figures for a date |
+| [staging-setup.md](staging-setup.md) | running the platform on komy's PC or a new staging host |
+
+Guides for parties, in English and Swahili, are in [../guides](../guides).
+The Swahili texts are drafts until komy approves them as product-owner
+(LP-7).
