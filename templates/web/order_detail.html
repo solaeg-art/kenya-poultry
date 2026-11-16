@@ -6,6 +6,7 @@
 <span class="badge {{ order.state|state_tone }}">{{ order.state|state_label }}</span>{% if order.guardrail_flagged %} <span class="badge bad">held: lock above reference</span>{% endif %}
 </div><div class="right"><div class="price">KES {{ order.locked_price }} <small>/ {{ order.unit }}</small></div>
 <div class="muted" style="font-size:.85rem">Locked price · single-buyer reference {{ order.reference_price|default:"not yet fixed" }}</div></div></div>
+{% if chick_note %}<p class="alert warning" style="margin:1rem 0 0">{{ chick_note.en }}<br><span lang="sw">{{ chick_note.sw }}</span></p>{% endif %}
 {% if order.state == "open" %}<div style="margin-top:1rem">
 <div class="progress{% if farmers_count >= 10 %} done{% endif %}"><i style="width:{{ farmers_count|pct:10 }}%"></i></div>
 <div class="pmeta"><span>{{ farmers_count }} of 10 farmers</span><span>{{ quantity }} of {{ order.minimum_quantity }} {{ order.unit }}</span></div></div>{% endif %}

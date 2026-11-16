@@ -51,11 +51,13 @@ def send_delivery_notices(now=None):
         with policy.system_scope("job.delivery_notices"):
             lines = list(order.lines.filter(status=OrderLine.JOINED).select_related("farmer"))
             shares = cost_shares(order, lines)
+            notice_template = ("order.delivery_notice_chicks" if order.product.product_class == "chicks"
+                               else "order.delivery_notice")
             for line in lines:
                 try:
                     with transaction.atomic():
                         DeliveryNoticeSent.objects.create(order=order, farmer_id=line.farmer_id)
-                        outbox.queue_to_farmer(line.farmer, "order.delivery_notice", {
+                        outbox.queue_to_farmer(line.farmer, notice_template, {
                             "ref": line.ref, "input": order.product.name,
                             "agrovet": order.group.pickup_agrovet.organisation,
                             "delivery_date": order.delivery_date.strftime("%a %d %b"),

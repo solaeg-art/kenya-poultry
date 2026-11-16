@@ -40,6 +40,15 @@ problem. 3 problems in 6 months suspend you from opening orders.
 
 komy handles no money and charges nothing: farmers pay you directly.
 
+**Day-old chick orders.** Chick orders exist only once komy switches them on.
+A chick order opens only if:
+- your accepted current terms include the chick take-back duty, and
+- the group's pickup agrovet's accepted current terms include the chick holding duty.
+
+If either duty is missing, the order is refused, and the message names the missing duty.
+
+Chick orders are counted in chicks, and every rule above applies unchanged. Farmers are told by SMS and on the order page to collect the chicks at the pickup agrovet on delivery day. Your duty: take back care of any chicks still not collected at 21:00 East Africa Time on delivery day, and confirm each take-back on the platform. Any cost is settled between you and the farmer, not on the platform.
+
 ## Kiswahili (rasimu)
 
 **Kwanza:** ingia kwa namba uliyotumiwa kwenye simu, chagua jukumu la
@@ -77,3 +86,12 @@ tatizo la kuleta. Matatizo 3 ndani ya miezi 6 yanakuzuia kufungua oda.
 
 komy haishughulikii pesa wala hatozi chochote: wakulima wanakulipa moja kwa
 moja.
+
+**Oda za vifaranga vya siku moja.** Oda za vifaranga zipo tu komy akiziwasha.
+Oda ya vifaranga inafunguka tu ikiwa:
+- masharti yako ya sasa uliyokubali yana wajibu wa kurudisha vifaranga, na
+- masharti ya sasa yaliyokubaliwa na agrovet wa kuchukulia wa kikundi yana wajibu wa kuhifadhi vifaranga.
+
+Wajibu wowote ukikosekana, oda inakataliwa, na ujumbe unataja wajibu unaokosekana.
+
+Oda za vifaranga zinahesabiwa kwa vifaranga, na kila sheria iliyo juu inatumika vilevile. Wakulima wanaambiwa kwa SMS na kwenye ukurasa wa oda wachukue vifaranga kwa agrovet wa kuchukulia siku ya kuleta. Wajibu wako: chukua tena jukumu la vifaranga ambavyo bado havijachukuliwa saa 3 usiku (21:00) siku ya kuleta, na uthibitishe kila urejeshaji kwenye jukwaa. Gharama yoyote mnamalizana wewe na mkulima, si kwenye jukwaa.

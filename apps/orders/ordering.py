@@ -14,7 +14,7 @@ from apps.core.retention import three_years_from
 from apps.farmers.membership import new_ref
 from apps.farmers.models import Farmer
 from apps.orders import catalogue
-from apps.orders.models import Deposit, GroupOrder, OrderLine, PostedPrice, SupplierProblemTally
+from apps.orders.models import CLASS_CHICKS, Deposit, GroupOrder, OrderLine, PostedPrice, SupplierProblemTally
 from apps.sms import outbox
 
 CLOSE_AFTER = dt.timedelta(days=7)
@@ -101,6 +101,23 @@ def _lock(order_id):
     return GroupOrder.objects.select_for_update().get(id=order_id)
 
 
+def is_chick_order(order):
+    return order.product.product_class == CLASS_CHICKS
+
+
+def require_chick_duties(order):
+    """A chick order opens only when the supplier's and the group's pickup
+    agrovet's current accepted terms carry the Q-058 duties; each missing
+    duty is named (SLICE-002 TASK-001 AC2)."""
+    if not is_chick_order(order):
+        return
+    from apps.parties.duties import missing_chick_duties
+
+    missing = missing_chick_duties(order.supplier, order.group.pickup_agrovet)
+    if missing:
+        raise OrderRefused("A chick order cannot open: " + "; ".join(missing) + ".")
+
+
 @transaction.atomic
 def open_order(actor, order_id):
     """Open a draft. The posted price is copied as the frozen reference; a
@@ -115,6 +132,7 @@ def open_order(actor, order_id):
         raise OrderRefused("Group buying for this product class is switched off.")
     if not catalogue.supplier_may_list(party, order.product):
         raise OrderRefused("Only a licensed agrovet can sell non-prescription veterinary items.")
+    require_chick_duties(order)
     if is_suspended(party):
         raise OrderRefused("This supplier is suspended after 3 recorded delivery problems in 6 months.")
     price = posted_price(party, order.product)
@@ -167,6 +185,7 @@ def relock(actor, order_id, new_locked_price):
     earliest = close_at.astimezone(clock.EAT).date() + dt.timedelta(days=MIN_DAYS_CLOSE_TO_DELIVERY)
     if order.delivery_date < earliest:
         raise OrderRefused(f"The delivery date must be {earliest:%d %b %Y} or later for an order opening today.")
+    require_chick_duties(order)
     order.state = GroupOrder.OPEN
     order.opened_at = now
     order.close_at = close_at
@@ -278,7 +297,7 @@ def join(actor, order_id, farmer_id, quantity):
             order=order, farmer=farmer, quantity=quantity, acting_helper_id=actor.party_id, ref=new_ref(),
             joined_at=clock.now(), retain_until=three_years_from(),
         )
-        outbox.queue_to_farmer(farmer, "order.joined", {
+        outbox.queue_to_farmer(farmer, "order.joined_chicks" if is_chick_order(order) else "order.joined", {
             "ref": line.ref, "quantity": quantity, "unit": order.unit, "input": order.product.name,
             "price": _money(order.locked_price), "reference": _money(order.reference_price),
             "delivery_date": _date(order.delivery_date), "agrovet": order.group.pickup_agrovet.organisation,
@@ -375,6 +394,8 @@ def _close(order):
     order.state = GroupOrder.GOING_AHEAD if goes_ahead else GroupOrder.DID_NOT_GO_AHEAD
     order.save()
     template = "order.went_ahead" if goes_ahead else "order.did_not_go_ahead"
+    if goes_ahead and is_chick_order(order):
+        template = "order.went_ahead_chicks"
     with policy.system_scope("order.close"):
         for line in live:
             line = OrderLine.objects.select_related("farmer").get(id=line.id)

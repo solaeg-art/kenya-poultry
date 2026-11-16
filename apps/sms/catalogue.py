@@ -37,6 +37,13 @@ ROLE_STATEMENT = {
     ),
 }
 
+# Shown on every chick order screen with the role statement (SLICE-002
+# TASK-001 AC4), in both languages.
+CHICK_COLLECTION_NOTE = {
+    "en": "Day-old chicks: collect them at the pickup agrovet on delivery day.",
+    "sw": "Vifaranga: wachukue kwa agrovet wa kuchukulia siku ya kuleta.",
+}
+
 # Reply keywords (04 SMS reply grammar). Swahili keywords are drafts until
 # the product-owner approves them (LP-7).
 KEYWORDS = {
@@ -161,6 +168,46 @@ TEMPLATES = {
         "order": True,
         "en": "Reminder: order {ref} for {input} arrives at {agrovet} on {delivery_date}. Your delivery share is KES {share}. {role_line}",
         "sw": "Kumbusho: oda {ref} ya {input} inafika kwa {agrovet} tarehe {delivery_date}. Sehemu yako ya usafiri ni KES {share}. {role_line}",
+    },
+    # Day-old chick orders (SLICE-002 TASK-001 AC4): the same messages, each
+    # saying the chicks are collected at the pickup agrovet on delivery day.
+    "order.joined_chicks": {
+        "farmer": True,
+        "order": True,
+        "en": (
+            "Order {ref}: {quantity} {input} at KES {price} each (single-buyer price KES {reference}). "
+            "Collect the chicks at {agrovet} on delivery day, {delivery_date}. "
+            "To leave before {close_date}, reply {cancel} {ref}. {role_line}"
+        ),
+        "sw": (
+            "Oda {ref}: {quantity} {input} kwa KES {price} kila moja (bei ya mnunuzi mmoja KES {reference}). "
+            "Chukua vifaranga kwa {agrovet} siku ya kuleta, {delivery_date}. "
+            "Kuondoka kabla ya {close_date}, jibu {cancel} {ref}. {role_line}"
+        ),
+    },
+    "order.went_ahead_chicks": {
+        "farmer": True,
+        "order": True,
+        "en": (
+            "Order {ref} for {input} goes ahead. Collect the chicks at {agrovet} on delivery day, {delivery_date}. "
+            "Pay the balance to the supplier on collection. {role_line}"
+        ),
+        "sw": (
+            "Oda {ref} ya {input} inaendelea. Chukua vifaranga kwa {agrovet} siku ya kuleta, {delivery_date}. "
+            "Lipa salio kwa msambazaji unapochukua. {role_line}"
+        ),
+    },
+    "order.delivery_notice_chicks": {
+        "farmer": True,
+        "order": True,
+        "en": (
+            "Reminder: order {ref} for {input} arrives at {agrovet} on {delivery_date}. Collect the chicks there "
+            "that day. Your delivery share is KES {share}. {role_line}"
+        ),
+        "sw": (
+            "Kumbusho: oda {ref} ya {input} inafika kwa {agrovet} tarehe {delivery_date}. Chukua vifaranga hapo "
+            "siku hiyo. Sehemu yako ya usafiri ni KES {share}. {role_line}"
+        ),
     },
     "quit.confirm_request": {
         "farmer": True,

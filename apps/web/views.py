@@ -21,7 +21,7 @@ from apps.parties import auth
 from apps.parties import services as party_services
 from apps.parties.models import Group, TermsVersion
 from apps.privacy import support
-from apps.sms.catalogue import ROLE_STATEMENT
+from apps.sms.catalogue import CHICK_COLLECTION_NOTE, ROLE_STATEMENT
 from apps.web.decorators import party_required
 
 ALL_PARTY_ROLES = (policy.ROLE_HELPER, policy.ROLE_SUPPLIER, policy.ROLE_PICKUP)
@@ -183,6 +183,7 @@ def order_detail(request, order_id):
     return render(request, "web/order_detail.html", {
         "order": order, "rows": rows, "helper_lines": helper_lines, "farmers_count": farmers_count,
         "quantity": quantity, "role_statement": ROLE_STATEMENT["en"], "shares": shares,
+        "chick_note": CHICK_COLLECTION_NOTE if order.product.product_class == "chicks" else None,
         "helper_farmers": policy.farmer_cards(actor) if actor.role == policy.ROLE_HELPER else [],
     })
 

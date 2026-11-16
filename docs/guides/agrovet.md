@@ -19,6 +19,12 @@ point, with each farmer's name, phone and quantity.
 If you also act as a helper, sign in again in the helper role for that: one
 session holds one role.
 
+**Day-old chick orders.** Your group can receive a chick order only after you have accepted current terms that include the chick holding duty. Farmers are told to collect their chicks at your pickup point on delivery day.
+
+Your duty:
+- hold any uncollected chicks safely until the end of delivery day;
+- submit the end-of-day collection report by 18:00 East Africa Time, so komy and the supplier are told.
+
 ## Kiswahili (rasimu)
 
 Ingia kwa jukumu la kuchukulia. Unaona oda zinazoletwa kwenye kituo chako
@@ -34,3 +40,9 @@ tu, na jina, simu na kiasi cha kila mkulima.
 
 Ukiwa pia msaidizi, ingia tena kwa jukumu la msaidizi kwa kazi hiyo: kila
 kikao kina jukumu moja.
+
+**Oda za vifaranga vya siku moja.** Kikundi chako kinaweza kupokea oda ya vifaranga tu baada ya wewe kukubali masharti ya sasa yenye wajibu wa kuhifadhi vifaranga. Wakulima wanaambiwa wachukue vifaranga vyao kwenye kituo chako siku ya kuleta.
+
+Wajibu wako:
+- hifadhi vizuri vifaranga ambavyo havijachukuliwa hadi mwisho wa siku ya kuleta;
+- tuma ripoti ya mwisho wa siku ya kuchukua kufikia saa 12 jioni (18:00), ili komy na msambazaji waambiwe.
