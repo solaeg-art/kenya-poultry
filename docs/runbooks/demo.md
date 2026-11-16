@@ -7,8 +7,17 @@ and their evidence are never touched. Never run it on a shared or hosted
 machine.
 
 ## Start
-PostgreSQL must be running (see [staging-setup.md](staging-setup.md)). Then,
-in PowerShell (the default Windows terminal):
+Easiest, in PowerShell: the script starts PostgreSQL if it is not running
+(it does not start by itself after a restart or sleep), then the server.
+Add `-Reset` to rebuild the demo data first (about a minute).
+
+```
+powershell -ExecutionPolicy Bypass -File C:\Users\melko\Desktop\Claude\nakuru-poultry-platform\scripts\demo.ps1
+powershell -ExecutionPolicy Bypass -File C:\Users\melko\Desktop\Claude\nakuru-poultry-platform\scripts\demo.ps1 -Reset
+```
+
+By hand: PostgreSQL must be running (see [staging-setup.md](staging-setup.md)). Then,
+in PowerShell:
 
 ```
 cd C:\Users\melko\Desktop\Claude\nakuru-poultry-platform
