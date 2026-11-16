@@ -71,7 +71,11 @@ These rules hold for everyone:
 
 After an on-time report, the agrovet can also change its own not-collected lines to collected until 21:00.
 
-**Not settled yet (readiness-009 F-033):** take an order with no report made by 18:00. Can the agrovet itself change or set a mark after 18:00? This is waiting for your decision, so for now the app refuses it and tells the agrovet to ask you to mark the line on their word.
+**After 18:00 with no report made by 18:00 (Q-091):** the agrovet cannot change or set marks directly. It acts in one of two ways:
+- it submits a late report, which sets still-unmarked lines only and never changes a line already marked;
+- it tells you, and you record the change on its word.
+
+Each change is event-logged.
 
 ## How each line ends
 - **Collected.**

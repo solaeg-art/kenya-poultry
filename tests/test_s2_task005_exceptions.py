@@ -306,7 +306,7 @@ def test_ac7_report_after_the_missing_report_path_sets_only_unmarked_lines(world
     assert alerted_refs(order, "chick_calls_overdue") == {line.ref for line in lines[2:]}
 
 
-# ------------------------------------- readiness-009 F-033 (pending decision)
+# ----------------------------- readiness-009 F-033, answered as Q-091 (Option B)
 
 
 def test_f033_agrovet_marks_before_18_count_at_the_18_00_check(world):
@@ -324,7 +324,7 @@ def test_f033_agrovet_marks_before_18_count_at_the_18_00_check(world):
     assert lines[0].ref not in refs and lines[1].ref in refs and len(refs) == 9
 
 
-def test_f033_agrovet_change_after_18_without_on_time_report_waits_for_komys_decision(world):
+def test_q091_agrovet_direct_mark_change_refused_after_18_without_on_time_report(world):
     chick_world(world)
     order, lines = delivered_chick_order(world, lines=10)
     agrovet_mark(world, order, lines[0], 15, 0, False)
@@ -365,3 +365,36 @@ def test_komy_evening_page_marks_on_the_agrovets_word_and_shows_final_states(wor
     clock.set(at(order, 21, 5))
     page = komy_client(client.__class__(), world).get(f"/komy/orders/{order.id}/evening/").content.decode()
     assert "Not collected, take-back unconfirmed" in page or "not_collected_take_back_unconfirmed" in page
+
+
+def test_q091_late_report_sets_only_unmarked_lines_and_cannot_flip_a_not_collected_mark(world):
+    chick_world(world)
+    order, lines = delivered_chick_order(world, lines=10)
+    agrovet_mark(world, order, lines[0], 15, 0, False)  # the agrovet's own mark before 18:00
+    agrovet_mark(world, order, lines[1], 15, 5, True)
+    report = report_at(world, order, lines, 18, 30, collected_indexes={0, 2, 3})
+    assert report.late
+    assert refresh(lines[0]).collection == "not_collected"  # not flipped by the late report
+    assert refresh(lines[1]).collection == "collected"
+    assert [refresh(line).collection for line in lines[2:4]] == ["collected"] * 2
+    assert [refresh(line).collection for line in lines[4:]] == ["not_collected"] * 6
+    assert EventLog.objects.filter(action="chicks.report_entry_without_effect",
+                                   record_id=str(lines[0].id)).count() == 1
+    with policy.system_scope("test"):
+        sources = list(CollectionMark.objects.filter(line=lines[0]).values_list("source", flat=True))
+    assert sources == ["agrovet"]
+
+
+def test_q091_komy_on_word_change_after_18_is_event_logged(world):
+    chick_world(world)
+    order, lines = delivered_chick_order(world, lines=10)
+    agrovet_mark(world, order, lines[0], 15, 0, False)
+    with pytest.raises(ordering.OrderRefused, match="ask komy"):
+        agrovet_mark(world, order, lines[0], 18, 30, True)
+    komy_mark(world, order, lines[0], 18, 35, True)
+    assert refresh(lines[0]).collection == "collected"
+    [event] = EventLog.objects.filter(action="chicks.komy_mark_on_agrovet_word", record_id=str(lines[0].id))
+    assert event.detail.get("collected") is True
+    with policy.system_scope("test"):
+        mark = CollectionMark.objects.filter(line=lines[0]).latest("id")
+    assert (mark.source, mark.actor_role, mark.at) == ("komy_on_agrovet_word", "komy", at(order, 18, 35))

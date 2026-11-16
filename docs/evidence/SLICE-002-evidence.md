@@ -15,7 +15,7 @@
 - Clock control for every time-dependent criterion.
 - No aggregator, ledger vendor, payment, credit-bureau or messaging-app integration was added.
 
-**Run:** `python -m pytest` runs 189 tests: the 134 SLICE-001 tests and 55 new ones. All pass on 2026-11-16. That includes every SLICE-001 test, none of them changed (TASK-001 AC5). There is no Q-085 fix task in this packet, so no base test changed.
+**Run:** `python -m pytest` runs 191 tests: the 134 SLICE-001 tests and 57 new ones. All pass on 2026-11-16. That includes every SLICE-001 test, none of them changed (TASK-001 AC5). There is no Q-085 fix task in this packet, so no base test changed.
 
 ## Status by criterion
 
@@ -55,7 +55,9 @@
 1. **TASK-001 AC1, "no chick order can be created".** A base test that must stay unchanged lets a supplier save a chick draft while the class is off and refuses it at opening. So opening is where the switch is enforced.
 2. **Readiness-009 F-033.**
    - Agrovet marks saved before 18:00 without submitting are real marks, and the 18:00 check reads them. This is tested in test_s2_task002_evening and test_s2_task005_exceptions::test_f033_*.
-   - In an order with no report by 18:00, may the agrovet itself change or set a mark after 18:00? The recorded answers do not settle this, and it was asked of komy through the lead. Until it is answered, the change is refused with "ask komy to record this mark on your word", and komy can mark the line on the agrovet's word. Either answer is a one-line change plus a test.
+   - In an order with no report by 18:00, may the agrovet itself change or set a mark after 18:00? This is answered as Q-091, Option B (komy, receipt user-turn:2026-11-16/Option B): no.
+     - The agrovet acts only by a late report, which sets unmarked lines only, or through komy on its word. Each change is event-logged.
+     - Tests in test_s2_task005_exceptions::test_q091_* cover four cases: the direct change is refused; a late report sets only unmarked lines; a late report cannot flip an existing not-collected mark; komy's change on the agrovet's word is event-logged.
 3. **The supplier of a chick order sees each of its lines' collection state and final state,** so it knows which lines to take back (Q-058, Q-089 (5)). Q-052 says only that the supplier "sees its own orders".
 4. **Alerts to komy name the order reference and line references,** never farmer names or phones. A deletion replaces the deleted farmer's line references in chick alerts, the alert SMS and weekly digests. Emails already sent cannot be recalled.
 5. **Orders are purged on their own retain-until date,** as in SLICE-001. The purge cascades to child records, including the new evening records. The retention tests keep the parents alive, so that each new record is shown being purged on its own date.

@@ -99,13 +99,15 @@ def set_mark(line, collected, *, source, actor_role, at=None):
     line.collection_marked_at = at
 
 
-# Readiness-009 F-033, second part: whether the pickup agrovet may itself
-# change or set a mark after 18:00 in an order with no complete report by
-# 18:00 is not settled by Q-086 or Q-088 and is asked of komy through the
-# lead. Until it is answered, that change is refused and komy records it
-# on the agrovet's word (Q-088 (3)).
-AGROVET_AFTER_18_PENDING = (
-    "After 18:00 with no end-of-day report made by 18:00, ask komy to record this mark on your word."
+# Q-091 (readiness-009 F-033, answered Option B): after 18:00, in a chick
+# order with no complete report made by 18:00, the pickup agrovet cannot
+# change or set its own marks directly. It acts only by submitting a late
+# report, which sets still-unmarked lines only and never changes a line
+# already marked (Q-089 (4)), or by telling komy, who records the change on
+# the agrovet's word (Q-088 (3)). Each change is event-logged.
+AGROVET_AFTER_18_NO_REPORT = (
+    "After 18:00 with no end-of-day report made by 18:00, submit the end-of-day report (it sets unmarked lines "
+    "only) or ask komy to record this mark on your word."
 )
 
 
@@ -140,7 +142,7 @@ def _mark_allowed(actor, line, collected, now, *, by_komy):
         if line.collection == NOT_COLLECTED and collected:
             return True
         _refuse_mark(actor, line, "After the end-of-day report only not collected can change to collected.")
-    _refuse_mark(actor, line, AGROVET_AFTER_18_PENDING)
+    _refuse_mark(actor, line, AGROVET_AFTER_18_NO_REPORT)  # Q-091
     return False
 
 
