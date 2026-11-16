@@ -326,10 +326,27 @@ def problems(request):
 def call_tasks(request):
     from apps.farmers.models import CallTask
 
+    from apps.orders import evening
+
     actor = request.actor
-    tasks = policy.komy_records(actor, CallTask, "calltask.list", deidentified=False).order_by("due_at")
-    rows = [[t.reason, str(t.farmer_id or "-"), _dt(t.due_at), t.outcome or "open"] for t in tasks]
-    return page(request, "Call tasks", tables=[table("Call tasks", ["Reason", "Farmer", "Due", "Outcome"], rows)])
+    if request.method == "POST":
+        return _post(request, lambda: evening.record_call_outcome(
+            actor, request.POST["task"], request.POST["outcome"], note=request.POST.get("note", "")),
+            "Call outcome recorded.", "komy-call-tasks")
+    tasks = list(policy.komy_records(actor, CallTask, "calltask.list", deidentified=False)
+                 .select_related("line__order").order_by("due_at"))
+    rows = [[t.reason, str(t.farmer_id or "-"), t.line.order.ref if t.line else "-", t.line.ref if t.line else "-",
+             _dt(t.due_at), (t.outcome + (" (late)" if t.outcome_late else "")) if t.outcome else "open",
+             _dt(t.outcome_at)] for t in tasks]
+    open_chick = [(str(t.id), f"{t.line.order.ref} line {t.line.ref}, due {_dt(t.due_at)}") for t in tasks
+                  if t.reason == CallTask.REASON_UNCOLLECTED_CHICKS and not t.outcome and t.line]
+    forms = [form("/komy/call-tasks/", "Record call outcome", [
+        field("task", "Call task", "select", open_chick),
+        field("outcome", "Outcome", "select", CallTask.CHICK_OUTCOMES),
+        field("note", "Note (optional)"),
+    ])] if open_chick else []
+    return page(request, "Call tasks", tables=[table("Call tasks", ["Reason", "Farmer", "Order", "Line", "Due",
+                                                                    "Outcome", "Outcome at"], rows)], forms=forms)
 
 
 @komy_required

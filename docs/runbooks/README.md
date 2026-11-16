@@ -16,6 +16,7 @@ no credential is ever written into this repository.
 | [restore.md](restore.md) | database loss or corruption; ledger store loss |
 | [data-subject-requests.md](data-subject-requests.md) | a farmer or party asks to see, correct or delete data |
 | [pilot-report.md](pilot-report.md) | producing the pilot figures for a date |
+| [end-of-delivery-day.md](end-of-delivery-day.md) | the delivery date of a chick order, 18:00 to 21:00 |
 | [staging-setup.md](staging-setup.md) | running the platform on komy's PC or a new staging host |
 
 Guides for parties, in English and Swahili, are in [../guides](../guides).

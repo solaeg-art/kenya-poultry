@@ -269,6 +269,21 @@ TEMPLATES = {
         "en": "Order {ref} for {input} fell below its minimum after go-ahead. Record in the app whether you still accept it or cancel it.",
         "sw": "Oda {ref} ya {input} imeshuka chini ya kiwango baada ya kuendelea. Rekodi kwenye programu kama bado unaikubali au unaighairi.",
     },
+    # Uncollected chicks after the agrovet's end-of-day report (SLICE-002
+    # TASK-002 AC1): to komy and the supplier. Order reference, agrovet and
+    # counts only, no farm data (TB5).
+    "party.chicks_uncollected": {
+        "farmer": False,
+        "order": False,
+        "en": (
+            "Chick order {order_ref}: {agrovet} reports {lines} line(s), {chicks} chicks, not collected. "
+            "komy calls each farmer by 19:00. The supplier confirms each take-back in the app by 21:00."
+        ),
+        "sw": (
+            "Oda ya vifaranga {order_ref}: {agrovet} inaripoti mistari {lines}, vifaranga {chicks}, havijachukuliwa. "
+            "komy anampigia kila mkulima kufikia saa 1 usiku. Msambazaji athibitishe kila urejeshaji kwenye programu kufikia saa 3 usiku."
+        ),
+    },
     "ops.alert": {"farmer": False, "order": False, "en": "{text}", "sw": "{text}"},
 }
 
@@ -292,6 +307,9 @@ SAMPLE = {
     "language": "Kiswahili",
     "orders": "12",
     "text": "x",
+    "order_ref": "8F3A2C1D",
+    "lines": "12",
+    "chicks": "1200",
 }
 
 

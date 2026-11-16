@@ -97,9 +97,14 @@ def mark_collection(actor, line_id, collected):
     line = policy.line(actor, line_id, action="line.collection")
     if line.order.state != GroupOrder.DELIVERED:
         raise ordering.OrderRefused("Mark the delivery as received first.")
-    with policy.system_scope("line.collection"):
-        OrderLine.objects.filter(id=line.id).update(
-            collection="collected" if collected else "not_collected", collection_marked_at=clock.now())
+    if line.order.product.product_class == "chicks":
+        from apps.orders import evening
+
+        evening.record_agrovet_mark(actor, line, collected)
+    else:
+        with policy.system_scope("line.collection"):
+            OrderLine.objects.filter(id=line.id).update(
+                collection="collected" if collected else "not_collected", collection_marked_at=clock.now())
     audit.event(actor, "line.collection_marked", subject=line.farmer_id, record=line, collected=collected)
 
 

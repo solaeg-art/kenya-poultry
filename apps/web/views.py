@@ -15,7 +15,7 @@ from django.views.decorators.http import require_POST
 
 from apps.core import policy
 from apps.farmers import phones, registration
-from apps.orders import delivery, ordering
+from apps.orders import delivery, evening, ordering
 from apps.orders.models import Product
 from apps.parties import auth
 from apps.parties import services as party_services
@@ -184,8 +184,18 @@ def order_detail(request, order_id):
         "order": order, "rows": rows, "helper_lines": helper_lines, "farmers_count": farmers_count,
         "quantity": quantity, "role_statement": ROLE_STATEMENT["en"], "shares": shares,
         "chick_note": CHICK_COLLECTION_NOTE if order.product.product_class == "chicks" else None,
+        "evening": _evening(actor, order),
         "helper_farmers": policy.farmer_cards(actor) if actor.role == policy.ROLE_HELPER else [],
     })
+
+
+def _evening(actor, order):
+    """Delivery-evening facts for a chick order's agrovet and supplier."""
+    if order.product.product_class != "chicks" or actor.role not in (policy.ROLE_PICKUP, policy.ROLE_SUPPLIER):
+        return None
+    report = getattr(order, "end_of_day_report", None)  # None until submitted
+    return {"report": report, "delivered": order.state == "delivered",
+            "report_by": evening.cutoff_at(order, evening.REPORT) if order.delivery_date else None}
 
 
 def _back(order_id):
@@ -323,6 +333,20 @@ def confirm_refund(request, deposit_id):
 @party_required(policy.ROLE_PICKUP)
 def mark_delivered(request, order_id):
     return _guarded(request, order_id, lambda: delivery.mark_delivered(request.actor, order_id))
+
+
+@require_POST
+@party_required(policy.ROLE_PICKUP)
+def submit_report(request, order_id):
+    entries = {key[5:]: value for key, value in request.POST.items() if key.startswith("line-")}
+    return _guarded(request, order_id, lambda: evening.submit_report(request.actor, order_id, entries))
+
+
+@require_POST
+@party_required(policy.ROLE_SUPPLIER)
+def confirm_take_back(request, line_id):
+    line = policy.line(request.actor, line_id, action="chicks.take_back")
+    return _guarded(request, line.order_id, lambda: evening.confirm_take_back(request.actor, line_id))
 
 
 @require_POST

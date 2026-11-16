@@ -269,8 +269,14 @@ def line_rows(actor, order_obj):
     for line in lines(actor, order_obj).filter(status="joined").order_by("joined_at"):
         card = _card(actor if actor.role in FARMER_FIELDS else actor, line.farmer)
         row = {"line_id": str(line.id), "name": card.get("name"), "phone": card.get("phone"), "quantity": line.quantity}
-        if actor.role in (ROLE_PICKUP, ROLE_KOMY):
+        chick = line.order.product.product_class == "chicks"
+        if actor.role in (ROLE_PICKUP, ROLE_KOMY) or (chick and actor.role == ROLE_SUPPLIER):
+            # The supplier of a chick order sees which lines it must take
+            # back (Q-058, Q-089 (5)).
             row["collection"] = line.collection
+        if chick and actor.role in (ROLE_SUPPLIER, ROLE_PICKUP, ROLE_KOMY):
+            row["take_back_at"] = line.take_back_confirmed_at
+            row["take_back_late"] = line.take_back_late
         rows.append(row)
     return rows
 

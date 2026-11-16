@@ -115,6 +115,11 @@ class GroupOrder(models.Model):
     retain_until = models.DateField()
 
     @property
+    def ref(self):
+        """Short order reference for SMS and screens (no farmer data)."""
+        return str(self.id).replace("-", "")[:8].upper()
+
+    @property
     def went_ahead(self):
         return self.state in (self.GOING_AHEAD, self.DELIVERED)
 
@@ -135,6 +140,10 @@ class OrderLine(models.Model):
     left_at = models.DateTimeField(null=True, blank=True)
     collection = models.CharField(max_length=20, blank=True, default="")  # collected / not_collected
     collection_marked_at = models.DateTimeField(null=True, blank=True)
+    # Chick lines (SLICE-002): the supplier's take-back confirmation and its
+    # time only, no cost or amount (Q-082, Q-089 (5)).
+    take_back_confirmed_at = models.DateTimeField(null=True, blank=True)
+    take_back_late = models.BooleanField(default=False)
     retain_until = models.DateField()
 
     objects = GuardedManager()
@@ -144,6 +153,69 @@ class OrderLine(models.Model):
             models.CheckConstraint(condition=models.Q(quantity__gt=0), name="line_quantity_positive"),
             models.UniqueConstraint(fields=["order", "farmer"], condition=models.Q(status="joined"), name="one_live_line_per_farmer"),
         ]
+
+
+class CollectionMark(models.Model):
+    """History of collection marks on chick lines, one row per mark set or
+    changed, so each evening check can read the state as it stood at the
+    end of its cut-off minute, whenever it runs (SLICE-002 TASK-002)."""
+
+    SOURCE_AGROVET = "agrovet"
+    SOURCE_REPORT = "report"
+    SOURCE_KOMY = "komy_on_agrovet_word"
+
+    id = models.BigAutoField(primary_key=True)  # orders marks made at the same instant
+    line = models.ForeignKey(OrderLine, on_delete=models.CASCADE, related_name="marks")
+    collected = models.BooleanField()
+    at = models.DateTimeField(default=clock.now)
+    source = models.CharField(max_length=30)
+    actor_role = models.CharField(max_length=20)
+    retain_until = models.DateField()
+
+    objects = GuardedManager()
+
+
+class EndOfDayReport(models.Model):
+    """The pickup agrovet's complete end-of-day collection report for one
+    chick order (Q-063). Order-level, no farmer data."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.OneToOneField(GroupOrder, on_delete=models.CASCADE, related_name="end_of_day_report")
+    agrovet = models.ForeignKey("parties.Party", on_delete=models.PROTECT, related_name="+")
+    submitted_at = models.DateTimeField(default=clock.now)
+    late = models.BooleanField(default=False)
+    retain_until = models.DateField()
+
+
+class UncollectedChickAlert(models.Model):
+    """Order-level record that chicks were left uncollected (05 concept):
+    counts and times only, never a farmer."""
+
+    PATH_REPORT = "report"
+    PATH_MISSING_REPORT = "missing_report"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.ForeignKey(GroupOrder, on_delete=models.CASCADE, related_name="uncollected_alerts")
+    path = models.CharField(max_length=20)
+    report_at = models.DateTimeField(null=True, blank=True)
+    uncollected_lines = models.PositiveIntegerField()
+    uncollected_chicks = models.PositiveIntegerField()
+    created_at = models.DateTimeField(default=clock.now)
+    retain_until = models.DateField()
+
+
+class EveningCheck(models.Model):
+    """One row per chick order and cut-off once that check has run, so a
+    check never runs twice and a stopped worker catches up (04 idempotency)."""
+
+    order = models.ForeignKey(GroupOrder, on_delete=models.CASCADE, related_name="evening_checks")
+    cutoff = models.CharField(max_length=5)  # "18:00", "19:00", "21:00"
+    ran_at = models.DateTimeField(default=clock.now)
+    alerted_lines = models.PositiveIntegerField(default=0)
+    retain_until = models.DateField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["order", "cutoff"], name="one_evening_check_per_cutoff")]
 
 
 class CorrectionNote(models.Model):

@@ -41,11 +41,22 @@
 <ul class="list">{% for r in rows %}<li><div class="row"><span class="avatar">{{ r.name|initials }}</span><div class="main">
 <div class="title">{{ r.name }}</div><div class="meta">{{ r.phone }} · {{ r.quantity }} {{ order.unit }}</div>
 {% if actor.role == "supplier" %}<form class="inline" style="margin-top:.4rem" method="post" action="/lines/{{ r.line_id }}/deposit/">{% csrf_token %}<input name="amount" size="9" placeholder="deposit KES" inputmode="decimal"><button class="sm secondary">Record deposit statement</button></form>{% endif %}
+{% if evening and actor.role == "supplier" %}<div class="meta" style="margin-top:.35rem">{% if r.collection %}<span class="badge {{ r.collection|state_tone }}">{{ r.collection|state_label }}</span>{% endif %}
+{% if r.take_back_at %} <span class="badge ok">taken back {{ r.take_back_at|date:"D H:i" }}{% if r.take_back_late %} (late){% endif %}</span>
+{% elif r.collection != "collected" and evening.delivered %}<form class="inline" method="post" action="/lines/{{ r.line_id }}/take-back/">{% csrf_token %}<button class="sm secondary">Confirm take-back</button></form>{% endif %}</div>{% endif %}
 </div>
 {% if actor.role == "pickup" %}<div class="end">{% if r.collection %}<span class="badge {{ r.collection|state_tone }}">{{ r.collection|state_label }}</span>{% else %}<span class="badge">-</span>{% endif %}
 {% if order.state == "delivered" %}<form class="inline" style="margin-top:.4rem;justify-content:flex-end" method="post" action="/lines/{{ r.line_id }}/collection/">{% csrf_token %}<button class="sm" name="collected" value="yes">Collected</button><button class="sm secondary" name="collected" value="no">Not collected</button></form>{% endif %}</div>{% endif %}
 </div></li>{% endfor %}</ul>{% endif %}
 
+{% if evening and actor.role == "pickup" and evening.delivered %}<h2>End-of-day report</h2>
+{% if evening.report %}<p class="alert success">End-of-day report submitted {{ evening.report.submitted_at|date:"D d M H:i" }}{% if evening.report.late %} (late){% endif %}.</p>
+{% else %}<form class="card" method="post" action="/orders/{{ order.id }}/end-of-day/">{% csrf_token %}
+<p class="muted" style="margin-top:0">Mark every farmer, then submit by {{ evening.report_by|date:"H:i" }} on {{ order.delivery_date|date:"D d M" }}. komy and the supplier are told about chicks not collected.</p>
+<ul class="list" style="margin-bottom:.9rem">{% for r in rows %}<li><div class="row"><div class="main"><div class="title">{{ r.name }}</div><div class="meta">{{ r.quantity }} {{ order.unit }}</div></div>
+<div class="end"><label><input type="radio" name="line-{{ r.line_id }}" value="yes" style="width:auto;min-height:0"{% if r.collection == "collected" %} checked{% endif %}> Collected</label><br>
+<label><input type="radio" name="line-{{ r.line_id }}" value="no" style="width:auto;min-height:0"{% if r.collection == "not_collected" %} checked{% endif %}{% if r.collection == "collected" %} disabled{% endif %}> Not collected</label></div></div></li>{% endfor %}</ul>
+<button class="block">Submit end-of-day report</button></form>{% endif %}{% endif %}
 {% if actor.role == "supplier" %}<h2>Actions</h2><div class="card">
 {% if order.below_minimum_flagged_at and not order.supplier_decision %}<p class="alert warning">This order fell below its minimum after go-ahead.</p>
 <div class="actions"><form class="inline" method="post" action="/orders/{{ order.id }}/s/accept/">{% csrf_token %}<button>Still accept</button></form>

@@ -172,13 +172,31 @@ class CallTask(models.Model):
     REASON_OPT_OUT = "opt_out"
     REASON_REFUND = "refund_overdue"
     REASON_OTHER = "other"
+    REASON_UNCOLLECTED_CHICKS = "uncollected_chicks"
+
+    # Outcome codes for uncollected-chick calls (SLICE-002 TASK-002; Q-089 (3)).
+    OUTCOME_REACHED = "reached"
+    OUTCOME_NOT_REACHED = "not_reached"
+    OUTCOME_COLLECTED_LATER = "collected_later"
+    OUTCOME_NO_CALL_NEEDED = "collected_no_call_needed"
+    CHICK_OUTCOMES = [
+        (OUTCOME_REACHED, "Reached"),
+        (OUTCOME_NOT_REACHED, "Not reached"),
+        (OUTCOME_COLLECTED_LATER, "Collected later"),
+    ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     farmer = models.ForeignKey(Farmer, null=True, blank=True, on_delete=models.SET_NULL, related_name="call_tasks")
+    # One uncollected-chick call task covers one order line (Q-089 (1)).
+    line = models.ForeignKey("orders.OrderLine", null=True, blank=True, on_delete=models.SET_NULL,
+                             related_name="call_tasks")
     reason = models.CharField(max_length=30)
     created_at = models.DateTimeField(default=clock.now)
     due_at = models.DateTimeField()
     outcome = models.CharField(max_length=30, blank=True, default="")
+    outcome_at = models.DateTimeField(null=True, blank=True)
+    outcome_late = models.BooleanField(default=False)
+    called_at = models.DateTimeField(null=True, blank=True)
     note = models.TextField(blank=True, default="")
     deidentified = models.BooleanField(default=False)
     retain_until = models.DateField()
