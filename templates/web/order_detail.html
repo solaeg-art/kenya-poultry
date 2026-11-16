@@ -41,7 +41,7 @@
 <ul class="list">{% for r in rows %}<li><div class="row"><span class="avatar">{{ r.name|initials }}</span><div class="main">
 <div class="title">{{ r.name }}</div><div class="meta">{{ r.phone }} · {{ r.quantity }} {{ order.unit }}</div>
 {% if actor.role == "supplier" %}<form class="inline" style="margin-top:.4rem" method="post" action="/lines/{{ r.line_id }}/deposit/">{% csrf_token %}<input name="amount" size="9" placeholder="deposit KES" inputmode="decimal"><button class="sm secondary">Record deposit statement</button></form>{% endif %}
-{% if evening and actor.role == "supplier" %}<div class="meta" style="margin-top:.35rem">{% if r.collection %}<span class="badge {{ r.collection|state_tone }}">{{ r.collection|state_label }}</span>{% endif %}
+{% if evening and actor.role == "supplier" %}<div class="meta" style="margin-top:.35rem">{% if r.final_state %}<span class="badge {{ r.final_state|state_tone }}">{{ r.final_state|state_label }}</span>{% endif %}
 {% if r.take_back_at %} <span class="badge ok">taken back {{ r.take_back_at|date:"D H:i" }}{% if r.take_back_late %} (late){% endif %}</span>
 {% elif r.collection != "collected" and evening.delivered %}<form class="inline" method="post" action="/lines/{{ r.line_id }}/take-back/">{% csrf_token %}<button class="sm secondary">Confirm take-back</button></form>{% endif %}</div>{% endif %}
 </div>

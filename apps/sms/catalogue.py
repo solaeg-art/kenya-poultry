@@ -284,6 +284,19 @@ TEMPLATES = {
             "komy anampigia kila mkulima kufikia saa 1 usiku. Msambazaji athibitishe kila urejeshaji kwenye programu kufikia saa 3 usiku."
         ),
     },
+    # No complete end-of-day report by 18:00 (Q-088 (2)): to the supplier.
+    "party.chicks_report_missing": {
+        "farmer": False,
+        "order": False,
+        "en": (
+            "Chick order {order_ref}: {agrovet} made no end-of-day report by 18:00. komy calls the farmers by 19:00. "
+            "Confirm each take-back in the app by 21:00."
+        ),
+        "sw": (
+            "Oda ya vifaranga {order_ref}: {agrovet} haijatuma ripoti ya mwisho wa siku kufikia saa 12 jioni. "
+            "komy anawapigia wakulima kufikia saa 1 usiku. Thibitisha kila urejeshaji kwenye programu kufikia saa 3 usiku."
+        ),
+    },
     "ops.alert": {"farmer": False, "order": False, "en": "{text}", "sw": "{text}"},
 }
 

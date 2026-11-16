@@ -277,6 +277,9 @@ def line_rows(actor, order_obj):
         if chick and actor.role in (ROLE_SUPPLIER, ROLE_PICKUP, ROLE_KOMY):
             row["take_back_at"] = line.take_back_confirmed_at
             row["take_back_late"] = line.take_back_late
+            from apps.orders.evening import final_state
+
+            row["final_state"] = final_state(line)
         rows.append(row)
     return rows
 

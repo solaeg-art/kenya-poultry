@@ -99,11 +99,92 @@ def set_mark(line, collected, *, source, actor_role, at=None):
     line.collection_marked_at = at
 
 
+# Readiness-009 F-033, second part: whether the pickup agrovet may itself
+# change or set a mark after 18:00 in an order with no complete report by
+# 18:00 is not settled by Q-086 or Q-088 and is asked of komy through the
+# lead. Until it is answered, that change is refused and komy records it
+# on the agrovet's word (Q-088 (3)).
+AGROVET_AFTER_18_PENDING = (
+    "After 18:00 with no end-of-day report made by 18:00, ask komy to record this mark on your word."
+)
+
+
+def _refuse_mark(actor, line, message, action="chicks.mark"):
+    """A mark change the rules refuse: logged as a refused attempt."""
+    audit.access(actor, action, "refused", subject=str(line.farmer_id), record_type="orders.orderline",
+                 record_id=str(line.id))
+    raise OrderRefused(message)
+
+
+def _mark_allowed(actor, line, collected, now, *, by_komy):
+    """Q-086 (a), Q-088 (3) and (7), Q-089 (6). True when the mark is set or
+    changed, False when it already holds; raises when refused."""
+    order = line.order
+    if not on_time(now, order, TAKE_BACK):
+        _refuse_mark(actor, line, "No collection mark changes after 21:00 on the delivery date.")
+    if line.collection == COLLECTED:
+        if not collected:
+            _refuse_mark(actor, line, "A line marked collected is never changed back to not collected.")
+        return False
+    if collected and line.take_back_confirmed_at:
+        _refuse_mark(actor, line, "The supplier has confirmed take-back of this line: it can no longer be "
+                                  "marked collected.")
+    if line.collection == NOT_COLLECTED and not collected:
+        return False
+    if by_komy or on_time(now, order, REPORT):
+        return True
+    if report_on_time(order, cutoff_end(order, REPORT)):
+        # After an on-time report the agrovet may change not collected to
+        # collected until 21:00 (Q-086 (a)); a complete report leaves no
+        # line unmarked.
+        if line.collection == NOT_COLLECTED and collected:
+            return True
+        _refuse_mark(actor, line, "After the end-of-day report only not collected can change to collected.")
+    _refuse_mark(actor, line, AGROVET_AFTER_18_PENDING)
+    return False
+
+
 def record_agrovet_mark(actor, line, collected):
-    """A mark the pickup agrovet sets on a chick line before or without
+    """A mark the pickup agrovet sets on a chick line, before or without
     submitting: a real collection mark that the checks read (readiness-009
     F-033). Called by delivery.mark_collection after its policy checks."""
-    set_mark(line, collected, source=CollectionMark.SOURCE_AGROVET, actor_role=actor.role)
+    now = clock.now()
+    if _mark_allowed(actor, line, collected, now, by_komy=False):
+        set_mark(line, collected, source=CollectionMark.SOURCE_AGROVET, actor_role=actor.role, at=now)
+        on_marked(line, collected, at=now)
+
+
+@transaction.atomic
+def komy_mark(actor, line_id, collected):
+    """komy sets or changes a chick line's mark on the agrovet's word, until
+    21:00 on the delivery date, before or after any report (Q-088 (3)). The
+    mark records komy, the role, the time and the source."""
+    policy.require_komy(actor, "chicks.komy_mark")
+    line = policy.line(actor, line_id, action="chicks.komy_mark")
+    order = line.order
+    if not is_chick_order(order) or order.state not in (GroupOrder.GOING_AHEAD, GroupOrder.DELIVERED):
+        raise OrderRefused("Marks on the agrovet's word are for went-ahead chick orders only.")
+    if line.status != OrderLine.JOINED:
+        raise OrderRefused("This line is not part of the order.")
+    now = clock.now()
+    if now.astimezone(clock.EAT).date() < order.delivery_date:
+        raise OrderRefused("Collection is marked on the delivery date.")
+    if _mark_allowed(actor, line, collected, now, by_komy=True):
+        set_mark(line, collected, source=CollectionMark.SOURCE_KOMY, actor_role=actor.role, at=now)
+        on_marked(line, collected, at=now)
+        audit.event(actor, "chicks.komy_mark_on_agrovet_word", subject=line.farmer_id, record=line,
+                    collected=collected)
+    return line
+
+
+def on_marked(line, collected, *, at):
+    """A line marked collected closes its open call task with the outcome
+    "collected, no call needed" (Q-089 (3))."""
+    if not collected:
+        return
+    with policy.system_scope("chicks.call_tasks"):
+        CallTask.objects.filter(line=line, reason=CallTask.REASON_UNCOLLECTED_CHICKS, outcome="").update(
+            outcome=CallTask.OUTCOME_NO_CALL_NEEDED, outcome_at=at)
 
 
 # ------------------------------------------------------------------ report
@@ -158,6 +239,9 @@ def submit_report(actor, order_id, entries):
             continue
         if line.collection == COLLECTED and value is False:
             raise OrderRefused("A line marked collected cannot be changed back to not collected.")
+        if value is True and line.take_back_confirmed_at:
+            raise OrderRefused("The supplier has confirmed take-back of a line: it can no longer be marked "
+                               "collected (Q-089 (6)).")
         if line.collection != (COLLECTED if value else NOT_COLLECTED):
             pending.append((line, value))
     for line, value in pending:
@@ -175,7 +259,7 @@ def submit_report(actor, order_id, entries):
 
 
 def after_report_mark(line, collected, *, at):
-    """Hook for TASK-005 rules on a mark set by a report (none in TASK-002)."""
+    on_marked(line, collected, at=at)
 
 
 def _uncollected_alert(order, lines, *, at):
@@ -252,9 +336,11 @@ def confirm_take_back(actor, line_id):
     now = clock.now()
     late = not on_time(now, order, TAKE_BACK)
     if line.collection == COLLECTED:
-        raise OrderRefused("This line is marked collected: there is nothing to take back.")
+        _refuse_mark(actor, line, "This line is marked collected: there is nothing to take back.",
+                     action="chicks.take_back")
     if line.collection == "" and not late:
-        raise OrderRefused("An unmarked line can be confirmed only after 21:00 on the delivery date.")
+        _refuse_mark(actor, line, "An unmarked line can be confirmed only after 21:00 on the delivery date.",
+                     action="chicks.take_back")
     if now.astimezone(clock.EAT).date() < order.delivery_date:
         raise OrderRefused("Take-back is confirmed on or after the delivery date.")
     with policy.system_scope("chicks.take_back"):
@@ -310,7 +396,23 @@ def check_report(order, end):
 
 
 def missing_report_path(order, end, lines):
-    """Hook for the TASK-005 missing-report path (none in TASK-002)."""
+    """Q-088 (2) with Q-090: the supplier gets one SMS naming the order and
+    agrovet, and komy gets a call task due 19:00 for every line not marked
+    collected at the end of 18:00. The tasks count as created then (Q-089
+    (2)); a line marked collected since closes its task at once (Q-089 (3))."""
+    state = marks_at(order, end)
+    targets = [line for line in lines if state.get(line.id) is not True]
+    UncollectedChickAlert.objects.create(order=order, path=UncollectedChickAlert.PATH_MISSING_REPORT,
+                                         uncollected_lines=len(targets),
+                                         uncollected_chicks=sum(line.quantity for line in targets),
+                                         created_at=cutoff_at(order, REPORT), retain_until=three_years_from())
+    outbox.queue_template(order.supplier.phone, "party.chicks_report_missing", "en",
+                          {"order_ref": order.ref, "agrovet": order.group.pickup_agrovet.organisation},
+                          party=order.supplier)
+    create_call_tasks(order, targets, created_at=cutoff_at(order, REPORT))
+    for line in targets:
+        if line.collection == COLLECTED:
+            on_marked(line, True, at=max(line.collection_marked_at, cutoff_at(order, REPORT)))
 
 
 def open_call_tasks(order, end):
@@ -331,8 +433,8 @@ def check_calls(order, end):
 
 
 def counts_as_not_collected(value):
-    """TASK-002: a line marked not collected (TASK-005 adds unmarked lines)."""
-    return value is False
+    """A line marked not collected, or still unmarked at 21:00 (Q-088 (1))."""
+    return value is not True
 
 
 def take_back_due(order, end):
@@ -353,3 +455,44 @@ def check_take_back(order, end):
 
 
 CHECKS = {REPORT: check_report, CALLS: check_calls, TAKE_BACK: check_take_back}
+
+
+# -------------------------------------------------------------- final state
+
+STATE_TAKEN_BACK = "taken_back"
+STATE_UNCONFIRMED = "not_collected_take_back_unconfirmed"
+
+
+def final_state(line, now=None):
+    """Q-086 (d) with Q-088 (5) and Q-089 (6): collected; taken back once the
+    supplier confirms; after 21:00 otherwise not collected, take-back
+    unconfirmed. Before 21:00 the current mark ("" when unmarked)."""
+    now = now or clock.now()
+    if line.collection == COLLECTED:
+        return COLLECTED
+    if line.take_back_confirmed_at:
+        return STATE_TAKEN_BACK
+    if not on_time(now, line.order, TAKE_BACK):
+        return STATE_UNCONFIRMED
+    return line.collection
+
+
+def komy_lines(actor, order):
+    """Rows for komy's delivery-evening page (komy only, as controller)."""
+    policy.require_komy(actor, "chicks.evening_view")
+    rows = []
+    with policy.system_scope("chicks.evening_view"):
+        lines = (order.lines.filter(status=OrderLine.JOINED).select_related("farmer")
+                 .prefetch_related("marks", "call_tasks").order_by("joined_at"))
+        for line in lines:
+            mark = max(line.marks.all(), key=lambda m: (m.at, m.id), default=None)
+            tasks = [t for t in line.call_tasks.all() if t.reason == CallTask.REASON_UNCOLLECTED_CHICKS]
+            rows.append({
+                "id": str(line.id), "ref": line.ref, "name": line.farmer.name, "quantity": line.quantity,
+                "collection": line.collection, "mark_source": mark.source if mark else "",
+                "mark_at": mark.at if mark else None,
+                "task": ((tasks[0].outcome or "open") + (" (late)" if tasks[0].outcome_late else "")) if tasks else "",
+                "take_back_at": line.take_back_confirmed_at, "take_back_late": line.take_back_late,
+                "state": final_state(line),
+            })
+    return rows

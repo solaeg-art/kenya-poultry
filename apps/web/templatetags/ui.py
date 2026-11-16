@@ -25,6 +25,8 @@ STATES = {
     "pending_acceptance": ("Waiting for SMS reply", "warn"),
     "collected": ("Collected", "ok"),
     "not_collected": ("Not collected", "warn"),
+    "taken_back": ("Taken back", "ok"),
+    "not_collected_take_back_unconfirmed": ("Not collected, take-back unconfirmed", "bad"),
     "late": ("Late", "warn"),
     "wrong_item": ("Wrong item", "bad"),
 }

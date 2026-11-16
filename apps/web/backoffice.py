@@ -294,7 +294,8 @@ def orders(request):
     if request.method == "POST":
         return _post(request, lambda: ordering.cancel_held(actor, request.POST["order"]), "Held order cancelled.",
                      "komy-orders")
-    rows = [[str(o.id)[:8], o.product.name, o.group.name, o.supplier.organisation, o.state, o.locked_price,
+    rows = [[link(f"/komy/orders/{o.id}/evening/", o.ref) if o.product.product_class == "chicks" else o.ref,
+             o.product.name, o.group.name, o.supplier.organisation, o.state, o.locked_price,
              o.reference_price or "-", o.guardrail_outcome or ("flagged" if o.guardrail_flagged else ""),
              "below minimum" if o.below_minimum_flagged_at and not o.supplier_decision else (o.supplier_decision or "")]
             for o in policy.orders(actor).order_by("-created_at")]
@@ -320,6 +321,40 @@ def problems(request):
                                                                          "Recorded", "komy contact"], rows)],
                 forms=[form("/komy/problems/", "Record one supplier contact", [field("problem", "Problem", "select", open_)])]
                 if open_ else [])
+
+
+@komy_required
+def chick_evening(request, order_id):
+    """A chick order's delivery evening: each line's mark, its source, call
+    task and take-back, and komy's marks on the agrovet's word (Q-088 (3))."""
+    from apps.orders import evening
+
+    actor = request.actor
+    back = f"/komy/orders/{order_id}/evening/"
+    if request.method == "POST":
+        return _post(request, lambda: evening.komy_mark(actor, request.POST["line"],
+                                                        request.POST["mark"] == "collected"),
+                     "Mark recorded on the agrovet's word.", back)
+    order = policy.order(actor, order_id)
+    report = getattr(order, "end_of_day_report", None)
+    text = [f"Chick order {order.ref}, delivery {order.delivery_date:%a %d %b %Y} at "
+            f"{order.group.pickup_agrovet.organisation}. End-of-day report: "
+            + (f"{_dt(report.submitted_at)}{' (late)' if report.late else ''}" if report else "none yet") + "."]
+    rows, choices = [], []
+    for r in evening.komy_lines(actor, order):
+        rows.append([r["ref"], r["name"], r["quantity"], r["collection"] or "unmarked",
+                     f"{r['mark_source']} {_dt(r['mark_at'])}" if r["mark_source"] else "-",
+                     r["task"] or "-",
+                     (_dt(r["take_back_at"]) + (" (late)" if r["take_back_late"] else "")) if r["take_back_at"] else "-",
+                     r["state"] or "unmarked"])
+        choices.append((r["id"], f"{r['ref']} {r['name']}"))
+    forms = [form(back, "Mark on the agrovet's word", [
+        field("line", "Line", "select", choices),
+        field("mark", "Mark", "select", [("collected", "Collected"), ("not_collected", "Not collected")]),
+    ])] if order.delivery_date else []
+    return page(request, f"Delivery evening {order.ref}", text=text, tables=[table(
+        "Lines", ["Line", "Farmer", "Chicks", "Mark", "Last mark", "Call task", "Take-back", "State"], rows)],
+        forms=forms)
 
 
 @komy_required

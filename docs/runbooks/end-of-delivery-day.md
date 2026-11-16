@@ -41,5 +41,41 @@ Alerts name the order reference (the first 8 characters of the order id, shown a
 - Each call's outcome, on its call task.
 - Anything unusual about the evening, as an entry in your pilot notes. Monthly reviews of uncollected and dead or sick chicks (PC-2) read these records.
 
-## Where the rules for exceptions live
-Late collection after the report, an order with no report at all, and your marks "on the agrovet's word" are covered by SLICE-002 TASK-005. That task adds its own sections to this runbook when it is built.
+## No report by 18:00
+When the 18:00 check finds no complete report:
+- you get `chick_report_missing`;
+- the supplier gets one SMS naming the order and the agrovet;
+- you get a call task due 19:00 for every line not marked collected at the end of 18:00, whether it is unmarked or already marked not collected (Q-088 (2), Q-090).
+
+Marks the agrovet saved before 18:00 count, so a line it marked collected gets no task.
+
+1. Call the agrovet. Get the facts, and either ask them to submit the report or mark the lines yourself on their word (next section).
+2. Call each farmer whose task is still open. A task closes by itself, with the outcome "collected, no call needed", when its line is marked collected.
+3. At 21:00, a line still unmarked counts as not collected. The supplier takes it back, and your 21:00 alert covers it. The supplier can confirm an unmarked line only after 21:00, and that confirmation is marked late.
+
+## Late report
+- **Report after 18:00, up to 21:00.** It is recorded, marked late, and still counts as complete. It sets only lines that are still unmarked. A line already marked, by you or by the agrovet, keeps its mark, and the report's different entry is written to the event log with no effect. It sends no further SMS and creates no further call task. No call task is ever created after 18:00.
+- **Report after 21:00.** It is recorded as late and changes no mark.
+
+## Marking on the agrovet's word
+Use `/komy/orders/<order>/evening/`; the order reference on `/komy/orders/` links there for chick orders. Until 21:00 on the delivery date, you may:
+- set an unmarked line to collected or not collected, before or after any report;
+- change not collected to collected.
+
+Every mark records you, your role, the time and "on the agrovet's word".
+
+These rules hold for everyone:
+- A collected line is never changed back.
+- A line whose take-back the supplier has confirmed can no longer be marked collected. It ends "taken back".
+- No mark changes after 21:00. A change at any second of the 21:00 minute is still on time.
+
+After an on-time report, the agrovet can also change its own not-collected lines to collected until 21:00.
+
+**Not settled yet (readiness-009 F-033):** take an order with no report made by 18:00. Can the agrovet itself change or set a mark after 18:00? This is waiting for your decision, so for now the app refuses it and tells the agrovet to ask you to mark the line on their word.
+
+## How each line ends
+- **Collected.**
+- **Taken back**, once the supplier confirms.
+- **Not collected, take-back unconfirmed**, after 21:00 until the supplier confirms.
+
+A line that was not collected stays in the order and its totals, and the farmer settles with the supplier. No deposit refund is tracked for it (Q-086 (d)).

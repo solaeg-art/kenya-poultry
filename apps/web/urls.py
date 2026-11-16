@@ -39,6 +39,7 @@ urlpatterns = [
     path("komy/switches/", backoffice.switches_view, name="komy-switches"),
     path("komy/refusals/", backoffice.refusals, name="komy-refusals"),
     path("komy/orders/", backoffice.orders, name="komy-orders"),
+    path("komy/orders/<uuid:order_id>/evening/", backoffice.chick_evening, name="komy-chick-evening"),
     path("komy/problems/", backoffice.problems, name="komy-problems"),
     path("komy/call-tasks/", backoffice.call_tasks, name="komy-call-tasks"),
     path("komy/requests/", backoffice.rights_requests, name="komy-requests"),
