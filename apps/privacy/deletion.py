@@ -28,7 +28,7 @@ from apps.farmers.models import (
 )
 from apps.ledger import writeahead
 from apps.ops.models import BreachRecord
-from apps.orders.models import DeliveryNoticeSent, DeliveryProblem, Deposit, OrderLine
+from apps.orders.models import CollectionMark, DeliveryNoticeSent, DeliveryProblem, Deposit, OrderLine
 from apps.privacy import pilot
 from apps.privacy.models import (
     DataSubjectRequest,
@@ -172,6 +172,13 @@ def _deidentify_concepts(farmer, request_id, lines, pseudonym):
             ids.add(str(deposit.id))
             kept(DeidentifiedRecord.KIND_DEPOSIT, deposit.stated_at, refund_confirmed=bool(deposit.refund_confirmed_at))
         ids.update(str(c) for c in line.corrections.values_list("id", flat=True))
+    # Chick lines (SLICE-002 TASK-004): the collection marks and their
+    # history go with the line; order-level alerts, reports and checks hold
+    # no farmer and stay; the line references named in komy's alerts, alert
+    # SMS and weekly digests are replaced by the deleted marker.
+    for line in lines:
+        ids.update(str(m) for m in CollectionMark.objects.filter(line=line).values_list("id", flat=True))
+    _scrub_line_refs([line.ref for line in lines if line.ref])
     for problem in DeliveryProblem.objects.filter(farmer=farmer):
         ids.add(str(problem.id))
         kept(DeidentifiedRecord.KIND_PROBLEM, problem.recorded_at, problem_type=problem.problem_type)
@@ -251,3 +258,34 @@ def _deidentify_logs(farmer_id, record_ids):
                     entry.detail = {}
                 entry.save(using=alias)
 
+
+
+def _scrub_line_refs(refs):
+    """Replace the deleted farmer's line references in komy-facing alert
+    text: alert records, the alert SMS to komy and weekly digests."""
+    import json
+    import re
+
+    from apps.core.models import Alert, WeeklyDigest
+
+    if not refs:
+        return
+    pattern = re.compile(r"\b(" + "|".join(re.escape(r) for r in refs) + r")\b")
+
+    def clean(text):
+        return pattern.sub(DELETED_SUBJECT, text)
+
+    for alert in Alert.objects.filter(kind__startswith="chick_"):
+        if pattern.search(alert.message):
+            alert.message = clean(alert.message)
+            alert.save(update_fields=["message"])
+    for model in (OutboxMessage, SmsMessage):
+        for msg in model.objects.filter(template_id="ops.alert", farmer__isnull=True):
+            if pattern.search(msg.body):
+                msg.body = clean(msg.body)
+                msg.save(update_fields=["body"])
+    for digest in WeeklyDigest.objects.all():
+        text = json.dumps(digest.content)
+        if pattern.search(text):
+            digest.content = json.loads(clean(text))
+            digest.save(update_fields=["content"])

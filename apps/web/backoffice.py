@@ -338,9 +338,12 @@ def chick_evening(request, order_id):
                      "Mark recorded on the agrovet's word.", back)
     order = policy.order(actor, order_id)
     report = getattr(order, "end_of_day_report", None)
+    from apps.sms.catalogue import ROLE_STATEMENT
+
     text = [f"Chick order {order.ref}, delivery {order.delivery_date:%a %d %b %Y} at "
             f"{order.group.pickup_agrovet.organisation}. End-of-day report: "
-            + (f"{_dt(report.submitted_at)}{' (late)' if report.late else ''}" if report else "none yet") + "."]
+            + (f"{_dt(report.submitted_at)}{' (late)' if report.late else ''}" if report else "none yet") + ".",
+            ROLE_STATEMENT["en"]]
     rows, choices = [], []
     for r in evening.komy_lines(actor, order):
         rows.append([r["ref"], r["name"], r["quantity"], r["collection"] or "unmarked",

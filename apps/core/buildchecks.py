@@ -207,3 +207,28 @@ def money_path_violations():
             if re.search(r"balance|wallet|funds|payout|disbursement", field.name):
                 bad.append(f"field {model.__name__}.{field.name}")
     return bad
+
+
+def screen_text_violations(texts=None):
+    """Bilingual screen texts (role statement, role line, chick collection
+    note): each needs non-empty English and Swahili (NFR-006, VER-030)."""
+    from apps.sms import catalogue
+
+    texts = texts if texts is not None else {
+        "ROLE_STATEMENT": catalogue.ROLE_STATEMENT,
+        "ROLE_LINE": catalogue.ROLE_LINE,
+        "CHICK_COLLECTION_NOTE": catalogue.CHICK_COLLECTION_NOTE,
+    }
+    return [f"{name} lacks {lang}" for name, text in texts.items() for lang in ("en", "sw")
+            if not (text.get(lang) or "").strip()]
+
+
+def every_template_language_violations(templates=None):
+    """Every SMS template, farmer-facing or party-facing, has English and
+    Swahili text (SLICE-002 TASK-004 AC4, NFR-006). The farmer-facing check
+    above stays as it was."""
+    from apps.sms import catalogue
+
+    templates = templates if templates is not None else catalogue.TEMPLATES
+    return [f"{template_id} lacks its {lang} version" for template_id, t in templates.items()
+            for lang in ("en", "sw") if not (t.get(lang) or "").strip()]

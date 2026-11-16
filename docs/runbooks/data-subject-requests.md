@@ -29,6 +29,13 @@ the code verifies any request, deletion included.
   05 Retention table states, with the deletion-ledger entry written first).
   If the ledger store is down, the deletion waits and the day-12 alert still
   fires.
+- Deletion of a farmer in chick orders (SLICE-002). The deletion has these outcomes:
+  - The farmer's collection marks, with their history, are deleted.
+  - Each uncollected-chick call task loses the farmer link, the line, the call time, the outcome time and the note. It keeps its reason, its outcome code and the quarter.
+  - Dead or sick chick reports are kept as de-identified problems: a pseudonym, the type and the quarter. The supplier's suspension tally is separate and unchanged.
+  - The order-level uncollected-chick alert, the end-of-day report and the evening checks hold no farmer and stay as they are.
+  - The farmer's line references in your chick alerts, the alert SMS and the weekly digests are replaced by "deleted-subject".
+  - Emails already sent cannot be recalled. They carry order ids, line references and counts only.
 
 ## Record
 The request page shows received, verified, done and result. After a
