@@ -118,15 +118,21 @@ def record_problem(actor, line_id, problem_type, quantity=None):
     line = policy.line(actor, line_id, action="problem.record")
     if not actor.is_komy:
         policy.require_act_for(actor, line.farmer_id, "problem.record")
-    if problem_type not in (DeliveryProblem.TYPE_LATE, DeliveryProblem.TYPE_SHORT, DeliveryProblem.TYPE_WRONG):
+    late = False
+    if problem_type in DeliveryProblem.CHICK_TYPES:
+        from apps.orders import evening
+
+        late = evening.chick_problem_is_late(line, quantity)
+    elif problem_type not in (DeliveryProblem.TYPE_LATE, DeliveryProblem.TYPE_SHORT, DeliveryProblem.TYPE_WRONG):
         raise ordering.OrderRefused("Choose late, short or wrong item.")
     with policy.system_scope("problem.record"):
         problem = DeliveryProblem.objects.create(
             order=line.order, farmer_id=line.farmer_id, problem_type=problem_type, quantity=quantity,
-            recorded_at=clock.now(), recorded_by_actor=actor.account_id, retain_until=three_years_from(),
+            recorded_at=clock.now(), recorded_by_actor=actor.account_id, late=late, retain_until=three_years_from(),
         )
-    ordering.add_problem_to_tally(line.order.supplier, problem.recorded_at)
-    audit.event(actor, "problem.recorded", subject=line.farmer_id, record=problem, type=problem_type)
+    if not late:  # a late chick report is recorded but not counted (Q-081)
+        ordering.add_problem_to_tally(line.order.supplier, problem.recorded_at)
+    audit.event(actor, "problem.recorded", subject=line.farmer_id, record=problem, type=problem_type, late=late)
     return problem
 
 
@@ -229,7 +235,9 @@ def weekly_digest(week_start):
             Farmer.objects.filter(order_lines__order__opened_at__lt=end, order_lines__order__close_at__gte=start)
             .distinct().count()
         )
+    chicks = chick_digest(start, end)
     return {
+        **chicks,
         "week_start": week_start.isoformat(),
         "cancellations": cancellations,
         "did_not_go_ahead": not_ahead,
@@ -248,10 +256,53 @@ def send_weekly_digest(week_start):
         from django.core.mail import send_mail
 
         lines = [f"Weekly digest for the week starting {week_start:%d %b %Y}"]
-        for key in ("cancellations", "did_not_go_ahead", "guardrail_flags", "below_minimum_flags", "supplier_problems"):
+        for key in ("cancellations", "did_not_go_ahead", "guardrail_flags", "below_minimum_flags", "supplier_problems",
+                    *CHICK_DIGEST_KEYS):
             lines.append(f"{key.replace('_', ' ')}: {len(content[key])}")
             lines.extend(f"  {item}" for item in content[key])
         lines.append(f"active farmers: {content['active_farmers']}")
         send_mail("[platform] weekly digest", "\n".join(lines), settings.DEFAULT_FROM_EMAIL, [settings.KOMY_ALERT_EMAIL])
     return digest
 
+
+
+CHICK_DIGEST_KEYS = (
+    "chick_uncollected_lines", "chick_reports_missing", "chick_reports_late", "chick_take_back_missing",
+    "chick_take_back_late", "chick_problems_on_time", "chick_problems_late",
+)
+
+
+def chick_digest(start, end):
+    """Weekly digest rows for chick orders (SLICE-002 TASK-003 AC4): order
+    ids, line references and counts only, no personal data."""
+    from apps.orders import evening
+    from apps.orders.models import CLASS_CHICKS, EndOfDayReport
+
+    rows = {key: [] for key in CHICK_DIGEST_KEYS}
+    orders = GroupOrder.objects.filter(
+        product__product_class=CLASS_CHICKS, state__in=[GroupOrder.GOING_AHEAD, GroupOrder.DELIVERED],
+        delivery_date__gte=start.astimezone(clock.EAT).date(), delivery_date__lt=end.astimezone(clock.EAT).date(),
+    ).select_related("product").order_by("delivery_date")
+    for order in orders:
+        report = EndOfDayReport.objects.filter(order=order).first()
+        if report is None:
+            rows["chick_reports_missing"].append(str(order.id))
+        elif report.late:
+            rows["chick_reports_late"].append(str(order.id))
+        due = {line.id for line in evening.take_back_due(order, evening.cutoff_end(order, evening.TAKE_BACK))}
+        with policy.system_scope("digest"):
+            lines = list(order.lines.filter(status=OrderLine.JOINED))
+        uncollected = [line for line in lines if line.id in due]
+        if uncollected:
+            rows["chick_uncollected_lines"].append({"order": str(order.id), "lines": len(uncollected)})
+        for line in uncollected:
+            if line.take_back_confirmed_at is None:
+                rows["chick_take_back_missing"].append({"order": str(order.id), "line": line.ref})
+            elif line.take_back_late:
+                rows["chick_take_back_late"].append({"order": str(order.id), "line": line.ref})
+    with policy.system_scope("digest"):
+        for p in DeliveryProblem.objects.filter(problem_type__in=DeliveryProblem.CHICK_TYPES, recorded_at__gte=start,
+                                                recorded_at__lt=end).order_by("recorded_at"):
+            key = "chick_problems_late" if p.late else "chick_problems_on_time"
+            rows[key].append({"order": str(p.order_id), "type": p.problem_type, "chicks": p.quantity})
+    return rows

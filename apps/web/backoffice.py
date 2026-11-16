@@ -314,7 +314,8 @@ def problems(request):
         return _post(request, lambda: delivery.record_komy_contact(actor, request.POST["problem"]),
                      "Supplier contact recorded.", "komy-problems")
     items = list(policy.problems(actor).order_by("-recorded_at"))
-    rows = [[str(p.order_id)[:8], p.order.supplier.organisation, p.problem_type, p.quantity or "-", _dt(p.recorded_at),
+    rows = [[str(p.order_id)[:8], p.order.supplier.organisation,
+             p.problem_type + (" (late, not counted)" if p.late else ""), p.quantity or "-", _dt(p.recorded_at),
              _dt(p.komy_contact_at)] for p in items]
     open_ = [(str(p.id), f"{p.problem_type} on {str(p.order_id)[:8]}") for p in items if p.komy_contact_at is None]
     return page(request, "Delivery problems", tables=[table("Problems", ["Order", "Supplier", "Type", "Quantity",

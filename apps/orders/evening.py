@@ -496,3 +496,43 @@ def komy_lines(actor, order):
                 "state": final_state(line),
             })
     return rows
+
+
+# ------------------------------------------------- dead or sick chicks
+
+CHICK_REPORT_WINDOW = dt.timedelta(hours=48)
+
+
+def chick_report_window_start(line, now=None):
+    """When the 48-hour window for a dead or sick chick report starts, or
+    raise when the line cannot carry one (Q-081, Q-086 (c), Q-088 (6)):
+    - a line marked collected: from the time it was marked collected,
+      including a mark made after 18:00;
+    - a line still unmarked at 21:00 because no complete report came: from
+      21:00 on the delivery date, unless its take-back is confirmed;
+    - a line marked not collected, or taken back: never."""
+    now = now or clock.now()
+    order = line.order
+    if not is_chick_order(order):
+        raise OrderRefused("Dead or sick chicks can be recorded only on lines of chick orders.")
+    if order.state not in (GroupOrder.GOING_AHEAD, GroupOrder.DELIVERED) or line.status != OrderLine.JOINED:
+        raise OrderRefused("Dead or sick chicks can be recorded only on lines of delivered chick orders.")
+    if line.take_back_confirmed_at:
+        raise OrderRefused("The supplier took these chicks back: no dead or sick chick report on this line.")
+    if line.collection == COLLECTED:
+        return line.collection_marked_at
+    if line.collection == NOT_COLLECTED:
+        raise OrderRefused("This line was not collected: no dead or sick chick report on it.")
+    if not on_time(now, order, TAKE_BACK):
+        return cutoff_at(order, TAKE_BACK)
+    raise OrderRefused("Record dead or sick chicks once the line is marked collected.")
+
+
+def chick_problem_is_late(line, quantity, now=None):
+    """True when a dead or sick chick report falls after its window. The
+    48:00 minute is inside the window (Q-088 (7))."""
+    if not quantity or int(quantity) < 1:
+        raise OrderRefused("Enter the number of chicks affected.")
+    now = now or clock.now()
+    start = chick_report_window_start(line, now)
+    return now >= start + CHICK_REPORT_WINDOW + MINUTE

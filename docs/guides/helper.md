@@ -27,6 +27,10 @@ a dropout.
 **Problems.** After delivery, record late, short or wrong-item deliveries
 for your farmers. komy contacts the supplier once for each problem.
 
+**Dead or sick day-old chicks.** On the farmer's page, choose "dead chicks" or "sick chicks" and enter how many chicks are affected. Record it within 48 hours of the time the farmer's line was marked collected; a report made at any point during the 48th hour still counts. komy and the supplier see it, and komy contacts the supplier once. A report made after 48 hours is still recorded, but it is marked late and does not count toward the supplier's suspension.
+
+If the agrovet never reported and the farmer's line was still unmarked at 21:00 on the delivery day, the 48 hours run from 21:00. A line marked "not collected", or one the supplier took back, cannot carry this report.
+
 **Your duties.** Act only for farmers who chose you. Report a lost phone to
 komy within 24 hours. Pay nothing and collect no money: farmers pay the
 supplier directly.
@@ -55,6 +59,10 @@ rekodi kama kujitoa.
 **Matatizo.** Baada ya kuleta, rekodi bidhaa zilizochelewa, pungufu au
 zisizo sahihi kwa wakulima wako. komy anawasiliana na msambazaji mara moja
 kwa kila tatizo.
+
+**Vifaranga vya siku moja waliokufa au wagonjwa.** Kwenye ukurasa wa mkulima, chagua "vifaranga waliokufa" au "vifaranga wagonjwa" na uandike idadi ya vifaranga walioathirika. Rekodi ndani ya saa 48 tangu mstari wa mkulima uwekwe alama kuwa amechukua; ripoti inayotolewa wakati wowote ndani ya saa ya 48 bado inahesabika. komy na msambazaji wanaiona, na komy anawasiliana na msambazaji mara moja. Ripoti inayotolewa baada ya saa 48 bado inarekodiwa, lakini inawekwa alama kuwa imechelewa na haihesabiwi kwenye kusimamishwa kwa msambazaji.
+
+Kama agrovet hakutuma ripoti kabisa na mstari wa mkulima ulikuwa bado haujawekwa alama saa 3 usiku (21:00) siku ya kuleta, saa 48 zinaanza saa 21:00. Mstari uliowekwa alama "hajachukua", au ambao msambazaji alirudisha vifaranga vyake, hauwezi kuwa na ripoti hii.
 
 **Wajibu wako.** Fanya kazi kwa niaba ya wakulima waliokuchagua tu. Ripoti
 simu iliyopotea kwa komy ndani ya saa 24. Usilipe wala usikusanye pesa:

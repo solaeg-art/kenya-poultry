@@ -50,7 +50,8 @@ def state_tone(value):
     return STATES.get("" if value is None else str(value), ("", "muted"))[1]
 
 
-PROBLEMS = {"late": "late delivery", "short": "short quantity", "wrong_item": "wrong item"}
+PROBLEMS = {"late": "late delivery", "short": "short quantity", "wrong_item": "wrong item",
+            "dead_chicks": "dead chicks", "sick_chicks": "sick chicks"}
 
 
 @register.filter

@@ -131,7 +131,8 @@ def farmer_detail(request, farmer_id):
         orders = list(policy.orders(actor, for_farmer_id=farmer_id))
         lines = [
             {"id": str(x.id), "order": str(x.order_id), "input": x.order.product.name, "quantity": x.quantity,
-             "status": x.status, "order_state": x.order.state}
+             "status": x.status, "order_state": x.order.state,
+             "chicks": x.order.product.product_class == "chicks"}
             for x in policy.lines(actor).filter(farmer_id=farmer_id).order_by("-joined_at")
         ]
     return render(request, "web/farmer_detail.html", {"card": card, "orders": orders, "lines": lines,
@@ -245,7 +246,8 @@ def problem_list(request):
     actor = request.actor
     policy.require_active_party(actor, "problem.list")
     items = [
-        {"order": str(p.order_id), "type": p.problem_type, "quantity": p.quantity, "recorded_at": p.recorded_at}
+        {"order": str(p.order_id), "type": p.problem_type, "quantity": p.quantity, "recorded_at": p.recorded_at,
+         "late": p.late}
         for p in policy.problems(actor).order_by("-recorded_at")
     ]
     return render(request, "web/problem_list.html", {"problems": items})

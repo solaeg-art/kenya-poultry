@@ -253,7 +253,12 @@ class DeliveryProblem(models.Model):
     TYPE_SHORT = "short"
     TYPE_WRONG = "wrong_item"
     TYPE_REFUND_OVERDUE = "refund_overdue"
-    TYPES = [(TYPE_LATE, "Late"), (TYPE_SHORT, "Short"), (TYPE_WRONG, "Wrong item"), (TYPE_REFUND_OVERDUE, "Refund overdue")]
+    # Day-old chicks found dead or sick, with the number affected (Q-081).
+    TYPE_DEAD_CHICKS = "dead_chicks"
+    TYPE_SICK_CHICKS = "sick_chicks"
+    CHICK_TYPES = (TYPE_DEAD_CHICKS, TYPE_SICK_CHICKS)
+    TYPES = [(TYPE_LATE, "Late"), (TYPE_SHORT, "Short"), (TYPE_WRONG, "Wrong item"), (TYPE_REFUND_OVERDUE, "Refund overdue"),
+             (TYPE_DEAD_CHICKS, "Dead chicks"), (TYPE_SICK_CHICKS, "Sick chicks")]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     order = models.ForeignKey(GroupOrder, on_delete=models.CASCADE, related_name="problems")
@@ -263,6 +268,9 @@ class DeliveryProblem(models.Model):
     recorded_at = models.DateTimeField(default=clock.now)
     recorded_by_actor = models.CharField(max_length=40, blank=True, default="")
     komy_contact_at = models.DateTimeField(null=True, blank=True)
+    # A dead or sick chick report made after its 48-hour window: recorded,
+    # marked late, and not counted toward suspension (Q-081).
+    late = models.BooleanField(default=False)
     retain_until = models.DateField()
 
     objects = GuardedManager()

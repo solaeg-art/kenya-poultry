@@ -1,6 +1,6 @@
 {% extends "web/base.html" %}{% load ui %}{% block content %}
 <div class="head"><div><h1>Delivery problems</h1><p class="sub">komy contacts the supplier once for each problem. 3 problems in 6 months suspend a supplier.</p></div></div>
 {% if problems %}<ul class="list">{% for p in problems %}<li><a class="row" href="/orders/{{ p.order }}/"><span class="avatar" style="background:var(--warn-soft);color:var(--warn)">{% icon "alert" %}</span>
-<div class="main"><div class="title">{{ p.type|problem_label|capfirst }}</div><div class="meta">Order {{ p.order|truncatechars:9 }} · recorded {{ p.recorded_at|date:"d M Y" }}{% if p.quantity %} · quantity {{ p.quantity }}{% endif %}</div></div>
+<div class="main"><div class="title">{{ p.type|problem_label|capfirst }}</div><div class="meta">Order {{ p.order|truncatechars:9 }} · recorded {{ p.recorded_at|date:"d M Y" }}{% if p.quantity %} · quantity {{ p.quantity }}{% endif %}{% if p.late %} · late, not counted{% endif %}</div></div>
 <span class="badge warn">{{ p.type|problem_label }}</span><span class="chev">{% icon "chev" %}</span></a></li>{% endfor %}</ul>
 {% else %}<div class="card empty">None.</div>{% endif %}{% endblock %}
