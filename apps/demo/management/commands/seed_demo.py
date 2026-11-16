@@ -45,6 +45,7 @@ class Command(BaseCommand):
         call_command("ledger_install")
         try:
             labels = seed.populate(on_reply=phone.record_reply)
+            labels.update(seed.populate_chicks())
         except seed.AlreadySeeded as exc:
             raise CommandError(str(exc)) from exc
         phone.save_labels(labels)

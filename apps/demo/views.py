@@ -50,6 +50,9 @@ def phones(request):
             phone.record_reply(number, text)
         return redirect(f"/demo/phones/?n={number}#p{number[1:]}")
 
+    from apps.orders import evening
+
+    evening.run_checks()  # the demo has no worker: run the chick evening checks on each visit
     outbox.send_due()
     labels = phone.labels()
     by_number = OrderedDict((n, {"number": n, "label": label, "messages": []}) for n, label in labels.items())

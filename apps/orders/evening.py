@@ -479,6 +479,13 @@ def final_state(line, now=None):
     return line.collection
 
 
+MARK_SOURCES = {
+    CollectionMark.SOURCE_AGROVET: "agrovet",
+    CollectionMark.SOURCE_REPORT: "report",
+    CollectionMark.SOURCE_KOMY: "komy on the agrovet's word",
+}
+
+
 def komy_lines(actor, order):
     """Rows for komy's delivery-evening page (komy only, as controller)."""
     policy.require_komy(actor, "chicks.evening_view")
@@ -491,9 +498,10 @@ def komy_lines(actor, order):
             tasks = [t for t in line.call_tasks.all() if t.reason == CallTask.REASON_UNCOLLECTED_CHICKS]
             rows.append({
                 "id": str(line.id), "ref": line.ref, "name": line.farmer.name, "quantity": line.quantity,
-                "collection": line.collection, "mark_source": mark.source if mark else "",
+                "collection": line.collection, "mark_source": MARK_SOURCES.get(mark.source, mark.source) if mark else "",
                 "mark_at": mark.at if mark else None,
-                "task": ((tasks[0].outcome or "open") + (" (late)" if tasks[0].outcome_late else "")) if tasks else "",
+                "task": (tasks[0].outcome or "no_outcome_yet") if tasks else "",
+                "task_late": bool(tasks and tasks[0].outcome_late),
                 "take_back_at": line.take_back_confirmed_at, "take_back_late": line.take_back_late,
                 "state": final_state(line),
             })

@@ -348,7 +348,7 @@ def chick_evening(request, order_id):
     for r in evening.komy_lines(actor, order):
         rows.append([r["ref"], r["name"], r["quantity"], r["collection"] or "unmarked",
                      f"{r['mark_source']} {_dt(r['mark_at'])}" if r["mark_source"] else "-",
-                     r["task"] or "-",
+                     (r["task"] + (" (late)" if r["task_late"] else "")) if r["task"] else "-",
                      (_dt(r["take_back_at"]) + (" (late)" if r["take_back_late"] else "")) if r["take_back_at"] else "-",
                      r["state"] or "unmarked"])
         choices.append((r["id"], f"{r['ref']} {r['name']}"))
@@ -375,7 +375,7 @@ def call_tasks(request):
     tasks = list(policy.komy_records(actor, CallTask, "calltask.list", deidentified=False)
                  .select_related("line__order").order_by("due_at"))
     rows = [[t.reason, str(t.farmer_id or "-"), t.line.order.ref if t.line else "-", t.line.ref if t.line else "-",
-             _dt(t.due_at), (t.outcome + (" (late)" if t.outcome_late else "")) if t.outcome else "open",
+             _dt(t.due_at), (t.outcome + (" (late)" if t.outcome_late else "")) if t.outcome else "no_outcome_yet",
              _dt(t.outcome_at)] for t in tasks]
     open_chick = [(str(t.id), f"{t.line.order.ref} line {t.line.ref}, due {_dt(t.due_at)}") for t in tasks
                   if t.reason == CallTask.REASON_UNCOLLECTED_CHICKS and not t.outcome and t.line]

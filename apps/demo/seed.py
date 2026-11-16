@@ -179,3 +179,113 @@ def populate(on_reply=None):
     labels[phone] = f"Farmer: Demo Farmer {FARMER_NAMES[12]} (not yet replied)"
     outbox.send_due()
     return labels
+
+
+
+def populate_chicks():
+    """Add day-old chick orders to the demo world (SLICE-002), after
+    populate(). Returns extra {number: label}.
+
+    - komy switches the chick class on; new supplier and pickup terms carry
+      the chick take-back and holding duties, and every party accepts them;
+    - Demo Hatchery Ltd posts a chick price;
+    - a chick order delivered yesterday, its evening played out: the
+      agrovet's 17:00 report left 2 farmers' chicks uncollected, komy called
+      one by 18:30 and not the other, the supplier took back one line, so the
+      19:00 and 21:00 alerts fired, and a farmer reported 6 dead chicks;
+    - a chick order delivered this morning: 6 of 10 farmers collected so
+      far, and the end-of-day report is still to be submitted by 18:00.
+    """
+    from django.conf import settings
+
+    from apps.core import policy, switches
+    from apps.farmers.models import CallTask, Farmer
+    from apps.orders import evening
+    from apps.parties.duties import CHICK_DUTIES
+    from apps.parties.models import Group, Party, TermsVersion
+
+    labels = {number(6): "Supplier: Demo Hatchery Ltd (day-old chicks)",
+              settings.KOMY_ALERT_PHONE: "komy alerts (SMS; email goes to the demo mail folder)"}
+    frozen_before = clock._frozen
+    real_now = clock.now()
+    today = clock.today_eat()
+    komy = Actor(account_id=str(Account.objects.get(is_komy=True).id), role="komy")
+
+    def at(order, hour, minute=0):
+        return clock.start_of_day_eat(order.delivery_date) + dt.timedelta(hours=hour, minutes=minute)
+
+    try:
+        clock.set(clock.eat(*(today - dt.timedelta(days=12)).timetuple()[:3], 8, 0))
+        switches.set_switch(komy, "class:chicks", True)
+        for role, duty in CHICK_DUTIES.items():
+            current = TermsVersion.objects.get(role=role, current=True)
+            party_services.publish_terms(komy, role=role, version="v1.1", duties=[*current.duties, duty],
+                                         text=f"{current.text} Version 1.1 adds the day-old chick duty.")
+        for party in Party.objects.filter(kind__in=["supplier", "agrovet"]):
+            for assignment in party.roles.filter(role__in=["supplier", "pickup"]):
+                party_services.accept_terms(_actor(party, assignment.role))
+        hatchery = _party(komy, "supplier", "Demo Hatchery Ltd", "Demo Contact Wanjiku", number(6), ["supplier"])
+        group1 = Group.objects.get(name="Demo Group Bahati")
+        chicks = Product.objects.create(name="Day-old broiler chicks (demo)", input_type="broiler chicks",
+                                        product_class="chicks", unit="chicks")
+        hatch = _actor(hatchery, "supplier")
+        pickup = _actor(group1.pickup_agrovet, "pickup")
+        helper = _actor(Party.objects.get(kind="helper"), "helper")
+        ordering.post_price(hatch, product=chicks, ex_depot_price="110.00", delivery_cost="1200.00")
+        with policy.system_scope("demo.seed"):
+            farmers = [f.id for f in Farmer.objects.order_by("created_at") if f.is_registered][:10]
+
+        def chick_order(delivery_date):
+            clock.set(clock.start_of_day_eat(delivery_date - dt.timedelta(days=10)) + dt.timedelta(hours=9))
+            draft = ordering.create_draft(hatch, group=group1, product=chicks, locked_price=Decimal("100.00"),
+                                          delivery_cost=Decimal("1200.00"), delivery_date=delivery_date,
+                                          minimum_quantity=400)
+            order = ordering.open_order(hatch, draft.id)
+            joined = []
+            for farmer_id in farmers:
+                joined.append(ordering.join(helper, order.id, farmer_id, 50))
+                clock.advance(minutes=15)
+            clock.set(order.close_at)
+            ordering.close_due()
+            outbox.send_due()
+            clock.set(clock.start_of_day_eat(delivery_date - dt.timedelta(days=2)) + dt.timedelta(hours=8))
+            delivery.send_delivery_notices()
+            outbox.send_due()
+            return order, joined
+
+        # Yesterday's chick order, its evening played out.
+        past, lines = chick_order(today - dt.timedelta(days=1))
+        clock.set(at(past, 7, 30))
+        delivery.mark_delivered(pickup, past.id)
+        for k, line in enumerate(lines[:6]):
+            clock.set(at(past, 9 + k))
+            delivery.mark_collection(pickup, line.id, True)
+        clock.set(at(past, 17, 0))
+        evening.submit_report(pickup, past.id, {str(line.id): k < 8 for k, line in enumerate(lines)})
+        outbox.send_due()
+        with policy.system_scope("demo.seed"):
+            tasks = {t.line_id: t for t in CallTask.objects.filter(line__order=past)}
+        clock.set(at(past, 18, 30))
+        evening.record_call_outcome(komy, tasks[lines[8].id].id, CallTask.OUTCOME_REACHED,
+                                    note="Synthetic note: farmer asked the supplier to keep the chicks.")
+        for hour in (18, 19):
+            clock.set(at(past, hour, 1))
+            evening.run_checks()
+        clock.set(at(past, 20, 0))
+        delivery.record_problem(helper, lines[0].id, "dead_chicks", quantity=6)
+        clock.set(at(past, 20, 30))
+        evening.confirm_take_back(hatch, lines[8].id)
+        clock.set(at(past, 21, 1))
+        evening.run_checks()
+        outbox.send_due()
+
+        # Today's chick order: delivered this morning, report still due.
+        current, lines = chick_order(today)
+        clock.set(min(at(current, 7, 30), real_now))
+        delivery.mark_delivered(pickup, current.id)
+        for line in lines[:6]:
+            delivery.mark_collection(pickup, line.id, True)
+        outbox.send_due()
+    finally:
+        clock.set(frozen_before)
+    return labels
