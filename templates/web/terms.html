@@ -1,4 +1,6 @@
-{% extends "web/base.html" %}{% block content %}<h1>Terms {{ terms.version }}</h1><p>{{ terms.text }}</p>
+{% extends "web/base.html" %}{% block content %}
+<div class="head"><div><div class="eyebrow">Version {{ terms.version }}</div><h1>Terms {{ terms.version }}</h1></div></div>
+<div class="card"><p style="margin-top:0">{{ terms.text }}</p>
 <h2>Your duties</h2><ol>{% for d in terms.duties %}<li>{{ d }}</li>{% endfor %}</ol>
-<form method="post">{% csrf_token %}<button>I accept these terms</button></form>
-<p>You cannot list prices, deliver orders or act for farmers until you accept the current terms.</p>{% endblock %}
+<form method="post">{% csrf_token %}<button class="block">I accept these terms</button></form></div>
+<p class="alert warning" style="margin-top:.8rem">You cannot list prices, deliver orders or act for farmers until you accept the current terms.</p>{% endblock %}

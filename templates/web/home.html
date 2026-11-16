@@ -1,5 +1,48 @@
-{% extends "web/base.html" %}{% block content %}<h1>Welcome</h1><ul>
-{% if role == "helper" %}<li><a href="/farmers/register/">Register a farmer</a></li><li><a href="/farmers/">My farmers</a></li><li><a href="/problems/">Problems</a></li><li><a href="/support/">Ask komy for support</a></li>{% endif %}
-{% if role == "supplier" %}<li><a href="/prices/">Posted prices</a></li><li><a href="/orders/new/">New group order</a></li><li><a href="/orders/">My orders</a></li><li><a href="/problems/">Problems</a></li>{% endif %}
-{% if role == "pickup" %}<li><a href="/orders/">Deliveries to my pickup point</a></li>{% endif %}
-</ul>{% endblock %}
+{% extends "web/base.html" %}{% load ui %}{% block content %}
+<div class="head"><div><div class="eyebrow">{% now "l j F" %}</div><h1>Welcome{% if party_name %}, {{ party_name }}{% endif %}</h1>
+<p class="sub">{% if role == "helper" %}Register farmers and join them to group orders.{% elif role == "supplier" %}Post your prices and run your group orders.{% else %}Receive deliveries and hand them over to farmers.{% endif %}</p></div>
+{% if role == "helper" %}<a class="btn" href="/farmers/register/">{% icon "plus" %}Register a farmer</a>
+{% elif role == "supplier" %}<a class="btn" href="/orders/new/">{% icon "plus" %}New group order</a>{% endif %}</div>
+
+{% if role == "helper" %}
+<div class="stats">
+<a class="stat" href="/farmers/"><b>{{ stats.registered }}</b><span>Registered farmers</span></a>
+<a class="stat" href="/farmers/"><b>{{ stats.pending }}</b><span>Waiting for SMS reply</span></a>
+<a class="stat" href="/orders/"><b>{{ stats.open_orders }}</b><span>Open orders</span></a>
+<a class="stat" href="/problems/"><b>{{ stats.problems }}</b><span>Problems recorded</span></a></div>
+<h2>Open orders for your farmers</h2>
+{% if summaries %}<ul class="list">{% for s in summaries %}{% include "web/_order_row.html" %}{% endfor %}</ul>
+{% else %}<div class="card empty">No open orders in your farmers' groups right now.</div>{% endif %}
+<h2>Quick links</h2>
+<div class="tiles">
+<a class="tile" href="/farmers/register/"><span class="ic">{% icon "plus" %}</span><div><b>Register a farmer</b><span>The farmer accepts by their own SMS reply</span></div></a>
+<a class="tile" href="/farmers/"><span class="ic">{% icon "people" %}</span><div><b>My farmers</b><span>Farmers who chose you</span></div></a>
+<a class="tile" href="/problems/"><span class="ic">{% icon "alert" %}</span><div><b>Problems</b><span>Late, wrong or missing deliveries</span></div></a>
+<a class="tile" href="/support/"><span class="ic">{% icon "help" %}</span><div><b>Ask komy for support</b><span>Answered within 24 working hours</span></div></a></div>
+
+{% elif role == "supplier" %}
+<div class="stats">
+<a class="stat" href="/orders/"><b>{{ stats.open }}</b><span>Open for joining</span></a>
+<a class="stat" href="/orders/"><b>{{ stats.going_ahead }}</b><span>Going ahead</span></a>
+<a class="stat" href="/orders/"><b>{{ stats.delivered }}</b><span>Delivered</span></a>
+<a class="stat" href="/problems/"><b>{{ stats.problems }}</b><span>Problems recorded</span></a></div>
+{% if stats.held %}<p class="alert warning">{{ stats.held }} order{{ stats.held|pluralize }} held: the locked price is above your posted single-buyer price.</p>{% endif %}
+<h2>Your active orders</h2>
+{% if summaries %}<ul class="list">{% for s in summaries %}{% include "web/_order_row.html" %}{% endfor %}</ul>
+{% else %}<div class="card empty">No active orders. <a href="/orders/new/">Open a group order</a>.</div>{% endif %}
+<h2>Quick links</h2>
+<div class="tiles">
+<a class="tile" href="/prices/"><span class="ic">{% icon "tag" %}</span><div><b>Posted prices</b><span>Your single-buyer price per input</span></div></a>
+<a class="tile" href="/orders/new/"><span class="ic">{% icon "plus" %}</span><div><b>New group order</b><span>Lock a price for 7 days</span></div></a>
+<a class="tile" href="/orders/"><span class="ic">{% icon "cart" %}</span><div><b>My orders</b><span>All states</span></div></a>
+<a class="tile" href="/problems/"><span class="ic">{% icon "alert" %}</span><div><b>Problems</b><span>Recorded on your deliveries</span></div></a></div>
+
+{% else %}
+<div class="stats">
+<a class="stat" href="/orders/"><b>{{ stats.awaiting }}</b><span>Deliveries expected</span></a>
+<a class="stat" href="/orders/"><b>{{ stats.delivered }}</b><span>Delivered</span></a></div>
+<h2>Deliveries to my pickup point</h2>
+{% if summaries %}<ul class="list">{% for s in summaries %}{% include "web/_order_row.html" %}{% endfor %}</ul>
+{% else %}<div class="card empty">No deliveries yet.</div>{% endif %}
+{% endif %}
+{% endblock %}

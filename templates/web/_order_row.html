@@ -1,0 +1,7 @@
+{% load ui %}<li><a class="row" href="/orders/{{ s.order.id }}/"><div class="main">
+<span class="badge {{ s.order.state|state_tone }}">{{ s.order.state|state_label }}</span>
+<div class="title">{{ s.order.product.name }}</div>
+<div class="meta">{{ s.order.group.name }} · KES {{ s.order.locked_price }}/{{ s.order.unit }}{% if s.order.state == "open" and s.order.close_at %} · closes {{ s.order.close_at|date:"D d M" }}{% elif s.order.delivery_date %} · delivery {{ s.order.delivery_date|date:"D d M" }}{% endif %}</div>
+{% if s.order.state == "open" %}<div class="progress{% if s.farmers >= s.min_farmers %} done{% endif %}"><i style="width:{{ s.farmers|pct:s.min_farmers }}%"></i></div>
+<div class="pmeta"><span>{{ s.farmers }} of {{ s.min_farmers }} farmers</span><span>{{ s.quantity }} of {{ s.order.minimum_quantity }} {{ s.order.unit }}</span></div>{% endif %}
+</div><span class="chev">{% icon "chev" %}</span></a></li>

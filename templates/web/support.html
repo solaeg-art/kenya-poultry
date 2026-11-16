@@ -1,5 +1,7 @@
-{% extends "web/base.html" %}{% block content %}<h1>Ask komy for support</h1><form method="post">{% csrf_token %}
-<label>For farmer (optional)<br><select name="farmer"><option value="">myself</option>{% for c in cards %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label><br>
-<label>Category<br><select name="category"><option>order</option><option>registration</option><option>delivery</option><option>other</option></select></label><br>
-<label>What is the problem?<br><textarea name="summary" rows="3" cols="30"></textarea></label><br><button>Send</button></form>
-<p>komy answers within 24 working hours.</p>{% endblock %}
+{% extends "web/base.html" %}{% block content %}
+<div class="head"><div><h1>Ask komy for support</h1><p class="sub">komy answers within 24 working hours.</p></div></div>
+<form class="card" method="post">{% csrf_token %}<div class="grid two">
+<label class="field"><span>For farmer (optional)</span><select name="farmer"><option value="">myself</option>{% for c in cards %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+<label class="field"><span>Category</span><select name="category"><option>order</option><option>registration</option><option>delivery</option><option>other</option></select></label></div>
+<label class="field"><span>What is the problem?</span><textarea name="summary" rows="4" required></textarea></label>
+<button class="block">Send</button></form>{% endblock %}

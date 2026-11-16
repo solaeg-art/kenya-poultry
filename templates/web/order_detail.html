@@ -1,24 +1,61 @@
-{% extends "web/base.html" %}{% block content %}<h1>{{ order.product.name }}</h1>
-<table><tr><th>Supplier</th><td>{{ order.supplier.organisation }}</td></tr><tr><th>Input</th><td>{{ order.product.name }} ({{ order.unit }})</td></tr>
-<tr><th>Locked price</th><td>KES {{ order.locked_price }}</td></tr><tr><th>Single-buyer reference</th><td>{{ order.reference_price|default:"not yet fixed" }}</td></tr>
-<tr><th>Delivery cost (shared by quantity)</th><td>KES {{ order.delivery_cost }}</td></tr><tr><th>Closing</th><td>{{ order.close_at|date:"D d M Y H:i"|default:"-" }}</td></tr>
-<tr><th>Delivery date</th><td>{{ order.delivery_date|default:"-" }}</td></tr><tr><th>Pickup agrovet</th><td>{{ order.group.pickup_agrovet.organisation }}</td></tr>
-<tr><th>Minimum</th><td>10 farmers and {{ order.minimum_quantity }} {{ order.unit }}</td></tr><tr><th>State</th><td>{{ order.state }}{% if order.guardrail_flagged %} (held: lock above reference){% endif %}</td></tr>
-<tr><th>So far</th><td>{{ farmers_count }} farmers, {{ quantity }} {{ order.unit }}</td></tr></table>
-{% if actor.role == "helper" and order.state == "open" %}<h2>Join a farmer</h2><form method="post" action="/orders/{{ order.id }}/join/">{% csrf_token %}
-<select name="farmer">{% for c in helper_farmers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select> <input name="quantity" type="number" min="1" required size="5"> <button>Join</button></form>{% endif %}
-{% if helper_lines %}<h2>Your farmers in this order</h2><table><tr><th>Farmer</th><th>Quantity</th><th>Delivery-cost share (KES, by quantity)</th><th></th></tr>{% for r in helper_lines %}<tr><td>{{ r.name }}</td><td>{{ r.quantity }}</td><td>{{ r.share }}</td><td><form class="inline" method="post" action="/lines/{{ r.line_id }}/leave/">{% csrf_token %}<button>Leave</button></form></td></tr>{% endfor %}</table>{% endif %}
-{% if rows %}<h2>Farmers</h2><table><tr><th>Name</th><th>Phone</th><th>Quantity</th>{% if actor.role == "pickup" %}<th>Collection</th>{% endif %}</tr>
-{% for r in rows %}<tr><td>{{ r.name }}</td><td>{{ r.phone }}</td><td>{{ r.quantity }}</td>
-{% if actor.role == "pickup" %}<td>{{ r.collection|default:"-" }}{% if order.state == "delivered" %} <form class="inline" method="post" action="/lines/{{ r.line_id }}/collection/">{% csrf_token %}<button name="collected" value="yes">Collected</button> <button name="collected" value="no">Not collected</button></form>{% endif %}</td>{% endif %}
-{% if actor.role == "supplier" %}<td><form class="inline" method="post" action="/lines/{{ r.line_id }}/deposit/">{% csrf_token %}<input name="amount" size="7" placeholder="deposit KES"><button>Record deposit statement</button></form></td>{% endif %}</tr>{% endfor %}</table>{% endif %}
-{% if actor.role == "supplier" %}<h2>Actions</h2>
+{% extends "web/base.html" %}{% load ui %}{% block content %}
+<p class="sub"><a href="/orders/">&larr; {% if actor.role == "pickup" %}Deliveries{% else %}Orders{% endif %}</a></p>
+<div class="card"><div class="hero"><div>
+<div class="eyebrow">{{ order.supplier.organisation }}</div>
+<h1>{{ order.product.name }}</h1>
+<span class="badge {{ order.state|state_tone }}">{{ order.state|state_label }}</span>{% if order.guardrail_flagged %} <span class="badge bad">held: lock above reference</span>{% endif %}
+</div><div class="right"><div class="price">KES {{ order.locked_price }} <small>/ {{ order.unit }}</small></div>
+<div class="muted" style="font-size:.85rem">Locked price · single-buyer reference {{ order.reference_price|default:"not yet fixed" }}</div></div></div>
+{% if order.state == "open" %}<div style="margin-top:1rem">
+<div class="progress{% if farmers_count >= 10 %} done{% endif %}"><i style="width:{{ farmers_count|pct:10 }}%"></i></div>
+<div class="pmeta"><span>{{ farmers_count }} of 10 farmers</span><span>{{ quantity }} of {{ order.minimum_quantity }} {{ order.unit }}</span></div></div>{% endif %}
+</div>
+
+<div class="card"><dl class="facts two">
+<div><dt>Supplier</dt><dd>{{ order.supplier.organisation }}</dd></div>
+<div><dt>Input</dt><dd>{{ order.product.name }} ({{ order.unit }})</dd></div>
+<div><dt>Locked price</dt><dd>KES {{ order.locked_price }}</dd></div>
+<div><dt>Single-buyer reference</dt><dd>{{ order.reference_price|default:"not yet fixed" }}</dd></div>
+<div><dt>Delivery cost (shared by quantity)</dt><dd>KES {{ order.delivery_cost }}</dd></div>
+<div><dt>Closing</dt><dd>{{ order.close_at|date:"D d M Y H:i"|default:"-" }}</dd></div>
+<div><dt>Delivery date</dt><dd>{{ order.delivery_date|date:"D d M Y"|default:"-" }}</dd></div>
+<div><dt>Pickup agrovet</dt><dd>{{ order.group.pickup_agrovet.organisation }}</dd></div>
+<div><dt>Minimum</dt><dd>10 farmers and {{ order.minimum_quantity }} {{ order.unit }}</dd></div>
+<div><dt>So far</dt><dd>{{ farmers_count }} farmers, {{ quantity }} {{ order.unit }}</dd></div>
+</dl></div>
+
+{% if actor.role == "helper" and order.state == "open" %}<h2>Join a farmer</h2>
+<form class="card" method="post" action="/orders/{{ order.id }}/join/">{% csrf_token %}
+<div class="grid two"><label class="field"><span>Farmer</span><select name="farmer">{% for c in helper_farmers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+<label class="field"><span>Quantity ({{ order.unit }})</span><input name="quantity" type="number" min="1" required></label></div>
+<button>Join</button> <span class="muted" style="font-size:.85rem">The farmer gets an SMS with the price and a reference to leave.</span></form>{% endif %}
+
+{% if helper_lines %}<h2>Your farmers in this order</h2>
+<p class="sub" style="margin:-.3rem 0 .6rem">Delivery-cost share (KES, by quantity) is what each farmer adds for delivery.</p>
+<ul class="list">{% for r in helper_lines %}<li><div class="row"><span class="avatar">{{ r.name|initials }}</span>
+<div class="main"><div class="title">{{ r.name }}</div><div class="meta">{{ r.quantity }} {{ order.unit }} · delivery share KES {{ r.share }}</div></div>
+<form class="inline" method="post" action="/lines/{{ r.line_id }}/leave/">{% csrf_token %}<button class="sm secondary">Leave</button></form></div></li>{% endfor %}</ul>{% endif %}
+
+{% if rows %}<h2>Farmers</h2>
+<ul class="list">{% for r in rows %}<li><div class="row"><span class="avatar">{{ r.name|initials }}</span><div class="main">
+<div class="title">{{ r.name }}</div><div class="meta">{{ r.phone }} · {{ r.quantity }} {{ order.unit }}</div>
+{% if actor.role == "supplier" %}<form class="inline" style="margin-top:.4rem" method="post" action="/lines/{{ r.line_id }}/deposit/">{% csrf_token %}<input name="amount" size="9" placeholder="deposit KES" inputmode="decimal"><button class="sm secondary">Record deposit statement</button></form>{% endif %}
+</div>
+{% if actor.role == "pickup" %}<div class="end">{% if r.collection %}<span class="badge {{ r.collection|state_tone }}">{{ r.collection|state_label }}</span>{% else %}<span class="badge">-</span>{% endif %}
+{% if order.state == "delivered" %}<form class="inline" style="margin-top:.4rem;justify-content:flex-end" method="post" action="/lines/{{ r.line_id }}/collection/">{% csrf_token %}<button class="sm" name="collected" value="yes">Collected</button><button class="sm secondary" name="collected" value="no">Not collected</button></form>{% endif %}</div>{% endif %}
+</div></li>{% endfor %}</ul>{% endif %}
+
+{% if actor.role == "supplier" %}<h2>Actions</h2><div class="card">
+{% if order.below_minimum_flagged_at and not order.supplier_decision %}<p class="alert warning">This order fell below its minimum after go-ahead.</p>
+<div class="actions"><form class="inline" method="post" action="/orders/{{ order.id }}/s/accept/">{% csrf_token %}<button>Still accept</button></form>
+<form class="inline" method="post" action="/orders/{{ order.id }}/s/cancel/">{% csrf_token %}<button class="danger">Cancel order</button></form></div>{% endif %}
+<div class="actions">
 {% if order.state == "draft" %}<form class="inline" method="post" action="/orders/{{ order.id }}/s/open/">{% csrf_token %}<button>Open</button></form>{% endif %}
-{% if order.state == "held" %}<form class="inline" method="post" action="/orders/{{ order.id }}/s/relock/">{% csrf_token %}<input name="locked_price" size="8"><button>Relock</button></form>
-<form class="inline" method="post" action="/orders/{{ order.id }}/s/cancel-held/">{% csrf_token %}<button>Cancel</button></form>{% endif %}
-{% if order.state == "open" or order.state == "going_ahead" %}<form class="inline" method="post" action="/orders/{{ order.id }}/s/withdraw/">{% csrf_token %}<button>Withdraw lock (cancels the order)</button></form>{% endif %}
-{% if order.below_minimum_flagged_at and not order.supplier_decision %}<p>This order fell below its minimum after go-ahead.</p>
-<form class="inline" method="post" action="/orders/{{ order.id }}/s/accept/">{% csrf_token %}<button>Still accept</button></form>
-<form class="inline" method="post" action="/orders/{{ order.id }}/s/cancel/">{% csrf_token %}<button>Cancel order</button></form>{% endif %}{% endif %}
-{% if actor.role == "pickup" and order.state == "going_ahead" %}<form method="post" action="/orders/{{ order.id }}/delivered/">{% csrf_token %}<button>Delivery received</button></form>{% endif %}
+{% if order.state == "held" %}<form class="inline" method="post" action="/orders/{{ order.id }}/s/relock/">{% csrf_token %}<input name="locked_price" size="9" placeholder="new price KES" inputmode="decimal"><button>Relock</button></form>
+<form class="inline" method="post" action="/orders/{{ order.id }}/s/cancel-held/">{% csrf_token %}<button class="danger">Cancel</button></form>{% endif %}
+{% if order.state == "open" or order.state == "going_ahead" %}<form class="inline" method="post" action="/orders/{{ order.id }}/s/withdraw/">{% csrf_token %}<button class="danger">Withdraw lock (cancels the order)</button></form>{% endif %}
+{% if order.state != "draft" and order.state != "held" and order.state != "open" and order.state != "going_ahead" %}<span class="muted">No actions for this order.</span>{% endif %}
+</div></div>{% endif %}
+{% if actor.role == "pickup" and order.state == "going_ahead" %}<form class="card" method="post" action="/orders/{{ order.id }}/delivered/">{% csrf_token %}
+<p style="margin-top:0">When the supplier has delivered to your pickup point:</p><button class="block">Delivery received</button></form>{% endif %}
 <p class="role">{{ role_statement }}</p>{% endblock %}

@@ -81,19 +81,47 @@ def otp(request):
     return page(request, "Authenticator code", forms=[form("/komy/otp/", "Verify", [field("token", "6-digit code")])])
 
 
+HOME_SECTIONS = [
+    ("Run the pilot", [
+        ("/komy/groups/", "Groups", "Groups and their pickup agrovets", "people"),
+        ("/komy/parties/", "Parties, checks and terms", "Helpers, suppliers, agrovets", "doc"),
+        ("/komy/farmers/", "Farmers", "Membership, groups, number changes", "bird"),
+        ("/komy/orders/", "Orders and guardrail", "Every order and its price check", "cart"),
+        ("/komy/problems/", "Delivery problems", "Contact the supplier once per problem", "alert"),
+        ("/komy/call-tasks/", "Call tasks", "Calls due to farmers", "phone"),
+    ]),
+    ("Farmers' rights and support", [
+        ("/komy/requests/", "Data requests", "Access, correction, deletion", "shield"),
+        ("/komy/support/", "Support requests", "Answer within 24 working hours", "help"),
+    ]),
+    ("Safety and operations", [
+        ("/komy/switches/", "Feature switches", "What is on in this release", "switch"),
+        ("/komy/refusals/", "Refused access attempts", "Last 7 days", "shield"),
+        ("/komy/outages/", "Outage log", "Downtime records", "alert"),
+        ("/komy/breaches/", "Breach register", "Incidents and notifications", "doc"),
+        ("/komy/holidays/", "Kenyan public holidays", "Used for working hours", "calendar"),
+        ("/komy/report/", "Pilot report", "Figures and export", "chart"),
+        ("/config-admin/", "Configuration", "Catalogue, notice, terms, report definition", "grid"),
+    ]),
+]
+
+
 @komy_required
 def home(request):
-    links = [
-        link("/komy/groups/", "Groups"), link("/komy/parties/", "Parties, checks and terms"),
-        link("/komy/farmers/", "Farmers"), link("/komy/orders/", "Orders and guardrail"),
-        link("/komy/problems/", "Delivery problems"), link("/komy/call-tasks/", "Call tasks"),
-        link("/komy/requests/", "Data requests"), link("/komy/support/", "Support requests"),
-        link("/komy/holidays/", "Kenyan public holidays"), link("/komy/switches/", "Feature switches"),
-        link("/komy/refusals/", "Refused access attempts"), link("/komy/outages/", "Outage log"),
-        link("/komy/breaches/", "Breach register"), link("/komy/report/", "Pilot report"),
-        link("/config-admin/", "Configuration (catalogue, notice, terms, report definition)"),
+    from apps.privacy.models import DataSubjectRequest, SupportRequest
+
+    actor = request.actor
+    states = list(policy.orders(actor).values_list("state", flat=True))
+    stats = [
+        ("/komy/farmers/", policy.farmers(actor).count(), "Farmers"),
+        ("/komy/orders/", states.count("open"), "Open orders"),
+        ("/komy/requests/", policy.komy_records(actor, DataSubjectRequest, "rights.list", deidentified=False)
+         .filter(done_at__isnull=True).count(), "Open data requests"),
+        ("/komy/support/", policy.komy_records(actor, SupportRequest, "support.list", deidentified=False)
+         .filter(answered_at__isnull=True).count(), "Unanswered support"),
     ]
-    return page(request, "Back office", text=links)
+    return render(request, "web/komy_home.html", {"stats": stats, "sections": HOME_SECTIONS,
+                                                  "problems": policy.problems(actor).count()})
 
 
 # --------------------------------------------------------- groups, parties

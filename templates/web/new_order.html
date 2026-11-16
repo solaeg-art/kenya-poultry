@@ -1,6 +1,12 @@
-{% extends "web/base.html" %}{% block content %}<h1>New group order</h1>
-<form method="post">{% csrf_token %}<label>Group<br><select name="group">{% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></label><br>
-<label>Input<br><select name="product">{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label><br>
-<label>Locked unit price (KES)<br><input name="locked_price" required></label><br><label>Delivery cost for the whole order (KES)<br><input name="delivery_cost" required></label><br>
-<label>Delivery date (at least 2 full days after the closing date, 7 days from opening)<br><input name="delivery_date" type="date" required></label><br>
-<label>Your minimum quantity<br><input name="minimum_quantity" type="number" min="1" required></label><br><button>Open the order</button></form>{% endblock %}
+{% extends "web/base.html" %}{% block content %}
+<p class="sub"><a href="/orders/">&larr; Orders</a></p>
+<div class="head"><div><h1>New group order</h1><p class="sub">The order stays open for joining for 7 days. It goes ahead with at least 10 farmers and your minimum quantity.</p></div></div>
+<form class="card" method="post">{% csrf_token %}
+<div class="grid two">
+<label class="field"><span>Group</span><select name="group">{% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></label>
+<label class="field"><span>Input</span><select name="product">{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<label class="field"><span>Locked unit price (KES)</span><input name="locked_price" inputmode="decimal" required><small>Must not be above your posted single-buyer price.</small></label>
+<label class="field"><span>Delivery cost for the whole order (KES)</span><input name="delivery_cost" inputmode="decimal" required><small>Shared between farmers by quantity.</small></label>
+<label class="field"><span>Delivery date</span><input name="delivery_date" type="date" required><small>At least 2 full days after the closing date, 7 days from opening.</small></label>
+<label class="field"><span>Your minimum quantity</span><input name="minimum_quantity" type="number" min="1" required></label>
+</div><button class="block">Open the order</button></form>{% endblock %}

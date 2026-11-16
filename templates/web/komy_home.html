@@ -1,0 +1,9 @@
+{% extends "web/base.html" %}{% load ui %}{% block content %}
+<div class="head"><div><div class="eyebrow">{% now "l j F" %}</div><h1>Back office</h1>
+<p class="sub">You run the platform only: no money, no sales, no lending, no guarantees.</p></div></div>
+<div class="stats">{% for href, value, label in stats %}<a class="stat" href="{{ href }}"><b>{{ value }}</b><span>{{ label }}</span></a>{% endfor %}</div>
+{% if problems %}<p class="alert warning"><a href="/komy/problems/">{{ problems }} delivery problem{{ problems|pluralize }} recorded</a>: contact each supplier once.</p>{% endif %}
+{% for title, items in sections %}<h2>{{ title }}</h2><div class="tiles">
+{% for href, name, desc, ic in items %}<a class="tile" href="{{ href }}"><span class="ic">{% icon ic %}</span><div><b>{{ name }}</b><span>{{ desc }}</span></div></a>{% endfor %}
+</div>{% endfor %}
+{% endblock %}

@@ -1,2 +1,7 @@
-{% extends "web/base.html" %}{% block content %}<h1>Farmers</h1><table>
-{% for c in cards %}<tr>{% for k, v in c.items %}{% if k == "name" %}<td><a href="/farmers/{{ c.id }}/">{{ v }}</a></td>{% elif k != "id" %}<td>{{ v }}</td>{% endif %}{% endfor %}</tr>{% empty %}<tr><td>No farmers.</td></tr>{% endfor %}</table>{% endblock %}
+{% extends "web/base.html" %}{% load ui %}{% block content %}
+<div class="head"><div><h1>Farmers</h1><p class="sub">{{ cards|length }} farmer{{ cards|length|pluralize }}{% if actor.role == "helper" %} who chose you{% endif %}.</p></div>
+{% if actor.role == "helper" %}<a class="btn" href="/farmers/register/">{% icon "plus" %}Register a farmer</a>{% endif %}</div>
+{% if cards %}<ul class="list">{% for c in cards %}<li><a class="row" href="/farmers/{{ c.id }}/"><span class="avatar">{{ c.name|initials }}</span>
+<div class="main"><div class="title">{{ c.name }}</div><div class="meta">{{ c.phone }}{% if c.group %} · {{ c.group }}{% endif %}{% if c.language %} · {{ c.language|language_name }}{% endif %}</div></div>
+{% if c.status %}<span class="badge {{ c.status|state_tone }}">{{ c.status|state_label }}</span>{% endif %}<span class="chev">{% icon "chev" %}</span></a></li>{% endfor %}</ul>
+{% else %}<div class="card empty">No farmers.</div>{% endif %}{% endblock %}

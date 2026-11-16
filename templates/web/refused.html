@@ -1,1 +1,4 @@
-{% extends "web/base.html" %}{% block content %}<h1>Not available</h1><p>{{ reason }}</p><p>This attempt has been recorded.</p>{% endblock %}
+{% extends "web/base.html" %}{% load ui %}{% block content %}<div class="auth">
+<div class="logo" style="background:var(--bad)">{% icon "shield" %}</div>
+<h1>Not available</h1><div class="card"><p style="margin-top:0">{{ reason }}</p><p class="muted">This attempt has been recorded.</p>
+<a class="btn secondary" href="/">Back to home</a></div></div>{% endblock %}

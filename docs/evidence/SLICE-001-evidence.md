@@ -63,7 +63,7 @@ part is listed as komy's.
 | TASK-008 | AC4 | VER-041 | test_task008_ops::test_ac4_* | staging drill passing, each step timed | written drill record and data-owner review |
 | TASK-008 | AC5 | VER-030 | test_build_checks (catalogue), test_task008_ops::test_ac5_*; report [text-catalogue-report.md](text-catalogue-report.md) | built and passing | catalogue approval (LP-7) |
 
-Report-only: first-load sizes per role, largest view 3.3 KB against the
+Report-only: first-load sizes per role, largest view 20.3 KB (komy home, after the UI redesign) against the
 budget of about 100 KB ([first-load.md](first-load.md)).
 
 ## Gated criteria (Q-076 gating table)

@@ -4,7 +4,7 @@ Measured with the test configuration (same code as staging) on synthetic fixture
 
 | Role | Largest view | Bytes | Views measured |
 | --- | --- | --- | --- |
-| helper | /orders/<id>/ | 3,321 | 8 |
-| supplier | /orders/<id>/ | 3,217 | 6 |
-| pickup | /orders/<id>/ | 2,614 | 3 |
-| komy | /komy/parties/ | 3,308 | 6 |
+| helper | / | 16,658 | 8 |
+| supplier | / | 15,741 | 6 |
+| pickup | /orders/<id>/ | 13,797 | 3 |
+| komy | /komy/ | 20,291 | 6 |

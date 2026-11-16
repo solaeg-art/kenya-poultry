@@ -1,4 +1,11 @@
-{% extends "web/base.html" %}{% block content %}<h1>Single-buyer prices</h1><p>Post your standard price for one buyer, ex-depot, with delivery shown separately.</p>
-<form method="post">{% csrf_token %}<select name="product">{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
-<input name="price" placeholder="price KES" required size="9"> <input name="delivery_cost" placeholder="delivery KES" size="9"> <button>Post</button></form>
-<table><tr><th>Product</th><th>Ex-depot</th><th>Delivery</th><th>Posted</th></tr>{% for h in history %}<tr><td>{{ h.product.name }}</td><td>{{ h.ex_depot_price }}</td><td>{{ h.delivery_cost }}</td><td>{{ h.posted_at|date:"d M Y H:i" }}</td></tr>{% endfor %}</table>{% endblock %}
+{% extends "web/base.html" %}{% block content %}
+<div class="head"><div><h1>Single-buyer prices</h1><p class="sub">Post your standard price for one buyer, ex-depot, with delivery shown separately.</p></div></div>
+<form class="card" method="post">{% csrf_token %}<div class="grid three">
+<label class="field"><span>Input</span><select name="product">{% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<label class="field"><span>Ex-depot price (KES)</span><input name="price" inputmode="decimal" required></label>
+<label class="field"><span>Delivery (KES)</span><input name="delivery_cost" inputmode="decimal"></label></div>
+<button>Post</button></form>
+<h2>Price history</h2>
+{% if history %}<div class="tablewrap"><table><tr><th>Product</th><th class="num">Ex-depot</th><th class="num">Delivery</th><th>Posted</th></tr>
+{% for h in history %}<tr><td>{{ h.product.name }}</td><td class="num">{{ h.ex_depot_price }}</td><td class="num">{{ h.delivery_cost }}</td><td>{{ h.posted_at|date:"d M Y H:i" }}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="card empty">No prices posted yet.</div>{% endif %}{% endblock %}

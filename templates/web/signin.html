@@ -1,2 +1,8 @@
-{% extends "web/base.html" %}{% block content %}<h1>Sign in</h1>
-<form method="post">{% csrf_token %}<label>Phone number<br><input name="phone" inputmode="tel" required></label><br><button>Send code</button></form>{% endblock %}
+{% extends "web/base.html" %}{% load ui %}{% block content %}<div class="auth">
+<div class="logo">{% icon "bird" %}</div>
+<h1>Sign in</h1><p class="sub">For helpers, suppliers, pickup agrovets and komy. Farmers use SMS only.</p>
+<div class="steps"><i class="on"></i><i></i></div>
+<form class="card" method="post">{% csrf_token %}
+<label class="field"><span>Phone number</span><input name="phone" inputmode="tel" autocomplete="tel" placeholder="+2547..." required>
+<small>We send a one-time code by SMS to this number.</small></label>
+<button class="block">Send code</button></form></div>{% endblock %}

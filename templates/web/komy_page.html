@@ -1,11 +1,14 @@
-{% extends "web/base.html" %}{% block content %}
-<h1>{{ title }}</h1>
-{% for t in text %}{% if t.link %}<p><a href="{{ t.link }}">{{ t.text }}</a></p>{% else %}<pre style="white-space:pre-wrap">{{ t }}</pre>{% endif %}{% endfor %}
-{% for tb in tables %}<h2>{{ tb.caption }}</h2><table><tr>{% for h in tb.headers %}<th>{{ h }}</th>{% endfor %}</tr>
-{% for row in tb.rows %}<tr>{% for cell in row %}<td>{% if cell.link %}<a href="{{ cell.link }}">{{ cell.text }}</a>{% else %}{{ cell }}{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td>None.</td></tr>{% endfor %}</table>{% endfor %}
-{% for f in forms %}<form method="{{ f.method }}" action="{{ f.action }}">{% if f.method == "post" %}{% csrf_token %}{% endif %}
-{% for fd in f.fields %}{% if fd.kind == "hidden" %}<input type="hidden" name="{{ fd.name }}" value="{{ fd.value }}">
-{% elif fd.kind == "select" or fd.kind == "multiselect" %}<label>{{ fd.label }}<br><select name="{{ fd.name }}"{% if fd.kind == "multiselect" %} multiple{% endif %}>{% for v, l in fd.options %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label><br>
-{% else %}<label>{{ fd.label }}<br><input type="{{ fd.kind }}" name="{{ fd.name }}" value="{{ fd.value }}"></label><br>{% endif %}{% endfor %}
+{% extends "web/base.html" %}{% load ui %}{% block content %}
+{% if request.path != "/komy/otp/" %}<p class="sub"><a href="/komy/">&larr; Back office</a></p>{% endif %}
+<div class="head"><div><h1>{{ title }}</h1></div></div>
+{% for t in text %}{% if t.link %}<p><a class="btn secondary sm" href="{{ t.link }}">{{ t.text }}</a></p>{% else %}<p class="role" style="white-space:pre-wrap;margin:0 0 .8rem">{{ t }}</p>{% endif %}{% endfor %}
+{% for tb in tables %}<h2>{{ tb.caption }}</h2>
+<div class="tablewrap"><table><tr>{% for h in tb.headers %}<th>{{ h }}</th>{% endfor %}</tr>
+{% for row in tb.rows %}<tr>{% for cell in row %}<td>{% if cell.link %}<a href="{{ cell.link }}">{{ cell.text }}</a>{% elif cell|state_tone != "muted" %}<span class="badge {{ cell|state_tone }}">{{ cell|state_label }}</span>{% else %}{{ cell }}{% endif %}</td>{% endfor %}</tr>
+{% empty %}<tr><td colspan="{{ tb.headers|length }}" class="muted">None.</td></tr>{% endfor %}</table></div>{% endfor %}
+{% for f in forms %}<h2>{{ f.button }}</h2><form class="card" method="{{ f.method }}" action="{{ f.action }}">{% if f.method == "post" %}{% csrf_token %}{% endif %}
+<div class="grid two">{% for fd in f.fields %}{% if fd.kind == "hidden" %}<input type="hidden" name="{{ fd.name }}" value="{{ fd.value }}">
+{% elif fd.kind == "select" or fd.kind == "multiselect" %}<label class="field"><span>{{ fd.label }}</span><select name="{{ fd.name }}"{% if fd.kind == "multiselect" %} multiple{% endif %}>{% for v, l in fd.options %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+{% else %}<label class="field"><span>{{ fd.label }}</span><input type="{{ fd.kind }}" name="{{ fd.name }}" value="{{ fd.value }}"></label>{% endif %}{% endfor %}</div>
 <button>{{ f.button }}</button></form>{% endfor %}
 {% endblock %}

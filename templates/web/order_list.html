@@ -1,3 +1,7 @@
-{% extends "web/base.html" %}{% block content %}<h1>Orders</h1><table><tr><th>Input</th><th>Group</th><th>State</th><th>Locked</th><th>Reference</th></tr>
-{% for o in orders %}<tr><td><a href="/orders/{{ o.id }}/">{{ o.product.name }}</a></td><td>{{ o.group.name }}</td><td>{{ o.state }}</td><td>{{ o.locked_price }}</td><td>{{ o.reference_price|default:"-" }}</td></tr>{% empty %}<tr><td>No orders.</td></tr>{% endfor %}</table>
+{% extends "web/base.html" %}{% load ui %}{% block content %}
+<div class="head"><div><h1>{% if actor.role == "pickup" %}Deliveries{% else %}Orders{% endif %}</h1>
+<p class="sub">{% if actor.role == "helper" %}Open orders in your farmers' groups.{% elif actor.role == "supplier" %}Every group order you have opened.{% else %}Orders delivered to your pickup point.{% endif %}</p></div>
+{% if actor.role == "supplier" %}<a class="btn" href="/orders/new/">{% icon "plus" %}New group order</a>{% endif %}</div>
+{% if summaries %}<ul class="list">{% for s in summaries %}{% include "web/_order_row.html" %}{% endfor %}</ul>
+{% else %}<div class="card empty">No orders.</div>{% endif %}
 <p class="role">{{ role_statement }}</p>{% endblock %}

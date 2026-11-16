@@ -62,9 +62,36 @@ def home(request):
     actor = request.actor
     if actor.is_komy:
         return redirect("komy-home")
-    if not policy.has_current_terms(_party(actor), actor.role):
+    party = _party(actor)
+    if not policy.has_current_terms(party, actor.role):
         return redirect("terms")
-    return render(request, "web/home.html", {"role": actor.role})
+    orders = list(policy.orders(actor).select_related("product", "group").order_by("-created_at"))
+    states = [o.state for o in orders]
+    if actor.role == policy.ROLE_HELPER:
+        cards = policy.farmer_cards(actor)
+        registered = sum(1 for c in cards if c.get("status") == "registered")
+        stats = {"registered": registered, "pending": len(cards) - registered,
+                 "open_orders": states.count("open"), "problems": policy.problems(actor).count()}
+        shown = [o for o in orders if o.state == "open"]
+    elif actor.role == policy.ROLE_SUPPLIER:
+        stats = {s: states.count(s) for s in ("open", "going_ahead", "delivered", "held")}
+        stats["problems"] = policy.problems(actor).count()
+        shown = [o for o in orders if o.state in ("held", "draft", "open", "going_ahead")]
+    else:
+        stats = {"awaiting": states.count("going_ahead"), "delivered": states.count("delivered")}
+        shown = orders[:10]
+    return render(request, "web/home.html", {"role": actor.role, "stats": stats, "summaries": _summaries(shown),
+                                             "party_name": party.contact_name or party.organisation})
+
+
+def _summaries(orders):
+    """Order rows for lists: the order plus how far it is towards going ahead."""
+    rows = []
+    for order in orders:
+        farmers_count, quantity, _ = ordering.order_totals(order)
+        rows.append({"order": order, "farmers": farmers_count, "quantity": quantity,
+                     "min_farmers": ordering.MIN_FARMERS})
+    return rows
 
 
 def _party(actor):
@@ -138,7 +165,7 @@ def register_farmer(request):
 def order_list(request):
     actor = request.actor
     policy.require_active_party(actor, "order.list")
-    return render(request, "web/order_list.html", {"orders": list(policy.orders(actor).order_by("-created_at")),
+    return render(request, "web/order_list.html", {"summaries": _summaries(policy.orders(actor).select_related("product", "group").order_by("-created_at")),
                                                     "role_statement": ROLE_STATEMENT["en"]})
 
 
