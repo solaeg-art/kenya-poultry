@@ -211,6 +211,18 @@ def _guarded(request, order_id, fn):
     return _back(order_id)
 
 
+def _guarded_on_farmer(request, line, fn, done):
+    """For helper actions on an order that is no longer open: helpers may open
+    only open orders, so go back to the farmer's page instead of the order's."""
+    try:
+        fn()
+    except ordering.OrderRefused as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(request, done)
+    return redirect("farmer-detail", farmer_id=line.farmer_id)
+
+
 @require_POST
 @party_required(policy.ROLE_HELPER)
 def join_order(request, order_id):
@@ -229,7 +241,8 @@ def leave_line(request, line_id):
 @party_required(policy.ROLE_HELPER)
 def dropout_line(request, line_id):
     line = policy.line(request.actor, line_id, action="order.dropout")
-    return _guarded(request, line.order_id, lambda: ordering.record_dropout(request.actor, line_id))
+    return _guarded_on_farmer(request, line, lambda: ordering.record_dropout(request.actor, line_id),
+                              "Dropout recorded.")
 
 
 @require_POST
@@ -237,8 +250,9 @@ def dropout_line(request, line_id):
 def record_problem(request, line_id):
     line = policy.line(request.actor, line_id, action="problem.record")
     qty = request.POST.get("quantity")
-    return _guarded(request, line.order_id, lambda: delivery.record_problem(
-        request.actor, line_id, request.POST.get("problem_type", ""), int(qty) if qty else None))
+    return _guarded_on_farmer(request, line, lambda: delivery.record_problem(
+        request.actor, line_id, request.POST.get("problem_type", ""), int(qty) if qty else None),
+        "Problem recorded.")
 
 
 @party_required(policy.ROLE_SUPPLIER, policy.ROLE_HELPER)

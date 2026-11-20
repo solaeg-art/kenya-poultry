@@ -16,5 +16,6 @@ The order is today's demo chick order from Demo Hatchery Ltd. The farmer, Demo F
 | 08-09 | komy records the one supplier contact. |
 | 10 | A second contact for the same problem is refused. |
 | 11 | The same komy page on a wide screen, so the contact time column shows. |
+| 12 | The same save after the fix, retaken on a freshly reset demo: the helper is back on the farmer's page with "Problem recorded." |
 
 Still komy's: the manual check itself and acceptance (Q-076, Q-097).
