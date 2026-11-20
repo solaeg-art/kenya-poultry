@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.ledger",
     "apps.privacy",
     "apps.ops",
+    "apps.academy",
     "apps.web",
 ]
 

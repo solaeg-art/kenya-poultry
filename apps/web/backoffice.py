@@ -14,6 +14,7 @@ from django.shortcuts import redirect, render
 from django_otp import login as otp_login
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from apps.academy.services import TipRefused
 from apps.core import audit, clock, policy, switches
 from apps.core.models import AccessLog, Holiday, OutageEntry, Switch
 from apps.farmers import membership, registration
@@ -52,7 +53,7 @@ def _post(request, fn, ok_message, back):
     try:
         fn()
         messages.success(request, ok_message)
-    except (ValueError, ordering.OrderRefused, rights.RequestRefused, switches.SwitchRefused,
+    except (ValueError, ordering.OrderRefused, rights.RequestRefused, switches.SwitchRefused, TipRefused,
             registration.PhoneRefused, policy.Refused) as exc:
         messages.error(request, str(getattr(exc, "reason", exc)))
     return redirect(back)
@@ -89,6 +90,7 @@ HOME_SECTIONS = [
         ("/komy/orders/", "Orders and guardrail", "Every order and its price check", "cart"),
         ("/komy/problems/", "Delivery problems", "Contact the supplier once per problem", "alert"),
         ("/komy/call-tasks/", "Call tasks", "Calls due to farmers", "phone"),
+        ("/komy/tips/", "SMS learning tips", "Write, approve and order tips", "doc"),
     ]),
     ("Farmers' rights and support", [
         ("/komy/requests/", "Data requests", "Access, correction, deletion", "shield"),
@@ -577,3 +579,84 @@ def breach_detail(request, breach_id):
                        form(back, "Prepare ODPC notification", [hidden("odpc")]),
                        form(back, "Send SMS to farmers likely harmed", [hidden("tell")]),
                        form(back, "Record ODPC notified", [hidden("notified")])])
+
+
+# ------------------------------------------------------------ SMS tips
+
+
+@komy_required
+def tips(request):
+    """komy's tips: the send order, every tip's state, a new tip, and the
+    order form (SLICE-003 TASK-001)."""
+    from apps.academy import services as academy
+    from apps.sms.catalogue import TIP_STOP_LINE
+
+    actor = request.actor
+    if request.method == "POST":
+        if request.POST.get("action") == "order":
+            ids = [t.strip() for t in request.POST.get("order", "").split(",") if t.strip()]
+            codes = {str(t.id)[:8].upper(): t.id for t in academy.tips_for_komy(actor)}
+            return _post(request, lambda: academy.set_order(actor, [codes.get(i.upper(), i) for i in ids]),
+                         "Send order saved.", "komy-tips")
+        return _post(request, lambda: academy.create_tip(actor, title=request.POST.get("title", ""),
+                                                         text_en=request.POST.get("text_en", ""),
+                                                         text_sw=request.POST.get("text_sw", "")),
+                     "Tip saved. Open it to approve it.", "komy-tips")
+    all_tips = academy.tips_for_komy(actor)
+    rows = [[t.position or "-", link(f"/komy/tips/{t.id}/", f"{str(t.id)[:8].upper()} {t.title}"),
+             "approved" if t.approved else "not approved",
+             "sendable" if academy.sendable(t) else "not sendable"] for t in all_tips]
+    text = [f"Every tip ends with: \"{TIP_STOP_LINE['en']}\" and, in Swahili, \"{TIP_STOP_LINE['sw']}\". "
+            "Each language stays within 3 SMS. The same tips go to every farmer, in this order."]
+    forms = [
+        form("/komy/tips/", "Save send order", [
+            field("action", "", "hidden", value="order"),
+            field("order", "Tip codes in send order, separated by commas (e.g. 1A2B3C4D, 5E6F7A8B)",
+                  value=", ".join(str(t.id)[:8].upper() for t in all_tips if t.position)),
+        ]),
+        form("/komy/tips/", "Save new tip", [
+            field("title", "Title (only you see it)"),
+            field("text_en", "English text", "textarea", value=TIP_STOP_LINE["en"]),
+            field("text_sw", "Swahili text", "textarea", value=TIP_STOP_LINE["sw"]),
+        ]),
+    ]
+    return page(request, "SMS learning tips", text=text,
+                tables=[table("Tips", ["Order", "Tip", "Approval", "Send"], rows)], forms=forms)
+
+
+@komy_required
+def tip_detail(request, tip_id):
+    from apps.academy import services as academy
+    from apps.academy.models import AcademyContent
+
+    actor = request.actor
+    back = f"/komy/tips/{tip_id}/"
+    if request.method == "POST":
+        if request.POST.get("action") == "approve":
+            return _post(request, lambda: academy.approve_tip(actor, tip_id,
+                                                              rule_confirmed=request.POST.get("rule") == "yes"),
+                         "Tip approved.", back)
+        return _post(request, lambda: academy.edit_tip(actor, tip_id, title=request.POST.get("title"),
+                                                       text_en=request.POST.get("text_en"),
+                                                       text_sw=request.POST.get("text_sw")),
+                     "Tip saved.", back)
+    policy.require_komy(actor, "tip.view")
+    tip = AcademyContent.objects.get(id=tip_id)
+    problems = academy.form_problems(tip.text_en, tip.text_sw)
+    text = [f"Code {str(tip.id)[:8].upper()}. " + ("Approved " + _dt(tip.approved_at) + "." if tip.approved
+                                                  else "Not approved."),
+            "Form check: " + (" ".join(problems) if problems else "both texts pass."),
+            "Content rule: " + academy.CONTENT_RULE]
+    forms = [
+        form(back, "Save changes", [
+            field("action", "", "hidden", value="edit"),
+            field("title", "Title", value=tip.title),
+            field("text_en", "English text", "textarea", value=tip.text_en),
+            field("text_sw", "Swahili text", "textarea", value=tip.text_sw),
+        ]),
+        form(back, "Approve tip", [
+            field("action", "", "hidden", value="approve"),
+            field("rule", "I applied the content rule: " + academy.CONTENT_RULE, "checkbox"),
+        ]),
+    ]
+    return page(request, tip.title, text=text, forms=forms)

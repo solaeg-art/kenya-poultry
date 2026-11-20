@@ -9,6 +9,8 @@
 {% for f in forms %}<h2>{{ f.button }}</h2><form class="card" method="{{ f.method }}" action="{{ f.action }}">{% if f.method == "post" %}{% csrf_token %}{% endif %}
 <div class="grid two">{% for fd in f.fields %}{% if fd.kind == "hidden" %}<input type="hidden" name="{{ fd.name }}" value="{{ fd.value }}">
 {% elif fd.kind == "select" or fd.kind == "multiselect" %}<label class="field"><span>{{ fd.label }}</span><select name="{{ fd.name }}"{% if fd.kind == "multiselect" %} multiple{% endif %}>{% for v, l in fd.options %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+{% elif fd.kind == "textarea" %}<label class="field" style="grid-column:1/-1"><span>{{ fd.label }}</span><textarea name="{{ fd.name }}" rows="4">{{ fd.value }}</textarea></label>
+{% elif fd.kind == "checkbox" %}<label class="field" style="grid-column:1/-1;display:flex;gap:.5rem;align-items:flex-start"><input type="checkbox" name="{{ fd.name }}" value="yes" style="width:auto;min-height:0;margin-top:.3rem"><span style="font-weight:500">{{ fd.label }}</span></label>
 {% else %}<label class="field"><span>{{ fd.label }}</span><input type="{{ fd.kind }}" name="{{ fd.name }}" value="{{ fd.value }}"></label>{% endif %}{% endfor %}</div>
 <button>{{ f.button }}</button></form>{% endfor %}
 {% endblock %}

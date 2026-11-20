@@ -52,6 +52,16 @@ KEYWORDS = {
     "QUIT": {"en": "QUIT", "sw": "ONDOKA"},
     "YES": {"en": "YES", "sw": "NDIYO"},
     "HELP": {"en": "HELP", "sw": "MSAADA"},
+    # SLICE-003 TASK-002: two-word forms; the Swahili ones are the builder's
+    # drafts until komy approves them (LP-3).
+    "TIPS_OFF": {"en": "TIPS OFF", "sw": "VIDOKEZO ZIMA"},
+    "TIPS_ON": {"en": "TIPS ON", "sw": "VIDOKEZO WASHA"},
+}
+
+# Every tip ends with this line in its language (Q-093; SLICE-003 TASK-001).
+TIP_STOP_LINE = {
+    "en": "To stop tips, reply TIPS OFF.",
+    "sw": "Kusimamisha vidokezo, jibu VIDOKEZO ZIMA.",
 }
 
 # farmer: sent to farmers (needs both languages, counts toward the
@@ -100,14 +110,14 @@ TEMPLATES = {
     "reply.clarify": {
         "farmer": True,
         "order": False,
-        "en": "We could not understand your reply, so nothing was recorded. Valid replies: code {accept}, {cancel} ref, {quit}, {quit} {yes} ref, {help}.",
-        "sw": "Hatukuelewa jibu lako, kwa hiyo hakuna kilichorekodiwa. Majibu sahihi: namba {accept}, {cancel} kumbukumbu, {quit}, {quit} {yes} kumbukumbu, {help}.",
+        "en": "We could not understand your reply, so nothing was recorded. Valid replies: code {accept}, {cancel} ref, {quit}, {quit} {yes} ref, {tips_off}, {tips_on}, {help}.",
+        "sw": "Hatukuelewa jibu lako, kwa hiyo hakuna kilichorekodiwa. Majibu sahihi: namba {accept}, {cancel} kumbukumbu, {quit}, {quit} {yes} kumbukumbu, {tips_off}, {tips_on}, {help}.",
     },
     "reply.help": {
         "farmer": True,
         "order": False,
-        "en": "Replies: code {accept} to join. {cancel} ref to leave an open order. {quit} to leave the pilot. {help} for this list. komy: {support}.",
-        "sw": "Majibu: namba {accept} kujiunga. {cancel} kumbukumbu kuondoka kwenye oda iliyo wazi. {quit} kuondoka kwenye majaribio. {help} kwa orodha hii. komy: {support}.",
+        "en": "Replies: code {accept} to join. {cancel} ref to leave an open order. {quit} to leave the pilot. {tips_off} or {tips_on} to stop or restart tips. {help} for this list. komy: {support}.",
+        "sw": "Majibu: namba {accept} kujiunga. {cancel} kumbukumbu kuondoka kwenye oda iliyo wazi. {quit} kuondoka kwenye majaribio. {tips_off} au {tips_on} kusimamisha au kuanzisha vidokezo. {help} kwa orodha hii. komy: {support}.",
     },
     "reply.expired": {
         "farmer": True,
@@ -297,6 +307,19 @@ TEMPLATES = {
             "komy anawapigia wakulima kufikia saa 1 usiku. Thibitisha kila urejeshaji kwenye programu kufikia saa 3 usiku."
         ),
     },
+    # SLICE-003 TASK-002: confirmations of a TIPS reply (tips preference only).
+    "reply.tips_off": {
+        "farmer": True,
+        "order": False,
+        "en": "Tips are off. You will get no more learning tips. Reply {tips_on} to restart them.",
+        "sw": "Vidokezo vimezimwa. Hutapata vidokezo vya mafunzo tena. Jibu {tips_on} kuvianzisha tena.",
+    },
+    "reply.tips_on": {
+        "farmer": True,
+        "order": False,
+        "en": "Tips are on. You get up to 4 free learning tips a month. Reply {tips_off} to stop them.",
+        "sw": "Vidokezo vimewashwa. Unapata hadi vidokezo 4 vya mafunzo bure kwa mwezi. Jibu {tips_off} kuvisimamisha.",
+    },
     "ops.alert": {"farmer": False, "order": False, "en": "{text}", "sw": "{text}"},
 }
 
@@ -333,6 +356,8 @@ def keyword_values(lang):
         "quit": KEYWORDS["QUIT"][lang],
         "yes": KEYWORDS["YES"][lang],
         "help": KEYWORDS["HELP"][lang],
+        "tips_off": KEYWORDS["TIPS_OFF"][lang],
+        "tips_on": KEYWORDS["TIPS_ON"][lang],
     }
 
 
