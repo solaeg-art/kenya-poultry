@@ -1,0 +1,37 @@
+{% extends "web/base.html" %}
+{% block title %}Test phones{% endblock %}
+{% block content %}
+<style>
+.note{border:1px dashed var(--warn);padding:.6rem;margin:.8rem 0;font-size:.9rem}
+details.phone{border:1px solid var(--line);border-radius:6px;margin:.5rem 0;padding:.4rem .6rem}
+details.phone summary{cursor:pointer}
+.sms{margin:.35rem 0;padding:.4rem .6rem;border-radius:8px;max-width:85%;white-space:pre-wrap;font-size:.92rem}
+.sms.in{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.sms.out{background:color-mix(in srgb,var(--fg) 8%,transparent);margin-left:auto;text-align:right}
+.sms small{display:block;color:var(--muted);font-size:.75rem}
+.num{color:var(--muted);font-size:.85rem}
+</style>
+<h1>Test phones</h1>
+<p class="note">Hosted test copy only, made-up numbers and people. No real SMS is sent. This page shows each SMS
+the platform sent to a test phone in the last 24 hours, newest first, and lets you reply from any test phone through
+the real SMS webhook. komy's authenticator code is never shown here: use komy's authenticator app.
+<br><a href="/test-phones/">Refresh</a> · <a href="/signin/">Sign-in page</a></p>
+{% if error %}<p class="alert error">{{ error }}</p>{% endif %}
+<form class="card" method="post" action="/test-phones/">{% csrf_token %}
+<label class="field"><span>Reply from another test phone</span><input name="number" inputmode="tel" placeholder="+2547..." value="{{ open }}" required></label>
+<label class="field"><span>Reply text</span><input name="text" placeholder="e.g. 123456 ACCEPT" autocomplete="off" required></label>
+<button>Send reply</button></form>
+{% for p in phones %}
+<details class="phone" id="p{{ p.number|slice:'1:' }}" {% if p.number == open or forloop.first and not open %}open{% endif %}>
+<summary><strong>{{ p.number }}</strong> <span class="num">{{ p.messages|length }} message{{ p.messages|length|pluralize }}</span></summary>
+<form method="post" action="/test-phones/">{% csrf_token %}
+<input type="hidden" name="number" value="{{ p.number }}">
+<input name="text" placeholder="Reply from this phone, e.g. 123456 ACCEPT" size="34" autocomplete="off">
+<button>Send reply</button></form>
+{% for m in p.messages %}
+<div class="sms {{ m.direction }}">{{ m.body }}<small>{% if m.direction == "out" %}sent from this phone{% else %}received{% endif %} · {{ m.at }}</small></div>
+{% endfor %}
+</details>
+{% empty %}<p class="num">No SMS in the last 24 hours. Ask for a sign-in code on the sign-in page, then refresh.</p>
+{% endfor %}
+{% endblock %}

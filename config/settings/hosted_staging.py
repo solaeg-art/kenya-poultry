@@ -23,3 +23,16 @@ SECURE_REDIRECT_EXEMPT = [r"^health/$"]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # Short on purpose: a test address may move or be dropped.
 SECURE_HSTS_SECONDS = 3600
+
+# Test phones (docs/runbooks/hosted-staging.md): the stand-in keeps a copy of
+# each SMS in a shared cache table, and a page behind its own password shows
+# them. Create the table once with: NAKURU_PROCESS=owner python manage.py createcachetable
+SMS_ADAPTER = "apps.testphones.adapter.TestPhoneAdapter"
+ROOT_URLCONF = "config.urls_hosted_staging"
+TEST_PHONES_PASSWORD = env("NAKURU_TEST_PHONES_PASSWORD", required=True)
+if len(TEST_PHONES_PASSWORD) < 16:
+    raise RuntimeError("NAKURU_TEST_PHONES_PASSWORD must be at least 16 characters")
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
+    "testphones": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "nakuru_test_phone_inbox"},
+}

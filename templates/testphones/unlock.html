@@ -1,0 +1,9 @@
+{% extends "web/base.html" %}{% load ui %}
+{% block title %}Test phones{% endblock %}
+{% block content %}<div class="auth">
+<div class="logo">{% icon "phone" %}</div>
+<h1>Test phones</h1><p class="sub">Hosted test copy only. Made-up numbers and people. Enter the test-phones password to see the SMS sent to test phones.</p>
+{% if error %}<p class="alert error">{{ error }}</p>{% endif %}
+<form class="card" method="post">{% csrf_token %}
+<label class="field"><span>Test-phones password</span><input name="password" type="password" autocomplete="current-password" required></label>
+<button class="block">Open</button></form></div>{% endblock %}
