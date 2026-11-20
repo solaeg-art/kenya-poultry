@@ -14,6 +14,7 @@ from django.shortcuts import redirect, render
 from django_otp import login as otp_login
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from apps.academy.run import RunRefused
 from apps.academy.services import TipRefused
 from apps.core import audit, clock, policy, switches
 from apps.core.models import AccessLog, Holiday, OutageEntry, Switch
@@ -53,7 +54,7 @@ def _post(request, fn, ok_message, back):
     try:
         fn()
         messages.success(request, ok_message)
-    except (ValueError, ordering.OrderRefused, rights.RequestRefused, switches.SwitchRefused, TipRefused,
+    except (ValueError, ordering.OrderRefused, rights.RequestRefused, switches.SwitchRefused, TipRefused, RunRefused,
             registration.PhoneRefused, policy.Refused) as exc:
         messages.error(request, str(getattr(exc, "reason", exc)))
     return redirect(back)
@@ -591,8 +592,14 @@ def tips(request):
     from apps.academy import services as academy
     from apps.sms.catalogue import TIP_STOP_LINE
 
+    from apps.academy import run as tip_run
+    from apps.academy.models import TipSettings
+
     actor = request.actor
     if request.method == "POST":
+        if request.POST.get("action") == "weekday":
+            return _post(request, lambda: tip_run.set_weekday(actor, request.POST.get("weekday", "")),
+                         "Tip weekday saved.", "komy-tips")
         if request.POST.get("action") == "order":
             ids = [t.strip() for t in request.POST.get("order", "").split(",") if t.strip()]
             codes = {str(t.id)[:8].upper(): t.id for t in academy.tips_for_komy(actor)}
@@ -608,7 +615,18 @@ def tips(request):
              "sendable" if academy.sendable(t) else "not sendable"] for t in all_tips]
     text = [f"Every tip ends with: \"{TIP_STOP_LINE['en']}\" and, in Swahili, \"{TIP_STOP_LINE['sw']}\". "
             "Each language stays within 3 SMS. The same tips go to every farmer, in this order."]
+    days = [(str(i), name) for i, name in enumerate(
+        ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])]
+    weekday = TipSettings.current().weekday
+    text.append("Tips go out on " + (days[weekday][1] if weekday is not None else "no day yet (set one below)")
+                + ", from 10:00 to 18:00 East Africa Time: at most one a week and 4 a month per farmer. "
+                + ("The tips switch is on." if switches.pillar_on("sms_tips") else
+                   "The tips switch is off, so nothing is sent (Feature switches)."))
     forms = [
+        form("/komy/tips/", "Save tip weekday", [
+            field("action", "", "hidden", value="weekday"),
+            field("weekday", "Tip weekday", "select", days),
+        ]),
         form("/komy/tips/", "Save send order", [
             field("action", "", "hidden", value="order"),
             field("order", "Tip codes in send order, separated by commas (e.g. 1A2B3C4D, 5E6F7A8B)",

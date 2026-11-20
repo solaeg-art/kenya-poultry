@@ -33,6 +33,7 @@ JOBS = {
     "delivery_notices": (HOUR, 0, "apps.orders.delivery.send_delivery_notices"),
     "refund_day7": (HOUR, 0, "apps.orders.delivery.refund_day7"),
     "chick_evening": (MINUTE, 0, "apps.orders.evening.run_checks"),
+    "tip_run": (5 * MINUTE, 0, "apps.academy.run.run_tips"),
     "ledger_copy": (HOUR, 0, "apps.core.jobs.ledger_copy"),
     "unaccepted_purge": (HOUR, 0, "apps.farmers.registration.purge_unaccepted"),
     "retention_nightly": (DAY, 1 * HOUR, "apps.privacy.retention.nightly"),

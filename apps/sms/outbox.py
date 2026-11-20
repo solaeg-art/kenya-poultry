@@ -22,6 +22,7 @@ FAILURE_WINDOW = dt.timedelta(minutes=30)
 
 
 CODE_PLACEHOLDER = "[code]"
+TIP_TEMPLATES = ("learning.tip", "learning.info")  # checked before hand-over (SLICE-003)
 
 
 def _queue(number, body, template_id, language, farmer=None, party=None, code=None):
@@ -91,6 +92,16 @@ def send_due(limit=100):
                 row = OutboxMessage.objects.select_for_update(skip_locked=True).filter(id=msg.id, status=OutboxMessage.QUEUED).first()
                 if row is None:
                     continue
+                if row.template_id in TIP_TEMPLATES:
+                    from apps.academy import run as tip_run
+
+                    refusal = tip_run.hand_over_refusal(row)
+                    if refusal:
+                        row.status = OutboxMessage.WITHDRAWN
+                        row.save(update_fields=["status"])
+                        SmsMessage.objects.filter(outbox_id=row.id).update(status="withdrawn")
+                        tip_run.on_withdrawn(row, refusal)
+                        continue
                 body = row.body
                 if row.code_purpose:
                     from apps.core import codes
@@ -106,6 +117,12 @@ def send_due(limit=100):
                         failed += 1
                         SmsMessage.objects.filter(outbox_id=row.id).update(status="failed")
                         alerts.send("sms_failed", f"Outbound SMS {row.id} failed after retries.")
+                        if row.template_id in TIP_TEMPLATES:
+                            from apps.academy import run as tip_run
+
+                            row.save()
+                            tip_run.on_retries_exhausted(row)
+                            continue
                     else:
                         row.next_attempt_at = clock.now() + dt.timedelta(minutes=RETRY_DELAYS_MINUTES[row.attempts - 1])
                     row.save()
@@ -115,6 +132,10 @@ def send_due(limit=100):
                 row.sent_at = clock.now()
                 row.save()
                 SmsMessage.objects.filter(outbox_id=row.id).update(status="sent", aggregator_id=aggregator_id)
+                if row.template_id in TIP_TEMPLATES:
+                    from apps.academy import run as tip_run
+
+                    tip_run.on_handed(row)
                 sent += 1
     return {"sent": sent, "failed": failed}
 
@@ -130,6 +151,10 @@ def record_delivery_report(aggregator_id, status):
             row.status = OutboxMessage.FAILED
             row.failed_at = row.failed_at or clock.now()
         row.save()
+        if status == "failed" and row.template_id in TIP_TEMPLATES:
+            from apps.academy import run as tip_run
+
+            tip_run.on_delivery_failed(row)
         SmsMessage.objects.filter(outbox_id=row.id).update(status=status)
     return True
 
@@ -141,6 +166,7 @@ def failure_rate(now=None):
     since = now - FAILURE_WINDOW
     with policy.system_scope("sms.health"):
         attempted = OutboxMessage.objects.filter(created_at__gte=since).exclude(template_id="ops.alert")
+        attempted = attempted.exclude(status=OutboxMessage.WITHDRAWN, attempts=0)  # never tried (SLICE-003)
         total = attempted.exclude(status=OutboxMessage.QUEUED, attempts=0).count()
         failed = attempted.filter(status=OutboxMessage.FAILED).count()
         retrying = attempted.filter(status=OutboxMessage.QUEUED, attempts__gt=0).count()

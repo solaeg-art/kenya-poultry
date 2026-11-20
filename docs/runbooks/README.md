@@ -17,6 +17,7 @@ no credential is ever written into this repository.
 | [data-subject-requests.md](data-subject-requests.md) | a farmer or party asks to see, correct or delete data |
 | [pilot-report.md](pilot-report.md) | producing the pilot figures for a date |
 | [end-of-delivery-day.md](end-of-delivery-day.md) | the delivery date of a chick order, 18:00 to 21:00 |
+| [tips.md](tips.md) | switching SMS tips on, pausing them, a failed tip run |
 | [staging-setup.md](staging-setup.md) | running the platform on komy's PC or a new staging host |
 
 Guides for parties, in English and Swahili, are in [../guides](../guides).

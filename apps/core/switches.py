@@ -65,4 +65,8 @@ def set_switch(actor, key, on):
     row.changed_at = clock.now()
     row.save()
     audit.event(actor, "switch.changed", record_type="core.switch", record_id=key, before=before, after=on)
+    if key == "pillar:sms_tips" and before and not on:
+        from apps.academy import run as tip_run
+
+        tip_run.withdraw_queued("switched_off")  # nothing not yet handed over is sent (SLICE-003)
     return row

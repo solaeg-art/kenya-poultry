@@ -17,6 +17,7 @@ class OutboxMessage(models.Model):
     QUEUED = "queued"
     SENT = "sent"
     FAILED = "failed"
+    WITHDRAWN = "withdrawn"  # a tip or information SMS not handed over (SLICE-003)
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     to_number = models.CharField(max_length=20)
