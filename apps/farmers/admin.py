@@ -5,4 +5,4 @@ from apps.farmers.models import NoticeVersion
 
 @admin.register(NoticeVersion)
 class NoticeVersionAdmin(admin.ModelAdmin):
-    list_display = ("version", "current", "published_at")
+    list_display = ("version", "current", "mentions_tips", "published_at")

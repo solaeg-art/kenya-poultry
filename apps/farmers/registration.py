@@ -72,6 +72,8 @@ def _current_notice():
 def _send_notice_and_code(farmer, number, purpose=OneTimeCode.PURPOSE_REGISTRATION):
     notice = _current_notice()
     outbox.queue_template(number, "reg.notice", farmer.language, {"version": notice.version}, farmer=farmer)
+    if notice.mentions_tips:  # the notice split into two messages, never shortened (SLICE-003 TASK-004)
+        outbox.queue_template(number, "reg.notice_tips", farmer.language, {}, farmer=farmer)
     outbox.queue_template(number, "reg.code", farmer.language, {}, farmer=farmer, code=(purpose, farmer.id))
 
 
@@ -301,3 +303,18 @@ def purge_unaccepted(now=None):
     if purged:
         audit.event(None, "job.purge_unaccepted", count=purged)
     return purged
+
+
+@transaction.atomic
+def publish_notice_version(actor, *, version, mentions_tips):
+    """komy publishes a new notice version as current (FR-027). It keeps the
+    lawful basis, recipients and request route of the current version.
+    Farmers who accepted an earlier version are never asked again (Q-095)."""
+    policy.require_komy(actor, "notice.publish")
+    current = NoticeVersion.objects.get(current=True)
+    NoticeVersion.objects.filter(current=True).update(current=False)
+    notice = NoticeVersion.objects.create(version=version, lawful_basis=current.lawful_basis,
+                                          recipients=list(current.recipients), request_route=current.request_route,
+                                          mentions_tips=mentions_tips, current=True)
+    audit.event(actor, "notice.published", record=notice, mentions_tips=mentions_tips)
+    return notice

@@ -31,6 +31,15 @@ pytestmark = pytest.mark.django_db(databases=["default", "audit"])
 TUE = dt.date(2027, 1, 12)
 
 
+@pytest.fixture(autouse=True)
+def notice_with_tips(komy):
+    """Farmers here register on the notice version with the tips sentence, so
+    they need no information SMS; that SMS is tested in test_s3_task004."""
+    from apps.farmers import registration
+
+    registration.publish_notice_version(komy, version="v1.1", mentions_tips=True)
+
+
 def farmers(world, n, language="en"):
     return [factories.register_farmer(world, language=language) for _ in range(n)]
 

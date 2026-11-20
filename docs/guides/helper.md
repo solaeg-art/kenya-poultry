@@ -33,6 +33,8 @@ If the agrovet never reported and the farmer's line was still unmarked at 21:00 
 
 **SMS learning tips.** Farmers can get up to 4 free learning tips a month by SMS, in their own language. Tips are on unless the farmer turns them off. To stop them, the farmer replies TIPS OFF (Kiswahili: VIDOKEZO ZIMA). To start them again, the farmer replies TIPS ON (VIDOKEZO WASHA). Only the farmer sends these replies. A farmer who sent STOP can get tips again only after asking komy.
 
+New farmers get the joining notice with one more message: "Tips: you get up to 4 free learning tips a month by SMS. Reply TIPS OFF at any time to stop them." Farmers who joined before this are not asked to accept again. They get one SMS about tips on their first tip day, before their first tip.
+
 **Your duties.** Act only for farmers who chose you. Report a lost phone to
 komy within 24 hours. Pay nothing and collect no money: farmers pay the
 supplier directly.
@@ -67,6 +69,8 @@ kwa kila tatizo.
 Kama agrovet hakutuma ripoti kabisa na mstari wa mkulima ulikuwa bado haujawekwa alama saa 3 usiku (21:00) siku ya kuleta, saa 48 zinaanza saa 21:00. Mstari uliowekwa alama "hajachukua", au ambao msambazaji alirudisha vifaranga vyake, hauwezi kuwa na ripoti hii.
 
 **Vidokezo vya mafunzo kwa SMS.** Wakulima wanaweza kupata hadi vidokezo 4 vya mafunzo bure kwa mwezi kwa SMS, kwa lugha yao. Vidokezo viko wazi isipokuwa mkulima avizime. Kuvisimamisha, mkulima anajibu VIDOKEZO ZIMA (Kiingereza: TIPS OFF). Kuvianzisha tena, anajibu VIDOKEZO WASHA (TIPS ON). Mkulima pekee ndiye anatuma majibu haya. Mkulima aliyetuma STOP anaweza kupata vidokezo tena tu baada ya kumwomba komy.
+
+Wakulima wapya wanapata taarifa ya kujiunga pamoja na ujumbe mmoja zaidi: "Vidokezo: unapata hadi vidokezo 4 vya mafunzo bure kwa mwezi kwa SMS. Jibu VIDOKEZO ZIMA wakati wowote kuvisimamisha." Wakulima waliojiunga kabla ya hapo hawaombwi kukubali tena. Wanapata SMS moja kuhusu vidokezo siku yao ya kwanza ya vidokezo, kabla ya kidokezo cha kwanza.
 
 **Wajibu wako.** Fanya kazi kwa niaba ya wakulima waliokuchagua tu. Ripoti
 simu iliyopotea kwa komy ndani ya saa 24. Usilipe wala usikusanye pesa:

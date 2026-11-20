@@ -40,6 +40,7 @@ WINDOW_START = dt.timedelta(hours=10)
 WINDOW_END = dt.timedelta(hours=18, minutes=1)  # the 18:00 minute is inside
 MONTHLY_LIMIT = 4
 
+DEFER = "defer"  # hand-over waits a minute; not a withdrawal
 SKIP_TIPS_OFF = "tips_off"
 SKIP_OPT_OUT = "opt_out"
 SKIP_NOT_MEMBER = "not_current_member"
@@ -153,12 +154,15 @@ def next_tip(farmer):
 
 
 def needs_information_sms(farmer):
-    """TASK-004 hook: whether the farmer must get the information SMS first."""
-    return False
+    """TASK-004 (Q-095): a farmer whose accepted notice has no tips sentence
+    gets one information SMS, handed over before their first tip."""
+    from apps.farmers.models import NoticeAcceptance
 
-
-def information_sms_handed(farmer):
-    return True
+    if farmer.tips_info_sent_at is not None:
+        return False
+    accepted = (NoticeAcceptance.objects.filter(farmer=farmer).select_related("notice_version")
+                .order_by("-accepted_at").first())
+    return accepted is None or not accepted.notice_version.mentions_tips
 
 
 # ------------------------------------------------------------------ run
@@ -187,15 +191,15 @@ def run_tips(now=None):
             reason = ineligible_reason(farmer, phone)
             if reason is None and limit_reached(farmer, today):
                 reason = SKIP_LIMIT
-            if reason is None and needs_information_sms(farmer):
-                if _queue(farmer, phone, today, None, TipSend.KIND_INFO):
-                    counts["info_queued"] += 1
             tip = next_tip(farmer) if reason is None else None
             if reason is None and tip is None:
                 reason = SKIP_NO_TIP
             if reason:
                 counts["skipped"][reason] = counts["skipped"].get(reason, 0) + 1
                 continue
+            if needs_information_sms(farmer):  # first tip day: the information SMS first (Q-098)
+                if _queue(farmer, phone, today, None, TipSend.KIND_INFO):
+                    counts["info_queued"] += 1
             if _queue(farmer, phone, today, tip, TipSend.KIND_TIP):
                 counts["queued"] += 1
     log.info("tip run %s: %s", today.isoformat(), counts)
@@ -242,8 +246,11 @@ def hand_over_refusal(outbox_row, now=None):
     reason = ineligible_reason(send.farmer)
     if reason:
         return reason
-    if send.kind == TipSend.KIND_TIP and not information_sms_handed(send.farmer):
-        return "information_sms_first"
+    if send.kind == TipSend.KIND_TIP and needs_information_sms(send.farmer):
+        info = TipSend.objects.filter(farmer=send.farmer, slot_date=send.slot_date, kind=TipSend.KIND_INFO).first()
+        if info is not None and info.status == TipSend.QUEUED:
+            return DEFER  # wait for the information SMS, inside the window
+        return "information_sms_not_sent"  # it failed or was withdrawn: both wait for next week
     return None
 
 
@@ -253,7 +260,12 @@ def on_withdrawn(outbox_row, reason):
 
 
 def on_handed(outbox_row):
+    from apps.farmers.models import Farmer
+
+    send = send_for(outbox_row)
     TipSend.objects.filter(outbox_id=outbox_row.id).update(status=TipSend.HANDED, handed_at=outbox_row.sent_at)
+    if send is not None and send.kind == TipSend.KIND_INFO:
+        Farmer.objects.filter(id=send.farmer_id).update(tips_info_sent_at=outbox_row.sent_at)
 
 
 def on_retries_exhausted(outbox_row):
@@ -264,7 +276,14 @@ def on_retries_exhausted(outbox_row):
 def on_delivery_failed(outbox_row):
     """Q-098: handed over but reported failed: not received, tried again at
     the next weekly slot."""
+    from apps.farmers.models import Farmer
+
+    send = send_for(outbox_row)
     TipSend.objects.filter(outbox_id=outbox_row.id, status=TipSend.HANDED).update(status=TipSend.REPORT_FAILED)
+    if send is not None and send.kind == TipSend.KIND_INFO:
+        # Q-099: it does not count as sent; tips wait, and it is tried again at
+        # the next weekly slot, before the next tip.
+        Farmer.objects.filter(id=send.farmer_id).update(tips_info_sent_at=None)
 
 
 def withdraw_queued(reason, only=None):

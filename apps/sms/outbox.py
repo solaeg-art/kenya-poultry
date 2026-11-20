@@ -87,6 +87,8 @@ def send_due(limit=100):
             OutboxMessage.objects.filter(status=OutboxMessage.QUEUED, next_attempt_at__lte=clock.now())
             .order_by("created_at")[:limit]
         )
+        # an information SMS queued with a tip goes first (SLICE-003 TASK-004)
+        due.sort(key=lambda m: (m.created_at, m.template_id == "learning.tip"))
         for msg in due:
             with transaction.atomic():
                 row = OutboxMessage.objects.select_for_update(skip_locked=True).filter(id=msg.id, status=OutboxMessage.QUEUED).first()
@@ -96,6 +98,10 @@ def send_due(limit=100):
                     from apps.academy import run as tip_run
 
                     refusal = tip_run.hand_over_refusal(row)
+                    if refusal == tip_run.DEFER:
+                        row.next_attempt_at = clock.now() + dt.timedelta(minutes=1)
+                        row.save(update_fields=["next_attempt_at"])
+                        continue
                     if refusal:
                         row.status = OutboxMessage.WITHDRAWN
                         row.save(update_fields=["status"])

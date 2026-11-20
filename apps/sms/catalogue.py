@@ -307,6 +307,21 @@ TEMPLATES = {
             "komy anawapigia wakulima kufikia saa 1 usiku. Thibitisha kila urejeshaji kwenye programu kufikia saa 3 usiku."
         ),
     },
+    # SLICE-003 TASK-004 (Q-095): the tips sentence of the new notice version,
+    # sent right after the notice; and the one information SMS for farmers who
+    # accepted an earlier version, sent before their first tip.
+    "reg.notice_tips": {
+        "farmer": True,
+        "order": False,
+        "en": "Tips: you get up to 4 free learning tips a month by SMS. Reply {tips_off} at any time to stop them.",
+        "sw": "Vidokezo: unapata hadi vidokezo 4 vya mafunzo bure kwa mwezi kwa SMS. Jibu {tips_off} wakati wowote kuvisimamisha.",
+    },
+    "learning.info": {
+        "farmer": True,
+        "order": False,
+        "en": "komy pilot: you now get up to 4 free learning tips a month by SMS. Reply {tips_off} at any time to stop them.",
+        "sw": "Majaribio ya komy: sasa unapata hadi vidokezo 4 vya mafunzo bure kwa mwezi kwa SMS. Jibu {tips_off} wakati wowote kuvisimamisha.",
+    },
     # SLICE-003 TASK-002: confirmations of a TIPS reply (tips preference only).
     "reply.tips_off": {
         "farmer": True,

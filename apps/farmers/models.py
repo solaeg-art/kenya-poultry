@@ -29,6 +29,9 @@ class NoticeVersion(models.Model):
     request_route = models.CharField(max_length=300)
     current = models.BooleanField(default=False)
     published_at = models.DateTimeField(default=clock.now)
+    # SLICE-003 TASK-004 (Q-095): this version's notice carries the sentence
+    # about SMS tips, sent as a second message after the notice.
+    mentions_tips = models.BooleanField(default=False)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["current"], condition=models.Q(current=True), name="one_current_notice")]
@@ -41,6 +44,9 @@ class Farmer(models.Model):
     # SLICE-003: the tips preference is part of the farmer's record and is
     # deleted with it (Q-094); on by default (Q-095).
     tips_on = models.BooleanField(default=True)
+    # SLICE-003 TASK-004: when the one information SMS about tips was handed
+    # over to a farmer who accepted a notice without the tips sentence (Q-095).
+    tips_info_sent_at = models.DateTimeField(null=True, blank=True)
 
     STATUS_PENDING = "pending"
     STATUS_REGISTERED = "registered"
