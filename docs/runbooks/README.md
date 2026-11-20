@@ -19,6 +19,7 @@ no credential is ever written into this repository.
 | [end-of-delivery-day.md](end-of-delivery-day.md) | the delivery date of a chick order, 18:00 to 21:00 |
 | [tips.md](tips.md) | switching SMS tips on, pausing them, a failed tip run |
 | [staging-setup.md](staging-setup.md) | running the platform on komy's PC or a new staging host |
+| [hosted-staging.md](hosted-staging.md) | a test copy on a rented host under komy's own web address, made-up data only |
 
 Guides for parties, in English and Swahili, are in [../guides](../guides).
 The Swahili texts are drafts until komy approves them as product-owner
