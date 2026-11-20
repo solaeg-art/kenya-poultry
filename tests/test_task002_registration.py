@@ -243,7 +243,6 @@ def test_ac6_ambiguous_forms_record_nothing_and_get_one_clarifying_sms(member):
     farmer, line = member
     _no_change_and_one_clarify(farmer, "CANCEL", "A1")                       # needs a reference
     _no_change_and_one_clarify(farmer, "QUIT YES", "A2")                     # needs a reference
-    _no_change_and_one_clarify(farmer, "TIPS OFF", "A3")                     # out of scope keyword
     _no_change_and_one_clarify(farmer, "BANANA 123", "A4")                   # unknown keyword
     _no_change_and_one_clarify(farmer, f"CANCEL {line.ref} QUIT", "A5")      # two actions
     with policy.system_scope("test"):

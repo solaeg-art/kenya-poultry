@@ -32,7 +32,12 @@
 | CANCEL ref | GHAIRI kumbukumbu | leave one open order before close |
 | QUIT | ONDOKA | ask to leave the pilot (a confirmation SMS follows) |
 | QUIT YES ref | ONDOKA NDIYO kumbukumbu | confirm leaving the pilot |
+| TIPS OFF | VIDOKEZO ZIMA | stop SMS learning tips (tips preference only) |
+| TIPS ON | VIDOKEZO WASHA | restart SMS learning tips; never clears a STOP opt-out |
 | HELP | MSAADA | list of replies and komy's number |
 
 STOP is not a platform keyword: it marks the number opted out and creates a
-call task for komy within one working day. Nothing is withdrawn.
+call task for komy within one working day. Nothing is withdrawn. TIPS ON
+does not undo a STOP: only komy clears an opt-out mark, after the farmer asks
+on komy's call or in person. The Swahili TIPS forms are drafts until komy
+approves them (SLICE-003 LP-3).

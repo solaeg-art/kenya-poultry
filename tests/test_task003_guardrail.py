@@ -190,7 +190,7 @@ def test_ac4_switched_off_pillars_unreachable(world, client):
         assert not template_id.startswith(("tips.", "market.", "academy.", "community.", "financing.", "consent."))
     from apps.sms import grammar
 
-    for text in ("TIPS OFF", "TIPS ON", "POST hello", "YES AB12", "WITHDRAW", "RESUME AB12"):
+    for text in ("POST hello", "YES AB12", "WITHDRAW", "RESUME AB12"):
         assert grammar.parse(text).action == grammar.CLARIFY
 
 

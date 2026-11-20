@@ -38,6 +38,10 @@ class NoticeVersion(models.Model):
 
 
 class Farmer(models.Model):
+    # SLICE-003: the tips preference is part of the farmer's record and is
+    # deleted with it (Q-094); on by default (Q-095).
+    tips_on = models.BooleanField(default=True)
+
     STATUS_PENDING = "pending"
     STATUS_REGISTERED = "registered"
 

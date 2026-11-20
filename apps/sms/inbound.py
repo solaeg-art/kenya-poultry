@@ -91,6 +91,8 @@ def _dispatch(farmer, phone, parsed, message_id):
         return "help_sent"
     if parsed.action == grammar.STOP:
         return membership.opt_out(phone, source="stop_reply")
+    if parsed.action in (grammar.TIPS_OFF, grammar.TIPS_ON):
+        return membership.set_tips_preference(farmer, parsed.action == grammar.TIPS_ON)
     outbox.queue_to_farmer(farmer, "reply.clarify", {})
     return "clarified"
 

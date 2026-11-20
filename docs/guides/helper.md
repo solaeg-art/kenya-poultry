@@ -31,6 +31,8 @@ for your farmers. komy contacts the supplier once for each problem.
 
 If the agrovet never reported and the farmer's line was still unmarked at 21:00 on the delivery day, the 48 hours run from 21:00. A line marked "not collected", or one the supplier took back, cannot carry this report.
 
+**SMS learning tips.** Farmers can get up to 4 free learning tips a month by SMS, in their own language. Tips are on unless the farmer turns them off. To stop them, the farmer replies TIPS OFF (Kiswahili: VIDOKEZO ZIMA). To start them again, the farmer replies TIPS ON (VIDOKEZO WASHA). Only the farmer sends these replies. A farmer who sent STOP can get tips again only after asking komy.
+
 **Your duties.** Act only for farmers who chose you. Report a lost phone to
 komy within 24 hours. Pay nothing and collect no money: farmers pay the
 supplier directly.
@@ -63,6 +65,8 @@ kwa kila tatizo.
 **Vifaranga vya siku moja waliokufa au wagonjwa.** Kwenye ukurasa wa mkulima, chagua "vifaranga waliokufa" au "vifaranga wagonjwa" na uandike idadi ya vifaranga walioathirika. Rekodi ndani ya saa 48 tangu mstari wa mkulima uwekwe alama kuwa amechukua; ripoti inayotolewa wakati wowote ndani ya saa ya 48 bado inahesabika. komy na msambazaji wanaiona, na komy anawasiliana na msambazaji mara moja. Ripoti inayotolewa baada ya saa 48 bado inarekodiwa, lakini inawekwa alama kuwa imechelewa na haihesabiwi kwenye kusimamishwa kwa msambazaji.
 
 Kama agrovet hakutuma ripoti kabisa na mstari wa mkulima ulikuwa bado haujawekwa alama saa 3 usiku (21:00) siku ya kuleta, saa 48 zinaanza saa 21:00. Mstari uliowekwa alama "hajachukua", au ambao msambazaji alirudisha vifaranga vyake, hauwezi kuwa na ripoti hii.
+
+**Vidokezo vya mafunzo kwa SMS.** Wakulima wanaweza kupata hadi vidokezo 4 vya mafunzo bure kwa mwezi kwa SMS, kwa lugha yao. Vidokezo viko wazi isipokuwa mkulima avizime. Kuvisimamisha, mkulima anajibu VIDOKEZO ZIMA (Kiingereza: TIPS OFF). Kuvianzisha tena, anajibu VIDOKEZO WASHA (TIPS ON). Mkulima pekee ndiye anatuma majibu haya. Mkulima aliyetuma STOP anaweza kupata vidokezo tena tu baada ya kumwomba komy.
 
 **Wajibu wako.** Fanya kazi kwa niaba ya wakulima waliokuchagua tu. Ripoti
 simu iliyopotea kwa komy ndani ya saa 24. Usilipe wala usikusanye pesa:

@@ -230,6 +230,17 @@ def opt_out(phone, source):
     return "opted_out"
 
 
+def set_tips_preference(farmer, on):
+    """TIPS OFF or TIPS ON from the farmer's registered number (SLICE-003
+    TASK-002): the tips preference only, recorded whether the tips pillar is
+    on or off, confirmed by one SMS. Never clears an opt-out mark (Q-094)."""
+    Farmer.objects.filter(id=farmer.id).update(tips_on=on)
+    farmer.tips_on = on
+    outbox.queue_to_farmer(farmer, "reply.tips_on" if on else "reply.tips_off", {})
+    audit.event(None, "farmer.tips_preference", subject=farmer.id, on=on)
+    return "tips_on" if on else "tips_off"
+
+
 # ------------------------------------------------- contact deletion (FR-018)
 
 
