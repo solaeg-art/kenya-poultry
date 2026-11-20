@@ -116,6 +116,12 @@ class OptOut(models.Model):
     source = models.CharField(max_length=20)  # stop_reply or aggregator
     at = models.DateTimeField(default=clock.now)
     cleared_at = models.DateTimeField(null=True, blank=True)
+    # SLICE-003 TASK-005 (Q-094): only komy clears a mark, after the farmer
+    # asked on komy's opt-out call (linked to that call task) or in person.
+    cleared_route = models.CharField(max_length=20, blank=True, default="")
+    cleared_call_task = models.ForeignKey("farmers.CallTask", null=True, blank=True, on_delete=models.SET_NULL,
+                                          related_name="+")
+    cleared_by_account_id = models.CharField(max_length=40, blank=True, default="")
 
     objects = GuardedManager()
 

@@ -37,3 +37,24 @@ Only after the launch preconditions are recorded through the lead: LP-1 to LP-5 
   - The worker is down: see [outage.md](outage.md).
   - When it restarts, the run catches up within that day's window.
   - It never hands over after 18:00.
+
+## The opt-out call (clearing an opt-out mark)
+A STOP reply, or an opt-out reported by the SMS provider, marks the farmer's number. It also creates an opt-out call task for you, due within one working day.
+
+On the call:
+1. Ask whether the farmer meant to stop all platform SMS or only the tips.
+   - Only tips: tell them to reply TIPS OFF (VIDOKEZO ZIMA) instead. Their orders and codes keep arriving either way.
+2. If the farmer asks to receive tips again, open their page under **Farmers** and use **Clear opt-out mark**.
+   - Choose "The farmer asked on komy's opt-out call" and pick that call task.
+   - Or, if they asked you face to face, choose "The farmer asked in person".
+   - The clearing is logged with you, the route and the time. The earlier mark stays in the history.
+
+Clearing does nothing else:
+- It changes no tips preference. A farmer who sent TIPS OFF stays off until they reply TIPS ON.
+- It changes no membership and no other record.
+- It never resumes paused financing sharing (Q-094).
+
+Other things to know:
+- No SMS reply can clear a mark, not TIPS ON and not HELP.
+- A later STOP sets a new mark and creates a new call task.
+- The provider or network may also hold a block of its own. Clearing the platform's mark does not lift it. If tips still do not arrive, tell the farmer to ask their network to remove the block. SPIKE-002 check (1) will say how the contracted provider handles this.

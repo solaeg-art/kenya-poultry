@@ -241,6 +241,52 @@ def set_tips_preference(farmer, on):
     return "tips_on" if on else "tips_off"
 
 
+ROUTE_KOMY_CALL = "komy_call"
+ROUTE_IN_PERSON = "in_person"
+CLEAR_ROUTES = [(ROUTE_KOMY_CALL, "The farmer asked on komy's opt-out call"),
+                (ROUTE_IN_PERSON, "The farmer asked in person")]
+
+
+class ClearRefused(Exception):
+    """A rule refused clearing an opt-out mark; the message is shown to komy."""
+
+
+@transaction.atomic
+def clear_opt_out(actor, farmer_id, route, call_task_id=None):
+    """komy clears a farmer's opt-out mark (SLICE-003 TASK-005, Q-094): the
+    cleared time is set on every uncleared mark of the farmer's number, with
+    the route, and the clearing is event-logged. Nothing else changes: not
+    the tips preference, membership, any sharing pause or any other record.
+    No SMS reply ever clears a mark."""
+    policy.require_komy(actor, "optout.clear")
+    if route not in dict(CLEAR_ROUTES):
+        raise ClearRefused("Choose how the farmer asked: on komy's opt-out call or in person.")
+    with policy.system_scope("optout.clear"):
+        return _clear_marks(actor, farmer_id, route, call_task_id)
+
+
+def _clear_marks(actor, farmer_id, route, call_task_id):
+    phone = Phone.objects.filter(farmer_id=farmer_id).first()
+    marks = list(OptOut.objects.filter(phone=phone, cleared_at__isnull=True)) if phone else []
+    if not marks:
+        raise ClearRefused("This farmer's number has no opt-out mark to clear.")
+    task = None
+    if route == ROUTE_KOMY_CALL:
+        task = CallTask.objects.filter(id=call_task_id, farmer_id=farmer_id, reason=CallTask.REASON_OPT_OUT).first()
+        if task is None:
+            raise ClearRefused("Choose this farmer's opt-out call task.")
+    now = clock.now()
+    for mark in marks:
+        mark.cleared_at = now
+        mark.cleared_route = route
+        mark.cleared_call_task = task
+        mark.cleared_by_account_id = actor.account_id
+        mark.save(update_fields=["cleared_at", "cleared_route", "cleared_call_task", "cleared_by_account_id"])
+        audit.event(actor, "optout.cleared", subject=farmer_id, record=mark, route=route,
+                    call_task=str(task.id) if task else "")
+    return marks
+
+
 # ------------------------------------------------- contact deletion (FR-018)
 
 

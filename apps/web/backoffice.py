@@ -55,6 +55,7 @@ def _post(request, fn, ok_message, back):
         fn()
         messages.success(request, ok_message)
     except (ValueError, ordering.OrderRefused, rights.RequestRefused, switches.SwitchRefused, TipRefused, RunRefused,
+            membership.ClearRefused,
             registration.PhoneRefused, policy.Refused) as exc:
         messages.error(request, str(getattr(exc, "reason", exc)))
     return redirect(back)
@@ -226,6 +227,8 @@ def farmer_detail(request, farmer_id):
             "number_change": lambda: registration.request_number_change(actor, farmer_id, request.POST.get("new_number", "")),
             "rights": lambda: rights.log_request(actor, farmer_id=farmer_id, request_type=request.POST["type"],
                                                  channel=request.POST["channel"]),
+            "clear_opt_out": lambda: membership.clear_opt_out(actor, farmer_id, request.POST.get("route", ""),
+                                                              request.POST.get("call_task") or None),
             "support": lambda: support.log_request(actor, channel=request.POST.get("channel", "call"),
                                                    category=request.POST.get("category", "other"),
                                                    summary=request.POST.get("summary", ""), farmer_id=farmer_id),
@@ -234,8 +237,22 @@ def farmer_detail(request, farmer_id):
             return _post(request, actions[action], "Done.", back)
     card = policy.farmer_card(actor, farmer_id)
     groups_ = [(str(g.id), g.name) for g in Group.objects.order_by("name")]
-    return page(request, card["name"] or "Farmer", tables=[table("Record", ["Field", "Value"], [[k, v] for k, v in card.items()])],
-                forms=[
+    from apps.farmers.models import CallTask, OptOut
+
+    marks = list(policy.komy_records(actor, OptOut, "optout.list", phone__farmer_id=farmer_id).order_by("at"))
+    opt_rows = [[m.source, _dt(m.at), _dt(m.cleared_at), m.cleared_route or "-"] for m in marks]
+    opt_tasks = [(str(t.id), f"opt-out call due {_dt(t.due_at)} ({t.outcome or 'open'})") for t in
+                 policy.komy_records(actor, CallTask, "calltask.list", farmer_id=farmer_id,
+                                     reason=CallTask.REASON_OPT_OUT).order_by("-created_at")]
+    clear_form = [form(back, "Clear opt-out mark", [
+        field("action", "", "hidden", value="clear_opt_out"),
+        field("route", "How the farmer asked", "select", membership.CLEAR_ROUTES),
+        field("call_task", "Opt-out call task (for a call)", "select", [("", "-")] + opt_tasks),
+    ])] if any(m.cleared_at is None for m in marks) else []
+    return page(request, card["name"] or "Farmer", tables=[
+                    table("Record", ["Field", "Value"], [[k, v] for k, v in card.items()]),
+                    table("Opt-out marks", ["Source", "Marked", "Cleared", "Route"], opt_rows)],
+                forms=clear_form + [
                     form(back, "Assign group", [field("action", "", "hidden", value="assign_group"),
                                                 field("group", "Group", "select", groups_)]),
                     form(back, "Record leave on the farmer's request", [field("action", "", "hidden", value="leave")]),
