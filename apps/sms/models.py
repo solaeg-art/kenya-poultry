@@ -27,6 +27,10 @@ class OutboxMessage(models.Model):
     farmer = models.ForeignKey("farmers.Farmer", null=True, blank=True, on_delete=models.CASCADE, related_name="+")
     party = models.ForeignKey("parties.Party", null=True, blank=True, on_delete=models.CASCADE, related_name="+")
     created_at = models.DateTimeField(default=clock.now)
+    # Queue order: a database sequence, so messages queued at the same instant
+    # are still sent in the order they were queued.
+    seq = models.BigIntegerField(db_default=models.Func(models.Value("sms_outbox_seq"), function="nextval"),
+                                 editable=False)
     next_attempt_at = models.DateTimeField(default=clock.now)
     attempts = models.PositiveSmallIntegerField(default=0)
     status = models.CharField(max_length=10, default=QUEUED, db_index=True)

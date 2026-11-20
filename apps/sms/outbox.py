@@ -85,7 +85,7 @@ def send_due(limit=100):
     with policy.system_scope("sms.send"):
         due = list(
             OutboxMessage.objects.filter(status=OutboxMessage.QUEUED, next_attempt_at__lte=clock.now())
-            .order_by("created_at")[:limit]
+            .order_by("created_at", "seq")[:limit]
         )
         # an information SMS queued with a tip goes first (SLICE-003 TASK-004)
         due.sort(key=lambda m: (m.created_at, m.template_id == "learning.tip"))

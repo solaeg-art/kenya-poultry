@@ -31,7 +31,8 @@ No SMS provider, ledger vendor, payment, credit-bureau or messaging-app integrat
 **One intermittent base-test failure seen during the build.** `tests/test_task006_retention.py::test_ac1_rejoin_opens_a_new_period_and_ends_the_old_clock` failed once in a full run. It passed alone, in its own file, and in the next full run.
 - Its helper reads the farmer's last SMS from the stand-in.
 - Two SMS queued at the same frozen clock instant can be sent in either order, because the outbox orders by creation time only.
-- This predates SLICE-003. Under AC6 the test is left unchanged, and the cause is reported for a follow-up.
+- This predates SLICE-003. Under AC6 the test is left unchanged.
+- **Fixed** in the code, at komy's request: the outbox now gives every queued SMS a running number from a database sequence and sends in creation-time-then-queue order. tests/test_outbox_queue_order.py covers it. The full suite passed twice in a row after the fix, and the test itself is still unchanged.
 
 ## Status by criterion
 "Built and passing" means the automated check exists and passes on staging fixtures. It is not acceptance: each criterion's evidence owner (komy in every capacity) accepts it through the lead (Q-076). Where a method includes a person's inspection, that part is listed as komy's.
