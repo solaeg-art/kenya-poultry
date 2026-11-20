@@ -203,6 +203,17 @@ def _back(order_id):
     return redirect("order-detail", order_id=order_id)
 
 
+def _whole_number(raw):
+    """A typed quantity: blank is None; anything but digits is refused with a
+    message, never a server error."""
+    raw = (raw or "").strip()
+    if not raw:
+        return None
+    if not raw.isdigit() or not raw.isascii():
+        raise ordering.OrderRefused("Enter the quantity as a whole number, for example 3.")
+    return int(raw)
+
+
 def _guarded(request, order_id, fn):
     try:
         fn()
@@ -227,7 +238,7 @@ def _guarded_on_farmer(request, line, fn, done):
 @party_required(policy.ROLE_HELPER)
 def join_order(request, order_id):
     return _guarded(request, order_id, lambda: ordering.join(
-        request.actor, order_id, request.POST.get("farmer"), int(request.POST.get("quantity") or 0)))
+        request.actor, order_id, request.POST.get("farmer"), _whole_number(request.POST.get("quantity")) or 0))
 
 
 @require_POST
@@ -249,9 +260,8 @@ def dropout_line(request, line_id):
 @party_required(policy.ROLE_HELPER)
 def record_problem(request, line_id):
     line = policy.line(request.actor, line_id, action="problem.record")
-    qty = request.POST.get("quantity")
     return _guarded_on_farmer(request, line, lambda: delivery.record_problem(
-        request.actor, line_id, request.POST.get("problem_type", ""), int(qty) if qty else None),
+        request.actor, line_id, request.POST.get("problem_type", ""), _whole_number(request.POST.get("quantity"))),
         "Problem recorded.")
 
 
