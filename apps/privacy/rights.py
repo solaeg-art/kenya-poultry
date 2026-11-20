@@ -107,9 +107,12 @@ def answer_access(actor, request_id):
     with policy.system_scope("rights.access"):
         farmer = Farmer.objects.select_related("group").get(id=request.farmer_id)
         orders = OrderLine.objects.filter(farmer=farmer).count()
+        from apps.sms.catalogue import TIPS_STATE
+
         outbox.queue_to_farmer(farmer, "rights.access_summary", {
             "name": farmer.name, "group": farmer.group.name if farmer.group else "-",
-            "language": "Kiswahili" if farmer.language == "sw" else "English", "orders": orders})
+            "language": "Kiswahili" if farmer.language == "sw" else "English", "orders": orders,
+            "tips": TIPS_STATE["sw" if farmer.language == "sw" else "en"][farmer.tips_on]})
     _close(request, "summary sent by SMS")
     audit.event(actor, "rights.access_answered", subject=farmer.id, record=request)
 

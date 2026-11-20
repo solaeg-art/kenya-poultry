@@ -142,6 +142,17 @@ def _deidentify_concepts(farmer, request_id, lines, pseudonym):
     # Farmer contact, phone, lookup key, codes: deleted (with the farmer row).
     phones_ = list(Phone.objects.filter(farmer=farmer))
     ids.update(str(p.id) for p in phones_)
+    # SLICE-003 TASK-006 (Q-094, 05 Opt-out mark): the tips preference and the
+    # information-SMS marker go with the farmer row and are kept in no
+    # de-identified record; opt-out marks, cleared or not, go with the phone;
+    # tip and information send records go with the farmer. Their SMS messages
+    # are kept de-identified below like every other SMS.
+    from apps.academy.models import TipSend
+    from apps.farmers.models import OptOut
+
+    ids.update(str(m) for m in OptOut.objects.filter(phone__in=phones_).values_list("id", flat=True))
+    ids.update(str(t) for t in TipSend.objects.filter(farmer=farmer).values_list("id", flat=True))
+    TipSend.objects.filter(farmer=farmer).delete()
     OneTimeCode.objects.filter(owner_id=farmer.id).delete()
     OneTimeCode.objects.filter(owner_id=request_id).delete()
 

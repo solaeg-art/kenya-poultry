@@ -36,6 +36,11 @@ the code verifies any request, deletion included.
   - The order-level uncollected-chick alert, the end-of-day report and the evening checks hold no farmer and stay as they are.
   - The farmer's line references in your chick alerts, the alert SMS and the weekly digests are replaced by "deleted-subject".
   - Emails already sent cannot be recalled. They carry order ids, line references and counts only.
+- SMS tips (SLICE-003):
+  - The access answer states whether the farmer's tips are on or off.
+  - A deletion removes the tips preference, the information-SMS marker, and every opt-out mark on the number, cleared or not. None of these is kept in any de-identified record (Q-094).
+  - Tip and information SMS are kept like every other SMS: direction, template, status and quarter only, with no farmer and no provider message id. Their texts are cleared after 30 days.
+  - Tip send records go with the farmer.
 
 ## Record
 The request page shows received, verified, done and result. After a

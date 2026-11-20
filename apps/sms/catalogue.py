@@ -58,6 +58,9 @@ KEYWORDS = {
     "TIPS_ON": {"en": "TIPS ON", "sw": "VIDOKEZO WASHA"},
 }
 
+# The tips preference as the access answer states it (SLICE-003 TASK-006).
+TIPS_STATE = {"en": {True: "on", False: "off"}, "sw": {True: "zimewashwa", False: "zimezimwa"}}
+
 # Every tip ends with this line in its language (Q-093; SLICE-003 TASK-001).
 TIP_STOP_LINE = {
     "en": "To stop tips, reply TIPS OFF.",
@@ -246,8 +249,8 @@ TEMPLATES = {
     "rights.access_summary": {
         "farmer": True,
         "order": False,
-        "en": "Your data: name {name}, group {group}, language {language}, {orders} orders. Seen by your helper and your orders' supplier and agrovet. komy: {support}.",
-        "sw": "Data yako: jina {name}, kikundi {group}, lugha {language}, oda {orders}. Inaonekana na msaidizi wako na msambazaji na agrovet wa oda zako. komy: {support}.",
+        "en": "Your data: name {name}, group {group}, language {language}, {orders} orders, tips {tips}. Seen by your helper and your orders' supplier and agrovet. komy: {support}.",
+        "sw": "Data yako: jina {name}, kikundi {group}, lugha {language}, oda {orders}, vidokezo {tips}. Inaonekana na msaidizi wako na msambazaji na agrovet wa oda zako. komy: {support}.",
     },
     "rights.corrected": {
         "farmer": True,
@@ -359,6 +362,7 @@ SAMPLE = {
     "orders": "12",
     "text": "x",
     "order_ref": "8F3A2C1D",
+    "tips": "zimewashwa",
     "lines": "12",
     "chicks": "1200",
 }
