@@ -86,7 +86,9 @@ AC6 also allowed changing these, and they were kept unchanged:
 
 Every other assertion of those two tests is unchanged and passes. No test whose expected text is a changed catalogue template had to change. The changed templates are the HELP reply, the clarifying reply, and the access summary, which now states the tips preference.
 
-## Readings to confirm
+## Readings (confirmed as Q-100)
+komy confirmed all four readings below as Q-100, receipt user-turn:2026-11-20/Confirm all four, recorded through the lead. No code change was needed.
+
 1. **TASK-003 AC3 and TASK-004 AC5, with Q-099.** In the "provider failing from 10:00 to 18:05" fixtures, each tip or information SMS runs out of its 3 retries by about 10:30. Under Q-099 it ends as "failed" and is not queued again that day, rather than staying queued until it is "withdrawn after the 18:00 minute". The outcome the criteria ask for holds:
    - nothing is handed over that day;
    - next week each farmer gets what they missed, the information SMS first.
