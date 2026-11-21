@@ -3,3 +3,6 @@
 __pycache__
 var
 .pytest_cache
+deploy/server/.env
+deploy/server/app.env
+**/*.env
