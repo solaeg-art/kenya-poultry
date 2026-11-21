@@ -17,6 +17,81 @@ hosted one exists, and criteria are re-run on the hosted copy once it is up.
 Never use this for real farmers or real parties. Production is a separate
 configuration that waits for the launch preconditions.
 
+There are two ways to run it:
+- **On one rented server** (a DigitalOcean Droplet, a Hostinger VPS or
+  similar), with `deploy/server`. Everything runs on that one server, and
+  one script does the setup. See the next section.
+- **On a platform host** that provides the database and HTTPS for you
+  (Render, Railway, Fly.io). See "What you need" further down.
+
+## On one rented server (DigitalOcean Droplet, Hostinger VPS)
+Hostinger's website hosting and its "import from GitHub" feature cannot run
+this platform: they expect a JavaScript (Node.js) site and ask for a
+`package.json`. Do not add one, and do not continue as a static website,
+which would publish the code. Use a VPS with the Docker template instead.
+
+1. **The server.** Ubuntu 24.04, at least 1 GB of memory (2 GB is more
+   comfortable). Any region is fine for a test copy. On a Droplet, the
+   "Docker on Ubuntu" image also works. If the server has a cloud firewall
+   in the provider's settings, open ports 80 and 443 there.
+2. **The web address.** At your domain seller (or the provider's DNS page),
+   add an **A record**, for example `test` for `test.yourdomain`, pointing to
+   the server's IPv4 address.
+3. **A read-only GitHub token,** because the repository is private. On
+   GitHub: Settings, Developer settings, Personal access tokens,
+   Fine-grained tokens. Give it access to this repository only, with
+   **Contents: Read-only**, and a short expiry. Type it only into the
+   server's console, never into a chat.
+4. **Open the server's console** in the browser (on a Droplet: the
+   **Console** button; on Hostinger: Browser terminal). It logs you in as
+   root.
+5. **Copy the platform onto the server.** Until pull request #1 is merged,
+   the files are on the branch named below. When asked, enter your GitHub
+   username and, as the password, the token:
+
+   ```
+   git clone -b ccr-647dda21-ltic1h https://github.com/solaeg-art/nakuru-poultry-platform.git
+   cd nakuru-poultry-platform
+   ```
+6. **Run the setup** and answer its three questions: the web address, komy's
+   made-up test number and a test-phones password (at least 16 characters):
+
+   ```
+   bash deploy/server/setup.sh
+   ```
+
+   It takes a few minutes. It creates every other password on the server,
+   switches on the firewall (SSH, 80 and 443 only), automatic security
+   updates and, on a small server, swap, then starts everything.
+7. **komy's authenticator.** At the end the script shows a link and a QR
+   code once. Add it to the authenticator app on komy's phone straight away.
+8. **Open the site:** `https://<your address>/signin/`. The certificate is
+   issued as soon as the A record points at the server; if it does not
+   work yet, wait a few minutes and try again.
+
+**Updating** to a newer version (it asks for the token again):
+
+```
+cd nakuru-poultry-platform
+bash deploy/server/update.sh
+```
+
+After pull request #1 is merged, switch to the main branch once with
+`git checkout main`, then update as above.
+
+**If something looks wrong:** `cd nakuru-poultry-platform/deploy/server`, then
+`docker compose ps` shows what is running, and `docker compose logs caddy`
+(or `web`, `worker`, `db`) shows its messages.
+
+**Removing the test copy, data included:** `cd nakuru-poultry-platform/deploy/server`,
+then `docker compose down -v`. Then delete the server in the provider's settings.
+
+The passwords live only in `deploy/server/.env` and `deploy/server/app.env`
+on the server, readable only by root. Never copy or share those files.
+Running setup again is refused, so they cannot be overwritten by mistake.
+
+Section 6 ("Use it") and the protection notes below apply to both ways.
+
 ## What you need
 - **A host** that runs a Docker image and gives you a PostgreSQL 16 database,
   such as Render, Railway or Fly.io. You need two services from the same
