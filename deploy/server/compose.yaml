@@ -1,0 +1,69 @@
+# A hosted test copy on one rented Linux server (a DigitalOcean Droplet, a
+# Hostinger VPS or similar): PostgreSQL 16, the web process, the worker and
+# Caddy, which gets and renews the HTTPS certificate by itself. Made-up data
+# only (ADR-003). Set up with setup.sh; see docs/runbooks/hosted-staging.md.
+# Secrets live in .env and app.env next to this file, written by setup.sh
+# on the server; both are kept out of git and out of the image.
+name: nakuru-test
+
+x-app: &app
+  build:
+    context: ../..
+  image: nakuru-platform:local
+  restart: unless-stopped
+  env_file: app.env
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run setup.sh first}
+      NAKURU_DB_OWNER_PASSWORD: ${NAKURU_DB_OWNER_PASSWORD:?}
+      NAKURU_DB_WEB_PASSWORD: ${NAKURU_DB_WEB_PASSWORD:?}
+      NAKURU_DB_WORKER_PASSWORD: ${NAKURU_DB_WORKER_PASSWORD:?}
+      NAKURU_LEDGER_OWNER_PASSWORD: ${NAKURU_LEDGER_OWNER_PASSWORD:?}
+      NAKURU_LEDGER_APP_PASSWORD: ${NAKURU_LEDGER_APP_PASSWORD:?}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 20
+
+  web:
+    <<: *app
+    environment:
+      NAKURU_PROCESS: web
+    command: ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "2"]
+
+  worker:
+    <<: *app
+    environment:
+      NAKURU_PROCESS: worker
+    command: ["python", "manage.py", "worker"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?run setup.sh first}
+      CADDY_GLOBAL: ${CADDY_GLOBAL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on:
+      - web
+
+volumes:
+  dbdata:
+  caddydata:
+  caddyconfig:

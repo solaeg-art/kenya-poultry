@@ -1,0 +1,11 @@
+# HTTPS front door: Caddy gets and renews the certificate for SITE_ADDRESS
+# and tells the app the visit was HTTPS (X-Forwarded-Proto).
+# CADDY_GLOBAL stays empty on a real server; tests set it to local_certs.
+{
+	{$CADDY_GLOBAL}
+}
+
+{$SITE_ADDRESS} {
+	encode gzip
+	reverse_proxy web:8000
+}

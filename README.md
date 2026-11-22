@@ -35,4 +35,6 @@ for feed and non-prescription items is switched on.
 ## Run
 See [docs/runbooks/staging-setup.md](docs/runbooks/staging-setup.md). Tests
 and build checks: `python -m pytest`. A clickable local demo with synthetic
-data: [docs/runbooks/demo.md](docs/runbooks/demo.md).
+data: [docs/runbooks/demo.md](docs/runbooks/demo.md). A test copy on a rented host
+under your own web address, made-up data only:
+[docs/runbooks/hosted-staging.md](docs/runbooks/hosted-staging.md).
