@@ -71,7 +71,7 @@ def prepare_odpc_notice(actor, breach_id):
         measures = "Measures: session revocation pending.\n"
     text = (
         "Notification of a personal data breach to the Office of the Data Protection Commissioner\n"
-        f"Controller: komy's Kenyan company (data controller for the Nakuru poultry group buying pilot)\n"
+        f"Controller: komy's Kenyan company (data controller for the Kenya poultry group buying pilot)\n"
         f"Discovered: {record.discovered_at.astimezone(eat):%Y-%m-%d %H:%M} EAT via {record.discovery_route}\n"
         f"Controller aware: {record.aware_at.astimezone(eat):%Y-%m-%d %H:%M} EAT "
         f"(72-hour limit: {record.odpc_deadline.astimezone(eat):%Y-%m-%d %H:%M} EAT)\n"

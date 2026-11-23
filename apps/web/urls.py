@@ -3,7 +3,7 @@ from django.urls import path
 from apps.web import backoffice, views
 
 urlpatterns = [
-    path("", views.home, name="home"),
+    path("", views.front, name="home"),
     path("signin/", views.signin, name="signin"),
     path("signin/code/", views.signin_code, name="signin-code"),
     path("signout/", views.signout, name="signout"),

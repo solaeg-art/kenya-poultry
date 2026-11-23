@@ -1,13 +1,13 @@
 {% extends "web/base.html" %}{% block content %}
 <p class="sub"><a href="/farmers/">&larr; Farmers</a></p>
-<div class="head"><div><h1>Register a farmer</h1><p class="sub">Nakuru County only. Broiler farmers with at most 500 birds per cycle.</p></div></div>
+<div class="head"><div><h1>Register a farmer</h1><p class="sub">Farmers anywhere in Kenya. Broiler farmers with at most 500 birds per cycle.</p></div></div>
 {% if error %}<p class="alert error">{{ error }}</p>{% endif %}
 <p class="alert">Only farmers on a phone only they use can join for now.</p>
 <form class="card" method="post">{% csrf_token %}
 <div class="grid two">
 <label class="field"><span>Name</span><input name="name" autocomplete="off" required></label>
 <label class="field"><span>Farmer's phone</span><input name="phone" inputmode="tel" placeholder="+2547..." required></label>
-<label class="field"><span>County</span><input name="county" value="Nakuru" required></label>
+<label class="field"><span>County</span><select name="county" required><option value="">Choose county</option>{% for c in counties %}<option value="{{ c }}"{% if c == request.POST.county %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
 <label class="field"><span>Location</span><input name="location" placeholder="e.g. Bahati"></label>
 <label class="field"><span>Segment</span><select name="segment"><option value="broiler">Broiler</option><option value="layer">Layer</option><option value="kienyeji">Kienyeji</option></select></label>
 <label class="field"><span>Birds per cycle</span><input name="flock_size" type="number" min="1" required></label>

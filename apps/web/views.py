@@ -8,6 +8,7 @@ build check enforces this (VER-102).
 import datetime as dt
 from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.shortcuts import redirect, render
@@ -28,6 +29,17 @@ ALL_PARTY_ROLES = (policy.ROLE_HELPER, policy.ROLE_SUPPLIER, policy.ROLE_PICKUP)
 
 
 # ----------------------------------------------------------------- sign-in
+
+
+def front(request):
+    """The public front page, with the first sign-in step built in. A
+    signed-in session goes straight to its own home page."""
+    if getattr(request, "actor", None) is not None:
+        return home(request)
+    return render(request, "web/landing.html", {
+        "role_statement": ROLE_STATEMENT["en"],
+        "support_number": settings.KOMY_SUPPORT_NUMBER,
+    })
 
 
 def signin(request):
@@ -154,9 +166,9 @@ def register_farmer(request):
                 phone=data.get("phone", ""), location=data.get("location", ""), group=group,
             )
         except (registration.Ineligible, registration.PhoneRefused, phones.InvalidNumber) as exc:
-            return render(request, "web/register.html", {"error": str(exc), "groups": groups}, status=400)
+            return render(request, "web/register.html", {"error": str(exc), "groups": groups, "counties": registration.KENYA_COUNTIES}, status=400)
         return render(request, "web/register_waiting.html")
-    return render(request, "web/register.html", {"groups": groups})
+    return render(request, "web/register.html", {"groups": groups, "counties": registration.KENYA_COUNTIES})
 
 
 # ------------------------------------------------------------------ orders

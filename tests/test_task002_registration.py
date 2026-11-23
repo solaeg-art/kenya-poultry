@@ -41,9 +41,27 @@ def test_ac1_eligible_farmers_start_registration(world, segment, flock):
     assert get_farmer(outcome.farmer_id).status == Farmer.STATUS_PENDING
 
 
+@pytest.mark.parametrize("typed,stored", [
+    ("Baringo", "Baringo"), ("nairobi city", "Nairobi"), ("Murang'a County", "Murang'a"),
+    ("taita taveta", "Taita-Taveta"), ("Nakuru", "Nakuru"),
+])
+def test_ac1_farmers_in_any_kenyan_county_are_eligible(world, typed, stored):
+    outcome = registration.register(world.helper_actor(), name="Synthetic Kenyan", county=typed,
+                                    segment="layer", flock_size=100, language="en", phone=factories.number())
+    farmer = get_farmer(outcome.farmer_id)
+    assert farmer.status == Farmer.STATUS_PENDING and farmer.county == stored
+
+
+def test_register_page_lists_every_kenyan_county(world, client):
+    page = _helper_client(world, client).get("/farmers/register/").content.decode()
+    assert len(registration.KENYA_COUNTIES) == 47
+    assert all(f'<option value="{c}"' in page for c in ("Baringo", "Mombasa", "Nakuru", "West Pokot"))
+
+
 @pytest.mark.parametrize("county,segment,flock,reason", [
     ("Nakuru", "broiler", 501, "500 birds"),
-    ("Baringo", "layer", 100, "Nakuru County only"),
+    ("Kampala", "layer", 100, "farmers in Kenya only"),
+    ("", "layer", 100, "farmers in Kenya only"),
 ])
 def test_ac1_ineligible_refused_with_reason_and_no_record(world, client, county, segment, flock, reason):
     before = farmers_count()

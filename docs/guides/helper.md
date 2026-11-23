@@ -5,8 +5,8 @@ Maandishi ya Kiswahili ni rasimu hadi komy ayaidhinishe.
 
 ## English
 
-**Register a farmer.** Only farmers in Nakuru County, and broiler farmers
-with at most 500 birds per cycle, can join. The farmer must use a phone only
+**Register a farmer.** Farmers anywhere in Kenya, except broiler farmers
+with more than 500 birds per cycle, can join. The farmer must use a phone only
 they use: a phone already registered to someone else is refused for now.
 Enter the details; the farmer gets the joining notice and a code by SMS.
 **Only the farmer replies** "code ACCEPT" from their own phone, within 15
@@ -41,8 +41,8 @@ supplier directly.
 
 ## Kiswahili (rasimu)
 
-**Sajili mkulima.** Wakulima wa Kaunti ya Nakuru pekee, na wafugaji wa
-kuku wa nyama wenye kuku wasiozidi 500 kwa mzunguko, wanaweza kujiunga.
+**Sajili mkulima.** Wakulima wa kaunti yoyote ya Kenya, isipokuwa wafugaji wa
+kuku wa nyama wenye kuku zaidi ya 500 kwa mzunguko, wanaweza kujiunga.
 Mkulima lazima atumie simu anayoitumia yeye peke yake: simu iliyosajiliwa
 kwa mtu mwingine inakataliwa kwa sasa. Andika taarifa zake; mkulima anapata
 taarifa ya kujiunga na namba kwa SMS. **Mkulima pekee ndiye anajibu** "namba

@@ -1,8 +1,8 @@
 """Farmer registration through a helper (TASK-002, flow 1).
 
-- Eligibility (FR-001, interim Q-077 (2)): refused only outside Nakuru
-  County or for broiler farmers above 500 birds per cycle; no farmer record
-  is created for a refusal.
+- Eligibility (FR-001, interim Q-077 (2)): refused only outside Kenya's 47
+  counties or for broiler farmers above 500 birds per cycle; no farmer
+  record is created for a refusal.
 - Phone rules (Q-053 c, Q-071): a party's number is refused for another
   farmer, but a lead farmer may register their own number for themselves;
   a number already serving another farmer is refused with the shared-phone
@@ -13,6 +13,7 @@
 - A left farmer re-entered by a helper rejoins: a fresh notice and code,
   and acceptance opens a new membership period (ledger action "rejoined").
 """
+import re
 from dataclasses import dataclass
 
 from django.db import transaction
@@ -37,7 +38,30 @@ from apps.ledger import writeahead
 from apps.sms import outbox
 
 BROILER_LIMIT = 500
-PILOT_COUNTY = "nakuru"
+# The pilot is open to farmers in any of Kenya's 47 counties.
+KENYA_COUNTIES = (
+    "Baringo", "Bomet", "Bungoma", "Busia", "Elgeyo-Marakwet", "Embu", "Garissa", "Homa Bay", "Isiolo",
+    "Kajiado", "Kakamega", "Kericho", "Kiambu", "Kilifi", "Kirinyaga", "Kisii", "Kisumu", "Kitui", "Kwale",
+    "Laikipia", "Lamu", "Machakos", "Makueni", "Mandera", "Marsabit", "Meru", "Migori", "Mombasa",
+    "Murang'a", "Nairobi", "Nakuru", "Nandi", "Narok", "Nyamira", "Nyandarua", "Nyeri", "Samburu", "Siaya",
+    "Taita-Taveta", "Tana River", "Tharaka-Nithi", "Trans-Nzoia", "Turkana", "Uasin Gishu", "Vihiga",
+    "Wajir", "West Pokot",
+)
+
+
+def _county_key(name):
+    name = (name or "").strip().lower()
+    for suffix in (" county", " city"):
+        name = name.removesuffix(suffix)
+    return re.sub(r"[^a-z]", "", name)
+
+
+_COUNTIES_BY_KEY = {_county_key(c): c for c in KENYA_COUNTIES}
+
+
+def kenyan_county(name):
+    """The county's standard name, or None when it is not a Kenyan county."""
+    return _COUNTIES_BY_KEY.get(_county_key(name))
 
 
 class Ineligible(Exception):
@@ -55,8 +79,8 @@ class Outcome:
 
 
 def check_eligibility(county, segment, flock_size):
-    if (county or "").strip().lower().replace(" county", "") != PILOT_COUNTY:
-        raise Ineligible("Outside the pilot: the pilot is for farmers in Nakuru County only.")
+    if kenyan_county(county) is None:
+        raise Ineligible("Outside the pilot: the pilot is for farmers in Kenya only. Choose the farmer's county.")
     if segment not in dict(SEGMENTS):
         raise Ineligible("Choose broiler, layer or kienyeji.")
     if flock_size is None or flock_size < 1:
@@ -112,7 +136,7 @@ def register(actor, *, name, county, segment, flock_size, language, phone, locat
         now = clock.now()
         farmer = Farmer.objects.create(
             name=name.strip(),
-            county="Nakuru",
+            county=kenyan_county(county),
             location=location,
             segment=segment,
             flock_size=flock_size,

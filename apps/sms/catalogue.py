@@ -74,13 +74,13 @@ TEMPLATES = {
         "farmer": True,
         "order": False,
         "en": (
-            "Welcome to the Nakuru poultry group buying pilot. Your name, phone, group and orders are seen by "
+            "Welcome to the Kenya poultry group buying pilot. Your name, phone, group and orders are seen by "
             "the helper you chose, and by the supplier and pickup agrovet of each order you join. "
             "komy keeps your records. To see, correct or delete your data, call or SMS komy on {support}. "
             "Notice {version}."
         ),
         "sw": (
-            "Karibu kwenye majaribio ya ununuzi wa pamoja wa kuku Nakuru. Jina, simu, kikundi na oda zako "
+            "Karibu kwenye majaribio ya ununuzi wa pamoja wa kuku Kenya. Jina, simu, kikundi na oda zako "
             "zinaonekana na msaidizi uliyemchagua, na msambazaji na agrovet wa kila oda unayojiunga nayo. "
             "komy anahifadhi rekodi zako. Kuona, kusahihisha au kufuta data yako, piga au tuma SMS kwa komy {support}. "
             "Taarifa {version}."
