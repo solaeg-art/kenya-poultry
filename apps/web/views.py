@@ -39,6 +39,8 @@ def front(request):
     return render(request, "web/landing.html", {
         "role_statement": ROLE_STATEMENT["en"],
         "support_number": settings.KOMY_SUPPORT_NUMBER,
+        # Every copy except production holds made-up data only (ADR-003).
+        "test_copy": settings.ENVIRONMENT != "production",
     })
 
 

@@ -94,6 +94,28 @@ main.lp{max-width:none;padding:0}
 .cta p{margin:0;color:var(--ink-muted)}
 .lp .cta .btn{background:#fff;color:#1d2420}
 
+/* test-copy status */
+.status-pill{display:inline-flex;align-items:center;gap:.5rem;margin-bottom:1.1rem;padding:.35rem .8rem;border:1px solid var(--warn-soft);background:var(--warn-soft);color:var(--warn);border-radius:99px;font-size:.8rem;font-weight:700}
+.status-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* one order, one record */
+.record{display:grid;gap:2.5rem;align-items:start}
+@media (min-width:860px){.record{grid-template-columns:1fr 1.5fr;gap:4rem}}
+.record .points{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;gap:.6rem;color:var(--muted);font-size:.95rem}
+.record .points b{color:var(--fg)}
+.timeline{list-style:none;margin:0;padding:1.5rem 1.5rem .5rem;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.timeline li{position:relative;display:grid;grid-template-columns:5.5rem 1fr;gap:1rem;padding:0 0 1.4rem}
+.timeline li:before{content:"";position:absolute;left:6.15rem;top:.35rem;width:.6rem;height:.6rem;border-radius:50%;background:var(--brand)}
+.timeline li:after{content:"";position:absolute;left:6.42rem;top:1.1rem;bottom:.2rem;border-left:1.5px solid var(--line)}
+.timeline li:last-child:after{display:none}
+.timeline time{font-size:.82rem;font-weight:700;color:var(--muted);padding-top:.1rem}
+.timeline .ev{padding-left:1.4rem}
+.timeline .ev p{margin:0 0 .35rem;font-size:.95rem}
+.timeline .who{display:inline-block;font-size:.75rem;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:99px;padding:.1rem .55rem}
+.timeline li.foot-row{display:block;padding:0}.timeline li.foot-row:before,.timeline li.foot-row:after{display:none}
+.timeline .foot{color:var(--muted);font-size:.78rem;padding:0 0 1rem;margin:0}
+@media (max-width:480px){.timeline{padding:1.25rem 1rem .25rem}.timeline li{grid-template-columns:4.4rem 1fr;gap:.6rem}.timeline li:before{left:4.85rem}.timeline li:after{left:5.12rem}}
+
 /* footer */
 .lp-foot{padding:3rem 0 2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 .lp-foot .cols{display:grid;gap:2rem}
@@ -107,13 +129,14 @@ main.lp{max-width:none;padding:0}
 
 <header class="lp-top"><div class="wrap">
 <a class="brand" href="/"><span class="mark">{% icon "bird" %}</span><span>Kenya group buying<small>Feed and inputs, bought together</small></span></a>
-<nav aria-label="Sections"><a href="#how">How it works</a><a href="#services">Services</a><a href="#farmers">For farmers</a><a href="#roles">Who does what</a></nav>
+<nav aria-label="Sections"><a href="#how">How it works</a><a href="#services">Services</a><a href="#farmers">For farmers</a><a href="#data">Your data</a></nav>
 <a class="btn" href="#signin">Sign in</a>
 </div></header>
 
 <main class="lp">
 <section class="lp-hero"><div class="wrap">
 <div>
+{% if test_copy %}<div class="status-pill" role="note">Pilot test copy · Made-up data only · Not yet open to farmers</div>{% endif %}
 <div class="kicker">Kenya · Poultry farmers</div>
 <h1>Feed and inputs, <em>bought together.</em></h1>
 <p class="intro">Small poultry farmers join group orders for feed, day-old chicks and other inputs through a helper they trust and simple SMS replies, and reach the supplier's group price.</p>
@@ -141,7 +164,25 @@ main.lp{max-width:none;padding:0}
 <li><b>Collect at the agrovet</b><span>Delivery goes to the pickup agrovet; farmers get a reminder and collect.</span></li>
 </ol></div></section>
 
-<section class="section tint" id="services"><div class="wrap">
+<section class="section tint" id="record"><div class="wrap record">
+<div><div class="kicker">One order, one record</div><h2>Every step has a date and a name</h2>
+<p class="intro">Each step of a group order is recorded with who did it and when. Each person sees only their own part of the same record.</p>
+<ul class="points">
+<li><b>Farmers decide for themselves.</b> Only the farmer's own SMS reply joins them to an order, never the helper.</li>
+<li><b>Fixed rules.</b> An order runs for 7 days and goes ahead only with at least 10 farmers and the minimum quantity.</li>
+<li><b>Problems are written down.</b> Late, short or wrong deliveries are recorded and followed up.</li></ul></div>
+<ol class="timeline" aria-label="Example of one group order">
+<li><time>Fri 20 Nov</time><div class="ev"><p>Order NK-104 is posted: layers mash 70 kg at the group price, delivery Thu 3 Dec.</p><span class="who">Supplier</span></div></li>
+<li><time>20–27 Nov</time><div class="ev"><p>12 farmers join for 30 bags, each by their own SMS reply.</p><span class="who">Each farmer</span></div></li>
+<li><time>Fri 27 Nov</time><div class="ev"><p>The order closes after 7 days with enough farmers and goes ahead. Every farmer gets an SMS.</p><span class="who">Platform</span></div></li>
+<li><time>Thu 3 Dec</time><div class="ev"><p>The delivery arrives and is marked delivered.</p><span class="who">Pickup agrovet</span></div></li>
+<li><time>Thu 3 Dec</time><div class="ev"><p>Farmers collect and pay the supplier directly. komy handles no money.</p><span class="who">Farmers</span></div></li>
+<li><time>Fri 4 Dec</time><div class="ev"><p>One farmer's share was short. The problem is recorded, and komy and the supplier see it.</p><span class="who">Helper</span></div></li>
+<li class="foot-row"><p class="foot">Illustrative example. The order, names and numbers are made up.</p></li>
+</ol>
+</div></section>
+
+<section class="section" id="services"><div class="wrap">
 <div class="section-head"><div class="kicker">Services</div><h2>What the platform does</h2>
 <p class="intro">Everything is built around one group order, from the supplier's price to the farmer's collection.</p></div>
 <div class="grid two">
@@ -151,7 +192,7 @@ main.lp{max-width:none;padding:0}
 <article class="card"><span class="ic">{% icon "help" %}</span><h3>Support from komy</h3><p>Helpers, suppliers and agrovets ask for support from their account, answered within 24 working hours. Farmers can call komy.</p></article>
 </div></div></section>
 
-<section class="section" id="farmers"><div class="wrap farmers">
+<section class="section tint" id="farmers"><div class="wrap farmers">
 <div><div class="kicker">For farmers</div><h2>No app, no smartphone. Just SMS.</h2>
 <p class="intro">Farmers never sign in here. Ask a helper in your area to register you, then everything happens on your phone.</p>
 <ul class="checks">
@@ -166,6 +207,16 @@ main.lp{max-width:none;padding:0}
 <div class="sms">Reminder: order NK-104 arrives at the pickup agrovet on Thu 3 Dec.</div>
 <small>Illustration only. Made-up order.</small></div></div>
 </div></section>
+
+<section class="section" id="data"><div class="wrap">
+<div class="section-head"><div class="kicker">Your data</div><h2>Your data is kept safe</h2>
+<p class="intro">The platform keeps only what a group order needs, and farmers stay in control of their own records.</p></div>
+<div class="grid two">
+<article class="card"><span class="ic">{% icon "people" %}</span><h3>Only the people in your order</h3><p>Your name, phone, group and orders are seen by the helper you chose, and by the supplier and pickup agrovet of each order you join. komy keeps the records.</p></article>
+<article class="card"><span class="ic">{% icon "phone" %}</span><h3>Only your own reply counts</h3><p>You join the pilot and each order by your own SMS reply. A registration you never accept is deleted after 14 days.</p></article>
+<article class="card"><span class="ic">{% icon "doc" %}</span><h3>See, correct or delete</h3><p>Call or SMS komy to see, correct or delete your data. A check code goes to your phone first, and every request is answered within 14 days.</p></article>
+<article class="card"><span class="ic">{% icon "shield" %}</span><h3>No money through the platform</h3><p>You pay the supplier directly. komy handles no money, sells nothing and lends nothing.</p></article>
+</div></div></section>
 
 <section class="section tint" id="roles"><div class="wrap">
 <div class="section-head"><div class="kicker">Who does what</div><h2>Four roles, one order</h2></div>
@@ -188,7 +239,7 @@ main.lp{max-width:none;padding:0}
 <div class="cols">
 <div><a class="brand" href="/"><span class="mark">{% icon "bird" %}</span><span>Kenya group buying<small>Feed and inputs, bought together</small></span></a>
 <p style="margin:0;max-width:24rem">Group buying of feed and inputs for small poultry farmers in Kenya, through helpers and SMS.</p></div>
-<div><h4>Platform</h4><a href="#how">How it works</a><a href="#services">Services</a><a href="#farmers">For farmers</a><a href="#signin">Sign in</a></div>
+<div><h4>Platform</h4><a href="#how">How it works</a><a href="#record">One order, one record</a><a href="#services">Services</a><a href="#farmers">For farmers</a><a href="#data">Your data</a><a href="#signin">Sign in</a></div>
 <div><h4>Contact komy</h4><a href="tel:{{ support_number }}">{{ support_number }}</a><span>Farmers: call, or reply HELP to any of our SMS.</span></div>
 </div>
 <div class="legal">© {% now "Y" %} Kenya group buying · komy runs this platform only and handles no money.</div>

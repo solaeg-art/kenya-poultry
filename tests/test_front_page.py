@@ -23,6 +23,15 @@ def test_visitor_sees_the_front_page_with_the_sign_in_form(client):
     assert 'name="csrfmiddlewaretoken"' in form.group(1) and 'name="phone"' in form.group(1)
     assert ROLE_STATEMENT["en"] in page
     assert "Sign out" not in page
+    assert 'id="record"' in page and "made up" in page
+    assert 'id="data"' in page and "answered within 14 days" in page
+
+
+def test_test_copy_says_so_and_production_does_not(client, settings):
+    settings.ENVIRONMENT = "staging"
+    assert "Pilot test copy" in client.get("/").content.decode()
+    settings.ENVIRONMENT = "production"
+    assert "Pilot test copy" not in client.get("/").content.decode()
 
 
 def test_sign_in_from_the_front_page_reaches_the_code_step(world, client):
