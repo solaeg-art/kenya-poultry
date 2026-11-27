@@ -45,13 +45,12 @@ which would publish the code. Use a VPS with the Docker template instead.
 4. **Open the server's console** in the browser (on a Droplet: the
    **Console** button; on Hostinger: Browser terminal). It logs you in as
    root.
-5. **Copy the platform onto the server.** Until pull request #1 is merged,
-   the files are on the branch named below. When asked, enter your GitHub
+5. **Copy the platform onto the server.** When asked, enter your GitHub
    username and, as the password, the token:
 
    ```
-   git clone -b ccr-647dda21-ltic1h https://github.com/solaeg-art/nakuru-poultry-platform.git
-   cd nakuru-poultry-platform
+   git clone https://github.com/solaeg-art/kenya-poultry.git
+   cd kenya-poultry
    ```
 6. **Run the setup** and answer its three questions: the web address, komy's
    made-up test number and a test-phones password (at least 16 characters):
@@ -72,18 +71,26 @@ which would publish the code. Use a VPS with the Docker template instead.
 **Updating** to a newer version (it asks for the token again):
 
 ```
-cd nakuru-poultry-platform
+cd kenya-poultry
 bash deploy/server/update.sh
 ```
 
-After pull request #1 is merged, switch to the main branch once with
-`git checkout main`, then update as above.
+**A copy made before the repository was renamed** sits in a folder named
+`nakuru-poultry-platform` (on the test Droplet: `/root/nakuru-poultry-platform`).
+Use that folder name wherever this guide says `kenya-poultry`. GitHub forwards
+the old address, but to use the new one, and the main branch if the copy was
+made from a work branch, run once inside that folder:
 
-**If something looks wrong:** `cd nakuru-poultry-platform/deploy/server`, then
+```
+git remote set-url origin https://github.com/solaeg-art/kenya-poultry.git
+git checkout main
+```
+
+**If something looks wrong:** `cd kenya-poultry/deploy/server`, then
 `docker compose ps` shows what is running, and `docker compose logs caddy`
 (or `web`, `worker`, `db`) shows its messages.
 
-**Removing the test copy, data included:** `cd nakuru-poultry-platform/deploy/server`,
+**Removing the test copy, data included:** `cd kenya-poultry/deploy/server`,
 then `docker compose down -v`. Then delete the server in the provider's settings.
 
 The passwords live only in `deploy/server/.env` and `deploy/server/app.env`

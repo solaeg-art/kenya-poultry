@@ -20,6 +20,7 @@ chat. They live only on the server, in `deploy/server/.env` and
 | Test phones | `https://139-59-189-18.sslip.io/test-phones/` |
 | komy's test number | `+254799200000` (made up) |
 | Code on the server | `/root/nakuru-poultry-platform` |
+| Repository on GitHub | `solaeg-art/kenya-poultry` (renamed from `nakuru-poultry-platform`; the folder on the server keeps the old name) |
 | Containers | `db`, `web`, `worker`, `caddy` (Compose project `nakuru-test`) |
 | Firewall | ufw: SSH, 80 and 443 only |
 
