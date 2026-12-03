@@ -9,5 +9,6 @@ urlpatterns = [
     path("sms/webhook/<str:token>/", sms_views.webhook, name="sms-webhook"),
     path("health/", ops_views.health, name="health"),
     path("ops/uptime/<str:token>/", ops_views.uptime_result, name="uptime-result"),
+    path("learn/", include("apps.content.urls")),
     path("", include("apps.web.urls")),
 ]
