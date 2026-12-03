@@ -1,0 +1,11 @@
+{% extends "web/base.html" %}{% block content %}
+<p class="sub"><a href="/komy/content/">&larr; Content</a></p>
+<div class="head"><div><h1>{{ title }}</h1></div></div>
+{% for t in text %}<p class="role" style="white-space:pre-wrap;margin:0 0 .8rem">{{ t }}</p>{% endfor %}
+<h2>{{ form.button }}</h2>
+<form class="card" method="{{ form.method }}" action="{{ form.action }}">{% csrf_token %}
+<div class="grid two">{% for fd in form.fields %}{% if fd.kind == "select" %}<label class="field"><span>{{ fd.label }}</span><select name="{{ fd.name }}">{% for v, l in fd.options %}<option value="{{ v }}"{% if v == fd.value %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+{% elif fd.kind == "textarea" %}<label class="field" style="grid-column:1/-1"><span>{{ fd.label }}</span><textarea name="{{ fd.name }}" rows="4">{{ fd.value }}</textarea></label>
+{% else %}<label class="field"><span>{{ fd.label }}</span><input type="{{ fd.kind }}" name="{{ fd.name }}" value="{{ fd.value }}"></label>{% endif %}{% endfor %}</div>
+<button>{{ form.button }}</button></form>
+{% endblock %}

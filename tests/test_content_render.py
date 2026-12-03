@@ -65,9 +65,19 @@ def test_upper_case_http_scheme_is_a_link_with_both_rel_values():
 
 
 def test_leading_space_or_control_characters_do_not_hide_the_scheme():
+    # Parenthesis-free addresses, so the link mark itself matches and the
+    # rule (not the regex) decides (review F-2).
     for prefix in (" ", "\t", "\n", "\r", "\x00", "\x0b", "\x1c"):
-        out = render_text(f"A [x]({prefix}javascript:alert(1)) mark.")
+        out = render_text(f"A [x]({prefix}javascript:alert) mark.")
         assert "<a " not in out, repr(prefix)
+
+
+def test_leading_control_character_is_stripped_from_a_valid_http_href():
+    # The rule strips leading whitespace and control characters before the
+    # scheme check, and the stripped string is what goes into the href.
+    out = render_text("A [x](\x00http://example.org/) mark.")
+    assert '<a href="http://example.org/" rel="noopener noreferrer">x</a>' in out
+    assert "\x00" not in out
 
 
 def test_control_character_or_space_inside_the_address_is_not_a_link():

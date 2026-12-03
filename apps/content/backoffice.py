@@ -42,16 +42,22 @@ def _dt(value):
 
 def _fields(item=None, data=None):
     """The form's fields, filled from the saved item or, after a refused
-    save, from what komy typed."""
+    save, from what komy typed. The placement is shown back only when it
+    is one of the two choices; anything else typed there falls back to the
+    saved item's placement, or the default for a new item, so the form
+    never shows a placement komy could not have chosen."""
 
     def value(name, default=""):
         if data is not None:
             return data.get(name, default)
         return getattr(item, name, default) if item is not None else default
 
+    placement = value("placement", WrittenItem.PLACEMENT_BLOG)
+    if placement not in (WrittenItem.PLACEMENT_BLOG, WrittenItem.PLACEMENT_ACADEMY):
+        placement = getattr(item, "placement", WrittenItem.PLACEMENT_BLOG) if item is not None \
+            else WrittenItem.PLACEMENT_BLOG
     return [
-        bo.field("placement", "Where it appears", "select", WrittenItem.PLACEMENTS,
-                 value("placement", WrittenItem.PLACEMENT_BLOG)),
+        bo.field("placement", "Where it appears", "select", WrittenItem.PLACEMENTS, placement),
         bo.field("title_en", "Title (English)", value=value("title_en")),
         bo.field("title_sw", "Title (Swahili)", value=value("title_sw")),
         bo.field("text_en", "Text (English)", "textarea", value=value("text_en")),
@@ -60,8 +66,16 @@ def _fields(item=None, data=None):
 
 
 def _form_page(request, title, action, item=None, data=None):
-    return bo.page(request, title, text=[MARKS_HELP],
-                   forms=[bo.form(action, "Save draft", _fields(item, data))])
+    """The create/edit form. It renders from this module's own template
+    (review F-8): the shared komy page's select cannot mark a stored
+    choice selected, and that shared template is outside this task's
+    scope. Same fields, labels and messages; the select marks the current
+    placement selected."""
+    return render(request, "content/item_form.html", {
+        "title": title,
+        "text": [MARKS_HELP],
+        "form": bo.form(action, "Save draft", _fields(item, data)),
+    })
 
 
 def _save(request, actor, item):

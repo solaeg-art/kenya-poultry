@@ -69,8 +69,10 @@ def test_ac1_no_session_is_sent_to_sign_in_and_nothing_is_saved(world, client):
     item = _item(world.komy)
     before = WrittenItem.objects.count()
     for address in _addresses(item.id):
-        assert client.get(address).status_code == 302
-        assert client.post(address, {}).status_code == 302
+        got = client.get(address)
+        assert got.status_code == 302 and got.url == "/signin/", address
+        posted = client.post(address, {})
+        assert posted.status_code == 302 and posted.url == "/signin/", address
     assert WrittenItem.objects.count() == before
 
 
@@ -130,9 +132,10 @@ def test_ac2_komy_creates_and_edits_drafts_with_one_event_each(world, client):
                    for f in WrittenItem._meta.get_fields())
 
     # Exactly one event per create, naming komy's account id and the item's
-    # record id, holding no item text.
+    # record id, holding no item text. Events are selected by action, not by
+    # order: the test clock is frozen, so equal timestamps carry no order.
     for item in (article, lesson):
-        events = list(EventLog.objects.filter(record_id=str(item.id)).order_by("at"))
+        events = list(EventLog.objects.filter(record_id=str(item.id)))
         assert len(events) == 1
         event = events[0]
         assert event.action == "content.created"
@@ -149,10 +152,10 @@ def test_ac2_komy_creates_and_edits_drafts_with_one_event_each(world, client):
         assert c.post(f"/komy/content/{item.id}/", posted).status_code == 302
         item.refresh_from_db()
         assert item.fingerprint != before_fp
-        events = list(EventLog.objects.filter(record_id=str(item.id)).order_by("at"))
-        assert len(events) == 2
-        edited = events[-1]
-        assert edited.action == "content.edited"
+        events = list(EventLog.objects.filter(record_id=str(item.id)))
+        assert len(events) == 2  # exact count: one create + one edit (review F-9)
+        assert {e.action for e in events} == {"content.created", "content.edited"}
+        edited = next(e for e in events if e.action == "content.edited")
         assert edited.actor_id == world.komy.account_id
         assert edited.detail == {} and "Fixture" not in json.dumps(edited.detail)
 
@@ -169,6 +172,82 @@ def test_ac2_a_refused_form_save_shows_the_reason_and_saves_nothing(world, clien
     assert "Both titles are needed" in body
     assert WrittenItem.objects.count() == 0
     assert EventLog.objects.filter(action__startswith="content.").count() == 0
+
+
+def test_ac2_an_invalid_placement_is_refused_and_not_shown_back(world, client):
+    """A placement outside the two choices saves nothing, writes no event,
+    shows the reason, and the form does not show the invalid value back
+    (review F-4)."""
+    c = komy_client(client, world.komy)
+    response = c.post("/komy/content/new/", {"placement": "newsletter", "title_en": "Fixture article one",
+                                             "title_sw": "Nakala ya jaribio"})
+    assert response.status_code == 200
+    body = response.content.decode()
+    assert "Choose where the item appears" in body
+    assert "newsletter" not in body  # no option and no preselection for it
+    assert WrittenItem.objects.count() == 0
+    assert EventLog.objects.filter(action__startswith="content.").count() == 0
+
+
+# ------------------------------------------- the form shows the placement (F-8)
+
+
+def _selected_placement(body):
+    """The placement the rendered form's select marks selected, or None."""
+    found = re.search(r'<option value="([^"]*)" selected', body)
+    return found.group(1) if found else None
+
+
+def _shown_values(body):
+    """The values the rendered form shows, as a POST payload."""
+    return {
+        "placement": _selected_placement(body),
+        "title_en": re.search(r'<input type="text" name="title_en" value="([^"]*)"', body).group(1),
+        "title_sw": re.search(r'<input type="text" name="title_sw" value="([^"]*)"', body).group(1),
+        "text_en": re.search(r'<textarea name="text_en" rows="4">([^<]*)</textarea>', body, re.S).group(1),
+        "text_sw": re.search(r'<textarea name="text_sw" rows="4">([^<]*)</textarea>', body, re.S).group(1),
+    }
+
+
+def test_ac2_the_edit_form_marks_the_stored_placement_selected(world, client):
+    """Review F-8 (a): the edit page of an academy lesson marks the academy
+    option selected on the rendered markup, and not blog."""
+    item = _item(world.komy, placement="academy", title_en="Fixture lesson one", title_sw="Somo la jaribio",
+                 text_en="Lesson text.", text_sw="Maandishi ya somo.")
+    c = komy_client(client, world.komy)
+    body = c.get(f"/komy/content/{item.id}/").content.decode()
+    assert _selected_placement(body) == "academy"
+    assert '<option value="blog" selected' not in body
+
+
+def test_ac2_the_new_item_page_preselects_blog(world, client):
+    """Review F-8 (b): the new-item page preselects the default placement."""
+    c = komy_client(client, world.komy)
+    body = c.get("/komy/content/new/").content.decode()
+    assert _selected_placement(body) == "blog"
+
+
+def test_ac2_a_refused_save_keeps_the_chosen_placement_selected(world, client):
+    """Review F-8 (c): after a refused save with a valid placement, the
+    chosen one is the selected option on the re-shown form."""
+    c = komy_client(client, world.komy)
+    response = c.post("/komy/content/new/", {"placement": "academy", "title_en": "", "title_sw": ""})
+    assert response.status_code == 200
+    body = response.content.decode()
+    assert "Both titles are needed" in body
+    assert _selected_placement(body) == "academy"
+
+
+def test_ac2_posting_the_shown_values_leaves_the_placement_unchanged(world, client):
+    """Review F-8 (d): posting the edit form with exactly the values the
+    page shows leaves item.placement unchanged."""
+    item = _item(world.komy, placement="academy", title_en="Fixture lesson one", title_sw="Somo la jaribio",
+                 text_en="Lesson text.", text_sw="Maandishi ya somo.")
+    c = komy_client(client, world.komy)
+    body = c.get(f"/komy/content/{item.id}/").content.decode()
+    assert c.post(f"/komy/content/{item.id}/", _shown_values(body)).status_code == 302
+    item.refresh_from_db()
+    assert item.placement == "academy"
 
 
 # ------------------------------------------------------------------- AC3
