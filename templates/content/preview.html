@@ -1,0 +1,6 @@
+{% extends "web/base.html" %}{% block content %}
+<p class="sub"><a href="/komy/content/">&larr; Content</a></p>
+<div class="head"><div><h1>{{ title }}</h1></div></div>
+<p class="sub">Preview ({{ lang|upper }}) &mdash; {{ placement }}. This is what readers will see.</p>
+<article class="card">{{ rendered|safe }}</article>
+{% endblock %}

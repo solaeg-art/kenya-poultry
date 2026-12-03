@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "apps.privacy",
     "apps.ops",
     "apps.academy",
+    "apps.content",
     "apps.web",
 ]
 
