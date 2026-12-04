@@ -110,6 +110,14 @@ def _save(request, actor, item):
 
 @komy_required
 def item_list(request):
+    """The written-items list (packet TASK-010). The same data, decorator
+    and policy check as at the base (ADR-001); it renders from this
+    module's own template so the list can show as cards on phone widths
+    and as the base's table from 800 px up, the width from which the
+    eight-column table fits wholly on screen (at 768 px it reached
+    x 774, T-008 Run 3). The table's rows are built exactly as at the
+    base, so the wide layout keeps the same headings, columns, order,
+    texts and addresses."""
     actor = request.actor
     items = services.items_for_komy(actor)
     rows = [[bo.link(f"/komy/content/{i.id}/", i.title_en), i.get_placement_display(),
@@ -118,9 +126,19 @@ def item_list(request):
              bo.link(f"/komy/content/{i.id}/approve/", "Approve"),
              bo.link(f"/komy/content/{i.id}/preview/en/", "English"),
              bo.link(f"/komy/content/{i.id}/preview/sw/", "Swahili")] for i in items]
-    return bo.page(request, "Content", text=[bo.link("/komy/content/new/", "Write a new item")],
-                   tables=[bo.table("Written items", ["Item", "Placement", "State", "Created", "Changed",
-                                                       "Approval", "Preview (English)", "Preview (Swahili)"], rows)])
+    cards = [{"title": i.title_en, "edit": f"/komy/content/{i.id}/",
+              "placement": i.get_placement_display(), "state": approval.item_state(i),
+              "created": _dt(i.created_at), "changed": _dt(i.updated_at),
+              "approve": f"/komy/content/{i.id}/approve/",
+              "preview_en": f"/komy/content/{i.id}/preview/en/",
+              "preview_sw": f"/komy/content/{i.id}/preview/sw/"} for i in items]
+    return render(request, "content/item_list.html", {
+        "title": "Content",
+        "new": bo.link("/komy/content/new/", "Write a new item"),
+        "table": bo.table("Written items", ["Item", "Placement", "State", "Created", "Changed",
+                                            "Approval", "Preview (English)", "Preview (Swahili)"], rows),
+        "items": cards,
+    })
 
 
 @komy_required
