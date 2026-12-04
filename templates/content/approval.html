@@ -1,0 +1,39 @@
+{% extends "web/base.html" %}{% block content %}
+<p class="sub"><a href="/komy/content/">&larr; Content</a></p>
+<div class="head"><div><h1>Approve item</h1></div></div>
+<p class="sub">{{ item.title_en }} &mdash; {{ item.get_placement_display }} &mdash; {{ state }}</p>
+{% if state == "withdrawn" %}
+<p class="role">This item was withdrawn. It is not public, and it cannot be approved again; write a new item.</p>
+{% else %}
+<h2>The rules for public content</h2>
+<p class="role">1. The content rule: {{ content_rule }}</p>
+<p class="role">2. {{ no_building_limit }}</p>
+<p class="role">3. {{ no_supplier_limit }}</p>
+<h2>Group-buying suppliers today</h2>
+<p class="role">These are the suppliers who are in group buying now. Never name any of them, in any language, in a link address, or in what any video says:</p>
+<ul class="role">{% for name in supplier_names %}<li>{{ name }}</li>{% empty %}<li>None.</li>{% endfor %}</ul>
+<h2>Page weight</h2>
+<p class="role">English page: {{ weights.en }} bytes. Swahili page: {{ weights.sw }} bytes. The limit is {{ weight_limit }} bytes per language page.</p>
+<h2>What readers will see (English)</h2>
+<p class="sub">{{ item.title_en }}</p>
+<article class="card">{{ rendered_en|safe }}</article>
+<h2>What readers will see (Swahili)</h2>
+<p class="sub">{{ item.title_sw }}</p>
+<article class="card">{{ rendered_sw|safe }}</article>
+<h2>Approve this version</h2>
+<p class="role">Tick all four, then approve. You approve exactly the version shown above; if the item is edited, this approval is cleared and you approve again.</p>
+<form class="card" method="post" action="/komy/content/{{ item.id }}/approve/">{% csrf_token %}
+<input type="hidden" name="fingerprint" value="{{ item.fingerprint }}">
+<label class="field" style="grid-column:1/-1;display:flex;gap:.5rem;align-items:flex-start"><input type="checkbox" name="rule_applied" value="yes"><span style="font-weight:500">I applied the content rule above.</span></label>
+<label class="field" style="grid-column:1/-1;display:flex;gap:.5rem;align-items:flex-start"><input type="checkbox" name="no_building" value="yes"><span style="font-weight:500">The item has no building measurements or building specifications.</span></label>
+<label class="field" style="grid-column:1/-1;display:flex;gap:.5rem;align-items:flex-start"><input type="checkbox" name="no_supplier" value="yes"><span style="font-weight:500">The item does not name a supplier who is in group buying, including in what any video says.</span></label>
+<label class="field" style="grid-column:1/-1;display:flex;gap:.5rem;align-items:flex-start"><input type="checkbox" name="people_agreed" value="yes"><span style="font-weight:500">Every recognisable person in a picture agreed to appear.</span></label>
+<button>Approve</button></form>
+{% if published_now %}
+<h2>Withdraw this item</h2>
+<p class="role">Withdrawal takes the item off the public pages on the next request. It is final; the item stays here for the record.</p>
+<form class="card" method="post" action="/komy/content/{{ item.id }}/withdraw/">{% csrf_token %}
+<button>Withdraw from the public pages</button></form>
+{% endif %}
+{% endif %}
+{% endblock %}
