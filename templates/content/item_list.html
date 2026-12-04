@@ -1,0 +1,38 @@
+{% extends "web/base.html" %}{% load ui %}{% block content %}
+<style>
+/* Page-scoped rules for the written-items list only (packet TASK-010):
+   the eight-column table fits wholly on screen from 800 px up (at 768 px
+   it reached x 774, T-008 Run 3), so below 800 px each item shows as a
+   card and the table is hidden; from 800 px up the cards are hidden and
+   the table shows as at the base. No shared style is changed. */
+.ilist-cards{display:none}
+@media (max-width:799.98px){
+  .ilist-table{display:none}
+  .ilist-cards{display:grid;gap:.75rem}
+  .ilist-card h3{margin:0 0 .4rem;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+  .ilist-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.15rem .75rem;font-size:.9rem}
+  .ilist-card dt{color:var(--muted)}
+  .ilist-card dd{margin:0;overflow-wrap:anywhere}
+  .ilist-card .ilist-links{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin-top:.6rem}
+}
+</style>
+<p class="sub"><a href="/komy/">&larr; Back office</a></p>
+<div class="head"><div><h1>{{ title }}</h1></div></div>
+<p><a class="btn secondary sm" href="{{ new.link }}">{{ new.text }}</a></p>
+<h2>{{ table.caption }}</h2>
+<div class="ilist-cards">
+{% for item in items %}<div class="card ilist-card">
+<h3><a href="{{ item.edit }}">{{ item.title }}</a></h3>
+<dl>
+<dt>Placement</dt><dd>{{ item.placement }}</dd>
+<dt>State</dt><dd>{% if item.state|state_tone != "muted" %}<span class="badge {{ item.state|state_tone }}">{{ item.state|state_label }}</span>{% else %}{{ item.state }}{% endif %}</dd>
+<dt>Created</dt><dd>{{ item.created }}</dd>
+<dt>Changed</dt><dd>{{ item.changed }}</dd>
+</dl>
+<div class="ilist-links"><a href="{{ item.approve }}">Approve</a><a href="{{ item.preview_en }}">English</a><a href="{{ item.preview_sw }}">Swahili</a></div>
+</div>{% empty %}<p class="muted" style="margin:0">None.</p>{% endfor %}
+</div>
+<div class="ilist-table"><div class="tablewrap"><table><tr>{% for h in table.headers %}<th>{{ h }}</th>{% endfor %}</tr>
+{% for row in table.rows %}<tr>{% for cell in row %}<td>{% if cell.link %}<a href="{{ cell.link }}">{{ cell.text }}</a>{% elif cell|state_tone != "muted" %}<span class="badge {{ cell|state_tone }}">{{ cell|state_label }}</span>{% else %}{{ cell }}{% endif %}</td>{% endfor %}</tr>
+{% empty %}<tr><td colspan="{{ table.headers|length }}" class="muted">None.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}
