@@ -58,9 +58,13 @@ BASE_BAR_RULES = [
 # The new rule: below 860px only the one Learn link shows.
 NARROW_RULE = ("@media (max-width:859.98px){.lp-top nav{display:flex}"
                ".lp-top nav a:not(.lp-learn){display:none}}")
-# The owner's S4 rule: on phones narrower than about 420px the top bar's
-# gap tightens (32px to 12px) so the bar fits with the Learn link.
-PHONE_GAP_RULE = "@media (max-width:420px){.lp-top .wrap{gap:.75rem}}"
+# The owner's S4 rule, updated by T-007 (F-019): at 420px and below the
+# top bar tightens — smaller side padding and wrap gap, a tighter brand
+# gap, and a slightly smaller Sign in button — so the bar fits from 320px
+# up with the Learn link (spacing and sizes only; nothing hidden).
+PHONE_BAR_RULE = ("@media (max-width:420px){.lp-top .wrap{gap:.35rem;"
+                  "padding:0 .375rem}.lp-top .brand{gap:.25rem}"
+                  ".lp-top .btn{padding:.45rem .55rem;font-size:.8rem}}")
 
 
 def menu_entries(nav_html):
@@ -151,14 +155,17 @@ def test_the_narrow_screen_rule_is_present_and_scoped_to_the_one_link(client):
         assert f'<a class="lp-learn" href="{href}"' not in page, href
 
 
-def test_the_phone_gap_rule_is_present_and_scoped_to_the_top_bar(client):
-    """The owner's S4 rule (AC7 fix): one narrow-screen rule tightens the
-    top bar's gap below about 420px; nothing else changes."""
+def test_the_phone_bar_rule_is_present_and_scoped_to_the_top_bar(client):
+    """The owner's S4 rule (AC7 fix, updated by T-007): one narrow-screen
+    rule tightens the top bar's spacing and slightly shrinks the Sign in
+    button at 420px and below; nothing else changes."""
     page = client.get("/").content.decode()
-    assert PHONE_GAP_RULE in page
+    assert PHONE_BAR_RULE in page
     # The Base-sha gap stays for every other width.
     assert ".lp-top .wrap{display:flex;align-items:center;gap:2rem;height:64px}" in page
-    # The rule touches only the top bar's wrap: no other selector or
-    # declaration appears inside its media query.
-    inner = PHONE_GAP_RULE[PHONE_GAP_RULE.index("{") + 1:-1]
-    assert inner == ".lp-top .wrap{gap:.75rem}"
+    # The rule touches only the top bar: no selector outside .lp-top and
+    # no other declaration appears inside its media query.
+    inner = PHONE_BAR_RULE[PHONE_BAR_RULE.index("{") + 1:-1]
+    assert inner == (".lp-top .wrap{gap:.35rem;padding:0 .375rem}"
+                     ".lp-top .brand{gap:.25rem}"
+                     ".lp-top .btn{padding:.45rem .55rem;font-size:.8rem}")
