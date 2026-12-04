@@ -22,14 +22,16 @@ p{margin:.4rem 0}
 .chip{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .6rem;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-size:.8rem;font-weight:600;text-transform:capitalize}
 .signout{color:var(--muted);font-size:.88rem;text-decoration:none}
 .tabs{display:none}
-.tabs a{display:flex;align-items:center;gap:.45rem;padding:.5rem .75rem;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.92rem}
+.tabs a{display:flex;align-items:center;gap:.45rem;padding:.5rem .75rem;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.92rem;white-space:nowrap}
 .tabs a[aria-current=page]{background:var(--brand-soft);color:var(--brand)}
 .tabs svg,.bnav svg{width:20px;height:20px;flex:none}
-main{max-width:64rem;margin:0 auto;padding:1rem 1rem 6.5rem}
+main{max-width:64rem;margin:0 auto;padding:1rem 1rem calc(6.5rem + env(safe-area-inset-bottom))}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:.3rem .25rem calc(.3rem + env(safe-area-inset-bottom))}
 .bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.35rem 0;color:var(--muted);text-decoration:none;font-size:.7rem;font-weight:600;border-radius:10px}
 .bnav a[aria-current=page]{color:var(--brand)}
-@media (min-width:760px){.tabs{display:flex;gap:.2rem;margin-left:1rem}.bnav{display:none}main{padding-bottom:3rem}}
+@media (min-width:760px){:where(body:not(:has(.bnav))) main{padding-bottom:3rem}}
+@media (min-width:1152px){.tabs{display:flex;gap:.2rem;margin-left:1rem}.bnav{display:none}:where(body:has(.bnav)) main{padding-bottom:3rem}}
+@media (max-width:759px){.topbar .in:has(.chip){gap:.4rem;padding:.6rem .5rem}.topbar .in:has(.chip) .brand{font-size:.8rem}.topbar .in:has(.chip) .chip{padding:.2rem .35rem;font-size:.7rem}.topbar .in:has(.chip) .signout{font-size:.75rem}}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:.4rem 0 1rem}
 .sub{color:var(--muted);font-size:.92rem;margin:0}
 .eyebrow{color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
