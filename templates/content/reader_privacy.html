@@ -1,0 +1,6 @@
+{% extends "content/reader_layout.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% for paragraph in paragraphs %}<p>{{ paragraph }}</p>
+{% endfor %}
+{% endblock %}

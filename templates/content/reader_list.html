@@ -1,0 +1,19 @@
+{% extends "content/reader_layout.html" %}
+{% block content %}
+<h1>{{ heading }}</h1>
+{% if entries %}
+<ul class="reader-entries">
+{% for entry in entries %}
+<li class="reader-entry"><p class="reader-entry-title"><a href="{{ entry.address }}">{{ entry.title }}</a></p>
+<p class="reader-entry-summary">{{ entry.summary }}</p>
+<p class="reader-meta">{{ entry.language_label }} {{ entry.date }}</p></li>
+{% endfor %}
+</ul>
+{% else %}
+<p>{{ empty_text }}</p>
+{% endif %}
+<p class="reader-pages">
+{% if newer_address %}<a href="{{ newer_address }}">{{ newer_label }}</a>{% endif %}
+{% if older_address %}<a href="{{ older_address }}">{{ older_label }}</a>{% endif %}
+</p>
+{% endblock %}
