@@ -22,17 +22,15 @@ from urllib.parse import urlsplit
 
 from django.db import transaction
 from django.db.models import Q
-from django.template.loader import render_to_string
 
 from apps.academy.services import CONTENT_RULE
-from apps.content import render as render_marks
-from apps.content import services
+from apps.content import reader, render as render_marks, services
 from apps.content.models import ItemApproval, ItemWithdrawal, WrittenItem
 from apps.core import audit, clock, policy
 
 # VER-102: the limit is 100,000 bytes per language page, layout included,
-# uncompressed (owner's answer to open question 1 for how the page is
-# measured before packet TASK-004's reader pages exist).
+# uncompressed; the page measured is the item's reader item page exactly
+# as readers are served it (see page_weights).
 PAGE_WEIGHT_LIMIT = 100000
 
 # The two limits shown on the approval page, each stating its whole limit
@@ -128,20 +126,16 @@ def _supplier_problem(item, names):
 
 def page_weights(item):
     """The page weight per language (owner's answer to open question 1):
-    the size in bytes (UTF-8, uncompressed) of the item's rendered text
-    (through render_text, the same renderer the preview uses) plus its
-    title, plus the current reader layout as rendered for that language.
-    Packet TASK-004's builder keeps using this, or replaces it with a
-    measure of the real reader page, before TASK-004's AC7 and VER-105;
-    the weight stays a gate at approval (VER-102)."""
-    weights = {}
-    for lang in ("en", "sw"):
-        layout = render_to_string("content/reader_layout.html", {"lang": lang})
-        size = len(item.title(lang).encode("utf-8"))
-        size += len(render_marks.render_text(item.text(lang)).encode("utf-8"))
-        size += len(layout.encode("utf-8"))
-        weights[lang] = size
-    return weights
+    the size in bytes (UTF-8, uncompressed) of the item's reader item page
+    in that language, layout included, exactly as readers are served it.
+    The page is built by reader.item_page, the one request-independent
+    function the reader view serves from, so the figure and the served
+    page stay one thing and a later reader change cannot drift from the
+    figure (VER-102). It depends only on the item and the language, so it
+    works for a draft that has no reader address yet and does not change
+    when the item is approved."""
+    return {lang: len(reader.item_page(item, lang).encode("utf-8"))
+            for lang in ("en", "sw")}
 
 
 def _weight_problem(item):
