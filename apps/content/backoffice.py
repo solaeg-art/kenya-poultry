@@ -1,8 +1,10 @@
 """komy's content back office (packet TASK-002): the list, the create and
 edit form with the plain-language list of light marks, and the preview per
-language. komy reaches these pages by a saved bookmark under /komy/content/
-(Q-077); no link is added to komy's back-office home or any other existing
-page, and links between these pages only.
+language. Packet TASK-003 adds the approval page with the rules, limits,
+supplier names, page weight and both rendered pages, the approve action
+and the withdraw action. komy reaches these pages by a saved bookmark
+under /komy/content/ (Q-077); no link is added to komy's back-office home
+or any other existing page, and links between these pages only.
 
 komy-only through the existing sign-in and second factor: the existing
 komy_required decorator sends a visitor with no session to sign in, refuses
@@ -11,9 +13,11 @@ komy to the authenticator step before the second factor. The service
 functions apply policy.require_komy again inside every change.
 """
 from django.contrib import messages
-from django.http import Http404
+from django.http import Http404, HttpResponseNotAllowed
 from django.shortcuts import redirect, render
+from django.utils.safestring import mark_safe
 
+from apps.content import approval
 from apps.content import render as render_marks
 from apps.content import services
 from apps.content.models import WrittenItem
@@ -70,10 +74,16 @@ def _form_page(request, title, action, item=None, data=None):
     (review F-8): the shared komy page's select cannot mark a stored
     choice selected, and that shared template is outside this task's
     scope. Same fields, labels and messages; the select marks the current
-    placement selected."""
+    placement selected. The edit page links to the item's approval page
+    (owner's answer to open question 5); the link is one of this back
+    office's own pages, built here because the template renders the text
+    list as given."""
+    text = [MARKS_HELP]
+    if item is not None:
+        text.append(mark_safe(f'<a href="/komy/content/{item.id}/approve/">Approve this item</a>'))
     return render(request, "content/item_form.html", {
         "title": title,
-        "text": [MARKS_HELP],
+        "text": text,
         "form": bo.form(action, "Save draft", _fields(item, data)),
     })
 
@@ -103,12 +113,14 @@ def item_list(request):
     actor = request.actor
     items = services.items_for_komy(actor)
     rows = [[bo.link(f"/komy/content/{i.id}/", i.title_en), i.get_placement_display(),
+             approval.item_state(i),
              _dt(i.created_at), _dt(i.updated_at),
+             bo.link(f"/komy/content/{i.id}/approve/", "Approve"),
              bo.link(f"/komy/content/{i.id}/preview/en/", "English"),
              bo.link(f"/komy/content/{i.id}/preview/sw/", "Swahili")] for i in items]
     return bo.page(request, "Content", text=[bo.link("/komy/content/new/", "Write a new item")],
-                   tables=[bo.table("Written items", ["Item", "Placement", "Created", "Changed",
-                                                      "Preview (English)", "Preview (Swahili)"], rows)])
+                   tables=[bo.table("Written items", ["Item", "Placement", "State", "Created", "Changed",
+                                                       "Approval", "Preview (English)", "Preview (Swahili)"], rows)])
 
 
 @komy_required
@@ -148,3 +160,58 @@ def item_preview(request, item_id, lang):
         "placement": item.get_placement_display(),
         "rendered": render_marks.render_text(item.text(lang)),
     })
+
+
+# ------------------------------------------------- packet TASK-003: approve
+
+
+@komy_required
+def item_approval(request, item_id):
+    """The approval page (GET): the content rule word for word, the two
+    limits, the current supplier names, the page weight per language and
+    the rendered page in both languages, with the four confirmations and
+    the carried fingerprint. The approve action (POST) approves exactly
+    the version shown; a refused approval re-shows the page with the
+    reason and writes nothing."""
+    actor = request.actor
+    if request.method == "POST":
+        try:
+            approval.approve(
+                actor, item_id,
+                rule_confirmed=request.POST.get("rule_applied") == "yes",
+                no_building_measurements=request.POST.get("no_building") == "yes",
+                no_group_buying_supplier=request.POST.get("no_supplier") == "yes",
+                people_agreed=request.POST.get("people_agreed") == "yes",
+                fingerprint=request.POST.get("fingerprint", ""),
+            )
+        except approval.ApprovalRefused as exc:
+            messages.error(request, str(exc))
+        except WrittenItem.DoesNotExist:
+            raise Http404
+        else:
+            messages.success(request, "Item approved. It is public on every copy at once.")
+            return redirect("content-backoffice-approval", item_id=item_id)
+    try:
+        page = approval.approval_page(actor, item_id)
+    except WrittenItem.DoesNotExist:
+        raise Http404
+    return render(request, "content/approval.html", page)
+
+
+@komy_required
+def item_withdraw(request, item_id):
+    """The withdraw action (POST only; a GET is refused with 405). komy
+    takes a published item off the public pages on the next request; the
+    item row is kept for the record."""
+    actor = request.actor
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    try:
+        approval.withdraw(actor, item_id)
+    except approval.ApprovalRefused as exc:
+        messages.error(request, str(exc))
+    except WrittenItem.DoesNotExist:
+        raise Http404
+    else:
+        messages.success(request, "Item withdrawn. It is off the public pages on the next request.")
+    return redirect("content-backoffice-approval", item_id=item_id)
