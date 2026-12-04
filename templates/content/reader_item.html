@@ -1,0 +1,8 @@
+{% extends "content/reader_layout.html" %}
+{% block content %}
+<article class="reader-item">
+<p class="reader-meta">{{ language_label }} {{ date }}</p>
+<h1>{{ title }}</h1>
+<div class="reader-text">{{ body|safe }}</div>
+</article>
+{% endblock %}
