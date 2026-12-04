@@ -29,6 +29,10 @@ main.lp{max-width:none;padding:0}
 .lp-top nav a:hover{color:var(--fg)}
 .lp-top .btn{min-height:40px;padding:.45rem 1.1rem;margin-left:auto;border-radius:10px}
 @media (min-width:860px){.lp-top nav{display:flex}}
+/* Below 860px the bar stays hidden except the one Learn link (Q-078 (a)). */
+@media (max-width:859.98px){.lp-top nav{display:flex}.lp-top nav a:not(.lp-learn){display:none}}
+/* On phones narrower than about 420px the top bar's gap tightens so the bar fits with the Learn link (owner S4 answer, AC7). */
+@media (max-width:420px){.lp-top .wrap{gap:.75rem}}
 
 /* hero */
 .lp-hero{padding:4.5rem 0 5rem;border-bottom:1px solid var(--line)}
@@ -129,7 +133,7 @@ main.lp{max-width:none;padding:0}
 
 <header class="lp-top"><div class="wrap">
 <a class="brand" href="/"><span class="mark">{% icon "bird" %}</span><span>Kenya group buying<small>Feed and inputs, bought together</small></span></a>
-<nav aria-label="Sections"><a href="#how">How it works</a><a href="#services">Services</a><a href="#farmers">For farmers</a><a href="#data">Your data</a></nav>
+<nav aria-label="Sections"><a href="#how">How it works</a><a href="#services">Services</a><a href="#farmers">For farmers</a><a href="#data">Your data</a><a class="lp-learn" href="/learn/sw/">Learn</a></nav>
 <a class="btn" href="#signin">Sign in</a>
 </div></header>
 
