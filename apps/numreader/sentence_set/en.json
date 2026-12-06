@@ -1,0 +1,2439 @@
+{
+  "language": "en",
+  "version": 1,
+  "with_numbers": [
+    {
+      "id": "en-001",
+      "text": "Build the manure shed 3 m by 2 m before the rains.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "3 m",
+          "value": "3",
+          "kind": "number"
+        },
+        {
+          "surface": "2 m",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-002",
+      "text": "The new coop will be 60 square metres.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "60 square metres",
+          "value": "60",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-003",
+      "text": "Build the wall 1 m high so the chicks cannot fly out.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "1 m",
+          "value": "1",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-004",
+      "text": "The runoff channel runs 10 m downhill from the shed.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "10 m",
+          "value": "10",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-005",
+      "text": "Keep the feeders 2 m apart along the wall.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "2 m",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-006",
+      "text": "The rearing house is 12 m long and 6 m wide.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "12 m",
+          "value": "12",
+          "kind": "number"
+        },
+        {
+          "surface": "6 m",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-007",
+      "text": "Leave a 1.5 m walkway between the pens.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units",
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "1.5 m",
+          "value": "1.5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-008",
+      "text": "The store needs 24 square metres of floor space.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "24 square metres",
+          "value": "24",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-009",
+      "text": "The drinker line is 8 m from the door.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "8 m",
+          "value": "8",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-010",
+      "text": "Dig the manure pit 2 m deep.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "2 m",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-011",
+      "text": "The brooder ring is 3 m across.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "3 m",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-012",
+      "text": "The wire mesh should be 0.5 m above the ground.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units",
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "0.5 m",
+          "value": "0.5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-013",
+      "text": "We need 45 square metres for the young flock.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "45 square metres",
+          "value": "45",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-014",
+      "text": "The shed sits 5 m from the boundary.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "5 m",
+          "value": "5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-015",
+      "text": "We will keep 300 birds in this house.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "300",
+          "value": "300",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-016",
+      "text": "Buy 8 feeders for the new pen.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "8",
+          "value": "8",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-017",
+      "text": "The order has 120 chicks and 15 bags of feed.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "120",
+          "value": "120",
+          "kind": "number"
+        },
+        {
+          "surface": "15",
+          "value": "15",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-018",
+      "text": "Each pen takes 25 drinkers.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "25",
+          "value": "25",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-019",
+      "text": "We counted 240 birds after the transfer.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "240",
+          "value": "240",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-020",
+      "text": "Order 6 brooder lamps.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "6",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-021",
+      "text": "The farm has 3 workers for 600 birds.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "3",
+          "value": "3",
+          "kind": "number"
+        },
+        {
+          "surface": "600",
+          "value": "600",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-022",
+      "text": "We need 14 egg trays this week.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "14",
+          "value": "14",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-023",
+      "text": "Put 40 birds in the small pen.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "40",
+          "value": "40",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-024",
+      "text": "The store holds 30 bags of maize.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "30",
+          "value": "30",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-025",
+      "text": "Buy 2 spare drinkers.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "2",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-026",
+      "text": "We sold 90 birds on Friday.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "90",
+          "value": "90",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-027",
+      "text": "The flock is now 480 birds.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "480",
+          "value": "480",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-028",
+      "text": "We will cull 7 birds from the sick pen.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "7",
+          "value": "7",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-029",
+      "text": "Vaccinate the flock at 18 weeks.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "18",
+          "value": "18",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-030",
+      "text": "Leave the chicks in the brooder for 3 weeks.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "3",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-031",
+      "text": "Clean the drinkers every 2 days.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "2",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-032",
+      "text": "The eggs hatch after 21 days.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "21",
+          "value": "21",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-033",
+      "text": "Give the chicks starter feed for 4 weeks.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "4",
+          "value": "4",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-034",
+      "text": "The grower phase lasts 8 weeks.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "8",
+          "value": "8",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-035",
+      "text": "We will review the plan in 6 days.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "6",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-036",
+      "text": "Rest the pen for 14 days before the next flock.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "14",
+          "value": "14",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-037",
+      "text": "Deworm the birds at 10 weeks.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "10",
+          "value": "10",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-038",
+      "text": "The vaccination is due in 5 days.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "5",
+          "value": "5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-039",
+      "text": "Keep the light on for 2 hours after dusk.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "2",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-040",
+      "text": "The layers start producing at 20 weeks.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "20",
+          "value": "20",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-041",
+      "text": "Move the flock at 12 weeks.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "12",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-042",
+      "text": "The feed order arrives in 3 days.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "3",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-043",
+      "text": "Step 3 of 8 is to clean the water line.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "3",
+          "value": "3",
+          "kind": "number"
+        },
+        {
+          "surface": "8",
+          "value": "8",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-044",
+      "text": "The third step is to check the feeders.",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "third",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-045",
+      "text": "Step 1 is to clear the old litter.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "1",
+          "value": "1",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-046",
+      "text": "There are 9 steps in the plan.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "9",
+          "value": "9",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-047",
+      "text": "The fifth step is to record the flock count.",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "fifth",
+          "value": "5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-048",
+      "text": "Step 7 of 12 covers the manure shed.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "7",
+          "value": "7",
+          "kind": "number"
+        },
+        {
+          "surface": "12",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-049",
+      "text": "The second step is to repair the roof.",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "second",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-050",
+      "text": "We agreed on a 6-step plan for the week.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "6",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-051",
+      "text": "The last of the 10 steps is to lock the gate.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "10",
+          "value": "10",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-052",
+      "text": "Step 4 of 6 is the vaccination check.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "4",
+          "value": "4",
+          "kind": "number"
+        },
+        {
+          "surface": "6",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-053",
+      "text": "The eighth step is to write the daily record.",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "eighth",
+          "value": "8",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-054",
+      "text": "Follow the 5 steps on the wall chart.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "5",
+          "value": "5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-055",
+      "text": "The budget is KES 200,000 to 500,000.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "200,000",
+          "value": "200000",
+          "kind": "number"
+        },
+        {
+          "surface": "500,000",
+          "value": "500000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-056",
+      "text": "Keep between 5 and 8 birds in the small pen.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "5",
+          "value": "5",
+          "kind": "number"
+        },
+        {
+          "surface": "8",
+          "value": "8",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-057",
+      "text": "Feed costs range from KES 1,500 to KES 2,000 per bag.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "1,500",
+          "value": "1500",
+          "kind": "number"
+        },
+        {
+          "surface": "2,000",
+          "value": "2000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-058",
+      "text": "The shed holds 200 to 250 birds.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "200",
+          "value": "200",
+          "kind": "number"
+        },
+        {
+          "surface": "250",
+          "value": "250",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-059",
+      "text": "Temperatures should stay between 28 and 32 degrees.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges"
+      ],
+      "numbers": [
+        {
+          "surface": "28",
+          "value": "28",
+          "kind": "number"
+        },
+        {
+          "surface": "32",
+          "value": "32",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-060",
+      "text": "Use 2 to 3 drinkers per pen.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "2",
+          "value": "2",
+          "kind": "number"
+        },
+        {
+          "surface": "3",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-061",
+      "text": "The price is KES 800 to KES 1,200.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "800",
+          "value": "800",
+          "kind": "number"
+        },
+        {
+          "surface": "1,200",
+          "value": "1200",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-062",
+      "text": "The plan takes 4 to 6 weeks.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "4",
+          "value": "4",
+          "kind": "number"
+        },
+        {
+          "surface": "6",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-063",
+      "text": "Order between 40 and 50 bags.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "40",
+          "value": "40",
+          "kind": "number"
+        },
+        {
+          "surface": "50",
+          "value": "50",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-064",
+      "text": "Space the feeders 1 to 2 metres apart.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "1",
+          "value": "1",
+          "kind": "number"
+        },
+        {
+          "surface": "2",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-065",
+      "text": "The total cost is 200,000.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "200,000",
+          "value": "200000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-066",
+      "text": "A bag of feed costs KES 1,500.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "1,500",
+          "value": "1500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-067",
+      "text": "We spent KES 45,000 on the new roof.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "45,000",
+          "value": "45000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-068",
+      "text": "The chicks cost KES 12,500.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "12,500",
+          "value": "12500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-069",
+      "text": "The budget line is 150,000 for housing.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "150,000",
+          "value": "150000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-070",
+      "text": "The repair came to KES 3,200.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "3,200",
+          "value": "3200",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-071",
+      "text": "The transport was KES 2,750.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "2,750",
+          "value": "2750",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-072",
+      "text": "The deposit is 25,000.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "25,000",
+          "value": "25000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-073",
+      "text": "The whole plan needs two hundred thousand shillings.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "two hundred thousand",
+          "value": "200000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-074",
+      "text": "We can raise half a million if the season is good.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "half a million",
+          "value": "500000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-075",
+      "text": "A new shed would cost one hundred thousand.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "one hundred thousand",
+          "value": "100000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-076",
+      "text": "The loan is two hundred and fifty thousand.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "two hundred and fifty thousand",
+          "value": "250000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-077",
+      "text": "We expect one million shillings from the contract.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "one million",
+          "value": "1000000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-078",
+      "text": "The grant is five hundred thousand.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "five hundred thousand",
+          "value": "500000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-079",
+      "text": "The stock is worth three hundred thousand.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "three hundred thousand",
+          "value": "300000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-080",
+      "text": "He asked for fifty thousand.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "fifty thousand",
+          "value": "50000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-081",
+      "text": "The savings are one hundred and twenty thousand.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "one hundred and twenty thousand",
+          "value": "120000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-082",
+      "text": "The total is two million shillings.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "two million",
+          "value": "2000000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-083",
+      "text": "Use 1.5 m of wire per pen.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions",
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "1.5 m",
+          "value": "1.5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-084",
+      "text": "Add a quarter of a bag of feed.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "a quarter",
+          "value": "1/4",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-085",
+      "text": "One third of the flock is still young.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "One third",
+          "value": "1/3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-086",
+      "text": "Give half a bag to the small pen.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "half",
+          "value": "1/2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-087",
+      "text": "The drinker holds 0.75 litres.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "0.75",
+          "value": "0.75",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-088",
+      "text": "A dozen eggs were cracked.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "A dozen",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-089",
+      "text": "The feed is 2.5 kg per bird.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "2.5 kg",
+          "value": "2.5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-090",
+      "text": "Use 1/4 of the medicine bottle.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "1/4",
+          "value": "1/4",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-091",
+      "text": "Three quarters of the birds are healthy.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "Three quarters",
+          "value": "3/4",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-092",
+      "text": "Half of the eggs go to the market.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "Half",
+          "value": "1/2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-093",
+      "text": "Measure 0.5 kg of powder.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "0.5 kg",
+          "value": "0.5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-094",
+      "text": "A third of the budget went to feed.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "A third",
+          "value": "1/3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-095",
+      "text": "We still need 5 hundred bags of feed.",
+      "classes": [
+        "mixed"
+      ],
+      "kinds": [
+        "large_words",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "5 hundred",
+          "value": "500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-096",
+      "text": "We plan to double the flock for 2 seasons.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "double",
+          "value": "2",
+          "kind": "multiplier"
+        },
+        {
+          "surface": "2",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-097",
+      "text": "Buy a dozen feeders for the new pen.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "a dozen",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-098",
+      "text": "The budget went up by half after the rains.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "half",
+          "value": "1/2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-099",
+      "text": "We will double the drinkers in the 3 brooders.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "double",
+          "value": "2",
+          "kind": "multiplier"
+        },
+        {
+          "surface": "3",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-100",
+      "text": "5 hundred chicks is too many for this house.",
+      "classes": [
+        "mixed"
+      ],
+      "kinds": [
+        "large_words",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "5 hundred",
+          "value": "500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-101",
+      "text": "A dozen trays are enough for the week.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "A dozen",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-102",
+      "text": "The price is half of last year's.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "half",
+          "value": "1/2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-103",
+      "text": "Put 300 birds in the main house and half in the small one.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts",
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "300",
+          "value": "300",
+          "kind": "number"
+        },
+        {
+          "surface": "half",
+          "value": "1/2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-104",
+      "text": "We have 8 feeders and a dozen drinkers.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "8",
+          "value": "8",
+          "kind": "number"
+        },
+        {
+          "surface": "a dozen",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-105",
+      "text": "The plan has 5 steps and the third one is vaccination.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "5",
+          "value": "5",
+          "kind": "number"
+        },
+        {
+          "surface": "third",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-106",
+      "text": "Double the feed for the 120 chicks.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "Double",
+          "value": "2",
+          "kind": "multiplier"
+        },
+        {
+          "surface": "120",
+          "value": "120",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-107",
+      "text": "KES 2,500 is half of the transport budget.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "separators_currency",
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "2,500",
+          "value": "2500",
+          "kind": "number"
+        },
+        {
+          "surface": "half",
+          "value": "1/2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-108",
+      "text": "Use 1.5 m of mesh and a quarter bag of nails.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "size_units",
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "1.5 m",
+          "value": "1.5",
+          "kind": "number"
+        },
+        {
+          "surface": "a quarter",
+          "value": "1/4",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-109",
+      "text": "We need 60 square metres and a dozen posts.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "size_units",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "60 square metres",
+          "value": "60",
+          "kind": "number"
+        },
+        {
+          "surface": "a dozen",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-110",
+      "text": "The fourth step costs 200,000.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed"
+      ],
+      "kinds": [
+        "steps",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "fourth",
+          "value": "4",
+          "kind": "number"
+        },
+        {
+          "surface": "200,000",
+          "value": "200000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-111",
+      "text": "Two hundred thousand is the target, but we have 150,000.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "Two hundred thousand",
+          "value": "200000",
+          "kind": "number"
+        },
+        {
+          "surface": "150,000",
+          "value": "150000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-112",
+      "text": "Half a million is too much, so we need 500,000.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "Half a million",
+          "value": "500000",
+          "kind": "number"
+        },
+        {
+          "surface": "500,000",
+          "value": "500000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-113",
+      "text": "Give the 300 birds a third of the feed in the morning.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts",
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "300",
+          "value": "300",
+          "kind": "number"
+        },
+        {
+          "surface": "a third",
+          "value": "1/3",
+          "kind": "number"
+        }
+      ]
+    }
+  ],
+  "number_free": [
+    {
+      "id": "en-nf-001",
+      "text": "The farmer will check the roof before the rains.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-002",
+      "text": "We should repair the door of the store.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-003",
+      "text": "The chicks need clean water and dry litter.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-004",
+      "text": "Someone should sweep the floor every morning.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-005",
+      "text": "Often the drinkers are dirty by midday.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-006",
+      "text": "The tone of the meeting was calm.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-007",
+      "text": "Check the weight of the feed bag.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-008",
+      "text": "Pay attention to the sick birds.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-009",
+      "text": "The eleventh-hour repair saved the roof.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-010",
+      "text": "Leave a stone on the gate to keep it shut.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-011",
+      "text": "The helper worked alone in the shed.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-012",
+      "text": "None of the feeders are broken.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-013",
+      "text": "The work is done for today.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-014",
+      "text": "The old hen has gone to the small pen.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-015",
+      "text": "A prone chick cannot reach the drinker.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-016",
+      "text": "The sun shone on the new roof.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-017",
+      "text": "Someone left the gate open.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-018",
+      "text": "The farmer listens to the radio in the evening.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-019",
+      "text": "We will wash the curtains and the sacks.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-020",
+      "text": "The extension officer will visit the farm.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-021",
+      "text": "Keep the medicine in a cool dry place.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-022",
+      "text": "The plan is ready for the committee.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-023",
+      "text": "Write the flock record in the book.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-024",
+      "text": "The gate should open outward.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-025",
+      "text": "The feed store smells of maize.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-026",
+      "text": "Ask the agrovet for advice.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-027",
+      "text": "The litter must stay dry.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-028",
+      "text": "We will mend the wire fence.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-029",
+      "text": "The chicks sleep under the lamp.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-030",
+      "text": "Bring the eggs to the collection point.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-031",
+      "text": "The market is busy on Saturday.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-032",
+      "text": "The farmer keeps a daily notebook.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-033",
+      "text": "Wash your hands before entering the pen.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-034",
+      "text": "The roof leaks near the back wall.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-035",
+      "text": "The drinker is clean and full.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-036",
+      "text": "We need a stronger padlock for the store.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-037",
+      "text": "The hens are quiet in the afternoon.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-038",
+      "text": "The committee approved the housing plan.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-039",
+      "text": "Spread the litter evenly on the floor.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-040",
+      "text": "The helper will trim the hedge.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-041",
+      "text": "Keep the young birds away from the draught.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-042",
+      "text": "The agrovet sells feed and medicine.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-043",
+      "text": "The farm gate faces the road.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-044",
+      "text": "We will paint the store after the harvest.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-045",
+      "text": "The chicks huddle under the brooder.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-046",
+      "text": "The farmer writes down the problems.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-047",
+      "text": "Please close the window at night.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-048",
+      "text": "The feed sacks are stacked against the wall.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-049",
+      "text": "The water tank is behind the shed.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-050",
+      "text": "A calm bird eats well.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-051",
+      "text": "The extension officer checked the litter.",
+      "trap": true
+    },
+    {
+      "id": "en-nf-052",
+      "text": "The plan covers housing, feed and health.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-053",
+      "text": "We should ask the committee for advice.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-054",
+      "text": "The manure goes to the garden.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-055",
+      "text": "The farmer will rest after the work.",
+      "trap": false
+    },
+    {
+      "id": "en-nf-056",
+      "text": "The store key hangs by the door.",
+      "trap": false
+    }
+  ]
+}

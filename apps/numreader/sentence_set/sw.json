@@ -1,0 +1,2454 @@
+{
+  "language": "sw",
+  "version": 1,
+  "with_numbers": [
+    {
+      "id": "sw-001",
+      "text": "Banda la samadi ni mita 3 kwa mita 2.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 3",
+          "value": "3",
+          "kind": "number"
+        },
+        {
+          "surface": "mita 2",
+          "value": "2",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-002",
+      "text": "Banda jipya litakuwa na mita za mraba 60.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita za mraba 60",
+          "value": "60",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-003",
+      "text": "Jenga ukuta kwa urefu wa mita 1.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 1",
+          "value": "1",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-004",
+      "text": "Mfereji wa maji unapita mita 10 kuelekea chini.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 10",
+          "value": "10",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-005",
+      "text": "Weka vyombo vya chakula kwa umbali wa mita 2.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 2",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-006",
+      "text": "Banda la kukuzia lina urefu wa mita 12 na upana wa mita 6.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 12",
+          "value": "12",
+          "kind": "number"
+        },
+        {
+          "surface": "mita 6",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-007",
+      "text": "Acha njia ya kupita ya mita 1.5 kati ya mabanda.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units",
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 1.5",
+          "value": "1.5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-008",
+      "text": "Ghala linahitaji mita za mraba 24.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita za mraba 24",
+          "value": "24",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-009",
+      "text": "Mstari wa vinywaji uko mita 8 kutoka mlango.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 8",
+          "value": "8",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-010",
+      "text": "Chimba shimo la samadi kwa kina cha mita 2.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 2",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-011",
+      "text": "Kizimba cha vifaranga kina mita 3 kwa upana.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 3",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-012",
+      "text": "Waya wa chuma uwe sentimita 50 juu ya ardhi.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "sentimita 50",
+          "value": "50",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-013",
+      "text": "Tunahitaji mita za mraba 45 kwa kundi dogo.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita za mraba 45",
+          "value": "45",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-014",
+      "text": "Banda liko mita 5 kutoka mpaka.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 5",
+          "value": "5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-015",
+      "text": "Tutafuga kuku 300 katika banda hili.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "kuku 300",
+          "value": "300",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-016",
+      "text": "Nunua vyombo 8 vya chakula kwa banda jipya.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "vyombo 8",
+          "value": "8",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-017",
+      "text": "Oda ina vifaranga 120 na magunia 15 ya chakula.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "vifaranga 120",
+          "value": "120",
+          "kind": "number"
+        },
+        {
+          "surface": "magunia 15",
+          "value": "15",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-018",
+      "text": "Kila banda linahitaji vinywaji 25.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "vinywaji 25",
+          "value": "25",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-019",
+      "text": "Tulihesabu kuku 240 baada ya kuhamisha.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "kuku 240",
+          "value": "240",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-020",
+      "text": "Oda taa 6 za kukuzia.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "taa 6",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-021",
+      "text": "Shamba lina wafanyakazi 3 kwa kuku 600.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "wafanyakazi 3",
+          "value": "3",
+          "kind": "number"
+        },
+        {
+          "surface": "kuku 600",
+          "value": "600",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-022",
+      "text": "Tunahitaji trei 14 za mayai wiki hii.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "trei 14",
+          "value": "14",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-023",
+      "text": "Weka kuku 40 kwenye banda dogo.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "kuku 40",
+          "value": "40",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-024",
+      "text": "Ghala linabeba magunia 30 ya mahindi.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "magunia 30",
+          "value": "30",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-025",
+      "text": "Nunua vinywaji 2 vya ziada.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "vinywaji 2",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-026",
+      "text": "Tuliuza kuku 90 siku ya Ijumaa.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "kuku 90",
+          "value": "90",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-027",
+      "text": "Kundi sasa lina kuku 480.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "kuku 480",
+          "value": "480",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-028",
+      "text": "Tutatoa kuku 7 kwenye banda la wagonjwa.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "kuku 7",
+          "value": "7",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-029",
+      "text": "Chanja kuku kwenye wiki ya 18.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "wiki ya 18",
+          "value": "18",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-030",
+      "text": "Acha vifaranga kwenye kizimba kwa wiki 3.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "wiki 3",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-031",
+      "text": "Safisha vinywaji kila siku 2.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "siku 2",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-032",
+      "text": "Mayai huanguliwa baada ya siku 21.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "siku 21",
+          "value": "21",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-033",
+      "text": "Wape vifaranga chakula cha mwanzo kwa wiki 4.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "wiki 4",
+          "value": "4",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-034",
+      "text": "Awamu ya kukua inachukua wiki 8.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "wiki 8",
+          "value": "8",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-035",
+      "text": "Tutapitia mpango baada ya siku 6.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "siku 6",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-036",
+      "text": "Pumzisha banda kwa siku 14 kabla ya kundi lingine.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "siku 14",
+          "value": "14",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-037",
+      "text": "Wape dawa ya minyoo kwenye wiki ya 10.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "wiki ya 10",
+          "value": "10",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-038",
+      "text": "Chanjo inatakiwa baada ya siku 5.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "siku 5",
+          "value": "5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-039",
+      "text": "Weka taa kwa saa 2 baada ya jioni.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "saa 2",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-040",
+      "text": "Kuku wa mayai huanza kutaga kwenye wiki ya 20.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "wiki ya 20",
+          "value": "20",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-041",
+      "text": "Hamisha kundi kwenye wiki ya 12.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "wiki ya 12",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-042",
+      "text": "Oda ya chakula itafika baada ya siku 3.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "siku 3",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-043",
+      "text": "Hatua ya 3 kati ya 8 ni kusafisha mstari wa maji.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "3",
+          "value": "3",
+          "kind": "number"
+        },
+        {
+          "surface": "8",
+          "value": "8",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-044",
+      "text": "Hatua ya tatu ni kuangalia vyombo vya chakula.",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "tatu",
+          "value": "3",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-045",
+      "text": "Hatua ya 1 ni kusafisha matandazo ya zamani.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "1",
+          "value": "1",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-046",
+      "text": "Mpango una hatua 9.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "9",
+          "value": "9",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-047",
+      "text": "Hatua ya tano ni kuandika hesabu ya kuku.",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "tano",
+          "value": "5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-048",
+      "text": "Hatua ya 7 kati ya 12 inahusu banda la samadi.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "7",
+          "value": "7",
+          "kind": "number"
+        },
+        {
+          "surface": "12",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-049",
+      "text": "Hatua ya pili ni kukarabati paa.",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "pili",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-050",
+      "text": "Tulikubaliana mpango wa hatua 6 kwa wiki hii.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "6",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-051",
+      "text": "Hatua ya mwisho kati ya 10 ni kufunga lango.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "10",
+          "value": "10",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-052",
+      "text": "Hatua ya 4 kati ya 6 ni ukaguzi wa chanjo.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "4",
+          "value": "4",
+          "kind": "number"
+        },
+        {
+          "surface": "6",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-053",
+      "text": "Hatua ya nane ni kuandika rekodi ya siku.",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "nane",
+          "value": "8",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-054",
+      "text": "Fuata hatua 5 zilizo kwenye chati ya ukuta.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "5",
+          "value": "5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-055",
+      "text": "Bajeti ni KES 200,000 hadi 500,000.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "200,000",
+          "value": "200000",
+          "kind": "number"
+        },
+        {
+          "surface": "500,000",
+          "value": "500000",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-056",
+      "text": "Weka kati ya 5 na 8 vifaranga kwenye banda dogo.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "5",
+          "value": "5",
+          "kind": "number"
+        },
+        {
+          "surface": "8",
+          "value": "8",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-057",
+      "text": "Gharama ya chakula ni KES 1,500 hadi KES 2,000 kwa gunia.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "1,500",
+          "value": "1500",
+          "kind": "number"
+        },
+        {
+          "surface": "2,000",
+          "value": "2000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-058",
+      "text": "Banda linabeba kuku 200 hadi 250.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "200",
+          "value": "200",
+          "kind": "number"
+        },
+        {
+          "surface": "250",
+          "value": "250",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-059",
+      "text": "Joto liwe kati ya 28 na 32 digrii.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges"
+      ],
+      "numbers": [
+        {
+          "surface": "28",
+          "value": "28",
+          "kind": "number"
+        },
+        {
+          "surface": "32",
+          "value": "32",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-060",
+      "text": "Tumia vinywaji 2 hadi 3 kwa kila banda.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "2",
+          "value": "2",
+          "kind": "number"
+        },
+        {
+          "surface": "3",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-061",
+      "text": "Bei ni KES 800 hadi KES 1,200.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "800",
+          "value": "800",
+          "kind": "number"
+        },
+        {
+          "surface": "1,200",
+          "value": "1200",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-062",
+      "text": "Mpango unachukua wiki 4 hadi 6.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "4",
+          "value": "4",
+          "kind": "number"
+        },
+        {
+          "surface": "6",
+          "value": "6",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-063",
+      "text": "Oda magunia kati ya 40 na 50.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "40",
+          "value": "40",
+          "kind": "number"
+        },
+        {
+          "surface": "50",
+          "value": "50",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-064",
+      "text": "Weka vyombo kwa umbali wa mita 1 hadi 2.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "ranges",
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "1",
+          "value": "1",
+          "kind": "number"
+        },
+        {
+          "surface": "2",
+          "value": "2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-065",
+      "text": "Jumla ya gharama ni 200,000.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "200,000",
+          "value": "200000",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-066",
+      "text": "Gunia la chakula linagharimu KES 1,500.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "1,500",
+          "value": "1500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-067",
+      "text": "Tulitumia KES 45,000 kwa paa jipya.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "45,000",
+          "value": "45000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-068",
+      "text": "Vifaranga viligharimu KES 12,500.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "12,500",
+          "value": "12500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-069",
+      "text": "Bajeti ya nyumba ni 150,000.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "150,000",
+          "value": "150000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-070",
+      "text": "Ukarabati uligharimu KES 3,200.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "3,200",
+          "value": "3200",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-071",
+      "text": "Usafiri uligharimu KES 2,750.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "2,750",
+          "value": "2750",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-072",
+      "text": "Amana ni 25,000.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "25,000",
+          "value": "25000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-073",
+      "text": "Mpango wote unahitaji laki mbili.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "laki mbili",
+          "value": "200000",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-074",
+      "text": "Tunaweza kupata laki 5 ikiwa msimu ni mzuri.",
+      "classes": [
+        "mixed"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "laki 5",
+          "value": "500000",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-075",
+      "text": "Banda jipya litagharimu elfu ishirini.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu ishirini",
+          "value": "20000",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-076",
+      "text": "Mkopo ni milioni moja.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "milioni moja",
+          "value": "1000000",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-077",
+      "text": "Tunatarajia milioni mbili kutoka kwa mkataba.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "milioni mbili",
+          "value": "2000000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-078",
+      "text": "Msaada ni laki tatu.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "laki tatu",
+          "value": "300000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-079",
+      "text": "Bidhaa zina thamani ya elfu hamsini.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu hamsini",
+          "value": "50000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-080",
+      "text": "Aliomba elfu arobaini na tano.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu arobaini na tano",
+          "value": "45000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-081",
+      "text": "Akiba ni laki moja.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "laki moja",
+          "value": "100000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-082",
+      "text": "Gharama ya jumla ni milioni tatu.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "milioni tatu",
+          "value": "3000000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-083",
+      "text": "Tumia mita 1.5 za waya kwa kila banda.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions",
+        "size_units"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 1.5",
+          "value": "1.5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-084",
+      "text": "Ongeza robo ya gunia la chakula.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "robo",
+          "value": "1/4",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-085",
+      "text": "Theluthi moja ya kundi bado ni vifaranga.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "Theluthi moja",
+          "value": "1/3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-086",
+      "text": "Wape nusu ya gunia kwa banda dogo.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "nusu",
+          "value": "1/2",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-087",
+      "text": "Chupa inabeba lita 0.75.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "lita 0.75",
+          "value": "0.75",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-088",
+      "text": "Mayai 12 yalipasuka.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "12",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-089",
+      "text": "Chakula ni kilo 2.5 kwa kila kuku.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "kilo 2.5",
+          "value": "2.5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-090",
+      "text": "Tumia 1/4 ya chupa ya dawa.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "1/4",
+          "value": "1/4",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-091",
+      "text": "Robo tatu za kuku ni wazima.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "Robo tatu",
+          "value": "3/4",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-092",
+      "text": "Nusu ya mayai yanakwenda sokoni.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "Nusu",
+          "value": "1/2",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-093",
+      "text": "Pima kilo 0.5 za unga.",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "kilo 0.5",
+          "value": "0.5",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-094",
+      "text": "Theluthi moja ya bajeti ilikwenda kwa chakula.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "Theluthi moja",
+          "value": "1/3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-095",
+      "text": "Tunahitaji shilingi mia tatu na hamsini kwa chakula.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "mia tatu na hamsini",
+          "value": "350",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-096",
+      "text": "Bei ni mia 5 kwa gunia.",
+      "classes": [
+        "mixed"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "mia 5",
+          "value": "500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-097",
+      "text": "Tunahitaji nusu ya gunia la ziada.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "nusu",
+          "value": "1/2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-098",
+      "text": "Tutazidisha mara mbili chakula kwa wiki 2.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "mara mbili",
+          "value": "2",
+          "kind": "multiplier"
+        },
+        {
+          "surface": "2",
+          "value": "2",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-099",
+      "text": "Nunua dazeni moja ya trei.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "dazeni moja",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-100",
+      "text": "Bei ya kuku ni mia tatu na hamsini.",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "mia tatu na hamsini",
+          "value": "350",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-101",
+      "text": "Mia 5 haitoshi kwa chakula chote.",
+      "classes": [
+        "mixed"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "Mia 5",
+          "value": "500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-102",
+      "text": "Ongeza chakula mara mbili kwa kuku 300.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "mara mbili",
+          "value": "2",
+          "kind": "multiplier"
+        },
+        {
+          "surface": "300",
+          "value": "300",
+          "kind": "number"
+        }
+      ],
+      "q090": true
+    },
+    {
+      "id": "sw-103",
+      "text": "Weka kuku 300 kwenye banda kubwa na nusu kwenye dogo.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts",
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "300",
+          "value": "300",
+          "kind": "number"
+        },
+        {
+          "surface": "nusu",
+          "value": "1/2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-104",
+      "text": "Tuna vyombo 8 vya chakula na dazeni moja ya vinywaji.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "8",
+          "value": "8",
+          "kind": "number"
+        },
+        {
+          "surface": "dazeni moja",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-105",
+      "text": "Mpango una hatua 5 na ya tatu ni chanjo.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "5",
+          "value": "5",
+          "kind": "number"
+        },
+        {
+          "surface": "tatu",
+          "value": "3",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-106",
+      "text": "Zidisha mara mbili chakula cha vifaranga 120.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "mara mbili",
+          "value": "2",
+          "kind": "multiplier"
+        },
+        {
+          "surface": "120",
+          "value": "120",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-107",
+      "text": "KES 2,500 ni nusu ya bajeti ya usafiri.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "separators_currency",
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "2,500",
+          "value": "2500",
+          "kind": "number"
+        },
+        {
+          "surface": "nusu",
+          "value": "1/2",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-108",
+      "text": "Tumia mita 1.5 za waya na robo ya gunia la misumari.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "size_units",
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "mita 1.5",
+          "value": "1.5",
+          "kind": "number"
+        },
+        {
+          "surface": "robo",
+          "value": "1/4",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-109",
+      "text": "Tunahitaji mita za mraba 60 na dazeni moja ya miti.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "size_units",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "mita za mraba 60",
+          "value": "60",
+          "kind": "number"
+        },
+        {
+          "surface": "dazeni moja",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-110",
+      "text": "Hatua ya nne inagharimu 200,000.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed"
+      ],
+      "kinds": [
+        "steps",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "nne",
+          "value": "4",
+          "kind": "number"
+        },
+        {
+          "surface": "200,000",
+          "value": "200000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-111",
+      "text": "Laki mbili ndiyo lengo, lakini tuna 150,000.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "Laki mbili",
+          "value": "200000",
+          "kind": "number"
+        },
+        {
+          "surface": "150,000",
+          "value": "150000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-112",
+      "text": "Nusu ya milioni ni nyingi, kwa hiyo tunahitaji 500,000.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words",
+        "separators_currency"
+      ],
+      "numbers": [
+        {
+          "surface": "Nusu ya milioni",
+          "value": "500000",
+          "kind": "number"
+        },
+        {
+          "surface": "500,000",
+          "value": "500000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-113",
+      "text": "Wape kuku 300 theluthi moja ya chakula asubuhi.",
+      "classes": [
+        "figures",
+        "number_words",
+        "mixed",
+        "amount_words"
+      ],
+      "kinds": [
+        "counts",
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "300",
+          "value": "300",
+          "kind": "number"
+        },
+        {
+          "surface": "theluthi moja",
+          "value": "1/3",
+          "kind": "number"
+        }
+      ]
+    }
+  ],
+  "number_free": [
+    {
+      "id": "sw-nf-001",
+      "text": "Mkulima atakagua paa kabla ya mvua.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-002",
+      "text": "Tunapaswa kukarabati mlango wa ghala.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-003",
+      "text": "Vifaranga wanahitaji maji safi na matandazo makavu.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-004",
+      "text": "Mtu yeyote anaweza kufagia sakafu asubuhi.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-005",
+      "text": "Nyakati nyingi vinywaji huwa vichafu hadi mchana.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-006",
+      "text": "Sauti ya mkutano ilikuwa tulivu.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-007",
+      "text": "Miaka ya nyuma banda lilikuwa dogo.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-008",
+      "text": "Sikiliza kwa makini kuhusu kuku wagonjwa.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-009",
+      "text": "Sababu ya ukarabati ni paa lililovuja.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-010",
+      "text": "Acha jiwe mlangoni ili lango lisifunguke.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-011",
+      "text": "Msaidizi alifanya kazi peke yake bandani.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-012",
+      "text": "Hakuna sababu ya kuosha chupa leo.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-013",
+      "text": "Kazi imekamilika kwa leo.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-014",
+      "text": "Kuku mzee amehamia banda dogo.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-015",
+      "text": "Kifaranga aliyeanguka hawezi kufikia chupa.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-016",
+      "text": "Jua liliangaza paa jipya.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-017",
+      "text": "Wakulima walihamia shamba jipya.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-018",
+      "text": "Mkulima husikiliza redio jioni.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-019",
+      "text": "Tutaosha mapazia na kufagia sakafu.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-020",
+      "text": "Afisa ugani atatembelea shamba.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-021",
+      "text": "Weka dawa mahali pa baridi na pakavu.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-022",
+      "text": "Mpango uko tayari kwa mkutano wa kamati.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-023",
+      "text": "Andika rekodi ya kundi kwenye kitabu.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-024",
+      "text": "Lango lifunguke kuelekea nje.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-025",
+      "text": "Ghala la chakula lina harufu ya mahindi.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-026",
+      "text": "Muulize mtaalamu kuhusu pilipili na mboga.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-027",
+      "text": "Matandazo lazima yakae makavu.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-028",
+      "text": "Tutarekebisha uzio kando ya pilipili.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-029",
+      "text": "Vifaranga hulala chini ya taa.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-030",
+      "text": "Leta mayai kwenye kituo cha kukusanya.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-031",
+      "text": "Soko lina shughuli nyingi, tumepanga kutumia matatu.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-032",
+      "text": "Mkulima ana kitabu cha kumbukumbu kila siku.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-033",
+      "text": "Osha mikono kabla ya kuingia bandani.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-034",
+      "text": "Nusura tufike kabla ya mvua.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-035",
+      "text": "Chupa iko safi na imejaa.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-036",
+      "text": "Tunahitaji kufuli imara kwa ghala.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-037",
+      "text": "Kuku wako kimya mchana.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-038",
+      "text": "Kamati ilikubali mpango wa nyumba.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-039",
+      "text": "Sitasita kusafisha banda kesho.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-040",
+      "text": "Msaidizi atapunguza ua la miti.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-041",
+      "text": "Weka vifaranga mbali na upepo mkali.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-042",
+      "text": "Mtaalamu wa mifugo huuza chakula na dawa.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-043",
+      "text": "Lango la shamba linaelekea barabara.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-044",
+      "text": "Tutapaka rangi ghala baada ya mavuno.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-045",
+      "text": "Vifaranga hukimbilia kwenye kizimba.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-046",
+      "text": "Alisita kabla ya kufungua lango.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-047",
+      "text": "Tafadhali funga dirisha kabla ya giza.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-048",
+      "text": "Magunia ya chakula yamepangwa ukutani.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-049",
+      "text": "Kimbilio la vifaranga ni kizimba.",
+      "trap": true
+    },
+    {
+      "id": "sw-nf-050",
+      "text": "Kuku mtulivu hula vizuri.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-051",
+      "text": "Afisa ugani alikagua matandazo na kuta.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-052",
+      "text": "Mpango unahusu nyumba, chakula na afya.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-053",
+      "text": "Tunapaswa kuuliza kamati ushauri.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-054",
+      "text": "Samadi inakwenda shambani kila mwezi.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-055",
+      "text": "Mkulima atapumzika baada ya kazi.",
+      "trap": false
+    },
+    {
+      "id": "sw-nf-056",
+      "text": "Ufunguo wa ghala unaning'inia mlangoni.",
+      "trap": false
+    }
+  ]
+}
