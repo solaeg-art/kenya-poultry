@@ -5,8 +5,9 @@ it later. Made-up people and numbers only (ADR-003). For the general setup
 on any rented server, see [hosted-staging.md](hosted-staging.md).
 
 No password, key or token belongs in this file, in the repository or in a
-chat. They live only on the server, in `deploy/server/.env` and
-`deploy/server/app.env`, which only root can read.
+chat. They live only on the server, in `deploy/server/.env`,
+`deploy/server/app.env` and (the private half of the read-only GitHub
+deploy key) `/root/.ssh/github_deploy`, which only root can read.
 
 ## The server
 
@@ -27,7 +28,83 @@ chat. They live only on the server, in `deploy/server/.env` and
 at `139.59.189.18`, so no DNS record is needed. Caddy gets and renews the
 Let's Encrypt certificate by itself.
 
-## Before you start (on your PC)
+## Updating from the browser (no PowerShell or SSH needed)
+
+This is the easiest way. Everything happens in a web browser: the
+DigitalOcean console runs commands on the server, and the server downloads
+the newest `main` straight from GitHub with a **read-only deploy key**. The
+key can read this repository and nothing else, and it cannot push.
+
+The server deploys whatever is on `main` **on GitHub**, so merge the work
+there first. The GitHub checks run the full test suite on every pull
+request.
+
+### Open the console
+
+1. Log in at `https://cloud.digitalocean.com` and open the Droplet
+   (`ubuntu-s-1vcpu-1gb-lon1`).
+2. Click **Access**, then **Launch Droplet Console**. A terminal opens in the
+   browser, already logged in as root. Paste each command below into it and
+   press Enter.
+
+### One-time setup: the deploy key
+
+Already done for this Droplet (December 2026). Repeat it only for a new
+Droplet, or if the key is removed from GitHub.
+
+1. **Make the key on the server** and print its public half:
+
+   ```
+   ssh-keygen -t ed25519 -N "" -f /root/.ssh/github_deploy -C droplet-deploy && cat /root/.ssh/github_deploy.pub
+   ```
+
+   Copy the one line it prints, starting with `ssh-ed25519`. The public half
+   is safe to show. The private half stays in `/root/.ssh/github_deploy` and
+   never leaves the server.
+2. **Add it to GitHub.** In the `solaeg-art/kenya-poultry` repository, go to
+   **Settings**, then **Deploy keys**, then **Add deploy key**. Title:
+   `Droplet`. Key: the line you copied. Leave **Allow write access
+   unticked**. Click **Add key**.
+
+### Update
+
+Paste this into the console:
+
+```
+cd /root/nakuru-poultry-platform && GIT_SSH_COMMAND="ssh -i /root/.ssh/github_deploy -o StrictHostKeyChecking=accept-new" git pull --ff-only git@github.com:solaeg-art/kenya-poultry.git main && SKIP_PULL=1 bash deploy/server/update.sh
+```
+
+It downloads the newest `main`, rebuilds the app, updates the database and
+restarts the services. It takes a few minutes and ends with `Updated.` The
+test data is kept.
+
+If it stops before `Updated.`:
+- **`Permission denied (publickey)`**: the deploy key is not on GitHub, or it
+  was removed. Do the one-time setup again.
+- **`Not possible to fast-forward`** or **`refusing to merge`**: the copy on
+  the server has commits that are not on GitHub's `main`. Stop and find out
+  why before you force anything.
+- Anything else: nothing has changed if it stopped during the download.
+  If it stopped during the rebuild, the old version keeps running. See
+  "If something looks wrong" below.
+
+### Check it from the console
+
+```
+cd /root/nakuru-poultry-platform && git log -1 --oneline && cd deploy/server && docker compose ps && for p in signin/ test-phones/ learn/sw/ learn/en/; do curl -s -o /dev/null -w "$p %{http_code}\n" https://139-59-189-18.sslip.io/$p; done
+```
+
+The first line shows the version now running. It should match the newest
+commit on `main` on GitHub. All four containers should be `Up` (`db` also
+`healthy`), and every page should answer `200`. Then open
+`https://139-59-189-18.sslip.io/` in a browser and sign in as komy.
+
+## Updating from your PC (PowerShell and SSH)
+
+The other way: copy the code from your PC over SSH as a **git bundle**. Use
+it when the version you want is on your PC but not yet on GitHub.
+
+### Before you start (on your PC)
 
 - **SSH access.** Log in as root with your SSH key (`~/.ssh/id_ed25519`). Check it:
 
@@ -41,10 +118,9 @@ Let's Encrypt certificate by itself.
 - **The version to deploy** is committed on `main` on your PC. Run the tests
   first (see [staging-setup.md](staging-setup.md)).
 
-The repository is private, so the code is copied over SSH as a **git
-bundle**. No GitHub token goes onto the server.
+This way puts no key for GitHub on the server.
 
-## Updating to a new version (the usual case)
+### Update
 
 Run these on your PC, from the repository folder, in PowerShell.
 
@@ -68,10 +144,10 @@ Run these on your PC, from the repository folder, in PowerShell.
 
 3. **Check it** (see "Checking it works" below).
 
-## Checking it works
+### Checking it works
 
 Check from the server, because curl on Windows may fail on HTTPS with
-error 43 even when the site works:
+error 43 even when the site works (or use the console check above):
 
 ```
 ssh root@139.59.189.18 "cd /root/nakuru-poultry-platform/deploy/server && docker compose ps && curl -s -o /dev/null -w 'signin %{http_code}\n' https://139-59-189-18.sslip.io/signin/ && curl -s -o /dev/null -w 'test-phones %{http_code}\n' https://139-59-189-18.sslip.io/test-phones/"
@@ -97,6 +173,9 @@ repository.
   it is also fine to remove everything and set it up again (below).
 
 ## If something looks wrong
+
+In the Droplet console, start from the `cd` line. From your PC, `ssh` in
+first:
 
 ```
 ssh root@139.59.189.18
