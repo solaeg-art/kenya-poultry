@@ -87,6 +87,27 @@ AC6 also allowed changing these, and they were kept unchanged:
 
 Every other assertion of those two tests is unchanged and passes. No test whose expected text is a changed catalogue template had to change. The changed templates are the HELP reply, the clarifying reply, and the access summary, which now states the tips preference.
 
+## Base-test assertions changed (intermittent failure, awaiting komy's approval)
+Only these changed, on 2026-12-06. Both are in `tests/test_task001_access.py`, and both await komy's approval through the lead:
+- `test_ac2_helper_scope`: the flock-size check on `/farmers/<id>/`.
+- `test_ac2_supplier_scope`: the flock-size check on `/orders/<id>/`.
+
+**The failure.** Each test checked `str(flock_size) not in page` against the full page HTML. The fixture farmer's flock size is 200. The random UUIDs in the page's links and form actions sometimes contain "200", for example `orders/d4e200d8-.../s/withdraw/`. The test then failed although no flock size was shown. It was seen on GitHub Actions on 2026-12-06, in run 47644853070, on a docs-only PR. The push run of the same commit passed.
+
+**The change.** Both tests now use the helper `_shows_number(page, flock_size)` in the same file. It finds the value only as a number of its own, not inside a longer run of letters and digits. A UUID or CSRF token can no longer match, because their runs are always longer than "200". The value still counts anywhere else on the page: in text, an attribute or a form value, for example `>200<`, `200 birds`, `value="200"` or `1,200`.
+
+**What did not change:**
+- the meaning of both tests: no flock size on either page;
+- every other assertion of the two tests, including `"flock_size" not in body`;
+- the fixtures (`scope_world`, `tests/factories.py`);
+- the application code.
+
+**Checked against PostgreSQL 16.15:**
+- A temporary probe built 300 fresh fixture worlds and read both pages each time. The old check would have failed 7 times on the farmer page and 8 times on the order page. The new check failed on neither page. The probe was then deleted.
+- The new helper still finds 200 when the page shows it.
+- `python -m pytest tests/test_task001_access.py` passed 21 times in a row: 16 passed each time.
+- The full suite passed once: 441 passed.
+
 ## Readings (confirmed as Q-100)
 komy confirmed all four readings below as Q-100, receipt user-turn:2026-11-20/Confirm all four, recorded through the lead. No code change was needed.
 
