@@ -1,0 +1,626 @@
+{
+  "language": "sw",
+  "version": 1,
+  "with_numbers": [
+    {
+      "id": "sw-f-001",
+      "text": "Akiba ya chakula ni laki moja na tano.",
+      "form": "swahili_scale_remainder",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "laki moja na tano",
+          "value": "105000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-002",
+      "text": "Idadi ya mayai ni laki mbili na tano.",
+      "form": "swahili_scale_remainder",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "laki mbili na tano",
+          "value": "205000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-003",
+      "text": "Magunia ya chakula ni laki tatu na tano.",
+      "form": "swahili_scale_remainder",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "laki tatu na tano",
+          "value": "305000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-004",
+      "text": "Vifaranga elfu mbili na tano vimewasili.",
+      "form": "swahili_scale_remainder",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu mbili na tano",
+          "value": "2005",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-005",
+      "text": "Mayai elfu saba na tisa yamehifadhiwa.",
+      "form": "swahili_scale_remainder",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu saba na tisa",
+          "value": "7009",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-006",
+      "text": "Trei elfu moja na tano zipo storini.",
+      "form": "swahili_scale_remainder",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu moja na tano",
+          "value": "1005",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-007",
+      "text": "Mayai milioni moja na laki tano yapo storini.",
+      "form": "swahili_scale_remainder",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "milioni moja na laki tano",
+          "value": "1500000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-008",
+      "text": "Hatua ya kumi na moja ni kusafisha banda.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "kumi na moja",
+          "value": "11",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-009",
+      "text": "Siku ya kumi na mbili tunafanya chanjo.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "ages_periods",
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "kumi na mbili",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-010",
+      "text": "Wiki ya kumi na tatu ni ya kufunga uzio.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "kumi na tatu",
+          "value": "13",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-011",
+      "text": "Hatua ya kumi na tano ni kuweka maji safi.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "kumi na tano",
+          "value": "15",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-012",
+      "text": "Hatua ya ishirini ni kukagua paa.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "steps"
+      ],
+      "numbers": [
+        {
+          "surface": "ishirini",
+          "value": "20",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-013",
+      "text": "Trei ya ishirini na moja ina mayai mapya.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "ishirini na moja",
+          "value": "21",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-014",
+      "text": "Siku ya thelathini ni siku ya kupima kuku.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "thelathini",
+          "value": "30",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-015",
+      "text": "Katika siku ya kumi na nne tunabadilisha matandazo.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "kumi na nne",
+          "value": "14",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-016",
+      "text": "Kituo kinahitaji elfu 1.5 za vifaranga mwezi huu.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu 1.5",
+          "value": "1500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-017",
+      "text": "Idadi ya mayai ni laki 2.5 kwa msimu.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions",
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "laki 2.5",
+          "value": "250000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-018",
+      "text": "Banda jipya lina nafasi ya elfu 2.5 za kuku.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu 2.5",
+          "value": "2500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-019",
+      "text": "Tulitumia elfu 3.5 za mayai wiki hii.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu 3.5",
+          "value": "3500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-020",
+      "text": "Mpango unahitaji milioni 1.5 za vifaranga.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions",
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "milioni 1.5",
+          "value": "1500000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-021",
+      "text": "Magunia ya chakula ni elfu 1.25.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu 1.25",
+          "value": "1250",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-022",
+      "text": "Trei za mayai ni laki 1.5.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "laki 1.5",
+          "value": "150000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-023",
+      "text": "Kuku thelathini na sita wameanza kutaga.",
+      "form": "swahili_bare_below_100",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "thelathini na sita",
+          "value": "36",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-024",
+      "text": "Tuliweka mayai kumi na mbili kwenye trei.",
+      "form": "swahili_bare_below_100",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "kumi na mbili",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-025",
+      "text": "Tunahitaji vyombo ishirini na tano vya maji.",
+      "form": "swahili_bare_below_100",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "ishirini na tano",
+          "value": "25",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-026",
+      "text": "Vifaranga kumi na tisa vimehamishwa.",
+      "form": "swahili_bare_below_100",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "kumi na tisa",
+          "value": "19",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-027",
+      "text": "Wakulima arobaini na moja walihudhuria mafunzo.",
+      "form": "swahili_bare_below_100",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "arobaini na moja",
+          "value": "41",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-028",
+      "text": "Kuku hamsini na nne wako kwenye banda kubwa.",
+      "form": "swahili_bare_below_100",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "hamsini na nne",
+          "value": "54",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-029",
+      "text": "Mayai sitini na saba yameanguliwa.",
+      "form": "swahili_bare_below_100",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "sitini na saba",
+          "value": "67",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-030",
+      "text": "Mbegu tisini na tisa zimeota.",
+      "form": "swahili_bare_below_100",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "tisini na tisa",
+          "value": "99",
+          "kind": "number"
+        }
+      ]
+    }
+  ],
+  "number_free": [
+    {
+      "id": "sw-f-nf-001",
+      "text": "Mbilingani imeota vizuri shambani.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-002",
+      "text": "Sitaki kuku wengi kwenye banda dogo.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-003",
+      "text": "Matatu ilipita barabara ya vumbi asubuhi.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-004",
+      "text": "Eleza sababu ya kuchelewa.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-005",
+      "text": "Walakini hatujamaliza kufunga uzio.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-006",
+      "text": "Tatua tatizo la maji kabla ya jioni.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-007",
+      "text": "Sitasahau kuwapa kuku maji safi.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-008",
+      "text": "Mbilingani mbichi inahitaji maji mengi.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-009",
+      "text": "Sababu nyingine ni ukosefu wa chakula.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-010",
+      "text": "Matatu zilipita haraka barabarani.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-011",
+      "text": "Tatua suala la paa linalovuja.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-012",
+      "text": "Sitaki kelele kwenye banda la kuku.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-013",
+      "text": "Walakini tunahitaji matandazo mapya.",
+      "trap": true
+    },
+    {
+      "id": "sw-f-nf-014",
+      "text": "Mbilingani ilihitaji maji ya kutosha.",
+      "trap": true
+    }
+  ]
+}
