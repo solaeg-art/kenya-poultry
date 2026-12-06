@@ -20,7 +20,7 @@ no credential is ever written into this repository.
 | [tips.md](tips.md) | switching SMS tips on, pausing them, a failed tip run |
 | [staging-setup.md](staging-setup.md) | running the platform on komy's PC or a new staging host |
 | [hosted-staging.md](hosted-staging.md) | a test copy on a rented server (DigitalOcean Droplet, Hostinger VPS) or platform host under komy's own web address, made-up data only |
-| [droplet-deploy.md](droplet-deploy.md) | deploying or updating the test copy on the DigitalOcean test Droplet (139.59.189.18) |
+| [droplet-deploy.md](droplet-deploy.md) | deploying or updating the test copy on the DigitalOcean test Droplet (139.59.189.18), from the browser console or from your PC |
 
 Guides for parties, in English and Swahili, are in [../guides](../guides).
 The Swahili texts are drafts until komy approves them as product-owner
