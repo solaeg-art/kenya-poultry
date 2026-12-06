@@ -1,6 +1,7 @@
 """TASK-001: groups, checked parties who accept terms, and work only within
 their scope. Synthetic data only."""
 import datetime as dt
+import re
 
 import pytest
 from django.core import mail
@@ -84,6 +85,16 @@ def scope_world(world):
                 o1=o1, o2=o2, o3=o3, l1=l1, l2=l2, l3=l3, other_helper=other_helper)
 
 
+def _shows_number(html, value):
+    """True if `value` appears in the page as a number of its own.
+
+    A match inside a longer run of letters and digits (a UUID in a link or
+    form action, a CSRF token) is not the value shown, so it is skipped:
+    "orders/d4e200d8-.../" does not show 200; ">200<", "200 birds" or
+    "value=\"200\"" do."""
+    return re.search(rf"(?<![0-9A-Za-z]){re.escape(str(value))}(?![0-9A-Za-z])", html) is not None
+
+
 def _refusals():
     return AccessLog.objects.filter(outcome="refused").count()
 
@@ -94,7 +105,7 @@ def test_ac2_helper_scope(scope_world, client):
     page = c.get(f"/farmers/{s['chosen'].id}/")
     assert page.status_code == 200
     body = page.content.decode()
-    assert s["chosen"].name in body and "flock_size" not in body and str(s["chosen"].flock_size) not in body
+    assert s["chosen"].name in body and "flock_size" not in body and not _shows_number(body, s["chosen"].flock_size)
     before = _refusals()
     assert c.get(f"/farmers/{s['not_chosen'].id}/").status_code == 403      # id changed in the link
     assert c.get(f"/orders/{s['o2'].id}/").status_code == 403
@@ -107,7 +118,7 @@ def test_ac2_supplier_scope(scope_world, client):
     s = scope_world
     c = signed_in_client(client, s["world"].supplier1, "supplier")
     page = c.get(f"/orders/{s['o1'].id}/").content.decode()
-    assert s["chosen"].name in page and str(s["chosen"].flock_size) not in page
+    assert s["chosen"].name in page and not _shows_number(page, s["chosen"].flock_size)
     assert s["not_chosen"].name not in page
     before = _refusals()
     assert c.get(f"/orders/{s['o2'].id}/").status_code == 403     # another supplier's order
