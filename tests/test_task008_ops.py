@@ -18,7 +18,7 @@ from apps.sms import outbox
 from apps.sms import standin as sms
 from apps.sms.models import OutboxMessage
 from tests import factories
-from tests.test_task001_access import signed_in_client
+from tests.test_task001_access import _shows_number, signed_in_client
 
 pytestmark = pytest.mark.django_db(databases=["default", "audit"])
 ROOT = Path(settings.BASE_DIR)
@@ -77,7 +77,7 @@ def test_ac1_alert_payloads_and_health_page_carry_no_personal_data(world, client
     payloads = [a.message for a in Alert.objects.all()] + [m.body + m.subject for m in mail.outbox
                                                            if "platform alert" in m.subject]
     for payload in payloads:
-        assert farmer.name not in payload and farmer.test_phone not in payload and str(farmer.flock_size) not in payload
+        assert farmer.name not in payload and farmer.test_phone not in payload and not _shows_number(payload, farmer.flock_size)
     health = client.get("/health/")
     assert health.status_code == 200 and health.json() == {"status": "ok"}
 
