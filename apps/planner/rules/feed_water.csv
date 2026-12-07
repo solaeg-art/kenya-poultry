@@ -1,0 +1,12 @@
+# The planner's made-up feed and water amounts table (CON-004: made-up
+# data only). UNCHECKED: the values are made up for test copies, are not
+# for production use and carry no real rule value. One table per kind of
+# number (ADR-003), comma-separated, with the table's version and checked
+# flag first.
+table,version,checked
+feed_water,1,no
+flock_start,feed_g_per_bird_day,water_l_per_bird_day
+day_old_chicks,60,0.1
+young_birds,110,0.18
+ready_to_lay,120,0.25
+not_sure,100,0.2

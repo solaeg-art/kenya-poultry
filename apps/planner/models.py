@@ -3,7 +3,7 @@
 The plan row lives in the planner database; the arrangement record and
 the daily invalid-input count live in the platform database and hold
 nothing about any farmer. The router (apps.planner.routers) sends each
-model to its own database, and the two migration files follow the same
+model to its own database, and the migration files follow the same
 split. No identity column: every primary key is explicit.
 
 The plan model registers in the planner module's own model registry, not
@@ -17,6 +17,12 @@ not allow. The plan model is therefore a real model on the planner
 database that the platform-wide enumeration does not see; its table is
 created by its migration exactly like any other planner model, and the
 router treats it exactly like any other planner model.
+
+Because makemigrations never sees this model (T-016 review pass 2,
+finding 1), every change to it needs a deliberate hand-written migration
+on the planner database, and tests/test_planner_plan.py's
+test_plan_migrations_build_exactly_the_plan_models_columns fails when
+the migrations and this model disagree about any column.
 """
 import uuid
 
@@ -47,6 +53,15 @@ class Plan(models.Model):
     created_at = models.DateTimeField(default=clock.now)
     updated_at = models.DateTimeField(default=clock.now)
     last_visit = models.DateTimeField(default=clock.now)
+    # TASK-006 (packet Migration line): the rule outputs, the result text
+    # with the version and fingerprint of every table used, and the
+    # running attempt with its start. Still no identity column and no
+    # account, party, phone, role or session id (FR-013).
+    outputs = models.JSONField(default=dict)
+    result = models.TextField(default="")
+    tables_used = models.JSONField(default=list)
+    attempt = models.PositiveIntegerField(default=1)
+    attempt_started_at = models.DateTimeField(null=True)
 
     objects = GuardedManager()
 

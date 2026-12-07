@@ -1,0 +1,9 @@
+# The planner's made-up deep-litter bird density table (CON-004: made-up
+# data only). UNCHECKED: the values are made up for test copies, are not
+# for production use and carry no real rule value. One table per kind of
+# number (ADR-003), comma-separated, with the table's version and checked
+# flag first.
+table,version,checked
+bird_density,1,no
+kind,unit,birds_per_m2
+deep_litter_layers,birds_per_m2,5
