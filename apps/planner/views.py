@@ -30,6 +30,7 @@ token shows that plan, or the busy message while the first attempt runs.
 """
 import os
 import secrets
+import time
 
 from django.conf import settings
 from django.http import HttpResponse
@@ -37,7 +38,9 @@ from django.template import loader
 from django.utils.safestring import mark_safe
 from django.views.decorators.csrf import csrf_exempt
 
-from apps.planner import engine, fields, plans, sketch, standin, validate, wording
+from apps.planner import (
+    check, client, engine, fields, limits, plans, sketch, validate, wording,
+)
 
 SW = "sw"
 EN = "en"
@@ -174,14 +177,12 @@ def submit(request, lang):
             request, lang, wording.text("page_title", lang),
             wording.text("message_inputs_do_not_fit", lang), link_to_form=True,
         )
+    started = time.monotonic()
     try:
         # The rule engine is the only source of the plan's numbers and it
         # refuses an out-of-range input, or a table gap, before any
-        # request is made (ADR-003). The stand-in's slot-only text is
-        # filled before the token is claimed, so a wording mismatch can
-        # never leave a plan row stuck in "writing" (finding 3).
+        # request is made (ADR-003).
         outputs = plans.jsonify(engine.rule_plan(values))
-        result = plans.fill(standin.text(lang), outputs, lang)
     except engine.RuleOutOfRange:
         plans.count_invalid_input()
         return _message_page(
@@ -192,23 +193,73 @@ def submit(request, lang):
         # A gap in the shipped tables (the build tests make one
         # un-shippable), or a wording mismatch, is not the farmer's
         # invalid input: one neutral fixed answer, nothing counted, no
-        # plan row, no stand-in request (finding 4).
+        # plan row, no request to the AI (finding 4).
         return _message_page(
             request, lang, wording.text("page_title", lang),
             wording.text("message_not_planned", lang), link_to_form=True,
         )
-    plan, created = plans.claim(token, values)
-    if created:
-        # The token is claimed by this request alone: the stand-in is
-        # asked once, and TASK-007's full client replaces this call.
-        standin.record(values, lang)
-        plans.finish(plan, outputs, result)
-    if plan.state == plan.STATE_PRELIMINARY:
+    plan = _make_plan(token, values, lang, outputs, started)
+    if plan is not None and plan.state == plan.STATE_PRELIMINARY:
         return _plan_page(request, lang, plan)
     return _message_page(
         request, lang, wording.text("page_title", lang),
         wording.text("message_busy", lang), link_to_form=True,
     )
+
+
+def _make_plan(token, values, lang, outputs, started):
+    """Flow 2b to 3: at most four calls at once across the whole site (a
+    fifth is turned away at once, with no row and no request), the token
+    claimed once, the AI asked once inside the budget, its text checked,
+    and only a checked text becomes a plan. Every other end leaves no row
+    and counts once as withheld (failed check) or not made (no answer,
+    error, refusal). Returns the plan to show, or None for the busy
+    message. The slot is freed on every exit (ADR-006)."""
+    slot = limits.try_acquire()
+    if slot is None:
+        # A repeat of a token whose plan exists makes no call of its own,
+        # so it is not turned away: it shows that plan or the busy message.
+        existing = plans.find(token)
+        if existing is not None:
+            return existing
+        limits.count(limits.TURNED_AWAY)
+        return None
+    claimed = None
+    try:
+        plan, created = plans.claim(token, values)
+        if not created:
+            # A repeated submit of the same token makes no request of its
+            # own (TASK-005 AC6): the plan once preliminary, else busy.
+            return plan
+        claimed = plan
+        limits.count(limits.REQUESTED)
+        try:
+            reply = client.ask(values, lang, outputs, started)
+        except client.Failure:
+            limits.count(limits.NOT_MADE)
+            return None
+        try:
+            filled = check.check_reply(reply, values, outputs, lang)
+        except (check.Unparsed, check.Withheld):
+            limits.count(limits.WITHHELD)
+            return None
+        plans.finish(plan, outputs, check.result_text(filled))
+        limits.record_time(time.monotonic() - started)
+        claimed = None
+        return plan
+    finally:
+        if claimed is not None:
+            plans.discard(claimed)
+        limits.release(slot)
+
+
+def _ai_line(plan, section, fallback_key, lang):
+    """One section of the checked AI text, with any markup made harmless;
+    a row stored without the AI's layout shows the fixed made-up line."""
+    sections = check.stored_sections(plan.result)
+    if sections is None:
+        return plans.fill(wording.text(fallback_key, lang), plan.outputs, lang)
+    return mark_safe(check.escape(sections[section]))
 
 
 def _plan_page(request, lang, plan):
@@ -229,13 +280,13 @@ def _plan_page(request, lang, plan):
             land_length=plans.fmt(outputs["land_length"]),
             land_width=plans.fmt(outputs["land_width"]),
         ),
-        "house_line": plans.fill(wording.text("standin_house", lang), outputs, lang),
+        "house_line": _ai_line(plan, "house", "standin_house", lang),
         "sketch_heading": wording.text("plan_sketch_heading", lang),
         "sketch_markup": mark_safe(sketch.render(
             outputs["sketch"], outputs["land_length"], outputs["land_width"],
             outputs["house_length"], outputs["house_width"], lang)),
         "feed_water_heading": wording.text("plan_feed_water_heading", lang),
-        "feed_line": plans.fill(wording.text("standin_feed_water", lang), outputs, lang),
+        "feed_line": _ai_line(plan, "feed_water", "standin_feed_water", lang),
         "vent_heading": wording.text("plan_vent_heading", lang),
         "vent_text": plans.fill(wording.text("vent_line", lang), outputs, lang),
         "steps_heading": wording.text("plan_steps_heading", lang),

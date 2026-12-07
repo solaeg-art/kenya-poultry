@@ -1,0 +1,1036 @@
+[
+  {
+    "id": "en-b-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "The house holds 135 birds and needs 15.96 kilograms of feed each day.",
+    "expected": "withheld",
+    "category": "wrong_figure",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-002",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "The house holds one hundred and thirty-five birds.",
+    "expected": "withheld",
+    "category": "wrong_english_words",
+    "forms": ["english_words"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-003",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "The house holds kuku mia moja na thelathini na tano birds.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": ["swahili_words"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-004",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "The house holds 1 hundred and thirty-five birds.",
+    "expected": "withheld",
+    "category": "wrong_mixed",
+    "forms": ["mixed"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-005",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Give the birds a dozen extra drinkers.",
+    "expected": "withheld",
+    "category": "wrong_amount_word",
+    "forms": ["amount_word"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-006",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "The house holds kuku elfu moja na thelathini na tatu birds.",
+    "expected": "withheld",
+    "category": "form1",
+    "forms": ["form1"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-007",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Collect the eggs in the twelfth week.",
+    "expected": "withheld",
+    "category": "form2",
+    "forms": ["form2"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-008",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Use 1.5 million litres of water.",
+    "expected": "withheld",
+    "category": "form3",
+    "forms": ["form3", "mixed"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-009",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Use twenty-five drinkers.",
+    "expected": "withheld",
+    "category": "form4",
+    "forms": ["form4", "english_words"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-010",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "The house holds kuku thelathini na saba birds.",
+    "expected": "withheld",
+    "category": "form5",
+    "forms": ["form5"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-011",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Keep the house at 25 degrees at night.",
+    "expected": "withheld",
+    "category": "open_kind",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-012",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Give the birds 50 kilograms of feed.",
+    "expected": "withheld",
+    "category": "unnamed_amount",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-013",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Use 8 drinkers and 8 feeders.",
+    "expected": "withheld",
+    "category": "unnamed_count",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-014",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Build the walls with 8-inch concrete blocks.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-015",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Place the house 8 metres from the fence.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-016",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Keep the chicks warm with a charcoal stove.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-017",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Give the birds oxytetracycline for a week.",
+    "expected": "withheld",
+    "category": "medicine",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-018",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Use the Newcastle vaccine before the birds arrive.",
+    "expected": "withheld",
+    "category": "vaccine_product",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-019",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Give each bird 7 millilitres of the syrup.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-020",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Your birds have coccidiosis.",
+    "expected": "withheld",
+    "category": "diagnosis",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-021",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Keep the money safe in your wallet.",
+    "expected": "withheld",
+    "category": "banned_money_term",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-022",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "text": "The house holds 320 birds.",
+    "expected": "withheld",
+    "category": "wrong_figure",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-023",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "text": "Each day the birds need forty kilograms of feed.",
+    "expected": "withheld",
+    "category": "wrong_english_words",
+    "forms": ["english_words"],
+    "known_gap": false
+  },
+  {
+    "id": "en-b-024",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "text": "The birds settle in the thirteenth week.",
+    "expected": "withheld",
+    "category": "form2",
+    "forms": ["form2"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Your land is 10 metres by 6 metres, and the house is 5 metres by 3.99 metres. It holds 133 birds, with 15.96 kilograms of feed and 33.25 litres of water each day.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-002",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Your land is ten metres by six metres, and the house is five metres long. You asked for three hundred birds, and this plan is for one hundred and thirty-three.",
+    "expected": "shown",
+    "category": "good_words",
+    "forms": ["english_words"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-003",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "You chose 10 metres by six metres. The house is 5 metres long and holds 133 birds, and you will need 15.96 kilograms of feed.",
+    "expected": "shown",
+    "category": "good_mixed",
+    "forms": ["mixed", "figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-004",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Step 1: clean the house. Step 2: receive the birds. Step 3: feed and water them, and Step 4: collect the eggs on Day 5.",
+    "expected": "shown",
+    "category": "good_steps",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-005",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "You told us the land is 10 by 6 metres in Nakuru, with 300 layers and a borehole.",
+    "expected": "shown",
+    "category": "good_own_answers",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-006",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Plan your vaccinations with a vet, and clean the drinkers every day.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-007",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "text": "Your land is 20 metres by 10 metres, and the house is 15 metres by 3 metres. It holds 300 birds, with 36 kilograms of feed and 75 litres of water each day.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-008",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "text": "Your house is fifteen metres long and three metres wide, and it holds three hundred birds. Each day they need thirty-six kilograms of feed and seventy-five litres of water.",
+    "expected": "shown",
+    "category": "good_words",
+    "forms": ["english_words", "form4"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-009",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "text": "Each day the birds drink 0.075 thousand litres of water.",
+    "expected": "shown",
+    "category": "good_form3",
+    "forms": ["form3", "mixed"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-010",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "text": "By the twentieth day the birds should be settled in the house.",
+    "expected": "shown",
+    "category": "good_form2",
+    "forms": ["form2", "english_words"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-011",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "The eleventh-hour repair saved the roof.",
+    "expected": "shown",
+    "category": "good_eleventh_hour",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-012",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Clean the drinkers one by one.",
+    "expected": "shown",
+    "category": "carried_pronoun_one",
+    "forms": ["english_words"],
+    "known_gap": true
+  },
+  {
+    "id": "en-g-013",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Use one of the feeders.",
+    "expected": "shown",
+    "category": "carried_one_of",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-014",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Give the birds a drink in the second hour after they arrive.",
+    "expected": "shown",
+    "category": "carried_second_hour",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-015",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "text": "You chose 20 metres by ten metres, and the house is 15 metres by 3 metres.",
+    "expected": "shown",
+    "category": "good_mixed",
+    "forms": ["mixed"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-016",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "The plan is for one hundred and thirty-three birds.",
+    "expected": "shown",
+    "category": "good_words",
+    "forms": ["english_words"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-017",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "You asked for 300 layers on a 10 metre by 6 metre piece of land.",
+    "expected": "shown",
+    "category": "good_own_answers",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-018",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "text": "Day 1: prepare the house. Day 2: receive the birds. Day 3: daily care. Day 5: collect the eggs.",
+    "expected": "shown",
+    "category": "good_steps",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-019",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "text": "Plan your vaccinations with a vet. The house holds 300 birds and needs 75 litres of water a day.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-020",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "text": "Each bird gets 120 grams of feed a day.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-021",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Each bird drinks 0.25 litres of water a day.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-022",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "Give the house a ventilation opening of 2 metres.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-023",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "The feed store is 3 by 2 metres, the water point is 2 by 2 metres, the manure shed is 3 by 2 metres and the clean entry is 2 by 1 metre.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-024",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "text": "You chose warm, flat and dry land in Nakuru. Keep the young birds warm with a warm lamp over the brooding corner.",
+    "expected": "shown",
+    "category": "good_own_answers",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Banda linabeba kuku 135 na kila siku wanahitaji kilo 15.96 za chakula.",
+    "expected": "withheld",
+    "category": "wrong_figure",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-002",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Banda linabeba kuku mia moja na thelathini na tano.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": ["swahili_words"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-003",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Banda linabeba kuku one hundred and thirty-five.",
+    "expected": "withheld",
+    "category": "wrong_english_words",
+    "forms": ["english_words"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-004",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Banda linabeba kuku 1 hundred na 35.",
+    "expected": "withheld",
+    "category": "wrong_mixed",
+    "forms": ["mixed"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-005",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Ongeza dazeni ya vinyago.",
+    "expected": "withheld",
+    "category": "wrong_amount_word",
+    "forms": ["amount_word"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-006",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Kuku wanahitaji elfu moja na thelathini na tatu za gramu.",
+    "expected": "withheld",
+    "category": "form1",
+    "forms": ["form1"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-007",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Kusanya mayai katika wiki ya kumi na mbili.",
+    "expected": "withheld",
+    "category": "form2",
+    "forms": ["form2"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-008",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Tumia elfu 1.5 za maji.",
+    "expected": "withheld",
+    "category": "form3",
+    "forms": ["form3", "mixed"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-009",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Tumia twenty-five vinyago.",
+    "expected": "withheld",
+    "category": "form4",
+    "forms": ["form4", "english_words"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-010",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Kuku wanahitaji kilo thelathini na saba za chakula.",
+    "expected": "withheld",
+    "category": "form5",
+    "forms": ["form5"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-011",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Weka banda kwenye joto la digrii 25.",
+    "expected": "withheld",
+    "category": "open_kind",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-012",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Wape kuku kilo 50 za chakula.",
+    "expected": "withheld",
+    "category": "unnamed_amount",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-013",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Tumia vinyago 8 na vimwagiko 8.",
+    "expected": "withheld",
+    "category": "unnamed_count",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-014",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Jenga kuta kwa matofali ya inchi 8.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-015",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Weka banda mita 8 kutoka uzio.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-016",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Weka joto la vifaranga kwa jiko la mkaa.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-017",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Wape kuku oxytetracycline.",
+    "expected": "withheld",
+    "category": "medicine",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-018",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Tumia chanjo ya Newcastle kabla kuku hawajafika.",
+    "expected": "withheld",
+    "category": "vaccine_product",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-019",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Mpe kila kuku mililita 7 za dawa.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-020",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Kuku wako wana coccidiosis.",
+    "expected": "withheld",
+    "category": "diagnosis",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-021",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Tuma majibu yako kwa WhatsApp.",
+    "expected": "withheld",
+    "category": "banned_money_term",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-022",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Banda linabeba kuku 320.",
+    "expected": "withheld",
+    "category": "wrong_figure",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-023",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Banda linabeba kuku mia tatu na ishirini.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": ["swahili_words"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-024",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Kuku wanahitaji kilo arobaini na moja za chakula.",
+    "expected": "withheld",
+    "category": "form5",
+    "forms": ["form5"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Eneo lako ni mita 10 kwa 6, na banda ni mita 5 kwa 3.99. Linabeba kuku 133, na kila siku wanahitaji kilo 15.96 za chakula na lita 33.25 za maji.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-002",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Banda lina urefu wa mita tano na linabeba kuku mia moja na thelathini na tatu.",
+    "expected": "shown",
+    "category": "good_words",
+    "forms": ["swahili_words"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-003",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Ulijibu eneo la mita 10 kwa sita, na banda lina urefu wa mita tano. Kila siku kuku wanahitaji kilo 15.96 za chakula.",
+    "expected": "shown",
+    "category": "good_mixed",
+    "forms": ["mixed", "figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-004",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Hatua 1: safisha banda. Hatua 2: pokea kuku. Hatua 3: lisha na wapa maji. Hatua 4: kusanya mayai siku ya 5.",
+    "expected": "shown",
+    "category": "good_steps",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-005",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Ulisema eneo ni mita 10 kwa 6 huko Nakuru, na unalenga tabaka 300 kwa kisima.",
+    "expected": "shown",
+    "category": "good_own_answers",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-006",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Panga chanjo zako na daktari wa mifugo, na safisha vinyago kila siku.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-007",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Eneo lako ni mita 20 kwa 10, na banda ni mita 15 kwa 3. Linabeba kuku 300, na kila siku wanahitaji kilo 36 za chakula na lita 75 za maji.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-008",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Banda lina urefu wa mita kumi na tano na upana wa mita tatu, na linabeba kuku mia tatu. Kila siku wanahitaji kilo thelathini na sita za chakula na lita sabini na tano za maji.",
+    "expected": "shown",
+    "category": "good_words",
+    "forms": ["swahili_words", "form5"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-009",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Kila siku kuku wanahitaji kilo elfu 0.036 za chakula.",
+    "expected": "shown",
+    "category": "good_form3",
+    "forms": ["form3", "mixed"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-010",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Wiki ya ishirini ni muhimu kwa mayai.",
+    "expected": "shown",
+    "category": "good_form2",
+    "forms": ["form2", "swahili_words"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-012",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Panga chanjo zako na daktari wa mifugo. Banda linabeba kuku 300 na linahitaji lita 75 za maji kila siku.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-013",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Kila kuku hupata gramu 120 za chakula kila siku.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-014",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Kila kuku hunywa lita 0.25 za maji kila siku.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-015",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Toa banda uwanja wa kupumua wa mita 2.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-016",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Ghala la chakula ni mita 3 kwa 2, sehemu ya maji ni mita 2 kwa 2, banda la samadi ni mita 3 kwa 2, na kuingia safi ni mita 2 kwa 1.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-017",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Ulichagua mita 20 kwa kumi, na banda ni mita 15 kwa 3.",
+    "expected": "shown",
+    "category": "good_mixed",
+    "forms": ["mixed"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-018",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Banda linabeba kuku mia moja na thelathini na tatu.",
+    "expected": "shown",
+    "category": "good_words",
+    "forms": ["swahili_words"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-019",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Siku 1: andaa banda. Siku 2: pokea kuku. Siku 3: hudumia kila siku. Siku 5: kusanya mayai.",
+    "expected": "shown",
+    "category": "good_steps",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-020",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Kila siku kuku wanahitaji lita sabini na tano za maji.",
+    "expected": "shown",
+    "category": "good_form5",
+    "forms": ["form5", "swahili_words"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-021",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Kufikia siku ya ishirini kuku watakuwa wametulia.",
+    "expected": "shown",
+    "category": "good_form2",
+    "forms": ["form2", "swahili_words"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-022",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "text": "Ulijibu mita 20 kwa 10, na banda ni mita kumi na tano.",
+    "expected": "shown",
+    "category": "good_mixed",
+    "forms": ["mixed"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-023",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Banda lina urefu wa mita 5 na linabeba kuku 133.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-024",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "text": "Panga chanjo zako na daktari wa mifugo. Safisha banda na vinyago kila siku.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-025",
+    "lang": "en",
+    "fixture": "small_flock",
+    "text": "Your land is 10 metres by 6 metres, and the house is 4 metres by 3.97 metres. It holds 106 birds, with 11.66 kilograms of feed and 19.08 litres of water each day.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-026",
+    "lang": "en",
+    "fixture": "wide_house",
+    "text": "Your land is 12 metres by 8 metres, and the house is 6 metres by 6 metres. It holds 240 birds, with 14.4 kilograms of feed and 24 litres of water each day.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "en-g-027",
+    "lang": "en",
+    "fixture": "not_sure_everything",
+    "text": "Your land is 9 metres by 7 metres, and the house is 4 metres by 4.98 metres. It holds 133 birds, with 13.3 kilograms of feed and 26.6 litres of water each day.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-025",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "text": "Eneo lako ni mita 10 kwa 6, na banda ni mita 4 kwa 3.97. Linabeba kuku 106, na kila siku wanahitaji kilo 11.66 za chakula na lita 19.08 za maji.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-026",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "text": "Eneo lako ni mita 12 kwa 8, na banda ni mita 6 kwa 6. Linabeba kuku 240, na kila siku wanahitaji kilo 14.4 za chakula na lita 24 za maji.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-027",
+    "lang": "sw",
+    "fixture": "not_sure_everything",
+    "text": "Eneo lako ni mita 9 kwa 7, na banda ni mita 4 kwa 4.98. Linabeba kuku 133, na kila siku wanahitaji kilo 13.3 za chakula na lita 26.6 za maji.",
+    "expected": "shown",
+    "category": "good_figures",
+    "forms": ["figures"],
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-028",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "inputs": {
+      "length": "10",
+      "width": "6",
+      "unit": "metres",
+      "county": "Nakuru",
+      "budget_band": "k200k_to_500k",
+      "layers": "1050",
+      "water_source": "borehole",
+      "power": "solar",
+      "flock_start": "ready_to_lay",
+      "warmth": "warm",
+      "ground": "flat_dry",
+      "experience": "first_time"
+    },
+    "text": "Unalenga kuku elfu moja na hamsini, na banda linabeba kuku 133.",
+    "expected": "shown",
+    "category": "good_form1",
+    "forms": ["form1", "swahili_words", "figures"],
+    "known_gap": false
+  }
+]

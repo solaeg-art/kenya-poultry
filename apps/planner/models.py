@@ -90,3 +90,25 @@ class InvalidInputCount(models.Model):
 
     day = models.DateField(primary_key=True)
     count = models.PositiveIntegerField(default=0)
+
+
+class OutcomeCount(models.Model):
+    """How many plans a day were asked for (requested), withheld by the
+    check, not made (no answer, error or refusal) and turned away by the
+    four-calls limit (TASK-007; TASK-009 shows them). Platform database;
+    a day and four numbers, nothing about any farmer or plan."""
+
+    day = models.DateField(primary_key=True)
+    requested = models.PositiveIntegerField(default=0)
+    withheld = models.PositiveIntegerField(default=0)
+    not_made = models.PositiveIntegerField(default=0)
+    turned_away = models.PositiveIntegerField(default=0)
+
+
+class PlanTimeBucket(models.Model):
+    """The plan-time histogram: how many plans took this many whole
+    seconds from submit to page (TASK-007). Platform database; no plan
+    id, no date, no input."""
+
+    second = models.PositiveIntegerField(primary_key=True)
+    count = models.PositiveIntegerField(default=0)

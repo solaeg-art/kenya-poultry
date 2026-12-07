@@ -1,66 +1,163 @@
-"""The thinnest AI stand-in (Decisions log, owner answer to Q2).
+"""The AI stand-in (Decisions log, owner answer to Q2; TASK-007).
 
-TASK-007 builds the full stand-in; before it exists, this one only
-records the requests it receives, answers with a made-up slot-only plan
-text (ADR-004) and can be slowed, so the refusal and double-submit
-criteria (AC3, AC6) can be checked. It never contacts a network and
-holds no key (VER-205, CON-004): requests are kept in memory for tests
-and staging drills only.
+The fake AI that replaces Claude on every copy. It records every request
+it receives (so a request under way is already counted), answers with a
+made-up slot-only reply in the fixed layout (ADR-004), and can be told,
+for tests and staging drills, to answer with scripted text, to be slow,
+to stay silent, to refuse or to fail. It never contacts a network and
+holds no key (VER-205, CON-004): requests are kept in memory only.
+
+Delay by configuration: the environment variable
+NAKURU_PLANNER_STANDIN_DELAY holds a number of seconds ("60") or a range
+("10-55", a made-up spread; NAKURU_PLANNER_STANDIN_SEED fixes it). The
+environment variable NAKURU_PLANNER_STANDIN_MODE can hold "silent",
+"refuse" or "error". A copy started with them answers slowly or not at
+all in every worker, which the timed runs need (AC6, AC7).
 """
+import os
+import random
 import threading
 
-from apps.core import clock
 from apps.planner import wording
+
+GOOD = "good"
+TEXT = "text"
+SILENT = "silent"
+REFUSE = "refuse"
+ERROR = "error"
+MODES = (GOOD, TEXT, SILENT, REFUSE, ERROR)
+
+# The longest a silent stand-in waits (a stand-in that never answers).
+SILENT_LIMIT_SECONDS = 3600.0
+
+
+class Refused(Exception):
+    """The stand-in declined to answer."""
+
+
+class Failed(Exception):
+    """The stand-in broke or stayed silent."""
+
 
 _LOCK = threading.Lock()
 _requests = []
+_delays = []
 _delay_seconds = 0.0
+_mode = GOOD
+_scripted = None
+_stop = threading.Event()
+_rng = None
 
 
 def reset():
-    global _delay_seconds
+    global _delay_seconds, _mode, _scripted, _stop, _rng
     with _LOCK:
+        _stop.set()  # lets any call still waiting end
+        _stop = threading.Event()
         _requests.clear()
+        _delays.clear()
         _delay_seconds = 0.0
+        _mode = GOOD
+        _scripted = None
+        _rng = None
 
 
 def slow(seconds):
-    """Make every later request take this long, for the simultaneous
-    double-submit test (AC6)."""
+    """Make every later request take this long (the simultaneous
+    double-submit test, AC6 of TASK-005)."""
     global _delay_seconds
     with _LOCK:
         _delay_seconds = float(seconds)
 
 
+def script(reply):
+    """Answer every later request with this text, or with reply(request)
+    when it is callable."""
+    global _mode, _scripted
+    with _LOCK:
+        _mode = TEXT
+        _scripted = reply
+
+
+def behave(mode):
+    """Answer every later request in one of MODES (GOOD, SILENT, REFUSE,
+    ERROR); TEXT is set by script()."""
+    global _mode
+    if mode not in MODES or mode == TEXT:
+        raise ValueError(mode)
+    with _LOCK:
+        _mode = mode
+
+
 def text(lang):
-    """The stand-in's slot-only plan text (ADR-004): a fixed made-up
-    sectioned text whose every number is a named slot the platform fills
+    """The stand-in's slot-only reply (ADR-004): a fixed made-up text in
+    the fixed layout whose every number is a named slot the platform fills
     from the rule outputs. The fixed page texts — the warning, the
     structure note, the county note and the messages — are never part of
-    it; the full client and the check of this text are TASK-007."""
+    it."""
     return "\n".join((
+        "[house]",
         wording.text("standin_house", lang),
+        "[feed_water]",
         wording.text("standin_feed_water", lang),
     ))
 
 
-def record(inputs, lang):
-    """One plan request: recorded at once (so a request under way is
-    already counted), then held for the configured time. Returns the
-    slot-only plan text of text(lang)."""
-    with _LOCK:
-        _requests.append({"lang": lang, "inputs": dict(inputs), "at": clock.now()})
-        delay = _delay_seconds
-    if delay:
-        import time
+def _configured_delay():
+    """The delay from the environment: a number, or a range "low-high"."""
+    global _rng
+    raw = os.environ.get("NAKURU_PLANNER_STANDIN_DELAY", "").strip()
+    if not raw:
+        return 0.0
+    if "-" in raw:
+        low, high = (float(part) for part in raw.split("-", 1))
+        with _LOCK:
+            if _rng is None:
+                seed = os.environ.get("NAKURU_PLANNER_STANDIN_SEED", "").strip()
+                _rng = random.Random(seed) if seed else random.Random()
+            return _rng.uniform(low, high)
+    return float(raw)
 
-        time.sleep(delay)
+
+def record(inputs, lang, rules=None):
+    """One plan request: recorded at once, then held for the configured
+    time, then answered as configured. Returns the reply text, or raises
+    Refused or Failed."""
+    request = {"lang": lang, "inputs": dict(inputs), "rules": dict(rules or {})}
+    env_delay = _configured_delay()
+    with _LOCK:
+        _requests.append(request)
+        delay = _delay_seconds + env_delay
+        mode = _mode
+        scripted = _scripted
+        stop = _stop
+        _delays.append(delay)
+    if mode == GOOD:
+        mode = os.environ.get("NAKURU_PLANNER_STANDIN_MODE", "").strip() or GOOD
+    if mode == SILENT:
+        stop.wait(SILENT_LIMIT_SECONDS)
+        raise Failed("silent")
+    if delay:
+        stop.wait(delay)
+    if mode == REFUSE:
+        raise Refused("refused")
+    if mode == ERROR:
+        raise Failed("error")
+    if mode == TEXT:
+        return scripted(request) if callable(scripted) else scripted
     return text(lang)
 
 
 def requests():
     with _LOCK:
         return list(_requests)
+
+
+def delays():
+    """The delay every request was given, in order (the recorded made-up
+    spread of the timed run)."""
+    with _LOCK:
+        return list(_delays)
 
 
 def count():

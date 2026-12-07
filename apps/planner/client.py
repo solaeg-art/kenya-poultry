@@ -1,0 +1,136 @@
+"""The one planner client (ADR-004, ADR-006, ADR-008, DEC-011).
+
+It sends the AI only the twelve allowed answers, the language and the
+rule outputs, and reads back one reply text. On every copy, whatever the
+environment, the answer comes from the stand-in (apps.planner.standin):
+the choice is the constant LIVE below, which is False in this slice and
+is not read from any setting or environment variable, so a key set by
+mistake on a test copy still never reaches a network. No settings module
+holds or defaults a key.
+
+The real path exists behind the same call, for the release that turns it
+on: Anthropic's Messages API only, library retries off, no Files, Batch
+or Safeguards feature, no Covered Model, no user identifier and no
+metadata. In this slice it is never configured with a key and never
+reached.
+
+Every call is held to the budget counted from the submit (ADR-006): the
+call runs in its own thread and the client stops waiting at the
+deadline. Every refusal, error, silence or overrun ends as a Failure and
+is never retried.
+"""
+import threading
+import time
+
+from django.conf import settings
+
+from apps.planner import fields, standin
+
+# The one switch between the stand-in and the real path. False on every
+# copy of this slice; only a later release's reviewed change turns it on.
+LIVE = False
+
+SERVICE = "anthropic-messages"
+BUDGET_SECONDS = 90.0
+
+# The real path's client options: no library retries (ADR-006).
+REAL_CLIENT_OPTIONS = {"max_retries": 0}
+# The only fields the real Messages request carries (no metadata, no user
+# identifier, no tools, no Files, Batch or Safeguards feature).
+REAL_REQUEST_KEYS = ("model", "max_tokens", "system", "messages")
+
+NO_ANSWER = "no_answer"
+ERROR = "error"
+REFUSAL = "refusal"
+
+
+class Failure(Exception):
+    """No usable answer: kind is NO_ANSWER (silence or the budget), ERROR
+    or REFUSAL. All three end in the busy message and count as not made."""
+
+    def __init__(self, kind):
+        super().__init__(kind)
+        self.kind = kind
+
+
+def budget_seconds():
+    """The 90-second budget; a test copy may shorten it by the setting
+    PLANNER_BUDGET_SECONDS."""
+    value = getattr(settings, "PLANNER_BUDGET_SECONDS", None)
+    return BUDGET_SECONDS if value is None else float(value)
+
+
+def build_request(inputs, lang, rules):
+    """The request: only the twelve allowed inputs, the language and the
+    rule outputs. Nothing else (no token, address, account, session, user
+    identifier or metadata) can enter it."""
+    return {
+        "lang": lang,
+        "inputs": {name: inputs[name] for name in (f["name"] for f in fields.FIELDS)},
+        "rules": dict(rules),
+    }
+
+
+def _real_messages_kwargs(request):
+    """The real path's Messages request for one built request."""
+    model = getattr(settings, "PLANNER_MODEL", "")
+    if not model:
+        raise Failure(ERROR)
+    return {
+        "model": model,
+        "max_tokens": 1024,
+        "system": "Write the house and the feed and water sections in the fixed layout.",
+        "messages": [{"role": "user", "content": repr(request)}],
+    }
+
+
+def _real_answer(request, timeout):
+    """The real Messages call. No key is configured on any copy of this
+    slice, so this ends as an error before any connection is made."""
+    api_key = getattr(settings, "PLANNER_AI_CREDENTIAL", None)
+    if not api_key:
+        raise Failure(ERROR)
+    import anthropic
+
+    client = anthropic.Anthropic(api_key=api_key, timeout=timeout, **REAL_CLIENT_OPTIONS)
+    message = client.messages.create(**_real_messages_kwargs(request))
+    return "".join(block.text for block in message.content if block.type == "text")
+
+
+def _answer(request, timeout):
+    if LIVE:
+        return _real_answer(request, timeout)
+    return standin.record(request["inputs"], request["lang"], request["rules"])
+
+
+def ask(inputs, lang, rules, started):
+    """Ask the AI once and return its reply text; `started` is the
+    submit's time.monotonic() start. Raises Failure for every way of not
+    getting a reply: a refusal, an error, silence, the budget."""
+    request = build_request(inputs, lang, rules)
+    remaining = budget_seconds() - (time.monotonic() - started)
+    if remaining <= 0:
+        raise Failure(NO_ANSWER)
+    box = {}
+
+    def run():
+        try:
+            box["reply"] = _answer(request, remaining)
+        except standin.Refused:
+            box["failure"] = REFUSAL
+        except Failure as failure:
+            box["failure"] = failure.kind
+        except Exception:  # noqa: BLE001 - every error ends the same way
+            box["failure"] = ERROR
+
+    thread = threading.Thread(target=run, daemon=True, name="planner-ai-call")
+    thread.start()
+    thread.join(remaining)
+    if thread.is_alive():
+        raise Failure(NO_ANSWER)
+    if "failure" in box:
+        raise Failure(box["failure"])
+    reply = box.get("reply")
+    if not isinstance(reply, str) or not reply.strip():
+        raise Failure(NO_ANSWER)
+    return reply

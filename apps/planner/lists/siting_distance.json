@@ -1,0 +1,30 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007."
+  },
+  "en": [
+    "metres from",
+    "metre from",
+    "meters from",
+    "meter from",
+    "metres away",
+    "meters away",
+    "away from",
+    "from the fence",
+    "from the road",
+    "from the river",
+    "from the neighbour",
+    "from the neighbours",
+    "from the boundary"
+  ],
+  "sw": [
+    "mita kutoka",
+    "umbali wa",
+    "mbali na",
+    "kutoka uzio",
+    "kutoka barabara",
+    "kutoka mto",
+    "kutoka jirani"
+  ]
+}
