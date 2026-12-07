@@ -159,7 +159,7 @@ def test_ac3_with_the_switch_off_the_front_page_and_every_menu_show_no_planner(s
         for placement in nav_blocks(body):
             assert menu_entries(placement) == EXPECTED_MENUS[role], role
             assert "/planner/" not in placement
-    # the front page is the switched-on page with the one link taken out
+    # the front page is the switched-on page with the link and the marker taken out
     switched_off = client.get("/").content.decode()
     from django.test import override_settings
 
@@ -168,7 +168,8 @@ def test_ac3_with_the_switch_off_the_front_page_and_every_menu_show_no_planner(s
     def fixed(html):  # the form's CSRF value differs on every render
         return re.sub(r'(name="csrfmiddlewaretoken" value=")[^"]+', r"\1X", html)
 
-    assert fixed(switched_on.replace(FRONT_LINK_HTML, "")) == fixed(switched_off)
+    marker = '<span class="pl-marker" hidden style="display:none"></span>'
+    assert fixed(switched_on.replace(FRONT_LINK_HTML, "").replace(marker, "")) == fixed(switched_off)
 
 
 def _spy_request_reads(monkeypatch):

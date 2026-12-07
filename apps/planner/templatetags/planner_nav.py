@@ -31,3 +31,10 @@ def planner_tab(context, href):
     return {"on": views.public_on(), "href": href,
             "label": wording.text("tab_label", "en"),
             "current": ui.current(context, href)}
+
+
+@register.inclusion_tag("planner/_marker.html")
+def planner_marker():
+    """The hidden marker the two limited fit blocks of the shared styles
+    select through (ADR-015 v005); rendered only with the switch on."""
+    return {"on": views.public_on()}

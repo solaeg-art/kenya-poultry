@@ -1,10 +1,11 @@
+{% load planner_nav %}{% planner_marker %}
 {% load ui %}{% if actor.role == "komy" %}<a href="/komy/"{% current "/komy/" %}>{% icon "grid" %}Back office</a>
 <a href="/komy/farmers/"{% current "/komy/farmers/" %}>{% icon "people" %}Farmers</a>
 <a href="/komy/orders/"{% current "/komy/orders/" %}>{% icon "cart" %}Orders</a>
 <a href="/komy/requests/"{% current "/komy/requests/" %}>{% icon "shield" %}Requests</a>
 <a href="/komy/report/"{% current "/komy/report/" %}>{% icon "chart" %}Report</a>
 <a href="/learn/sw/"{% current "/learn/sw/" %}>{% icon "doc" %}Learn</a>
-{% load planner_nav %}{% planner_tab "/komy/planner/" %}
+{% planner_tab "/komy/planner/" %}
 {% elif actor.role == "helper" %}<a href="/"{% current "/" %}>{% icon "home" %}Home</a>
 <a href="/farmers/"{% current "/farmers/" %}>{% icon "people" %}Farmers</a>
 <a href="/orders/"{% current "/orders/" %}>{% icon "cart" %}Orders</a>
