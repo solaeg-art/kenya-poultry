@@ -12,8 +12,8 @@ answers, about 160 seconds; AC7: 40 plans delayed 10 to 55 seconds, about
 Optional values for a short rehearsal of the same code:
 NAKURU_PLANNER_TIMED_DELAY (AC6's delay, default 60),
 NAKURU_PLANNER_TIMED_PLANS (AC7's plan count, default 40),
-NAKURU_PLANNER_TIMED_PORT (the server's port instead of the compose
-file's 8000).
+NAKURU_PLANNER_TIMED_PORT (a fixed server port; by default a free one
+is found and replaces only the port of the compose command's bind).
 """
 import http.client
 import json
@@ -266,6 +266,16 @@ def _compose_command(port):
     return command
 
 
+def _free_port():
+    """A port nothing listens on, so the run needs no setting and never
+    meets another server on the compose file's 8000."""
+    import socket
+
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
 class Server:
     """The unchanged compose web command (two workers) started locally,
     with ADR-006's values (threads 8, worker timeout 120) and the
@@ -274,7 +284,7 @@ class Server:
     on the test databases of this run."""
 
     def __init__(self, **extra):
-        self.port = int(os.environ.get("NAKURU_PLANNER_TIMED_PORT", "0") or 8000)
+        self.port = int(os.environ.get("NAKURU_PLANNER_TIMED_PORT") or _free_port())
         self.env = {
             **os.environ,
             "DJANGO_SETTINGS_MODULE": "config.settings.test",
@@ -287,7 +297,7 @@ class Server:
 
     def __enter__(self):
         self.process = subprocess.Popen(
-            _compose_command(os.environ.get("NAKURU_PLANNER_TIMED_PORT")),
+            _compose_command(self.port),
             cwd=ROOT, env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         deadline = time.monotonic() + 40
         while time.monotonic() < deadline:
@@ -297,7 +307,8 @@ class Server:
             except OSError:
                 pass
             time.sleep(0.5)
-        raise AssertionError("the server did not start")
+        self.__exit__()
+        raise AssertionError(f"the server did not start: {self.errors[-1500:]}")
 
     def __exit__(self, *exc):
         self.process.terminate()
