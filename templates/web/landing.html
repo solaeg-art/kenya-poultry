@@ -31,6 +31,8 @@ main.lp{max-width:none;padding:0}
 @media (min-width:860px){.lp-top nav{display:flex}}
 /* Below 860px the bar stays hidden except the one Learn link (Q-078 (a)). */
 @media (max-width:859.98px){.lp-top nav{display:flex}.lp-top nav a:not(.lp-learn){display:none}}
+/* The planner link (TASK-009) has its own display rule: it shows below 860px as well, beside Learn. */
+@media (max-width:859.98px){.lp-top nav a.lp-planner{display:inline}}
 /* On phones at or below 420px the top bar tightens so it fits from 320px up with the Learn link (owner S4 answer, AC7): smaller side padding and wrap gap, a tighter brand gap, and a slightly smaller Sign in button (spacing and sizes only; nothing hidden or reworded). */
 @media (max-width:420px){.lp-top .wrap{gap:.35rem;padding:0 .375rem}.lp-top .brand{gap:.25rem}.lp-top .btn{padding:.45rem .55rem;font-size:.8rem}}
 
@@ -131,9 +133,10 @@ main.lp{max-width:none;padding:0}
 .lp-foot .legal{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--line);font-size:.82rem}
 </style></head><body>
 
+{% load planner_nav %}
 <header class="lp-top"><div class="wrap">
 <a class="brand" href="/"><span class="mark">{% icon "bird" %}</span><span>Kenya group buying<small>Feed and inputs, bought together</small></span></a>
-<nav aria-label="Sections"><a href="#how">How it works</a><a href="#services">Services</a><a href="#farmers">For farmers</a><a href="#data">Your data</a><a class="lp-learn" href="/learn/sw/">Learn</a></nav>
+<nav aria-label="Sections"><a href="#how">How it works</a><a href="#services">Services</a><a href="#farmers">For farmers</a><a href="#data">Your data</a><a class="lp-learn" href="/learn/sw/">Learn</a>{% planner_front_link %}</nav>
 <a class="btn" href="#signin">Sign in</a>
 </div></header>
 

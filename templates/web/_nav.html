@@ -4,18 +4,22 @@
 <a href="/komy/requests/"{% current "/komy/requests/" %}>{% icon "shield" %}Requests</a>
 <a href="/komy/report/"{% current "/komy/report/" %}>{% icon "chart" %}Report</a>
 <a href="/learn/sw/"{% current "/learn/sw/" %}>{% icon "doc" %}Learn</a>
+{% load planner_nav %}{% planner_tab "/komy/planner/" %}
 {% elif actor.role == "helper" %}<a href="/"{% current "/" %}>{% icon "home" %}Home</a>
 <a href="/farmers/"{% current "/farmers/" %}>{% icon "people" %}Farmers</a>
 <a href="/orders/"{% current "/orders/" %}>{% icon "cart" %}Orders</a>
 <a href="/problems/"{% current "/problems/" %}>{% icon "alert" %}Problems</a>
 <a href="/support/"{% current "/support/" %}>{% icon "help" %}Support</a>
 <a href="/learn/sw/"{% current "/learn/sw/" %}>{% icon "doc" %}Learn</a>
+{% planner_tab "/planner/sw/" %}
 {% elif actor.role == "supplier" %}<a href="/"{% current "/" %}>{% icon "home" %}Home</a>
 <a href="/orders/"{% current "/orders/" %}>{% icon "cart" %}Orders</a>
 <a href="/prices/"{% current "/prices/" %}>{% icon "tag" %}Prices</a>
 <a href="/problems/"{% current "/problems/" %}>{% icon "alert" %}Problems</a>
 <a href="/learn/sw/"{% current "/learn/sw/" %}>{% icon "doc" %}Learn</a>
+{% planner_tab "/planner/sw/" %}
 {% else %}<a href="/"{% current "/" %}>{% icon "home" %}Home</a>
 <a href="/orders/"{% current "/orders/" %}>{% icon "truck" %}Deliveries</a>
 <a href="/learn/sw/"{% current "/learn/sw/" %}>{% icon "doc" %}Learn</a>
+{% planner_tab "/planner/sw/" %}
 {% endif %}
