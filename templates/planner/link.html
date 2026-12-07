@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>{{ page_title }}</title>
+<style>
+body{margin:0;font-family:sans-serif;line-height:1.5;color:#222}
+main{max-width:34rem;margin:0 auto;padding:0 1rem}
+h1{font-size:1.3rem}
+form{margin:0.8rem 0}
+button{font-size:1rem;padding:0.6rem 1rem}
+</style></head><body>
+<main>
+<h1>{{ page_title }}</h1>
+<form method="post" action="{{ open_action }}"><input type="hidden" name="form_token" value="{{ token }}"><button type="submit">{{ open_label }}</button></form>
+<form method="post" action="{{ help_action }}"><input type="hidden" name="form_token" value="{{ token }}"><button type="submit">{{ help_label }}</button></form>
+</main>
+</body></html>

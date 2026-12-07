@@ -208,6 +208,9 @@ def _allowed_numbers(expected):
 def _page_numbers(page_html):
     text = re.sub(r"<style.*?</style>|<svg.*?</svg>", " ", page_html, flags=re.S)
     text = unescape(re.sub(r"<[^>]*>", " ", text))
+    # TASK-008: the private link's 64-character token is not a number
+    # (the digit-audit note): long runs of letters and digits are ignored.
+    text = re.sub(r"[0-9A-Za-z]{32,}", " ", text)
     return {Decimal(match) for match in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)(?![\d.])", text)}
 
 
