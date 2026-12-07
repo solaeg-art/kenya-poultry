@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.academy",
     "apps.content",
     "apps.web",
+    "apps.planner",
 ]
 
 MIDDLEWARE = [
@@ -55,7 +56,7 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "config.urls"
-DATABASE_ROUTERS = ["apps.core.routers.AuditRouter"]
+DATABASE_ROUTERS = ["apps.planner.routers.PlannerRouter", "apps.core.routers.AuditRouter"]
 WSGI_APPLICATION = "config.wsgi.application"
 AUTH_USER_MODEL = "parties.Account"
 AUTHENTICATION_BACKENDS = ["apps.parties.auth.AccountBackend"]
@@ -100,7 +101,24 @@ def database_settings():
     # The access log is written on its own connection, so a refused attempt
     # stays recorded even when the request's transaction rolls back
     # (NFR-008). Same database, same credentials.
-    return {"default": default, "audit": {**default, "TEST": {"NAME": "test_nakuru"}}}
+    # The planner database (ADR-002): plans only. On test copies and in the
+    # build it is a second database in the existing server, created by the
+    # planner command as the existing schema owner. The defaults need no
+    # new value in the build: the entry inherits the process role's login,
+    # so it uses the same roles as the platform database (ADR-002), and it
+    # has a database and test-database name of its own.
+    planner = {
+        **default,
+        "HOST": env("NAKURU_DB_PLANNER_HOST", common["HOST"]),
+        "PORT": env("NAKURU_DB_PLANNER_PORT", common["PORT"]),
+        "NAME": env("NAKURU_DB_PLANNER_NAME", "nakuru_planner"),
+        "TEST": {"NAME": "test_nakuru_planner"},
+    }
+    return {
+        "default": default,
+        "audit": {**default, "TEST": {"NAME": "test_nakuru"}},
+        "planner": planner,
+    }
 
 LANGUAGE_CODE = "en"
 TIME_ZONE = "Africa/Nairobi"  # East Africa Time; all day boundaries use it

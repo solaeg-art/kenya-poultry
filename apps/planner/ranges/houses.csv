@@ -1,0 +1,14 @@
+# The planner's made-up ranges table (CON-004: made-up data only).
+# UNCHECKED: a thin stand-in for TASK-006's versioned, fingerprinted
+# loader, which takes this file over without changing the form. It is not
+# for production use and carries no real rule values.
+# Comma-separated, one table per kind of number (ADR-003), with the
+# table's version and its checked flag first.
+table,version,checked
+house_ranges,1,no
+kind,unit,smallest,largest
+length,metres,2,30
+width,metres,1.5,12
+layers,whole_birds,20,5000
+smallest_house,metres,3,2
+lowest_budget_band,band,1,

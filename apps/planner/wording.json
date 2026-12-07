@@ -1,0 +1,256 @@
+{
+  "approval": {
+    "status": "unapproved",
+    "note": "Made-up wording for test copies only (CON-004). The English warning is komy's Q-057 text and the English standard-keeping sentence about Anthropic is komy's Q-066 text, both fixed word for word. Every other English value and every Swahili value here is made up, and every Swahili value is unchecked. The approval of this list and its startup check are SLICE-007; the privacy contact is the owner-approved made-up placeholder until a real contact is supplied before launch."
+  },
+  "entries": {
+    "page_title": {
+      "en": "Farm planner",
+      "sw": "Mpangaji wa shamba"
+    },
+    "form_heading": {
+      "en": "Plan a layer house",
+      "sw": "Panga banda la tabaka"
+    },
+    "layers_only": {
+      "en": "This planner covers layers only. Broilers and kienyeji may be added later.",
+      "sw": "Mpangaji huu ni wa tabaka pekee. Broileri na kienyeji zinaweza kuongezwa baadaye."
+    },
+    "link_to_en": {
+      "en": "English",
+      "sw": "English"
+    },
+    "link_to_sw": {
+      "en": "Kiswahili",
+      "sw": "Kiswahili"
+    },
+    "field_length": {
+      "en": "Length of the space you can build on",
+      "sw": "Urefu wa eneo unaloweza kujengea"
+    },
+    "field_width": {
+      "en": "Width of the space you can build on",
+      "sw": "Upana wa eneo unaloweza kujengea"
+    },
+    "field_unit": {
+      "en": "Unit",
+      "sw": "Kipimo"
+    },
+    "field_county": {
+      "en": "County",
+      "sw": "Kaunti"
+    },
+    "field_budget_band": {
+      "en": "Budget band",
+      "sw": "Kundi la bajeti"
+    },
+    "field_layers": {
+      "en": "Target number of layers",
+      "sw": "Idadi ya tabaka unayolenga"
+    },
+    "field_water_source": {
+      "en": "Water source",
+      "sw": "Chanzo cha maji"
+    },
+    "field_power": {
+      "en": "Power",
+      "sw": "Umeme"
+    },
+    "field_flock_start": {
+      "en": "How the flock starts",
+      "sw": "Jinsi kundi linaanza"
+    },
+    "field_warmth": {
+      "en": "How warm the area is",
+      "sw": "Jinsi eneo likivyo joto"
+    },
+    "field_ground": {
+      "en": "What the ground is like",
+      "sw": "Hali ya eneo"
+    },
+    "field_experience": {
+      "en": "Have you kept chickens before",
+      "sw": "Je, umewahi kufuga kuku?"
+    },
+    "choice_metres": {
+      "en": "Metres",
+      "sw": "Mita"
+    },
+    "choice_feet": {
+      "en": "Feet",
+      "sw": "Futi"
+    },
+    "choice_under_200k": {
+      "en": "Under KES 200,000",
+      "sw": "Chini ya KES 200,000"
+    },
+    "choice_k200k_to_500k": {
+      "en": "KES 200,000 to 500,000",
+      "sw": "KES 200,000 hadi 500,000"
+    },
+    "choice_over_500k": {
+      "en": "Over KES 500,000",
+      "sw": "Zaidi ya KES 500,000"
+    },
+    "choice_piped": {
+      "en": "Piped water",
+      "sw": "Maji wa bomba"
+    },
+    "choice_borehole": {
+      "en": "Borehole",
+      "sw": "Bomi"
+    },
+    "choice_rain_tank": {
+      "en": "Rain tank",
+      "sw": "Tangi la mvua"
+    },
+    "choice_none": {
+      "en": "None",
+      "sw": "Hakuna"
+    },
+    "choice_mains": {
+      "en": "Mains power",
+      "sw": "Umeme wa gridi"
+    },
+    "choice_solar": {
+      "en": "Solar",
+      "sw": "Solar"
+    },
+    "choice_day_old_chicks": {
+      "en": "Day-old chicks",
+      "sw": "Vifaranga vya siku moja"
+    },
+    "choice_young_birds": {
+      "en": "Young growing birds",
+      "sw": "Ndotu wanaokua"
+    },
+    "choice_ready_to_lay": {
+      "en": "Birds ready to lay",
+      "sw": "Kuku wakarabu wa kutaga"
+    },
+    "choice_not_sure": {
+      "en": "Not sure",
+      "sw": "Sijui"
+    },
+    "choice_hot": {
+      "en": "Hot",
+      "sw": "Joto sana"
+    },
+    "choice_warm": {
+      "en": "Warm",
+      "sw": "Kuna joto kidogo"
+    },
+    "choice_cool_highland": {
+      "en": "Cool highland",
+      "sw": "Baridi milimani"
+    },
+    "choice_flat_dry": {
+      "en": "Flat and dry",
+      "sw": "Tambarare na kavu"
+    },
+    "choice_sloping": {
+      "en": "Sloping",
+      "sw": "Mtelemko"
+    },
+    "choice_wet_after_rain": {
+      "en": "Gets wet after rain",
+      "sw": "Unakuwa na maji baada ya mvua"
+    },
+    "choice_first_time": {
+      "en": "First time",
+      "sw": "Mara ya kwanza"
+    },
+    "choice_few_home_chickens": {
+      "en": "A few home chickens",
+      "sw": "Kuku wachache wa nyumbani"
+    },
+    "choice_kept_layers": {
+      "en": "Kept layers",
+      "sw": "Nimefuga tabaka"
+    },
+    "warning": {
+      "en": "This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.",
+      "sw": "Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika."
+    },
+    "notice_kept": {
+      "en": "What we keep: the answers you give here and the plans made from them.",
+      "sw": "Tunahifadhi nini: majibu unayotoa hapa na mipango inayotokana nayo."
+    },
+    "notice_how_long": {
+      "en": "They are due for deletion 30 days after your last visit to your plan, and the daily run removes them within 31 days at most.",
+      "sw": "Yanahifadhiwa hadi siku 30 baada ya kutembelea mpango wako kwa mara ya mwisho, na kufutwa kwa kweli kunafanyika kabla ya siku 31 kukamilika."
+    },
+    "notice_no_copy": {
+      "en": "The platform keeps no copy of a plan anywhere, backups, the recovery archive and logs included, more than 31 days after your last visit.",
+      "sw": "Jukwaa hahifadhi nakala yoyote ya mpango mahali popote, vihifadhi nakala, kumbukumbu za kuponya na kumbukumbu za matukio zimejumuishwa, zaidi ya siku 31 baada ya kutembelea kwako kwa mara ya mwisho."
+    },
+    "notice_visit": {
+      "en": "A visit means opening your plan through your link; anyone you forward the link to also keeps it alive.",
+      "sw": "Kutembelea kunamaanisha kufungua mpango wako kwa kiungo chako; mtu yeyote unayomtuma kiungo pia huifadhi hai."
+    },
+    "notice_log_7_days": {
+      "en": "Server logs keep your internet address for at most 7 days, never your link or your answers.",
+      "sw": "Kumbukumbu za seva zinahifadhi anwani yako ya mtandao kwa siku 7 kwa juu kabisa, wala kiungo chako wala majibu yako."
+    },
+    "notice_anthropic": {
+      "en": "Your answers are sent to Anthropic's Claude, an outside AI service that may handle them outside Kenya.",
+      "sw": "Majibu yako hutumwa kwa Claude wa Anthropic, huduma ya AI ya nje inayoweza kuyashughulikia nje ya Kenya."
+    },
+    "notice_no_name_phone": {
+      "en": "We never ask for your name or phone number.",
+      "sw": "Hatuiombi jina lako wala namba ya simu kamwe."
+    },
+    "notice_lawful_basis": {
+      "en": "Lawful basis (unapproved draft): your consent when you submit, and our legitimate interest in answering you.",
+      "sw": "Msingi wa kisheria (rasimu isioidhinishwa): ridhaa yako unapotuma, na maslahi halali ya kukujibu."
+    },
+    "notice_rights": {
+      "en": "You may ask to see, correct or delete your answers, or to make a complaint.",
+      "sw": "Unaweza kuomba kuona, kurekebisha au kufuta majibu yako, au kufungua malalamiko."
+    },
+    "notice_privacy_contact": {
+      "en": "Privacy contact (unapproved placeholder): privacy-contact@example.invalid",
+      "sw": "Mawasiliano ya faragha (mfano usioidhinishwa): privacy-contact@example.invalid"
+    },
+    "notice_anthropic_standard": {
+      "en": "The plan text is written by Anthropic's AI, Claude. Anthropic normally keeps what it receives for 30 days, may keep items its safety systems flag for up to 2 years, and keeps copies longer when the law requires. We never send your name or phone number.",
+      "sw": "Maandishi ya mpango huliandikwa na Claude wa Anthropic. Anthropic kwa kawaida huhifadhi alichopokea kwa siku 30, huhifadhi vitu mfumo wake wa usalama unaoalama kwa miaka 2 hadi, na huhifadhi nakala kwa muda mrefu zaidi sheria inapohitaji. Hatutumi jina lako wala namba ya simu kamwe."
+    },
+    "notice_anthropic_zero": {
+      "en": "Anthropic has been granted zero data retention for this service, so it keeps nothing it receives beyond answering your request.",
+      "sw": "Anthropic imepewa kuhifadhi sifuri kwa huduma hii, hivyo hahifadhi kitu chochote alichopokea zaidi ya kujibu ombi lako."
+    },
+    "submit": {
+      "en": "Get my preliminary plan",
+      "sw": "Nipatie mpango wa awali"
+    },
+    "message_inputs_do_not_fit": {
+      "en": "These inputs do not fit the rules, so the planner makes no plan. Please check your numbers and the budget band, then try again.",
+      "sw": "Majibu haya hayafani na sheria, hivyo mpangaji hautoi mpango. Tafadhali angalia namba zako na kundi la bajeti, kisha ujaribu tena."
+    },
+    "message_busy": {
+      "en": "The planner is busy, please try again later",
+      "sw": "Mpangaji ana shughuli, tafadhali jaribu tena baadaye"
+    },
+    "not_available_title": {
+      "en": "The planner is not available now",
+      "sw": "Mpangaji haupatikani kwa sasa"
+    },
+    "not_available_text": {
+      "en": "The farm planner is not available right now. Please come back later.",
+      "sw": "Mpangaji wa shamba haupatikani kwa sasa hivi. Tafadhali rudi baadaye."
+    },
+    "plan_title": {
+      "en": "Your preliminary plan (draft)",
+      "sw": "Mpango wako wa awali (rasimu)"
+    },
+    "plan_text": {
+      "en": "Your answers were received and a preliminary plan was prepared from them. The full plan page is built by a later task of this slice.",
+      "sw": "Majibu yako yamepokelewa na mpango wa awali umetengenezwa kutoka kwayo. Ukurasa kamili wa mpango unajengwa na kazi ya baadaye ya kipande hiki."
+    },
+    "start_again": {
+      "en": "Back to the form",
+      "sw": "Rudi kwenye fomu"
+    }
+  }
+}

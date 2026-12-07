@@ -11,5 +11,6 @@ urlpatterns = [
     path("ops/uptime/<str:token>/", ops_views.uptime_result, name="uptime-result"),
     path("learn/", include("apps.content.urls")),
     path("komy/content/", include("apps.content.backoffice_urls")),
+    path("planner/", include("apps.planner.urls")),
     path("", include("apps.web.urls")),
 ]
