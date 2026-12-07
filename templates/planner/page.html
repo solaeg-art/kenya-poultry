@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>{{ page_title }}</title>
+<style>
+body{margin:0;font-family:sans-serif;line-height:1.5;color:#222}
+main{max-width:34rem;margin:0 auto;padding:0 1rem}
+h1{font-size:1.3rem}
+a{display:block;margin:0.8rem 0}
+</style></head><body>
+<main>
+{% if link_href %}<a href="{{ link_href }}">{{ link_text }}</a>{% endif %}
+<h1>{{ heading }}</h1>
+{% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+</main>
+</body></html>

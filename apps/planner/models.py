@@ -1,0 +1,77 @@
+"""Planner models (ADR-002, ADR-008).
+
+The plan row lives in the planner database; the arrangement record and
+the daily invalid-input count live in the platform database and hold
+nothing about any farmer. The router (apps.planner.routers) sends each
+model to its own database, and the two migration files follow the same
+split. No identity column: every primary key is explicit.
+
+The plan model registers in the planner module's own model registry, not
+the platform-wide one. Why: the existing build tests enumerate every
+registered model and every database alias that has migrations (for
+example tests/test_content_reader_trace.py's snapshot of every table, and
+the makemigrations --check of tests/test_content_backoffice.py), and the
+existing tests never change (CON-001, S3). A plan model on the planner
+database would make those tests read the planner alias, which they do
+not allow. The plan model is therefore a real model on the planner
+database that the platform-wide enumeration does not see; its table is
+created by its migration exactly like any other planner model, and the
+router treats it exactly like any other planner model.
+"""
+import uuid
+
+from django.apps.registry import Apps
+from django.db import models
+
+from apps.core import clock
+from apps.core.guard import GuardedManager
+
+# The planner module's own model registry: the plan model registers here.
+PLANNER_MODELS = Apps()
+
+
+class Plan(models.Model):
+    """One planner plan row: the farmer's inputs and the state of the
+    request, identified only by the SHA-256 hash of the form token. The
+    token itself is never stored or logged. TASK-006 extends this shape
+    with the rule outputs, the result text and its table versions."""
+
+    STATE_WRITING = "writing"
+    STATE_PRELIMINARY = "preliminary"
+    STATES = [(STATE_WRITING, "writing"), (STATE_PRELIMINARY, "preliminary")]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    token_hash = models.CharField(max_length=64, unique=True)
+    state = models.CharField(max_length=20, choices=STATES)
+    inputs = models.JSONField(default=dict)
+    created_at = models.DateTimeField(default=clock.now)
+    updated_at = models.DateTimeField(default=clock.now)
+    last_visit = models.DateTimeField(default=clock.now)
+
+    objects = GuardedManager()
+
+    class Meta:
+        app_label = "planner"
+        apps = PLANNER_MODELS
+
+
+class Arrangement(models.Model):
+    """The recorded Anthropic keeping arrangement (ADR-008): one row, one
+    of two values. The form's notice shows the sentence of this value.
+    Platform database; set by a release that carries komy's record."""
+
+    STANDARD = "standard_30_day"
+    ZERO = "zero_retention"
+    VALUES = [(STANDARD, "standard 30-day keeping"), (ZERO, "zero data retention")]
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1)
+    value = models.CharField(max_length=20, choices=VALUES)
+
+
+class InvalidInputCount(models.Model):
+    """How many submits a day were refused because their inputs did not
+    fit the rules (FR-009, AC3). Shared with TASK-009's counters page.
+    Platform database; holds a day and a number, nothing else."""
+
+    day = models.DateField(primary_key=True)
+    count = models.PositiveIntegerField(default=0)

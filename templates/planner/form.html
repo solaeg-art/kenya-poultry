@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="{{ lang }}">{% if lang == "sw" %}<!-- Kiswahili hapa chini hajasahihishwa na mtafsiri: rasimu isioidhinishwa -->{% endif %}<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>{{ page_title }}</title>
+<style>
+body{margin:0;font-family:sans-serif;line-height:1.5;color:#222}
+main{max-width:34rem;margin:0 auto;padding:0 1rem}
+h1{font-size:1.3rem}
+label{display:block;margin:0.8rem 0 0.2rem;font-weight:bold}
+input,select{width:100%;padding:0.5rem;box-sizing:border-box}
+.note{margin:1.2rem 0;padding:0.8rem;border:1px solid #bbb}
+.notice p{margin:0.4rem 0}
+button{margin:1.2rem 0;padding:0.7rem 1.2rem;width:100%}
+.lang{display:block;margin:0.5rem 0}
+</style></head><body>
+<main>
+<a class="lang" href="/planner/{{ other_lang }}/">{{ other_link_text }}</a>
+<h1>{{ heading }}</h1>
+<p>{{ layers_only }}</p>
+<form method="post" action="{{ action }}">
+{% for field in form_fields %}<label for="id_{{ field.name }}">{{ field.label }}</label>
+{% if field.kind == "number" %}<input id="id_{{ field.name }}" type="number" name="{{ field.name }}" step="{{ field.step }}">
+{% else %}<select id="id_{{ field.name }}" name="{{ field.name }}">{% for choice in field.choices %}
+<option value="{{ choice.value }}">{{ choice.label }}</option>{% endfor %}</select>
+{% endif %}{% endfor %}
+<input type="hidden" name="form_token" value="{{ token }}">
+<p class="note">{{ warning }}</p>
+<div class="notice">{% for paragraph in notice %}<p>{{ paragraph }}</p>{% endfor %}</div>
+<button type="submit">{{ submit_label }}</button>
+</form>
+</main>
+</body></html>

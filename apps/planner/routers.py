@@ -1,0 +1,43 @@
+"""Sends planner models to their own database (ADR-002, ADR-015).
+
+The plan row lives in the planner database only; the arrangement record
+and the invalid-input count live in the platform database (default) only.
+Every model of every other app stays exactly where the existing audit
+router put it: migrations run on default, never on the planner database,
+and the planner's migrations never run on the platform database. The
+router is registered ahead of the audit router (config.settings.base).
+"""
+
+
+class PlannerRouter:
+    # The planner models that live in the platform database (ADR-002).
+    PLATFORM_MODELS = frozenset({"arrangement", "invalidinputcount"})
+
+    def _db(self, model):
+        if model._meta.app_label != "planner":
+            return None
+        if model._meta.model_name in self.PLATFORM_MODELS:
+            return "default"
+        return "planner"
+
+    def db_for_read(self, model, **hints):
+        return self._db(model)
+
+    def db_for_write(self, model, **hints):
+        return self._db(model)
+
+    def allow_relation(self, obj1, obj2, **hints):
+        return None
+
+    def allow_migrate(self, db, app_label, model_name=None, **hints):
+        if app_label != "planner":
+            # Another app: the audit router decides, as at Base-sha.
+            return None
+        # makemigrations passes the object name ("Arrangement"), the
+        # migration operations pass the model name ("arrangement"): compare
+        # without case.
+        if (model_name or "").lower() in self.PLATFORM_MODELS:
+            wanted = "default"
+        else:
+            wanted = "planner"
+        return db == wanted
