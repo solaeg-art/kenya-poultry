@@ -11,6 +11,7 @@ TASK-006: the row stores the rule outputs (JSON-safe, numbers as their
 exact display strings), the filled result text and the running attempt
 with its start; the stand-in's slot-only text is filled here (ADR-004).
 """
+import datetime as dt
 import hashlib
 from decimal import Decimal
 from string import Formatter
@@ -19,14 +20,24 @@ from django.db import IntegrityError, transaction
 from django.db.models import F
 
 from apps.core import clock, policy
-from apps.planner import wording
+from apps.planner import limits, wording
 from apps.planner.models import Arrangement, InvalidInputCount, Plan
+
+
+# A "writing" attempt older than this is stuck and is cleared (TASK-008).
+STALE_AFTER = dt.timedelta(minutes=5)
+# A plan is deleted when its last visit is older than this (TASK-008).
+KEEP_FOR = dt.timedelta(days=30)
+# Plans deleted per statement by the hourly job (the job repeats until none
+# is left, so a large backlog never holds one long statement).
+BATCH = 1000
 
 
 def token_hash(token):
     """The token is stored only as its SHA-256 hash and never logged
-    (data handling policy)."""
-    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+    (data handling policy). Any text hashes: a character that cannot be
+    encoded is replaced, so a mistyped token never raises."""
+    return hashlib.sha256(token.encode("utf-8", "replace")).hexdigest()
 
 
 def claim(token, inputs):
@@ -37,6 +48,7 @@ def claim(token, inputs):
     its attempt runs. Returns (plan, created). The running attempt and
     its start are recorded on the row (TASK-006's Migration line)."""
     digest = token_hash(token)
+    moment = clock.now()
     try:
         # One transaction of its own, so the claim is complete and
         # committed before the stand-in is asked, and a repeat tap's
@@ -44,21 +56,92 @@ def claim(token, inputs):
         with transaction.atomic(using="planner"):
             plan = Plan.objects.create(
                 token_hash=digest, state=Plan.STATE_WRITING, inputs=inputs,
-                attempt=1, attempt_started_at=clock.now(),
-                last_visit=clock.now(),
+                attempt=1, attempt_started_at=moment,
+                last_visit=moment,
             )
         return plan, True
     except IntegrityError:
         # The token matches an existing plan; only now does the service
         # enter the policy scope to read it (TB-2).
         with policy.system_scope("planner: repeated submit of a matching token"):
-            return Plan.objects.get(token_hash=digest), False
+            plan = Plan.objects.get(token_hash=digest)
+        if clear_if_stale(plan):
+            # The earlier attempt was stuck: its row is gone and counted
+            # once as not made; this request shows the busy message and
+            # asks for nothing (the farmer's next press is a new submit).
+            return None, False
+        return plan, False
 
 
 def find(token):
     """The plan of this token if one exists, else None (no row is made)."""
     with policy.system_scope("planner: a repeated submit of a matching token"):
         return Plan.objects.filter(token_hash=token_hash(token)).first()
+
+
+def clear_if_stale(plan):
+    """Delete a "writing" row whose attempt started more than 5 minutes
+    ago and count it once as not made. The count is taken only by the
+    caller whose delete removed the row, so the job and a press racing
+    never count twice. Returns True when this call cleared it."""
+    if plan.state != Plan.STATE_WRITING or plan.attempt_started_at is None:
+        return False
+    cutoff = clock.now() - STALE_AFTER
+    if plan.attempt_started_at >= cutoff:
+        return False
+    with policy.system_scope("planner: a stuck attempt is cleared"):
+        removed, _ = Plan.objects.filter(
+            pk=plan.pk, state=Plan.STATE_WRITING, attempt_started_at__lt=cutoff,
+        ).delete()
+    if removed:
+        limits.count(limits.NOT_MADE)
+    return bool(removed)
+
+
+def lookup(token):
+    """The plan of this token, or None. Reads one row, writes nothing,
+    never raises for any text (a mistyped link is just not found). Only
+    token-shape failures are caught: a database failure surfaces as the
+    error it is (a 500 whose report the log filter withholds)."""
+    if not isinstance(token, str):
+        return None
+    try:
+        return find(token)
+    except (UnicodeError, ValueError):
+        return None
+
+
+def record_visit(plan):
+    """An "Open my plan" press that shows the plan: move the last visit to
+    now and nothing else. Returns False when the row is already gone."""
+    with policy.system_scope("planner: a plan is opened by its link"):
+        return Plan.objects.filter(
+            pk=plan.pk, state=Plan.STATE_PRELIMINARY,
+        ).update(last_visit=clock.now()) == 1
+
+
+def delete_expired():
+    """Delete every plan whose last visit is more than 30 days before now;
+    returns how many. Deletes in batches by primary key and takes no lock
+    on the call slots."""
+    cutoff = clock.now() - KEEP_FOR
+    total = 0
+    with policy.system_scope("planner: plans past 30 days after the last visit"):
+        while True:
+            ids = list(Plan.objects.filter(last_visit__lt=cutoff)
+                       .values_list("pk", flat=True)[:BATCH])
+            if not ids:
+                return total
+            total += Plan.objects.filter(pk__in=ids, last_visit__lt=cutoff).delete()[0]
+
+
+def clear_stale_attempts():
+    """Clear every stuck "writing" row; returns how many this call cleared."""
+    cutoff = clock.now() - STALE_AFTER
+    with policy.system_scope("planner: stuck attempts are listed"):
+        stale = list(Plan.objects.filter(
+            state=Plan.STATE_WRITING, attempt_started_at__lt=cutoff))
+    return sum(1 for plan in stale if clear_if_stale(plan))
 
 
 def discard(plan):

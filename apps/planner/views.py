@@ -200,7 +200,7 @@ def submit(request, lang):
         )
     plan = _make_plan(token, values, lang, outputs, started)
     if plan is not None and plan.state == plan.STATE_PRELIMINARY:
-        return _plan_page(request, lang, plan)
+        return _plan_page(request, lang, plan, token)
     return _message_page(
         request, lang, wording.text("page_title", lang),
         wording.text("message_busy", lang), link_to_form=True,
@@ -262,7 +262,7 @@ def _ai_line(plan, section, fallback_key, lang):
     return mark_safe(check.escape(sections[section]))
 
 
-def _plan_page(request, lang, plan):
+def _plan_page(request, lang, plan, token, help_note=False):
     """The preliminary plan: the land and the rule-sized house, the
     sketch, the feed and water, the steps and the labels; the warning,
     the structure note and the county note are page-fixed texts
@@ -300,7 +300,14 @@ def _plan_page(request, lang, plan):
         "county_note": wording.text("county_note", lang),
         "data_heading": wording.text("plan_data_heading", lang),
         "labels": [],
+        # The farmer's private link (TASK-008): one clickable link to the
+        # link page (GET, records nothing) and the same address as text.
+        "link_line": wording.text("plan_link_line", lang),
+        "private_path": f"/planner/{lang}/p/{token}/",
+        "private_text": f"{request.get_host()}/planner/{lang}/p/{token}/",
     }
+    if help_note:
+        context["help_note"] = wording.text("help_note", lang)
     if outputs.get("adjusted"):
         context["too_many_text"] = wording.text("message_too_many_layers", lang).format(
             target=outputs["target"], birds=outputs["birds"],
@@ -359,3 +366,103 @@ def _not_available(request):
         "link_text": "",
     })
     return _respond(request, html)
+
+
+# ------------------------------------------------------ the private link
+# (TASK-008, ADR-005): the link page (GET) names only the planner and two
+# buttons; the token goes to the POST only in the form body, so no page
+# after the link page has the token in an address of its own.
+
+LINK_TEMPLATE = "planner/link.html"
+
+
+def _token_of(request):
+    return (request.POST.get(fields.TOKEN_FIELD, "") or "").strip()
+
+
+def _expired(request):
+    """The one fixed 200 answer for a wrong, old, mistyped or deleted link
+    and for every path under /planner/ that matches no planner address. It
+    holds both languages, so every such answer is the same page."""
+    html = loader.render_to_string(PAGE_TEMPLATE, {
+        "lang": "en",
+        "page_title": wording.text("page_title", "en"),
+        "heading": wording.text("expired_title", "en") + " / " + wording.text("expired_title", "sw"),
+        "paragraphs": [wording.text("expired_text", "en"), wording.text("expired_text", "sw")],
+        "link_href": "",
+        "link_text": "",
+    })
+    return _respond(request, html)
+
+
+def _busy(request, lang):
+    return _message_page(
+        request, lang, wording.text("page_title", lang),
+        wording.text("message_busy", lang), link_to_form=True,
+    )
+
+
+@csrf_exempt
+def link_page(request, lang, token):
+    """GET /planner/<lang>/p/<token>/: the light page with two buttons. It
+    reads only whether the plan still exists, records nothing and never
+    moves a last visit, so a link preview made by a messaging app keeps
+    no plan alive."""
+    if not public_on():
+        return _not_available(request)
+    if request.method != "GET" or plans.lookup(token) is None:
+        return _expired(request)
+    html = loader.render_to_string(LINK_TEMPLATE, {
+        "lang": lang,
+        "page_title": wording.text("page_title", lang),
+        "token": token,
+        "open_action": f"/planner/{lang}/open/",
+        "help_action": f"/planner/{lang}/help/",
+        "open_label": wording.text("link_open_button", lang),
+        "help_label": wording.text("link_help_button", lang),
+    })
+    return _respond(request, html)
+
+
+def _shown(request, lang, helping):
+    """The plan behind a POSTed token, for "Open my plan" (moves the last
+    visit) or "Open for help" (writes nothing at all)."""
+    if not public_on():
+        return _not_available(request)
+    if request.method != "POST":
+        return _expired(request)
+    token = _token_of(request)
+    plan = plans.lookup(token) if token else None
+    if plan is None:
+        return _expired(request)
+    if plan.state != plan.STATE_PRELIMINARY:
+        # Still writing: the busy message and nothing moves. A press (not
+        # a help view) also clears an attempt stuck for over 5 minutes.
+        if not helping:
+            plans.clear_if_stale(plan)
+        return _busy(request, lang)
+    if not helping and not plans.record_visit(plan):
+        return _expired(request)
+    return _plan_page(request, lang, plan, token, help_note=helping)
+
+
+@csrf_exempt
+def open_plan(request, lang):
+    """POST /planner/<lang>/open/: shows the plan and counts as a visit."""
+    return _shown(request, lang, helping=False)
+
+
+@csrf_exempt
+def help_plan(request, lang):
+    """POST /planner/<lang>/help/: shows what the farmer would see and
+    changes nothing."""
+    return _shown(request, lang, helping=True)
+
+
+@csrf_exempt
+def unmatched(request, *args, **kwargs):
+    """Every other path under /planner/, any method: the same fixed page
+    as an unknown link; with the switch off, the not-available page."""
+    if not public_on():
+        return _not_available(request)
+    return _expired(request)

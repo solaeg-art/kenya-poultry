@@ -459,6 +459,30 @@
     "start_again": {
       "en": "Back to the form",
       "sw": "Rudi kwenye fomu"
+    },
+    "link_open_button": {
+      "en": "Open my plan",
+      "sw": "Fungua mpango wangu"
+    },
+    "link_help_button": {
+      "en": "Open for help",
+      "sw": "Fungua kwa msaada"
+    },
+    "expired_title": {
+      "en": "This link has expired",
+      "sw": "Kiungo hiki kimeisha muda"
+    },
+    "expired_text": {
+      "en": "This link is not valid any more. You can make a new plan from the planner form.",
+      "sw": "Kiungo hiki hakifanyi kazi tena. Unaweza kutengeneza mpango mpya kwenye fomu ya mpangaji."
+    },
+    "help_note": {
+      "en": "This is the view for helping. It changes nothing.",
+      "sw": "Huu ni mwonekano wa kusaidia. Hakuna kinachobadilika."
+    },
+    "plan_link_line": {
+      "en": "Your private link to come back to this plan. Keep it safe and do not share it.",
+      "sw": "Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu."
     }
   }
 }

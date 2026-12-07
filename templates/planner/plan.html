@@ -25,6 +25,7 @@ ul.data{padding-left:1rem}
 <main>
 <a href="/planner/{{ other_lang }}/">{{ other_link_text }}</a>
 <h1>{{ heading }}</h1>
+{% if help_note %}<p class="note">{{ help_note }}</p>{% endif %}
 <p class="note">{{ warning }}</p>
 <h2>{{ house_heading }}</h2>
 <p>{{ land_line }}</p>
@@ -48,5 +49,7 @@ ul.data{padding-left:1rem}
 <p class="note">{{ county_note }}</p>
 <h2>{{ data_heading }}</h2>
 <ul class="data">{% for label in labels %}<li>{{ label }}</li>{% endfor %}</ul>
+<p>{{ link_line }}</p>
+<a href="{{ private_path }}">{{ private_text }}</a>
 </main>
 </body></html>

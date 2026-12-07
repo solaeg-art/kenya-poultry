@@ -15,3 +15,11 @@ class PlannerConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "apps.planner"
     verbose_name = "Farm planner"
+
+    def ready(self):
+        # Log controls (TASK-008): the base settings are not changed, so
+        # the redaction filter and the AI library's log levels are
+        # installed here, in every switch state.
+        from apps.planner import logs
+
+        logs.install()

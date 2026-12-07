@@ -41,6 +41,7 @@ JOBS = {
     "refusals_daily": (DAY, 6 * HOUR, "apps.core.jobs.refusals_daily"),
     "ledger_sequence_check": (DAY, 3 * HOUR, "apps.core.jobs.ledger_sequence_check"),
     "weekly_digest": (7 * DAY, 0, "apps.core.jobs.weekly_digest"),
+    "planner_sweep": (HOUR, 0, "apps.planner.jobs.sweep"),
     "heartbeats": (15 * MINUTE, 0, "apps.core.jobs.heartbeats"),
 }
 
