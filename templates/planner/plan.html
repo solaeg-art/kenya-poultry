@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>{{ page_title }}</title>
+<style>
+body{margin:0;font-family:sans-serif;line-height:1.5;color:#222}
+main{max-width:34rem;margin:0 auto;padding:0 1rem}
+h1{font-size:1.3rem}
+h2{margin-top:1.2rem;font-size:1.1rem}
+a{display:block;margin:0.8rem 0}
+p.note,.reason{border:1px solid #8a5a2a;padding:0.5rem}
+svg.site{width:100%;height:auto;background:#fbfaf7;border:1px solid #999}
+svg.site .land{fill:#f4f1ea;stroke:#6b6b6b;stroke-width:2}
+svg.site .house{fill:#e9c46a;stroke:#8a5a2a;stroke-width:2}
+svg.site .el{stroke-width:2}
+svg.site .el-feed_store{fill:#b7c9a8;stroke:#5a7a4a}
+svg.site .el-water_point{fill:#a8cbd9;stroke:#4a7a8a}
+svg.site .el-manure_shed{fill:#cbb8a5;stroke:#8a6a4a}
+svg.site .el-clean_entry{fill:#e3d3b3;stroke:#8a7a4a}
+svg.site .lbl{fill:#222;font-size:11px}
+svg.site .north{fill:#444}
+svg.site .scale{stroke:#444;stroke-width:2}
+ul.data{padding-left:1rem}
+</style></head><body>
+<main>
+<a href="/planner/{{ other_lang }}/">{{ other_link_text }}</a>
+<h1>{{ heading }}</h1>
+<p class="note">{{ warning }}</p>
+<h2>{{ house_heading }}</h2>
+<p>{{ land_line }}</p>
+<p>{{ house_line }}</p>
+{% if too_many_text %}<p class="reason">{{ too_many_text }}</p>{% endif %}
+<h2>{{ sketch_heading }}</h2>
+{{ sketch_markup|safe }}
+<h2>{{ feed_water_heading }}</h2>
+<p>{{ feed_line }}</p>
+{% if brooding_text %}<p>{{ brooding_text }}</p>{% endif %}
+{% if no_power_text %}<p class="reason">{{ no_power_text }}</p>{% endif %}
+{% if water_first_text %}<p class="reason">{{ water_first_text }}</p>{% endif %}
+{% if water_storage_text %}<p>{{ water_storage_text }}</p>{% endif %}
+<h2>{{ vent_heading }}</h2>
+<p>{{ vent_text }}</p>
+<h2>{{ steps_heading }}</h2>
+<ul>{% for step in steps %}<li>{{ step }}</li>{% endfor %}</ul>
+{% if drainage_text %}<p class="reason">{{ drainage_text }}</p>{% endif %}
+<h2>{{ notes_heading }}</h2>
+<p class="note">{{ structure_note }}</p>
+<p class="note">{{ county_note }}</p>
+<h2>{{ data_heading }}</h2>
+<ul class="data">{% for label in labels %}<li>{{ label }}</li>{% endfor %}</ul>
+</main>
+</body></html>

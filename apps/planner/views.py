@@ -1,4 +1,5 @@
-"""The public planner form pages and submit address (packet TASK-005).
+"""The public planner form pages and submit address (packet TASK-005,
+plan page TASK-006).
 
 Cookie-free handling (Q-105): the planner's own code never reads
 `request.user` or the session's contents and never sets a cookie, for any
@@ -18,6 +19,14 @@ the stand-in starts (Q-103 A; TASK-009 owns that page's full checks).
 The form token is issued only as a hidden field on the form page and is
 stored only as its SHA-256 hash (planner row); it never appears in an
 address and is never logged (data handling policy).
+
+The plan page (TASK-006): after a valid submit the farmer reads his
+preliminary plan — the house, the sketch, the feed and water, the steps,
+the warning and both notes, every "approximate" label of an unchecked
+table. Every number on it is a rule output, a step number or his own
+answer; the AI's slot-only text is filled from the rule outputs (ADR-004)
+and the fixed texts are added by the page. A second submit of the same
+token shows that plan, or the busy message while the first attempt runs.
 """
 import os
 import secrets
@@ -25,15 +34,17 @@ import secrets
 from django.conf import settings
 from django.http import HttpResponse
 from django.template import loader
+from django.utils.safestring import mark_safe
 from django.views.decorators.csrf import csrf_exempt
 
-from apps.planner import fields, plans, standin, validate, wording
+from apps.planner import engine, fields, plans, sketch, standin, validate, wording
 
 SW = "sw"
 EN = "en"
 OTHER = {SW: EN, EN: SW}
 FORM_TEMPLATE = "planner/form.html"
 PAGE_TEMPLATE = "planner/page.html"
+PLAN_TEMPLATE = "planner/plan.html"
 
 
 def public_on():
@@ -140,9 +151,18 @@ def form_page(request, lang):
 def submit(request, lang):
     """POST /planner/<lang>/submit/ with the fields and the form token.
     CSRF is exempt here only (ADR-005): the POST carries no ambient
-    credential and the token is claimed once by its unique insert."""
+    credential and the token is claimed once by its unique insert.
+
+    A GET, or any non-POST method, is answered without counting an
+    invalid input, creating a plan row or asking the stand-in (T-016
+    review pass 2, finding 3)."""
     if not public_on():
         return _not_available(request)
+    if request.method != "POST":
+        return _message_page(
+            request, lang, wording.text("page_title", lang),
+            wording.text("message_post_only", lang), link_to_form=True,
+        )
     values = {
         field["name"]: (request.POST.get(field["name"], "") or "").strip()
         for field in fields.FIELDS
@@ -154,21 +174,112 @@ def submit(request, lang):
             request, lang, wording.text("page_title", lang),
             wording.text("message_inputs_do_not_fit", lang), link_to_form=True,
         )
+    try:
+        # The rule engine is the only source of the plan's numbers and it
+        # refuses an out-of-range input, or a table gap, before any
+        # request is made (ADR-003). The stand-in's slot-only text is
+        # filled before the token is claimed, so a wording mismatch can
+        # never leave a plan row stuck in "writing" (finding 3).
+        outputs = plans.jsonify(engine.rule_plan(values))
+        result = plans.fill(standin.text(lang), outputs, lang)
+    except engine.RuleOutOfRange:
+        plans.count_invalid_input()
+        return _message_page(
+            request, lang, wording.text("page_title", lang),
+            wording.text("message_inputs_do_not_fit", lang), link_to_form=True,
+        )
+    except (engine.RuleTableGap, ValueError):
+        # A gap in the shipped tables (the build tests make one
+        # un-shippable), or a wording mismatch, is not the farmer's
+        # invalid input: one neutral fixed answer, nothing counted, no
+        # plan row, no stand-in request (finding 4).
+        return _message_page(
+            request, lang, wording.text("page_title", lang),
+            wording.text("message_not_planned", lang), link_to_form=True,
+        )
     plan, created = plans.claim(token, values)
     if created:
         # The token is claimed by this request alone: the stand-in is
         # asked once, and TASK-007's full client replaces this call.
         standin.record(values, lang)
-        plans.finish(plan)
+        plans.finish(plan, outputs, result)
     if plan.state == plan.STATE_PRELIMINARY:
-        return _message_page(
-            request, lang, wording.text("plan_title", lang),
-            wording.text("plan_text", lang),
-        )
+        return _plan_page(request, lang, plan)
     return _message_page(
         request, lang, wording.text("page_title", lang),
         wording.text("message_busy", lang), link_to_form=True,
     )
+
+
+def _plan_page(request, lang, plan):
+    """The preliminary plan: the land and the rule-sized house, the
+    sketch, the feed and water, the steps and the labels; the warning,
+    the structure note and the county note are page-fixed texts
+    (ADR-004), shown always."""
+    outputs = plan.outputs
+    context = {
+        "lang": lang,
+        "page_title": wording.text("page_title", lang),
+        "heading": wording.text("plan_title", lang),
+        "other_lang": OTHER[lang],
+        "other_link_text": wording.text("link_to_" + OTHER[lang], lang),
+        "warning": wording.text("warning", lang),
+        "house_heading": wording.text("plan_house_heading", lang),
+        "land_line": wording.text("land_line", lang).format(
+            land_length=plans.fmt(outputs["land_length"]),
+            land_width=plans.fmt(outputs["land_width"]),
+        ),
+        "house_line": plans.fill(wording.text("standin_house", lang), outputs, lang),
+        "sketch_heading": wording.text("plan_sketch_heading", lang),
+        "sketch_markup": mark_safe(sketch.render(
+            outputs["sketch"], outputs["land_length"], outputs["land_width"],
+            outputs["house_length"], outputs["house_width"], lang)),
+        "feed_water_heading": wording.text("plan_feed_water_heading", lang),
+        "feed_line": plans.fill(wording.text("standin_feed_water", lang), outputs, lang),
+        "vent_heading": wording.text("plan_vent_heading", lang),
+        "vent_text": plans.fill(wording.text("vent_line", lang), outputs, lang),
+        "steps_heading": wording.text("plan_steps_heading", lang),
+        "steps": [
+            wording.text("step_line", lang).format(
+                day=step["day"], action=wording.text("step_" + step["action_key"], lang))
+            for step in outputs["steps"]
+        ],
+        "notes_heading": wording.text("plan_notes_heading", lang),
+        "structure_note": wording.text("structure_note", lang),
+        "county_note": wording.text("county_note", lang),
+        "data_heading": wording.text("plan_data_heading", lang),
+        "labels": [],
+    }
+    if outputs.get("adjusted"):
+        context["too_many_text"] = wording.text("message_too_many_layers", lang).format(
+            target=outputs["target"], birds=outputs["birds"],
+            reason=wording.text("reason_" + outputs["limit"], lang),
+        )
+    if outputs.get("storage_l") is not None:
+        context["water_first_text"] = wording.text("message_water_first", lang)
+        context["water_storage_text"] = wording.text("water_storage_line", lang).format(
+            storage_l=plans.fmt(outputs["storage_l"]),
+        )
+    if plan.inputs.get(fields.POWER) == "none":
+        context["no_power_text"] = wording.text("message_no_power", lang).format(
+            warmth_method=wording.text(
+                "choice_method_" + outputs["warmth_method"], lang),
+        )
+    if int(outputs["warmth_weeks"]) > 0:
+        context["brooding_text"] = wording.text("brooding_line", lang).format(
+            brooder_m2=plans.fmt(outputs["brooder_m2"]),
+            warmth_weeks=outputs["warmth_weeks"],
+            young_feed_g=outputs["young_feed_g"],
+            warmth_method=wording.text(
+                "choice_method_" + outputs["warmth_method"], lang),
+        )
+    ground = plan.inputs.get(fields.GROUND)
+    if ground in ("sloping", "wet_after_rain"):
+        context["drainage_text"] = wording.text("note_drainage_" + ground, lang)
+    for used in plan.tables_used:
+        if not used.get("checked", False):
+            context["labels"].append(wording.text("label_" + used["table"], lang))
+    return _respond(request, loader.render_to_string(PLAN_TEMPLATE, context))
 
 
 def _message_page(request, lang, title, body, link_to_form=False):

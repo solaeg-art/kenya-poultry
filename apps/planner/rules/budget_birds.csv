@@ -1,0 +1,12 @@
+# The planner's made-up budget-to-birds table (CON-004: made-up data
+# only). UNCHECKED: the values are made up for test copies, are not for
+# production use and carry no real rule value. One table per kind of
+# number (ADR-003), comma-separated, with the table's version and checked
+# flag first. The table belongs to the fundi-checked list (Decisions
+# log); its "approximate" label is wording entry label_budget_birds.
+table,version,checked
+budget_birds,1,no
+band,largest_flock
+under_200k,50
+k200k_to_500k,400
+over_500k,2000
