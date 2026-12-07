@@ -1,0 +1,25 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007."
+  },
+  "en": [
+    "oxytetracycline",
+    "tetracycline",
+    "amoxicillin",
+    "penicillin",
+    "enrofloxacin",
+    "tylosin",
+    "ivermectin",
+    "piperazine",
+    "amprolium",
+    "toltrazuril",
+    "sulphadimidine",
+    "antibiotic",
+    "antibiotics"
+  ],
+  "sw": [
+    "antibiotiki",
+    "oxytetracycline"
+  ]
+}

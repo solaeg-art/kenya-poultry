@@ -1,0 +1,34 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007."
+  },
+  "en": [
+    "dose",
+    "doses",
+    "dosage",
+    "millilitre",
+    "millilitres",
+    "milliliter",
+    "milliliters",
+    "ml",
+    "mg",
+    "milligram",
+    "milligrams",
+    "tablet",
+    "tablets",
+    "teaspoon",
+    "teaspoons",
+    "drops",
+    "injection"
+  ],
+  "sw": [
+    "dozi",
+    "kipimo",
+    "mililita",
+    "miligramu",
+    "kidonge",
+    "vidonge",
+    "sindano"
+  ]
+}

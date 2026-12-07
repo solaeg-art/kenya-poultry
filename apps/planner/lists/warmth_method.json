@@ -1,0 +1,52 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007."
+  },
+  "named": {
+    "lamp": {
+      "en": [
+        "lamp",
+        "bulb"
+      ],
+      "sw": [
+        "taa"
+      ]
+    },
+    "deep_bedding": {
+      "en": [
+        "deep litter",
+        "deep bedding",
+        "thick litter",
+        "thick dry litter"
+      ],
+      "sw": [
+        "taka nzito",
+        "taka kavu nzito"
+      ]
+    }
+  },
+  "other": {
+    "en": [
+      "charcoal",
+      "stove",
+      "heater",
+      "heaters",
+      "kerosene",
+      "paraffin",
+      "firewood",
+      "fire",
+      "gas",
+      "brazier",
+      "incubator",
+      "hot water bottle"
+    ],
+    "sw": [
+      "jiko",
+      "mkaa",
+      "kuni",
+      "moto",
+      "sigiri"
+    ]
+  }
+}

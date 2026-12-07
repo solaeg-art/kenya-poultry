@@ -11,7 +11,8 @@ router is registered ahead of the audit router (config.settings.base).
 
 class PlannerRouter:
     # The planner models that live in the platform database (ADR-002).
-    PLATFORM_MODELS = frozenset({"arrangement", "invalidinputcount"})
+    PLATFORM_MODELS = frozenset({
+        "arrangement", "invalidinputcount", "outcomecount", "plantimebucket"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

@@ -1,0 +1,29 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007."
+  },
+  "en": [
+    "coccidiosis",
+    "pullorum",
+    "salmonella",
+    "salmonellosis",
+    "fowl cholera",
+    "infectious bronchitis",
+    "avian influenza",
+    "bird flu",
+    "mycoplasma",
+    "aspergillosis",
+    "colibacillosis",
+    "e. coli",
+    "diagnosis",
+    "diagnosed"
+  ],
+  "sw": [
+    "coccidiosis",
+    "kideri",
+    "homa ya mapafu",
+    "kuhara damu",
+    "mafua ya ndege"
+  ]
+}

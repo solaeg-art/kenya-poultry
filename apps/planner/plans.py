@@ -55,6 +55,19 @@ def claim(token, inputs):
             return Plan.objects.get(token_hash=digest), False
 
 
+def find(token):
+    """The plan of this token if one exists, else None (no row is made)."""
+    with policy.system_scope("planner: a repeated submit of a matching token"):
+        return Plan.objects.filter(token_hash=token_hash(token)).first()
+
+
+def discard(plan):
+    """A plan that was not made leaves no row: the row claimed for the
+    attempt is removed (TASK-007, failure paths)."""
+    with policy.system_scope("planner: a plan that was not made leaves no row"):
+        Plan.objects.filter(pk=plan.pk).delete()
+
+
 def fmt(value):
     """One rule number as the page shows it: no trailing zeros."""
     number = value if isinstance(value, Decimal) else Decimal(str(value))
