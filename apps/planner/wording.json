@@ -480,6 +480,18 @@
       "en": "This is the view for helping. It changes nothing.",
       "sw": "Huu ni mwonekano wa kusaidia. Hakuna kinachobadilika."
     },
+    "front_link": {
+      "en": "Farm planner",
+      "sw": "Mpangaji wa shamba"
+    },
+    "tab_label": {
+      "en": "Planner",
+      "sw": "Mpangaji"
+    },
+    "komy_title": {
+      "en": "Farm planner use",
+      "sw": "Matumizi ya mpangaji wa shamba"
+    },
     "plan_link_line": {
       "en": "Your private link to come back to this plan. Keep it safe and do not share it.",
       "sw": "Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu."
