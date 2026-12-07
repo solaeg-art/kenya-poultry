@@ -131,7 +131,10 @@ def test_reader_imports_standard_library_only():
 
 def test_nothing_outside_the_package_imports_the_reader():
     """No file under apps/, config/ or templates/ other than apps/numreader/
-    imports apps.numreader."""
+    imports apps.numreader, except the planner module: files under
+    apps/planner/ may import apps.numreader, and nothing else outside
+    apps/numreader may. (apps/planner/ does not exist yet; the check simply
+    passes without it.)"""
     offender = re.compile(r"^\s*(?:from|import)\s+apps\.numreader\b", re.M)
     hits = []
     for base in ("apps", "config", "templates"):
@@ -139,7 +142,10 @@ def test_nothing_outside_the_package_imports_the_reader():
             if not path.is_file():
                 continue
             relative = str(path.relative_to(CLONE)).replace("\\", "/")
-            if base == "apps" and relative.startswith("apps/numreader/"):
+            if base == "apps" and (
+                relative.startswith("apps/numreader/")
+                or relative.startswith("apps/planner/")
+            ):
                 continue
             try:
                 text = path.read_text(encoding="utf-8")

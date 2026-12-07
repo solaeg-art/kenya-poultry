@@ -1,0 +1,738 @@
+{
+  "language": "en",
+  "version": 1,
+  "with_numbers": [
+    {
+      "id": "en-f-001",
+      "text": "Move the birds on the eleventh day.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "eleventh",
+          "value": "11",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-002",
+      "text": "The twelfth week starts laying.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "twelfth",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-003",
+      "text": "The twentieth bag of feed is in the store.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "twentieth",
+          "value": "20",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-004",
+      "text": "Check the twenty-first tray for cracks.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "twenty-first",
+          "value": "21",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-005",
+      "text": "Clean the drinkers on the thirteenth day.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "thirteenth",
+          "value": "13",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-006",
+      "text": "The thirtieth chick hatched today.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "thirtieth",
+          "value": "30",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-007",
+      "text": "The twenty-second post marks the corner.",
+      "form": "ordinal_above_tenth",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "twenty-second",
+          "value": "22",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-008",
+      "text": "The hatchery set 1.5 million eggs last season.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions",
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "1.5 million",
+          "value": "1500000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-009",
+      "text": "The feed store holds 2.5 thousand bags.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "2.5 thousand",
+          "value": "2500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-010",
+      "text": "The new shed will hold 1.5 thousand birds.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "1.5 thousand",
+          "value": "1500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-011",
+      "text": "A full lorry carries 1.25 thousand crates.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "1.25 thousand",
+          "value": "1250",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-012",
+      "text": "The flock ate 3.5 thousand kilograms of feed.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "3.5 thousand",
+          "value": "3500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-013",
+      "text": "The county plan covers 0.75 million birds.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions",
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "0.75 million",
+          "value": "750000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-014",
+      "text": "The store records 4.5 thousand trays.",
+      "form": "decimal_under_scale",
+      "classes": [
+        "figures"
+      ],
+      "kinds": [
+        "decimals_fractions"
+      ],
+      "numbers": [
+        {
+          "surface": "4.5 thousand",
+          "value": "4500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-015",
+      "text": "Set out eight feeders along the wall.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "eight",
+          "value": "8",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-016",
+      "text": "The pullets move out at twelve weeks.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "ages_periods"
+      ],
+      "numbers": [
+        {
+          "surface": "twelve",
+          "value": "12",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-017",
+      "text": "Add eighteen bags of sawdust to the floor.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "eighteen",
+          "value": "18",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-018",
+      "text": "Fill twenty-five drinkers every morning.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "twenty-five",
+          "value": "25",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-019",
+      "text": "Keep twenty five eggs for the hatchery.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "twenty five",
+          "value": "25",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-020",
+      "text": "The store has twenty-five thousand crates.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts",
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "twenty-five thousand",
+          "value": "25000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-021",
+      "text": "Bring one bucket of lime for the door.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-022",
+      "text": "Add one bag of maize germ to the mix.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-023",
+      "text": "Wash one drinker after each round.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-024",
+      "text": "Check one corner of the fence each day.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-025",
+      "text": "Put the lime in one bucket.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-026",
+      "text": "For each one, add one bag of feed.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-027",
+      "text": "Mix the feed in one drum before noon.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-028",
+      "text": "Fill the trough with one bag of feed.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-029",
+      "text": "Use a clean cloth and one bucket of water.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-030",
+      "text": "The farm bought twelve hundred chicks.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts",
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "twelve hundred",
+          "value": "1200",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-031",
+      "text": "We sold fifteen hundred eggs this week.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts",
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "fifteen hundred",
+          "value": "1500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-032",
+      "text": "The store received eighteen hundred trays.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts",
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "eighteen hundred",
+          "value": "1800",
+          "kind": "number"
+        }
+      ]
+    }
+  ],
+  "number_free": [
+    {
+      "id": "en-f-nf-001",
+      "text": "No one has cleaned the drinkers yet.",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-002",
+      "text": "Each one needs a clean tray.",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-003",
+      "text": "The one by the door is broken.",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-004",
+      "text": "Which one will you move today?",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-005",
+      "text": "Someone should sweep the brooder floor.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-006",
+      "text": "Often the drinkers are dirty by midday.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-007",
+      "text": "The lonely cockerel stands by the gate.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-008",
+      "text": "Give the weak chick extra attention.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-009",
+      "text": "The feed bag is weighty when full.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-010",
+      "text": "Hold the new chick tenderly.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-011",
+      "text": "Everyone helps to clean the shed on Saturday.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-012",
+      "text": "Anyone can see the crack in the wall.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-013",
+      "text": "The drone of the mill is loud.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-014",
+      "text": "Put a stone on the gate to keep it shut.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-015",
+      "text": "Listen for the chicks at night.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-016",
+      "text": "The nest is forgotten under the shelf.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-017",
+      "text": "The plan was written on the board.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-018",
+      "text": "Check the height of the drinker.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-019",
+      "text": "Their eleventh-hour check of the brooder saved the chicks.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-020",
+      "text": "Leave the brooder alone until evening.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-021",
+      "text": "None of the chicks are sick.",
+      "trap": true
+    },
+    {
+      "id": "en-f-nf-022",
+      "text": "One of the feeders is broken.",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-023",
+      "text": "One of the drinkers leaks.",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-024",
+      "text": "One of the hens stopped laying.",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-025",
+      "text": "One of the nests is empty.",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-026",
+      "text": "One of the doors will not shut.",
+      "trap": false,
+      "one_pronoun": true
+    }
+  ]
+}
