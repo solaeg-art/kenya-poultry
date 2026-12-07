@@ -12,7 +12,7 @@ const path = require('path');
 
 const [base, cookieFile, outFile, engine, scope, shotDir] = process.argv.slice(2);
 const cookies = JSON.parse(fs.readFileSync(cookieFile, 'utf8'));
-const WIDTHS = [320, 360, 420, 421, 600, 800, 1151, 1152, 1280];
+const WIDTHS = [320, 360, 420, 421, 428, 430, 440, 460, 472, 479, 480, 600, 800, 1151, 1152, 1280];
 const ROLE_PAGES = { komy: '/komy/', helper: '/', supplier: '/', pickup: '/' };
 
 // Everything measured on a page: selector -> list of element records.

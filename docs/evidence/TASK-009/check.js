@@ -31,7 +31,7 @@ const on = { chromium: load(onDir, 'chromium'), firefox: load(onDir, 'firefox') 
 const off = { chromium: load(offDir, 'chromium'), firefox: load(offDir, 'firefox') };
 const orig = { chromium: load(baseDir, 'chromium'), firefox: load(baseDir, 'firefox') };
 // AC2's own widths; the others are recorded for AC7 and for the lead.
-const AC2_FRONT = [320, 360, 420, 600, 800, 1280];
+const AC2_FRONT = [320, 360, 420, 421, 428, 430, 440, 460, 472, 479, 480, 600, 800, 1280];
 const inside = (e, w) => e.width > 0 && e.left >= -E && e.left + e.width <= w + E;
 
 for (const engine of ['chromium', 'firefox']) {
@@ -56,7 +56,7 @@ for (const engine of ['chromium', 'firefox']) {
         if (!existing.every((s) => s === (width >= 860))) { ok = false; notes.push('existing links differ from original base'); }
         const font = r['.lp-top .brand'][0].fontSize;
         const linkFont = r['.lp-top nav a'][0].fontSize;
-        if (width <= 420) {
+        if (width <= 479) {
           if (px(font) < 0.8 * REM - E || px(linkFont) < 0.8 * REM - E) { ok = false; notes.push(`font below .8rem ${font} ${linkFont}`); }
         } else {
           const o = orig[engine].pages.front[w];
@@ -82,7 +82,7 @@ for (const engine of ['chromium', 'firefox']) {
       const markersOk = r.markers.length > 0 && r.markers.every((m) => m.display === 'none' && !m.hasBox && m.width === 0 && m.height === 0);
       if (!markersOk) { ok = false; notes.push('marker has a display or box'); }
       // marker removal changes no box where no fit block applies
-      const noBlock = front ? width >= 421 : width <= 1151;
+      const noBlock = front ? width >= 480 : width <= 1151;
       if (noBlock) {
         const after = r.afterMarkerRemoval;
         const before = Object.assign({}, r); delete before.markers; delete before.afterMarkerRemoval; delete before.overflow;

@@ -17,6 +17,9 @@ STYLES = (ROOT / "templates/web/_styles.html").read_text(encoding="utf-8")
 LANDING = (ROOT / "templates/web/landing.html").read_text(encoding="utf-8")
 NAV = (ROOT / "templates/web/_nav.html").read_text(encoding="utf-8")
 MARKER = "pl-marker"
+# I-001's own narrow-phone rule, byte for byte as at the original base (7d076b3).
+I001_420_RULE = ("@media (max-width:420px){.lp-top .wrap{gap:.35rem;padding:0 .375rem}"
+                 ".lp-top .brand{gap:.25rem}.lp-top .btn{padding:.45rem .55rem;font-size:.8rem}}")
 
 # Prohibited-paths (1)(a) and (b): property -> floor in rem, per selector tail.
 TABS_ALLOWED = {"padding-left": 0.4, "padding-right": 0.4, "gap": 0.25, "font-size": 0.8}
@@ -66,11 +69,13 @@ def test_the_tab_block_selects_through_the_marker_and_sets_only_the_listed_prope
             assert rem(found[prop]) >= floor, prop
 
 
-def test_landing_gains_exactly_one_marked_420_block_after_i001s_rules():
-    marked, pairs = blocks(LANDING, "max-width:420px")
+def test_landing_gains_exactly_one_marked_479_98_block_after_i001s_rules():
+    marked, pairs = blocks(LANDING, "max-width:479.98px")
     assert len(marked) == 1
-    assert LANDING.index(marked[0]) > LANDING.index("@media (max-width:420px){.lp-top .wrap{gap:.35rem")
+    assert LANDING.index(marked[0]) > LANDING.index(I001_420_RULE)
     assert len(pairs) == 3
+    # I-001's own 420px rule stays byte-identical to the original base
+    assert I001_420_RULE in LANDING and LANDING.count("@media (max-width:420px)") == 1
     for selector, body in pairs:
         selector = selector.strip()
         prefix = f".{MARKER} ~ .lp-top "
@@ -84,7 +89,7 @@ def test_landing_gains_exactly_one_marked_420_block_after_i001s_rules():
 
 
 def test_no_marked_selector_uses_a_functional_pseudo_class_or_another_relational_form():
-    for text, bound in ((STYLES, "min-width:1152px"), (LANDING, "max-width:420px")):
+    for text, bound in ((STYLES, "min-width:1152px"), (LANDING, "max-width:479.98px")):
         marked, pairs = blocks(text, bound)
         for selector, _ in pairs:
             assert not re.search(r":[a-zA-Z-]+\(", selector), selector
@@ -95,10 +100,10 @@ def test_no_marked_selector_uses_a_functional_pseudo_class_or_another_relational
 
 def test_the_bounds_are_exact_and_each_marked_block_is_the_only_one_of_its_bound_carrying_the_marker():
     assert "@media (min-width:1152px){.tabs ." + MARKER + " ~ a{" in STYLES
-    assert "@media (max-width:420px){." + MARKER + " ~ .lp-top .brand{" in LANDING
+    assert "@media (max-width:479.98px){." + MARKER + " ~ .lp-top .brand{" in LANDING
     for text in (STYLES, LANDING):
         for bound in re.findall(r"@media \(([^)]*)\)\{[^\n]*" + MARKER, text):
-            assert bound in ("min-width:1152px", "max-width:420px")
+            assert bound in ("min-width:1152px", "max-width:479.98px")
 
 
 def test_the_marker_class_is_spelled_only_in_the_planners_partial_the_two_blocks_and_this_test():

@@ -8,7 +8,7 @@ It creates throwaway test databases, builds the same made-up roles and
 data (komy, helper, supplier, pickup agrovet, one farmer and order),
 signs them in, starts the unchanged compose web command's app on a free
 port with the planner switch on or off, and runs record.js in each engine
-(chromium: every page; firefox: the front page). Made-up data only; no
+(chromium: every page; firefox: the front page; 16 widths from 320 to 1280). Made-up data only; no
 outbound connection; nothing is added to the project's dependencies.
 """
 import json
