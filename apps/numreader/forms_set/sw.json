@@ -549,6 +549,80 @@
           "kind": "number"
         }
       ]
+    },
+    {
+      "id": "sw-f-031",
+      "text": "Wakulima walipanda elfu kumi na tano za mbegu.",
+      "form": "swahili_scale_remainder",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu kumi na tano",
+          "value": "15000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-032",
+      "text": "Idadi ya mayai ni laki kumi na tano kwa mwezi.",
+      "form": "swahili_scale_remainder",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "laki kumi na tano",
+          "value": "1500000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-033",
+      "text": "Kituo kilihifadhi elfu ishirini na tano za mayai.",
+      "form": "swahili_scale_remainder",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "elfu ishirini na tano",
+          "value": "25000",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "sw-f-034",
+      "text": "Mpango unatarajia laki kumi na mbili za vifaranga.",
+      "form": "swahili_scale_remainder",
+      "classes": [
+        "number_words",
+        "amount_words"
+      ],
+      "kinds": [
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "laki kumi na mbili",
+          "value": "1200000",
+          "kind": "number"
+        }
+      ]
     }
   ],
   "number_free": [

@@ -440,6 +440,158 @@
         }
       ],
       "one_number": true
+    },
+    {
+      "id": "en-f-025",
+      "text": "Put the lime in one bucket.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-026",
+      "text": "For each one, add one bag of feed.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-027",
+      "text": "Mix the feed in one drum before noon.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-028",
+      "text": "Fill the trough with one bag of feed.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-029",
+      "text": "Use a clean cloth and one bucket of water.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts"
+      ],
+      "numbers": [
+        {
+          "surface": "one",
+          "value": "1",
+          "kind": "number"
+        }
+      ],
+      "one_number": true
+    },
+    {
+      "id": "en-f-030",
+      "text": "The farm bought twelve hundred chicks.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts",
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "twelve hundred",
+          "value": "1200",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-031",
+      "text": "We sold fifteen hundred eggs this week.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts",
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "fifteen hundred",
+          "value": "1500",
+          "kind": "number"
+        }
+      ]
+    },
+    {
+      "id": "en-f-032",
+      "text": "The store received eighteen hundred trays.",
+      "form": "english_bare_words",
+      "classes": [
+        "number_words"
+      ],
+      "kinds": [
+        "counts",
+        "large_words"
+      ],
+      "numbers": [
+        {
+          "surface": "eighteen hundred",
+          "value": "1800",
+          "kind": "number"
+        }
+      ]
     }
   ],
   "number_free": [
@@ -551,6 +703,36 @@
       "id": "en-f-nf-021",
       "text": "None of the chicks are sick.",
       "trap": true
+    },
+    {
+      "id": "en-f-nf-022",
+      "text": "One of the feeders is broken.",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-023",
+      "text": "One of the drinkers leaks.",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-024",
+      "text": "One of the hens stopped laying.",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-025",
+      "text": "One of the nests is empty.",
+      "trap": false,
+      "one_pronoun": true
+    },
+    {
+      "id": "en-f-nf-026",
+      "text": "One of the doors will not shut.",
+      "trap": false,
+      "one_pronoun": true
     }
   ]
 }
