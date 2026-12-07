@@ -469,7 +469,11 @@ def test_server_run_leaves_no_token_or_answer_in_any_log_line_or_email_file(tmp_
     # the search
     all_mail = on_mail + error_mail + off_mail
     texts = {"gunicorn-on": on_text, "gunicorn-error": error_text, "gunicorn-off": off_text}
-    texts.update({f"mail:{path.name[:12]}": path.read_text(errors="replace") for path in all_mail})
+    # keyed by the full path under the run's directory, so no two files share a key
+    texts.update({f"mail:{path.relative_to(tmp_path)}": path.read_text(errors="replace") for path in all_mail})
+    scanned = [label for label in texts if label.startswith("mail:")]
+    on_disk = [p for p in tmp_path.glob("*/mail/*") if p.is_file()]
+    assert len(scanned) == len(all_mail) == len(on_disk), (len(scanned), len(all_mail), len(on_disk))
     reports = [t for label, t in texts.items() if label.startswith("mail:") and "details withheld" in t]
     print("EVIDENCE email files collected:", len(all_mail), "error reports:", len(reports))
     print("EVIDENCE captured lines:", {k: len(v.splitlines()) for k, v in texts.items() if not k.startswith("mail:")})
