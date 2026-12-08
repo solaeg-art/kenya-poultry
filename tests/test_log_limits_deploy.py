@@ -12,6 +12,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 SERVER = ROOT / "deploy" / "server"
 HOST = SERVER / "host"
@@ -318,3 +320,97 @@ def test_the_check_never_prints_a_negative_age(tmp_path):
     out = run("check-logs.sh", env)
     assert "-" not in re.sub(r"[A-Za-z]+-[A-Za-z]+", "", out.split("Log driver")[0])
     assert "Daily run: last ran 0 days 0 hours ago." in out
+
+
+# ------------------------------------------------------------------ T-023: su line for forced rotation
+
+def stanza_directives(conf):
+    return [line.strip() for line in conf.split("\n{\n", 1)[1].split("\n}", 1)[0].splitlines()
+            if line.startswith("\t") and not line.startswith("\t\t")]
+
+
+def test_the_stanza_has_one_su_directive_naming_root_and_syslog():
+    directives = stanza_directives((HOST / "nakuru-logs.logrotate").read_text())
+    assert [d for d in directives if d.split()[0] == "su"] == ["su root syslog"]
+    for kept in ("daily", "rotate 5", "missingok", "notifempty", "compress", "delaycompress", "sharedscripts"):
+        assert kept in directives
+
+
+def installed_logrotate(tmp_path, group_present):
+    host, env, calls = host_tree(tmp_path)
+    stand_in(tmp_path / "bin", "getent",
+             "exit 0\n" if group_present else "exit 2\n")
+    run("apply-host.sh", env, "settings")
+    return host, env, (host / "etc/logrotate.d/nakuru-logs").read_text()
+
+
+def test_the_su_line_is_installed_when_the_host_has_a_syslog_group(tmp_path):
+    host, env, text = installed_logrotate(tmp_path, True)
+    assert text == (HOST / "nakuru-logs.logrotate").read_text()
+    assert "\tsu root syslog\n" in text
+
+
+def test_the_su_line_is_left_out_when_the_host_has_no_syslog_group(tmp_path):
+    host, env, text = installed_logrotate(tmp_path, False)
+    source = (HOST / "nakuru-logs.logrotate").read_text()
+    assert "su " not in text
+    assert text == source.replace("\tsu root syslog\n", "")
+    run("apply-host.sh", env, "settings")  # a repeat run keeps the same result
+    assert (host / "etc/logrotate.d/nakuru-logs").read_text() == text
+
+
+PRE_FIX_STANZA = """/var/log/syslog
+/var/log/kern.log
+/var/log/ufw.log
+/var/log/messages
+{
+\tdaily
+\trotate 5
+\tmissingok
+\tnotifempty
+\tcompress
+\tdelaycompress
+\tsharedscripts
+\tpostrotate
+\t\tsystemctl kill --signal=HUP rsyslog.service >/dev/null 2>&1 || true
+\tendscript
+}
+"""
+
+
+def test_logrotate_refuses_the_old_stanza_and_accepts_the_fixed_one_in_an_unsafe_folder(tmp_path):
+    """Proves the T-023 defect and fix with the real logrotate: run as root, a log
+    folder that is group-writable by a non-root group makes logrotate skip a stanza
+    with no su line (old file) but not one with su naming root and the folder's group."""
+    import grp
+    import shutil
+    if shutil.which("logrotate") is None:
+        pytest.skip("no logrotate program on the PATH")
+    if os.geteuid() != 0:
+        pytest.skip("logrotate checks the folder only when run as root")
+    logdir = tmp_path / "log"
+    logdir.mkdir()
+    os.chown(logdir, -1, 1)  # a non-zero group
+    os.chmod(logdir, 0o775)
+    group = grp.getgrgid(1).gr_name
+    names = ("syslog", "kern.log", "ufw.log", "messages")
+    fixed = (HOST / "nakuru-logs.logrotate").read_text().replace("su root syslog", f"su root {group}")
+    assert f"su root {group}" in fixed and "su " not in PRE_FIX_STANZA
+
+    def debug(name, body):
+        for log in names:
+            (logdir / log).write_text("line\n")
+            body = body.replace(f"/var/log/{log}\n", f"{logdir}/{log}\n")
+        conf = tmp_path / name
+        conf.write_text(body)
+        conf.chmod(0o644)
+        proc = subprocess.run(["logrotate", "--debug", "--state", str(tmp_path / (name + ".state")), str(conf)],
+                              capture_output=True, text=True)
+        return proc.stdout + proc.stderr
+
+    refused = debug("old", PRE_FIX_STANZA)
+    assert re.search(r"insecure permissions", refused, re.I), refused
+    accepted = debug("fixed", fixed)
+    for log in names:
+        assert f"{logdir}/{log}" in accepted, accepted
+    assert not re.search(r"skipping|insecure|unknown group", accepted, re.I), accepted

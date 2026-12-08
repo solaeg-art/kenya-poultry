@@ -59,6 +59,14 @@ settings() {
     }
   fi
   install -D -m 644 "$HERE/nakuru-logs.logrotate" "$R/etc/logrotate.d/nakuru-logs"
+  # The su line names the group that owns /var/log on Ubuntu. Left out when the
+  # host has no getent or no syslog group, since logrotate would reject the file.
+  if ! getent group syslog >/dev/null 2>&1; then
+    stripped="$(mktemp)"
+    sed '/^[[:space:]]*su root syslog[[:space:]]*$/d' "$HERE/nakuru-logs.logrotate" > "$stripped"
+    install -D -m 644 "$stripped" "$R/etc/logrotate.d/nakuru-logs"
+    rm -f "$stripped"
+  fi
 
   # Firewall logging off; remember the earlier setting once, for the reverse step.
   if command -v ufw >/dev/null 2>&1; then
