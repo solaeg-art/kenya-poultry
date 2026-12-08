@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily log trim and log-age status (ADR-005)
+
+[Timer]
+# 03:30 in Nairobi, before the app's daily check at 04:00.
+OnCalendar=*-*-* 00:30:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

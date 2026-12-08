@@ -42,6 +42,7 @@ JOBS = {
     "ledger_sequence_check": (DAY, 3 * HOUR, "apps.core.jobs.ledger_sequence_check"),
     "weekly_digest": (7 * DAY, 0, "apps.core.jobs.weekly_digest"),
     "planner_sweep": (HOUR, 0, "apps.planner.jobs.sweep"),
+    "log_age": (DAY, 4 * HOUR, "apps.content.logage.check"),
     "heartbeats": (15 * MINUTE, 0, "apps.core.jobs.heartbeats"),
 }
 

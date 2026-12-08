@@ -193,6 +193,101 @@ test-phones page has its own password either way.
 - The worker sends the SMS within about 20 seconds; refresh the test-phones
   page if a message has not appeared yet.
 
+## Log limits on a server copy (7-day promise)
+Readers are told that no log we control keeps their internet address longer
+than 7 days. On a server copy set up from this repository (the files in
+`deploy/server`), the platform's own logs are kept at most 6 days, and the
+hosting company keeps its own logs, which we do not control. A new copy gets
+the limits from `setup.sh`. A copy that is already set up gets them from the
+steps below, without running `setup.sh` again. All of it runs in the browser
+console (see [droplet-deploy.md](droplet-deploy.md) for how to open it and
+for the copy-and-paste lines).
+
+What the limits are:
+- All four containers (`db`, `web`, `worker`, `caddy`) send their output to the
+  server's journal (the Docker log driver `journald`, set in `compose.yaml`).
+- The journal keeps at most 5 days, in daily files. Every night at 03:30
+  (Nairobi) a timer closes the journal's current files, deletes entries older
+  than 5 days, deletes old copies of the text logs, and writes a small
+  status file: how old the oldest entry is, and when the run happened.
+- Firewall logging is switched off.
+- The text logs that can receive firewall or kernel lines (`syslog`,
+  `kern.log`, `ufw.log`, `messages`) are rotated every day and 5 copies are
+  kept. Other files in `/var/log` (for example `auth.log`) keep the server's
+  own settings.
+- At 04:00 (Nairobi) the app reads the status file and alerts komy by email
+  and SMS if the oldest entry is over 6 days old, or the status file is
+  missing, or the nightly run is over 2 days old. The app also records what it
+  read every day.
+
+Apply it to a copy that is already set up (safe to run twice):
+
+```
+cd /root/nakuru-poultry-platform && bash deploy/server/host/apply-host.sh
+```
+
+Check it (nothing secret and no address is printed):
+
+```
+cd /root/nakuru-poultry-platform && bash deploy/server/host/check-logs.sh
+```
+
+A good result:
+- `Log driver of each container` shows `journald` for all four.
+- `Journal` and `Text logs` each say the oldest entry is 6 days or less old.
+  The 6-day limit applies to both lines, and it is the same limit the alert uses
+  (the alert watches the journal line). If the `Text logs` line is the old one,
+  run the apply step again; the nightly run also removes old text-log copies.
+- `Daily run` says it last ran less than a day ago (right after the apply
+  step it shows 0 days).
+- `Firewall logging: off`.
+- `Last 10 runs` lists one line per day, each `finished`, with the oldest
+  entry's age and `no alert`. Right after the first apply it can say
+  `No run yet`; the first line appears the next morning after 04:00.
+
+What the apply step deletes, and nothing else (the first run removes what was
+already over the limit; later runs, and every `update.sh`, only repeat the
+trim and find nothing new, and they never rotate a log that is within its
+limit): journal entries older
+than 5 days; copies of `syslog`, `kern.log`, `ufw.log` and `messages` that
+hold any line older than 5 days (the whole copy goes, so some younger lines
+go with it); and the stopped containers of this copy (`nakuru-test`) with their
+log files. It never touches the database, the Docker volumes, a backup or any
+other file in `/var/log`. Running it again changes nothing.
+
+If the check is not good:
+- Run the apply step again, then the check.
+- `Log driver` is not `journald` for a container: the apply step recreates the
+  containers, so run it once more; if it still shows another driver, stop and
+  tell the planning team lead.
+- `Last ran` is more than 2 days ago, or an alert about log age arrived: run
+  `systemctl status nakuru-log-age.timer` and `systemctl start nakuru-log-age.service`
+  in the console, then the check.
+- Do not paste the console's output into a chat. Describe in words which line
+  is not good.
+
+To undo it (the journal and text logs go back to the server's own limits, the
+timer is removed, firewall logging goes back to what it was; nothing is
+deleted):
+
+```
+cd /root/nakuru-poultry-platform && bash deploy/server/host/reverse-host.sh
+```
+
+The containers keep logging to the journal until an earlier version of the
+files is deployed with `update.sh`. Removing the `log_age` line from
+`apps/core/jobs.py` stops the alert.
+
+To test the alert, move the status file out of reach and run the job once:
+
+```
+mv /var/lib/nakuru-logs/status /var/lib/nakuru-logs/status.off
+cd /root/nakuru-poultry-platform/deploy/server && docker compose exec -T worker python manage.py shell -c "from apps.core import jobs; print(jobs.run_now('log_age'))"
+mv /var/lib/nakuru-logs/status.off /var/lib/nakuru-logs/status
+```
+
+The second line shows `'alerted': True` and komy gets one alert.
+
 ## How the test-phones page is protected
 - It exists only in hosted staging; on your PC, in tests and in production
   there is no such page.

@@ -22,7 +22,8 @@ deploy key) `/root/.ssh/github_deploy`, which only root can read.
 | komy's test number | `+254799200000` (made up) |
 | Code on the server | `/root/nakuru-poultry-platform` |
 | Containers | `db`, `web`, `worker`, `caddy` (Compose project `nakuru-test`) |
-| Firewall | ufw: SSH, 80 and 443 only |
+| Firewall | ufw: SSH, 80 and 443 only; logging off |
+| Logs | journal, at most 5 days (see the log limits sections) |
 
 `sslip.io` is a public name service: `139-59-189-18.sslip.io` always points
 at `139.59.189.18`, so no DNS record is needed. Caddy gets and renews the
@@ -99,6 +100,40 @@ commit on `main` on GitHub. All four containers should be `Up` (`db` also
 `healthy`), and every page should answer `200`. Then open
 `https://139-59-189-18.sslip.io/` in a browser and sign in as komy.
 
+### Apply and check the log limits (already set-up copy)
+
+The logs on the server are limited to 5 days (about the 7-day promise to
+readers; see "Log limits on a server copy" in
+[hosted-staging.md](hosted-staging.md)). A copy that is already set up gets
+this once, without running `setup.sh`. In the console, paste:
+
+```
+cd /root/nakuru-poultry-platform && GIT_SSH_COMMAND="ssh -i /root/.ssh/github_deploy -o StrictHostKeyChecking=accept-new" git pull --ff-only git@github.com:solaeg-art/kenya-poultry.git main && bash deploy/server/host/apply-host.sh
+```
+
+It installs the limits, restarts the four containers once, and removes
+the old logs and stopped containers over the limit. It does not touch the
+database, the volumes, backups or other logs. Running it again changes
+nothing. Then check:
+
+```
+cd /root/nakuru-poultry-platform && bash deploy/server/host/check-logs.sh
+```
+
+Good: `journald` for all four containers; oldest entry 6 days or less in the
+journal and the text logs; the daily run last ran within a day; `Firewall
+logging: off`; the last 10 job runs listed (the first line appears after
+04:00 the next morning). If it is not good, run the apply line again, then
+the check. If it is still not good, describe in words which line is wrong;
+do not paste the output into a chat. To undo it:
+
+```
+cd /root/nakuru-poultry-platform && bash deploy/server/host/reverse-host.sh
+```
+
+Every later update (the "Update" line above) repeats these settings by
+itself.
+
 ## Updating from your PC (PowerShell and SSH)
 
 The other way: copy the code from your PC over SSH as a **git bundle**. Use
@@ -156,6 +191,24 @@ ssh root@139.59.189.18 "cd /root/nakuru-poultry-platform/deploy/server && docker
 All four containers should be `Up` (`db` also `healthy`), and both pages
 should answer `200`. Then open `https://139-59-189-18.sslip.io/signin/` in a
 browser and sign in as komy.
+
+### Apply and check the log limits from your PC (already set-up copy)
+
+Same steps as the browser route, through SSH. After the code is updated (the
+bundle steps above), run:
+
+```
+ssh root@139.59.189.18 "cd /root/nakuru-poultry-platform && bash deploy/server/host/apply-host.sh"
+ssh root@139.59.189.18 "cd /root/nakuru-poultry-platform && bash deploy/server/host/check-logs.sh"
+```
+
+A good result and what to do if it is not good are the same as in the
+browser route above. Do not paste the check's output into a chat. The undo
+step is:
+
+```
+ssh root@139.59.189.18 "cd /root/nakuru-poultry-platform && bash deploy/server/host/reverse-host.sh"
+```
 
 ## Secrets you may need
 

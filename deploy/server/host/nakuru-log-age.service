@@ -1,0 +1,6 @@
+[Unit]
+Description=Rotate and trim the server journal and write the log-age status file (ADR-005)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/nakuru/log-age.sh

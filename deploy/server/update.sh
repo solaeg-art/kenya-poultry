@@ -12,8 +12,11 @@ compose() { docker compose --project-directory "$HERE" "$@"; }
 if [ "${SKIP_PULL:-}" != "1" ]; then
   git -C "$HERE/../.." pull --ff-only
 fi
+# The host's log settings (ADR-005); safe to repeat. SKIP_HOST=1 skips them.
+[ "${SKIP_HOST:-}" = "1" ] || bash "$HERE/host/apply-host.sh" settings
 [ "${SKIP_BUILD:-}" = "1" ] || compose build web
 compose up -d --wait db
 compose run --rm -T -e NAKURU_PROCESS=owner web python manage.py migrate --noinput
 compose up -d web worker caddy
+[ "${SKIP_HOST:-}" = "1" ] || bash "$HERE/host/apply-host.sh" cleanup
 echo "Updated."

@@ -56,6 +56,8 @@ if [ "${SKIP_SYSTEM:-}" != "1" ]; then
   apt-get install -yq ufw unattended-upgrades qrencode >/dev/null
   ufw allow OpenSSH >/dev/null && ufw allow 80/tcp >/dev/null && ufw allow 443/tcp >/dev/null
   ufw --force enable >/dev/null
+  say "Setting the log limits (journal 5 days, firewall logging off, daily text-log rotation)"
+  bash "$HERE/host/apply-host.sh" settings
   if [ "$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)" -lt 2000 ] && ! swapon --show | grep -q .; then
     say "Adding 2 GB of swap (this server has less than 2 GB of memory)"
     fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
