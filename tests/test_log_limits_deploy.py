@@ -120,7 +120,7 @@ def test_the_journal_setting_keeps_at_most_5_days_in_daily_files():
     assert re.search(r"^MaxRetentionSec=5day$", conf, re.M) and re.search(r"^MaxFileSec=1day$", conf, re.M)
 
 
-def test_the_daily_run_rotates_then_vacuums_then_writes_the_status():
+def test_the_daily_job_files_order_rotate_then_vacuum_then_status_and_the_timer_is_daily():
     script = (HOST / "log-age.sh").read_text()
     rotate, vacuum = script.index("journalctl --rotate"), script.index("journalctl --vacuum-time=5d")
     assert rotate < vacuum < script.index("oldest_entry_age_seconds=") and script.count("--vacuum") == 1
@@ -414,3 +414,13 @@ def test_logrotate_refuses_the_old_stanza_and_accepts_the_fixed_one_in_an_unsafe
     for log in names:
         assert f"{logdir}/{log}" in accepted, accepted
     assert not re.search(r"skipping|insecure|unknown group", accepted, re.I), accepted
+
+
+def test_no_test_name_is_used_twice_in_the_same_log_test_file():
+    here = Path(__file__).resolve().parent
+    for name in ("test_log_limits_deploy.py", "test_log_cleanup.py", "test_log_age_job.py"):
+        tree = ast.parse((here / name).read_text())
+        names = [n.name for n in ast.walk(tree)
+                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test_")]
+        repeated = sorted({n for n in names if names.count(n) > 1})
+        assert not repeated, f"{name} repeats test names: {repeated}"
