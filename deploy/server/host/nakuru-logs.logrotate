@@ -1,0 +1,20 @@
+# Installed by deploy/server/host/apply-host.sh as /etc/logrotate.d/nakuru-logs
+# (ADR-005, CON-006). The text logs that receive kernel or firewall lines
+# are rotated every day and 5 copies are kept. No other /var/log file is
+# listed here, so every other file keeps the server's own settings.
+/var/log/syslog
+/var/log/kern.log
+/var/log/ufw.log
+/var/log/messages
+{
+	daily
+	rotate 5
+	missingok
+	notifempty
+	compress
+	delaycompress
+	sharedscripts
+	postrotate
+		systemctl kill --signal=HUP rsyslog.service >/dev/null 2>&1 || true
+	endscript
+}

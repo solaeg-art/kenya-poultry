@@ -186,7 +186,7 @@ DEFAULT_FROM_EMAIL = "platform@example.invalid"
 KOMY_SUPPORT_NUMBER = env("NAKURU_KOMY_SUPPORT_NUMBER", "+254700000000")
 
 # Application logs: no message bodies, phone numbers, phone hashes or farm
-# data; internal ids only (04 Observability). Kept 14 days by the host.
+# data; internal ids only (04 Observability). Kept at most 5 days by the host journal (ADR-005).
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

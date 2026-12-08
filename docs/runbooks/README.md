@@ -19,8 +19,13 @@ no credential is ever written into this repository.
 | [end-of-delivery-day.md](end-of-delivery-day.md) | the delivery date of a chick order, 18:00 to 21:00 |
 | [tips.md](tips.md) | switching SMS tips on, pausing them, a failed tip run |
 | [staging-setup.md](staging-setup.md) | running the platform on komy's PC or a new staging host |
-| [hosted-staging.md](hosted-staging.md) | a test copy on a rented server (DigitalOcean Droplet, Hostinger VPS) or platform host under komy's own web address, made-up data only |
+| [hosted-staging.md](hosted-staging.md) | a test copy on a rented server (DigitalOcean Droplet, Hostinger VPS) or platform host under komy's own web address, made-up data only; also the log limits (apply, check, undo) |
 | [droplet-deploy.md](droplet-deploy.md) | deploying or updating the test copy on the DigitalOcean test Droplet (139.59.189.18), from the browser console or from your PC |
+
+The platform's own logs are kept at most 6 days on server copies we set up:
+the journal keeps 5 days, and every night copies of the text logs holding a
+line over 5 days old are deleted, so the oldest entry is never more than 6
+days old. The hosting company keeps its own logs, which we do not control.
 
 Guides for parties, in English and Swahili, are in [../guides](../guides).
 The Swahili texts are drafts until komy approves them as product-owner
