@@ -18,11 +18,13 @@ database that the platform-wide enumeration does not see; its table is
 created by its migration exactly like any other planner model, and the
 router treats it exactly like any other planner model.
 
-Because makemigrations never sees this model (T-016 review pass 2,
-finding 1), every change to it needs a deliberate hand-written migration
-on the planner database, and tests/test_planner_plan.py's
-test_plan_migrations_build_exactly_the_plan_models_columns fails when
-the migrations and this model disagree about any column.
+Django's migration check sees this model only while migration commands
+run (makemigrations, migrate; apps.planner.apps, owner decision (a),
+T-026), so a change to it is written as a normal "makemigrations planner"
+migration. tests/test_planner_migration_check.py fails when the migrations
+and this model disagree, and tests/test_planner_plan.py's
+test_plan_migrations_build_exactly_the_plan_models_columns also compares
+every column.
 """
 import uuid
 
@@ -79,7 +81,7 @@ class Arrangement(models.Model):
     ZERO = "zero_retention"
     VALUES = [(STANDARD, "standard 30-day keeping"), (ZERO, "zero data retention")]
 
-    id = models.PositiveSmallIntegerField(primary_key=True, default=1)
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     value = models.CharField(max_length=20, choices=VALUES)
 
 
