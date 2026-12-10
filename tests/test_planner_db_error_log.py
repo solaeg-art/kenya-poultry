@@ -1,9 +1,10 @@
-"""TASK-013 (T-029) AC5: the compose file's db service starts PostgreSQL with
-the two logging settings that keep a failing statement's text and its detail
-lines out of the database server's log, and nothing else about the file
+"""TASK-013 (T-029) and TASK-014 (T-030) AC5: the compose file's db service
+starts PostgreSQL with the three logging settings that keep a failing
+statement's text, its detail lines and the error and warning lines
+themselves out of the database server's log, and nothing else about the file
 moved. Static checks of deploy/server/compose.yaml only: CI starts its own
 PostgreSQL container, so the effective settings and the server's log output
-are shown by the local runs in docs/evidence/TASK-013-evidence.md, not here.
+are shown by the local runs in docs/evidence/TASK-013-evidence.md and TASK-014-evidence.md, not here.
 Made-up data only.
 """
 import re
@@ -14,8 +15,9 @@ COMPOSE = (ROOT / "deploy" / "server" / "compose.yaml").read_text()
 
 # The chosen settings and values (PostgreSQL 16 documentation, "Error
 # Reporting and Logging"): panic writes no failing statement's text;
-# terse leaves out the DETAIL, HINT, QUERY and CONTEXT lines.
-CHOSEN = {"log_min_error_statement": "panic", "log_error_verbosity": "terse"}
+# terse leaves out the DETAIL, HINT, QUERY and CONTEXT lines; log keeps
+# routine notes but writes no ERROR or WARNING line (FATAL and PANIC stay).
+CHOSEN = {"log_min_error_statement": "panic", "log_error_verbosity": "terse", "log_min_messages": "log"}
 
 
 def services():
@@ -44,13 +46,16 @@ def test_db_service_starts_postgres_with_each_chosen_setting_at_its_value():
         assert pairs.get(name) == value, name
 
 
-def test_db_command_sets_only_the_two_logging_settings():
-    # No non-logging parameter, no further log_* parameter, and nothing that
-    # raises log_min_messages or otherwise stops the error line itself.
+def test_db_command_sets_only_the_three_logging_settings():
+    # No non-logging parameter and no further log_* parameter; log_min_messages
+    # appears once, on the db command line at log, and elsewhere in the file
+    # only in the db service's comment block.
     command = db_command()
     names = [s.partition("=")[0] for s in command[2::2]]
     assert sorted(names) == sorted(CHOSEN)
-    assert "log_min_messages" not in COMPOSE
+    assert COMPOSE.count("log_min_messages") == 1 + len(
+        [l for l in services()["db"].splitlines() if l.lstrip().startswith("#") and "log_min_messages" in l])
+    assert [s for s in command if s.startswith("log_min_messages")] == ["log_min_messages=log"]
     assert "ALTER SYSTEM" not in COMPOSE.upper()
 
 
