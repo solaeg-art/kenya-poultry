@@ -1,6 +1,6 @@
 {% extends "web/base.html" %}{% load ui %}{% block content %}<div class="auth">
 <div class="logo">{% icon "bird" %}</div>
-<h1>Sign in</h1><p class="sub">For helpers, suppliers, pickup agrovets and komy. Farmers use SMS only.</p>
+<h1>Sign in</h1><p class="sub">For helpers, suppliers, pickup agrovets and the platform team. Farmers use SMS only.</p>
 <div class="steps"><i class="on"></i><i></i></div>
 <form class="card" method="post">{% csrf_token %}
 <label class="field"><span>Phone number</span><input name="phone" inputmode="tel" autocomplete="tel" placeholder="+2547..." required>

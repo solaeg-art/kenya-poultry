@@ -12,7 +12,7 @@
 <label class="field"><span>Segment</span><select name="segment"><option value="broiler">Broiler</option><option value="layer">Layer</option><option value="kienyeji">Kienyeji</option></select></label>
 <label class="field"><span>Birds per cycle</span><input name="flock_size" type="number" min="1" required></label>
 <label class="field"><span>Language</span><select name="language"><option value="en">English</option><option value="sw">Kiswahili</option></select><small>The language of every SMS the farmer gets.</small></label>
-<label class="field"><span>Group</span><select name="group"><option value="">(komy assigns)</option>{% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></label>
+<label class="field"><span>Group</span><select name="group"><option value="">(the platform assigns)</option>{% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></label>
 </div>
 <button class="block">Send code and notice to the farmer</button>
 <p class="muted" style="font-size:.85rem;margin-top:.6rem">The farmer replies "code ACCEPT" from their own phone within 15 minutes. Never reply for them and never ask for the code.</p>

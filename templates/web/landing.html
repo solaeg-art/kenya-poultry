@@ -155,7 +155,7 @@ main.lp{max-width:none;padding:0}
 
 <div class="signin" id="signin">
 <h2>Sign in</h2>
-<p class="sub">For helpers, suppliers, pickup agrovets and komy.</p>
+<p class="sub">For helpers, suppliers, pickup agrovets and the platform team.</p>
 <form method="post" action="/signin/">{% csrf_token %}
 <label class="field"><span>Phone number</span><input name="phone" inputmode="tel" autocomplete="tel" placeholder="+2547..." required>
 <small>We send a one-time code by SMS to this number.</small></label>
@@ -185,8 +185,8 @@ main.lp{max-width:none;padding:0}
 <li><time>20–27 Nov</time><div class="ev"><p>12 farmers join for 30 bags, each by their own SMS reply.</p><span class="who">Each farmer</span></div></li>
 <li><time>Fri 27 Nov</time><div class="ev"><p>The order closes after 7 days with enough farmers and goes ahead. Every farmer gets an SMS.</p><span class="who">Platform</span></div></li>
 <li><time>Thu 3 Dec</time><div class="ev"><p>The delivery arrives and is marked delivered.</p><span class="who">Pickup agrovet</span></div></li>
-<li><time>Thu 3 Dec</time><div class="ev"><p>Farmers collect and pay the supplier directly. komy handles no money.</p><span class="who">Farmers</span></div></li>
-<li><time>Fri 4 Dec</time><div class="ev"><p>One farmer's share was short. The problem is recorded, and komy and the supplier see it.</p><span class="who">Helper</span></div></li>
+<li><time>Thu 3 Dec</time><div class="ev"><p>Farmers collect and pay the supplier directly. The platform handles no money.</p><span class="who">Farmers</span></div></li>
+<li><time>Fri 4 Dec</time><div class="ev"><p>One farmer's share was short. The problem is recorded, and the platform and the supplier see it.</p><span class="who">Helper</span></div></li>
 <li class="foot-row"><p class="foot">Illustrative example. The order, names and numbers are made up.</p></li>
 </ol>
 </div></section>
@@ -198,7 +198,7 @@ main.lp{max-width:none;padding:0}
 <article class="card"><span class="ic">{% icon "cart" %}</span><h3>Group orders</h3><p>Feed and non-prescription items at the supplier's group price. The order goes ahead when enough farmers and quantity have joined.</p></article>
 <article class="card"><span class="ic">{% icon "calendar" %}</span><h3>Day-old chicks</h3><p>Group chick orders with a set delivery day, collection at the pickup agrovet and an evening check that every farmer got their chicks.</p></article>
 <article class="card"><span class="ic">{% icon "doc" %}</span><h3>Poultry tips by SMS</h3><p>Short, practical tips for raising healthy birds, sent to farmers who want them. Reply to stop or restart at any time.</p></article>
-<article class="card"><span class="ic">{% icon "help" %}</span><h3>Support from komy</h3><p>Helpers, suppliers and agrovets ask for support from their account, answered within 24 working hours. Farmers can call komy.</p></article>
+<article class="card"><span class="ic">{% icon "help" %}</span><h3>Support from the platform</h3><p>Helpers, suppliers and agrovets ask for support from their account, answered within 24 working hours. Farmers can call the platform.</p></article>
 </div></div></section>
 
 <section class="section tint" id="farmers"><div class="wrap farmers">
@@ -208,7 +208,7 @@ main.lp{max-width:none;padding:0}
 <li>Accept the notice and join orders by replying to an SMS.</li>
 <li>Get told when an order goes ahead and when to collect.</li>
 <li>Choose English or Swahili, and reply HELP for the list of replies.</li>
-<li>Leave at any time, and ask komy to see or delete your data.</li></ul></div>
+<li>Leave at any time, and ask the platform to see or delete your data.</li></ul></div>
 <div class="phone" aria-label="Example SMS conversation"><div class="screen">
 <div class="who">Example SMS</div>
 <div class="sms">Order NK-104 for layers mash 70 kg goes ahead. Delivery Thu 3 Dec at the pickup agrovet. Pay the balance to the supplier on collection.</div>
@@ -223,8 +223,8 @@ main.lp{max-width:none;padding:0}
 <div class="grid two">
 <article class="card"><span class="ic">{% icon "people" %}</span><h3>Only the people in your order</h3><p>Your name, phone, group and orders are seen by the helper you chose, and by the supplier and pickup agrovet of each order you join. komy keeps the records.</p></article>
 <article class="card"><span class="ic">{% icon "phone" %}</span><h3>Only your own reply counts</h3><p>You join the pilot and each order by your own SMS reply. A registration you never accept is deleted after 14 days.</p></article>
-<article class="card"><span class="ic">{% icon "doc" %}</span><h3>See, correct or delete</h3><p>Call or SMS komy to see, correct or delete your data. A check code goes to your phone first, and every request is answered within 14 days.</p></article>
-<article class="card"><span class="ic">{% icon "shield" %}</span><h3>No money through the platform</h3><p>You pay the supplier directly. komy handles no money, sells nothing and lends nothing.</p></article>
+<article class="card"><span class="ic">{% icon "doc" %}</span><h3>See, correct or delete</h3><p>Call or SMS the platform to see, correct or delete your data. A check code goes to your phone first, and every request is answered within 14 days.</p></article>
+<article class="card"><span class="ic">{% icon "shield" %}</span><h3>No money through the platform</h3><p>You pay the supplier directly. The platform handles no money, sells nothing and lends nothing.</p></article>
 </div></div></section>
 
 <section class="section tint" id="roles"><div class="wrap">
@@ -249,8 +249,8 @@ main.lp{max-width:none;padding:0}
 <div><a class="brand" href="/"><span class="mark">{% icon "bird" %}</span><span>Kenya group buying<small>Feed and inputs, bought together</small></span></a>
 <p style="margin:0;max-width:24rem">Group buying of feed and inputs for small poultry farmers in Kenya, through helpers and SMS.</p></div>
 <div><h4>Platform</h4><a href="#how">How it works</a><a href="#record">One order, one record</a><a href="#services">Services</a><a href="#farmers">For farmers</a><a href="#data">Your data</a><a href="#signin">Sign in</a></div>
-<div><h4>Contact komy</h4><a href="tel:{{ support_number }}">{{ support_number }}</a><span>Farmers: call, or reply HELP to any of our SMS.</span></div>
+<div><h4>Contact the platform</h4><a href="tel:{{ support_number }}">{{ support_number }}</a><span>Farmers: call, or reply HELP to any of our SMS.</span></div>
 </div>
-<div class="legal">© {% now "Y" %} Kenya group buying · komy runs this platform only and handles no money.</div>
+<div class="legal">© {% now "Y" %} Kenya group buying · the platform only organises group buying and handles no money.</div>
 </div></footer>
 </body></html>

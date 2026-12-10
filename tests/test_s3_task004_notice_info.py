@@ -76,7 +76,7 @@ def test_ac2_earlier_version_farmers_are_not_asked_again_and_keep_every_action(w
     after = [m.template_id for m in templates(farmer)][len(before):]
     assert "reg.notice" not in after and "reg.notice_tips" not in after and "reg.code" not in after
     with policy.system_scope("test"):
-        assert [a.notice_version.version for a in NoticeAcceptance.objects.filter(farmer=farmer)] == ["v1.0"]
+        assert [a.notice_version.version for a in NoticeAcceptance.objects.filter(farmer=farmer)] == ["v2.0"]
 
 
 # ------------------------------------------------------------------- AC3

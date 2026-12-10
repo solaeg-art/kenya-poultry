@@ -19,8 +19,8 @@ values used by the build check for segment counts.
 CATALOGUE_VERSION = "2026-11-15.1 (draft, awaiting product-owner approval)"
 
 ROLE_LINE = {
-    "en": "Pay the supplier directly. komy handles no money and guarantees nothing.",
-    "sw": "Lipa msambazaji moja kwa moja. komy haishughulikii pesa wala haitoi dhamana yoyote.",
+    "en": "Pay the supplier directly. The platform handles no money and guarantees nothing.",
+    "sw": "Lipa msambazaji moja kwa moja. Jukwaa halishughulikii pesa wala halitoi dhamana yoyote.",
 }
 
 # Full role statement shown on every order screen (FR-016).
@@ -28,12 +28,12 @@ ROLE_STATEMENT = {
     "en": (
         "Who does what: the supplier sells and delivers the input. You pay the supplier directly, "
         "including any deposit and the balance on collection. The pickup agrovet hands over the goods. "
-        "komy runs this platform only: komy handles no money, sells nothing, lends nothing and guarantees nothing."
+        "The platform only organises the group buying: it handles no money, sells nothing, lends nothing and guarantees nothing."
     ),
     "sw": (
         "Nani anafanya nini: msambazaji anauza na kuleta bidhaa. Unamlipa msambazaji moja kwa moja, "
         "pamoja na amana yoyote na salio unapochukua. Agrovet wa kuchukulia anakabidhi bidhaa. "
-        "komy anaendesha jukwaa hili tu: komy haishughulikii pesa, hauzi kitu, hakopeshi na haitoi dhamana yoyote."
+        "Jukwaa hili linaendesha ununuzi wa pamoja tu: halishughulikii pesa, haliuzi kitu, halikopeshi na halitoi dhamana yoyote."
     ),
 }
 
@@ -76,13 +76,13 @@ TEMPLATES = {
         "en": (
             "Welcome to the Kenya poultry group buying pilot. Your name, phone, group and orders are seen by "
             "the helper you chose, and by the supplier and pickup agrovet of each order you join. "
-            "komy keeps your records. To see, correct or delete your data, call or SMS komy on {support}. "
+            "komy keeps your records. To see, correct or delete your data, call or SMS the platform on {support}. "
             "Notice {version}."
         ),
         "sw": (
             "Karibu kwenye majaribio ya ununuzi wa pamoja wa kuku Kenya. Jina, simu, kikundi na oda zako "
             "zinaonekana na msaidizi uliyemchagua, na msambazaji na agrovet wa kila oda unayojiunga nayo. "
-            "komy anahifadhi rekodi zako. Kuona, kusahihisha au kufuta data yako, piga au tuma SMS kwa komy {support}. "
+            "komy anahifadhi rekodi zako. Kuona, kusahihisha au kufuta data yako, piga au tuma SMS kwa jukwaa {support}. "
             "Taarifa {version}."
         ),
     },
@@ -95,8 +95,8 @@ TEMPLATES = {
     "reg.confirmed": {
         "farmer": True,
         "order": False,
-        "en": "You are registered in the pilot. Reply {help} for the list of replies. If you get no reply from us within a day, call komy on {support}.",
-        "sw": "Umesajiliwa kwenye majaribio. Jibu {help} kupata orodha ya majibu. Usipopata jibu kutoka kwetu ndani ya siku moja, mpigie komy {support}.",
+        "en": "You are registered in the pilot. Reply {help} for the list of replies. If you get no reply from us within a day, call the platform on {support}.",
+        "sw": "Umesajiliwa kwenye majaribio. Jibu {help} kupata orodha ya majibu. Usipopata jibu kutoka kwetu ndani ya siku moja, piga simu kwa jukwaa {support}.",
     },
     "reg.shared_phone": {
         "farmer": True,
@@ -119,14 +119,14 @@ TEMPLATES = {
     "reply.help": {
         "farmer": True,
         "order": False,
-        "en": "Replies: code {accept} to join. {cancel} ref to leave an open order. {quit} to leave the pilot. {tips_off} or {tips_on} to stop or restart tips. {help} for this list. komy: {support}.",
-        "sw": "Majibu: namba {accept} kujiunga. {cancel} kumbukumbu kuondoka kwenye oda iliyo wazi. {quit} kuondoka kwenye majaribio. {tips_off} au {tips_on} kusimamisha au kuanzisha vidokezo. {help} kwa orodha hii. komy: {support}.",
+        "en": "Replies: code {accept} to join. {cancel} ref to leave an open order. {quit} to leave the pilot. {tips_off} or {tips_on} to stop or restart tips. {help} for this list. The platform: {support}.",
+        "sw": "Majibu: namba {accept} kujiunga. {cancel} kumbukumbu kuondoka kwenye oda iliyo wazi. {quit} kuondoka kwenye majaribio. {tips_off} au {tips_on} kusimamisha au kuanzisha vidokezo. {help} kwa orodha hii. Jukwaa: {support}.",
     },
     "reply.expired": {
         "farmer": True,
         "order": False,
-        "en": "That request has expired, so nothing was recorded. Call komy on {support} if you need help.",
-        "sw": "Ombi hilo limeisha muda, kwa hiyo hakuna kilichorekodiwa. Mpigie komy {support} ukihitaji msaada.",
+        "en": "That request has expired, so nothing was recorded. Call the platform on {support} if you need help.",
+        "sw": "Ombi hilo limeisha muda, kwa hiyo hakuna kilichorekodiwa. Piga simu kwa jukwaa {support} ukihitaji msaada.",
     },
     "reply.code_expired": {
         "farmer": True,
@@ -231,32 +231,32 @@ TEMPLATES = {
     "quit.confirmed": {
         "farmer": True,
         "order": False,
-        "en": "You have left the pilot. Your contact details will be deleted in 6 months unless you rejoin through your helper or komy.",
-        "sw": "Umeondoka kwenye majaribio. Taarifa zako za mawasiliano zitafutwa baada ya miezi 6 usipojiunga tena kupitia msaidizi wako au komy.",
+        "en": "You have left the pilot. Your contact details will be deleted in 6 months unless you rejoin through your helper or the platform.",
+        "sw": "Umeondoka kwenye majaribio. Taarifa zako za mawasiliano zitafutwa baada ya miezi 6 usipojiunga tena kupitia msaidizi wako au jukwaa.",
     },
     "inactivity.check": {
         "farmer": True,
         "order": False,
-        "en": "You have not ordered for a year. Do you want to stay in the pilot? Reply {help} or call komy on {support}. If we hear nothing, you will be marked as left.",
-        "sw": "Hujaagiza kwa mwaka mmoja. Unataka kubaki kwenye majaribio? Jibu {help} au mpigie komy {support}. Tusiposikia chochote, utahesabiwa kuwa umeondoka.",
+        "en": "You have not ordered for a year. Do you want to stay in the pilot? Reply {help} or call the platform on {support}. If we hear nothing, you will be marked as left.",
+        "sw": "Hujaagiza kwa mwaka mmoja. Unataka kubaki kwenye majaribio? Jibu {help} au piga simu kwa jukwaa {support}. Tusiposikia chochote, utahesabiwa kuwa umeondoka.",
     },
     "rights.code": {
         "farmer": True,
         "order": False,
-        "en": "komy received your data request. Your check code is {code}. Give it to komy or your helper to confirm it is you.",
-        "sw": "komy amepokea ombi lako la data. Namba yako ya uthibitisho ni {code}. Mpe komy au msaidizi wako kuthibitisha ni wewe.",
+        "en": "The platform received your data request. Your check code is {code}. Give it to the platform or your helper to confirm it is you.",
+        "sw": "Jukwaa limepokea ombi lako la data. Namba yako ya uthibitisho ni {code}. Toa namba hii kwa jukwaa au msaidizi wako kuthibitisha ni wewe.",
     },
     "rights.access_summary": {
         "farmer": True,
         "order": False,
-        "en": "Your data: name {name}, group {group}, language {language}, {orders} orders, tips {tips}. Seen by your helper and your orders' supplier and agrovet. komy: {support}.",
-        "sw": "Data yako: jina {name}, kikundi {group}, lugha {language}, oda {orders}, vidokezo {tips}. Inaonekana na msaidizi wako na msambazaji na agrovet wa oda zako. komy: {support}.",
+        "en": "Your data: name {name}, group {group}, language {language}, {orders} orders, tips {tips}. Seen by your helper and your orders' supplier and agrovet. The platform: {support}.",
+        "sw": "Data yako: jina {name}, kikundi {group}, lugha {language}, oda {orders}, vidokezo {tips}. Inaonekana na msaidizi wako na msambazaji na agrovet wa oda zako. Jukwaa: {support}.",
     },
     "rights.corrected": {
         "farmer": True,
         "order": False,
-        "en": "komy has corrected your details as you asked. Call komy on {support} if anything is still wrong.",
-        "sw": "komy amesahihisha taarifa zako kama ulivyoomba. Mpigie komy {support} kama bado kuna kosa.",
+        "en": "The platform has corrected your details as you asked. Call the platform on {support} if anything is still wrong.",
+        "sw": "Jukwaa limesahihisha taarifa zako kama ulivyoomba. Piga simu kwa jukwaa {support} kama bado kuna kosa.",
     },
     "rights.deleted": {
         "farmer": True,
@@ -267,8 +267,8 @@ TEMPLATES = {
     "breach.notice": {
         "farmer": True,
         "order": False,
-        "en": "komy must tell you that your name and phone may have been seen by someone who should not have seen them. Call komy on {support} for details.",
-        "sw": "komy lazima akuambie kwamba jina na simu yako huenda yameonekana na mtu asiyestahili. Mpigie komy {support} kwa maelezo.",
+        "en": "The platform must tell you that your name and phone may have been seen by someone who should not have seen them. Call the platform on {support} for details.",
+        "sw": "Jukwaa lazima likuambie kwamba jina na simu yako huenda yameonekana na mtu asiyestahili. Piga simu kwa jukwaa {support} kwa maelezo.",
     },
     "party.signin_code": {
         "farmer": False,
@@ -290,11 +290,11 @@ TEMPLATES = {
         "order": False,
         "en": (
             "Chick order {order_ref}: {agrovet} reports {lines} line(s), {chicks} chicks, not collected. "
-            "komy calls each farmer by 19:00. The supplier confirms each take-back in the app by 21:00."
+            "The platform calls each farmer by 19:00. The supplier confirms each take-back in the app by 21:00."
         ),
         "sw": (
             "Oda ya vifaranga {order_ref}: {agrovet} inaripoti mistari {lines}, vifaranga {chicks}, havijachukuliwa. "
-            "komy anampigia kila mkulima kufikia saa 1 usiku. Msambazaji athibitishe kila urejeshaji kwenye programu kufikia saa 3 usiku."
+            "Jukwaa linampigia kila mkulima kufikia saa 1 usiku. Msambazaji athibitishe kila urejeshaji kwenye programu kufikia saa 3 usiku."
         ),
     },
     # No complete end-of-day report by 18:00 (Q-088 (2)): to the supplier.
@@ -302,12 +302,12 @@ TEMPLATES = {
         "farmer": False,
         "order": False,
         "en": (
-            "Chick order {order_ref}: {agrovet} made no end-of-day report by 18:00. komy calls the farmers by 19:00. "
+            "Chick order {order_ref}: {agrovet} made no end-of-day report by 18:00. The platform calls the farmers by 19:00. "
             "Confirm each take-back in the app by 21:00."
         ),
         "sw": (
             "Oda ya vifaranga {order_ref}: {agrovet} haijatuma ripoti ya mwisho wa siku kufikia saa 12 jioni. "
-            "komy anawapigia wakulima kufikia saa 1 usiku. Thibitisha kila urejeshaji kwenye programu kufikia saa 3 usiku."
+            "Jukwaa linawapigia wakulima kufikia saa 1 usiku. Thibitisha kila urejeshaji kwenye programu kufikia saa 3 usiku."
         ),
     },
     # SLICE-003 TASK-004 (Q-095): the tips sentence of the new notice version,
@@ -322,8 +322,8 @@ TEMPLATES = {
     "learning.info": {
         "farmer": True,
         "order": False,
-        "en": "komy pilot: you now get up to 4 free learning tips a month by SMS. Reply {tips_off} at any time to stop them.",
-        "sw": "Majaribio ya komy: sasa unapata hadi vidokezo 4 vya mafunzo bure kwa mwezi kwa SMS. Jibu {tips_off} wakati wowote kuvisimamisha.",
+        "en": "Platform pilot: you now get up to 4 free learning tips a month by SMS. Reply {tips_off} at any time to stop them.",
+        "sw": "Majaribio ya jukwaa: sasa unapata hadi vidokezo 4 vya mafunzo bure kwa mwezi kwa SMS. Jibu {tips_off} wakati wowote kuvisimamisha.",
     },
     # SLICE-003 TASK-002: confirmations of a TIPS reply (tips preference only).
     "reply.tips_off": {

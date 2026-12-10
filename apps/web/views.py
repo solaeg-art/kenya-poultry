@@ -408,7 +408,7 @@ def support_request(request):
         farmer_id = request.POST.get("farmer") or None
         support.log_request(actor, channel="helper", category=request.POST.get("category", "other"),
                             summary=request.POST.get("summary", ""), farmer_id=farmer_id)
-        messages.success(request, "Support request sent to komy.")
+        messages.success(request, "Support request sent to the platform.")
         return redirect("home")
     return render(request, "web/support.html", {"cards": policy.farmer_cards(actor)})
 
