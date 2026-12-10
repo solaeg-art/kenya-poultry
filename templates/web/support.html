@@ -1,5 +1,5 @@
 {% extends "web/base.html" %}{% block content %}
-<div class="head"><div><h1>Ask komy for support</h1><p class="sub">komy answers within 24 working hours.</p></div></div>
+<div class="head"><div><h1>Ask the platform for support</h1><p class="sub">The platform answers within 24 working hours.</p></div></div>
 <form class="card" method="post">{% csrf_token %}<div class="grid two">
 <label class="field"><span>For farmer (optional)</span><select name="farmer"><option value="">myself</option>{% for c in cards %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
 <label class="field"><span>Category</span><select name="category"><option>order</option><option>registration</option><option>delivery</option><option>other</option></select></label></div>

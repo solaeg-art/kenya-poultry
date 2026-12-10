@@ -107,7 +107,7 @@ def set_mark(line, collected, *, source, actor_role, at=None):
 # the agrovet's word (Q-088 (3)). Each change is event-logged.
 AGROVET_AFTER_18_NO_REPORT = (
     "After 18:00 with no end-of-day report made by 18:00, submit the end-of-day report (it sets unmarked lines "
-    "only) or ask komy to record this mark on your word."
+    "only) or ask the platform to record this mark on your word."
 )
 
 

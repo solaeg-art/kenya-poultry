@@ -329,7 +329,7 @@ def test_q091_agrovet_direct_mark_change_refused_after_18_without_on_time_report
     order, lines = delivered_chick_order(world, lines=10)
     agrovet_mark(world, order, lines[0], 15, 0, False)
     for line, collected in ((lines[0], True), (lines[1], True), (lines[2], False)):
-        with pytest.raises(ordering.OrderRefused, match="ask komy"):
+        with pytest.raises(ordering.OrderRefused, match="ask the platform"):
             agrovet_mark(world, order, line, 18, 30, collected)
     assert AccessLog.objects.filter(outcome="refused", action="chicks.mark").count() == 3
     komy_mark(world, order, lines[0], 18, 35, True)  # komy on the agrovet's word instead
@@ -389,7 +389,7 @@ def test_q091_komy_on_word_change_after_18_is_event_logged(world):
     chick_world(world)
     order, lines = delivered_chick_order(world, lines=10)
     agrovet_mark(world, order, lines[0], 15, 0, False)
-    with pytest.raises(ordering.OrderRefused, match="ask komy"):
+    with pytest.raises(ordering.OrderRefused, match="ask the platform"):
         agrovet_mark(world, order, lines[0], 18, 30, True)
     komy_mark(world, order, lines[0], 18, 35, True)
     assert refresh(lines[0]).collection == "collected"

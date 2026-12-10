@@ -52,7 +52,7 @@
 {% if evening and actor.role == "pickup" and evening.delivered %}<h2>End-of-day report</h2>
 {% if evening.report %}<p class="alert success">End-of-day report submitted {{ evening.report.submitted_at|date:"D d M H:i" }}{% if evening.report.late %} (late){% endif %}.</p>
 {% else %}<form class="card" method="post" action="/orders/{{ order.id }}/end-of-day/">{% csrf_token %}
-<p class="muted" style="margin-top:0">Mark every farmer, then submit by {{ evening.report_by|date:"H:i" }} on {{ order.delivery_date|date:"D d M" }}. komy and the supplier are told about chicks not collected.</p>
+<p class="muted" style="margin-top:0">Mark every farmer, then submit by {{ evening.report_by|date:"H:i" }} on {{ order.delivery_date|date:"D d M" }}. The platform and the supplier are told about chicks not collected.</p>
 <ul class="list" style="margin-bottom:.9rem">{% for r in rows %}<li><div class="row"><div class="main"><div class="title">{{ r.name }}</div><div class="meta">{{ r.quantity }} {{ order.unit }}</div></div>
 <div class="end"><label><input type="radio" name="line-{{ r.line_id }}" value="yes" style="width:auto;min-height:0"{% if r.collection == "collected" %} checked{% endif %}> Collected</label><br>
 <label><input type="radio" name="line-{{ r.line_id }}" value="no" style="width:auto;min-height:0"{% if r.collection == "not_collected" %} checked{% endif %}{% if r.collection == "collected" %} disabled{% endif %}> Not collected</label></div></div></li>{% endfor %}</ul>
