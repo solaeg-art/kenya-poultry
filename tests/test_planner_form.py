@@ -48,8 +48,11 @@ VALID = {
 # ranges: length 2-30 m, width 1.5-12 m, layers 20-5000, smallest house
 # 3 m by 2 m, lowest band that fits it is band index 1. Every direction
 # FR-009 names has its own fixture: below the minimum, above the maximum,
-# not a whole number, land that cannot fit the smallest house, and a
-# budget band that cannot fit it.
+# not a whole number, a length shorter than the smallest house, and a
+# budget band that is not on the form's list. Since requirements v014
+# (TASK-015) the refusal is the heading line and one line per answer that
+# does not fit (FR-009), so each case also names its expected lines:
+# (wording key, slots), in metres.
 INVALID_CASES = {
     "length_below_minimum": {"length": "1"},
     "length_above_maximum": {"length": "31"},
@@ -58,8 +61,22 @@ INVALID_CASES = {
     "layers_not_whole": {"layers": "300.5"},
     "layers_below_minimum": {"layers": "10"},
     "layers_above_maximum": {"layers": "6000"},
-    "land_cannot_fit_smallest_house": {"length": "2.5"},
+    "length_shorter_than_smallest_house": {"length": "2.5"},
     "budget_band_cannot_fit": {"budget_band": "under_200k"},
+}
+_LENGTH = ("fr009_length_metres", {"low": "3", "high": "30"})
+_WIDTH = ("fr009_width_metres", {"low": "2", "high": "12"})
+_LAYERS = ("fr009_layers", {"low": "20", "high": "5000"})
+EXPECTED_LINES = {
+    "length_below_minimum": [_LENGTH],
+    "length_above_maximum": [_LENGTH],
+    "width_below_minimum": [_WIDTH],
+    "width_above_maximum": [_WIDTH],
+    "layers_not_whole": [_LAYERS],
+    "layers_below_minimum": [_LAYERS],
+    "layers_above_maximum": [_LAYERS],
+    "length_shorter_than_smallest_house": [_LENGTH],  # 2.5 m is shorter than the smallest house
+    "budget_band_cannot_fit": [("fr009_budget_choice", {})],
 }
 
 
@@ -94,6 +111,12 @@ def _plain(page_html):
     so wording entries are matched word for word."""
     text = html.unescape(re.sub(r"<[^>]*>", " ", page_html))
     return re.sub(r"\s+", " ", text)
+
+
+def _paragraphs(page_html):
+    """The text of each paragraph of the page's main part."""
+    main = re.search(r"<main>(.*?)</main>", page_html, re.S).group(1)
+    return [html.unescape(text) for text in re.findall(r"<p>(.*?)</p>", main, re.S)]
 
 
 def _fresh_token(lang="sw"):
@@ -179,7 +202,8 @@ def test_fields_match_fr001_exactly():
     ]
     choices = {f["name"]: f.get("choices") for f in planner_fields.FIELDS}
     assert choices["unit"] == ["metres", "feet"]
-    assert choices["budget_band"] == ["under_200k", "k200k_to_500k", "over_500k"]
+    # requirements v014: "under KES 200,000" is off the form
+    assert choices["budget_band"] == ["k200k_to_500k", "over_500k"]
     assert choices["water_source"] == ["piped", "borehole", "rain_tank", "none"]
     assert choices["power"] == ["mains", "solar", "none"]
     assert choices["flock_start"] == ["day_old_chicks", "young_birds", "ready_to_lay", "not_sure"]
@@ -331,7 +355,11 @@ def test_ac3_inputs_that_do_not_fit_get_the_plain_message(client, lang, case, ch
     requests_before = standin.count()
     response = _post(client, lang, values, _fresh_token(lang))
     assert response.status_code == 200
-    assert wording.text("message_inputs_do_not_fit", lang) in _plain(response.content.decode())
+    # FR-009 (v014): the heading line, then exactly one line per answer
+    # that does not fit, in the page's language
+    expected = [wording.refusal_text("fr009_heading", lang)] + [
+        wording.refusal_text(key, lang).format(**slots) for key, slots in EXPECTED_LINES[case]]
+    assert _paragraphs(response.content.decode()) == expected, (lang, case)
     assert _plan_count() == plans_before, case
     assert standin.count() == requests_before == 0, case
     assert _invalid_count() == before + 1, (lang, case)
@@ -352,7 +380,8 @@ def test_ac3_a_submit_without_a_form_token_is_refused_and_counted(client):
     before = _invalid_count()
     response = client.post("/planner/sw/submit/", VALID)
     assert response.status_code == 200
-    assert wording.text("message_inputs_do_not_fit", "sw") in _plain(response.content.decode())
+    assert _paragraphs(response.content.decode()) == [
+        wording.refusal_text("fr009_form_unreadable", "sw")]
     assert _plan_count() == 0
     assert standin.count() == 0
     assert _invalid_count() == before + 1

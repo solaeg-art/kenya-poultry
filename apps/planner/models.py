@@ -107,6 +107,18 @@ class OutcomeCount(models.Model):
     turned_away = models.PositiveIntegerField(default=0)
 
 
+class LimitsCount(models.Model):
+    """Two more daily counts (TASK-015, ADR-016 (7)): form pages and
+    submits turned away because the limits list check had failed or had
+    no current pass, and refusals where the validator and the engine
+    disagreed. Platform database; a day and two numbers, nothing about any
+    farmer. A table of its own, so the outcome count keeps its shape."""
+
+    day = models.DateField(primary_key=True)
+    limits_check_failed = models.PositiveIntegerField(default=0)
+    disagree = models.PositiveIntegerField(default=0)
+
+
 class PlanTimeBucket(models.Model):
     """The plan-time histogram: how many plans took this many whole
     seconds from submit to page (TASK-007). Platform database; no plan
@@ -114,3 +126,19 @@ class PlanTimeBucket(models.Model):
 
     second = models.PositiveIntegerField(primary_key=True)
     count = models.PositiveIntegerField(default=0)
+
+
+class LimitsCheckStatus(models.Model):
+    """The latest drift-check result for one fingerprint (ADR-016 (8),
+    packet Constraints (iii)): the answer-limits copy's fingerprint
+    together with the fingerprints of the engine tables it is checked
+    against. Only the background worker writes it; web processes read it
+    to open or close new submits. Platform database; it holds a
+    fingerprint, a result, a time, a short reason and the release, nothing
+    about any farmer."""
+
+    fingerprint = models.CharField(max_length=64, primary_key=True)
+    passed = models.BooleanField(default=False)
+    checked_at = models.DateTimeField(default=clock.now)
+    reason = models.CharField(max_length=200, blank=True, default="")
+    release = models.CharField(max_length=64, blank=True, default="")

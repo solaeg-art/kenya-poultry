@@ -1,0 +1,39 @@
+# The planner's made-up answer-limits copy (CON-004: made-up data only;
+# ADR-016 (3), DEC-018 Option B). UNCHECKED: the numbers are made up for
+# test copies, are not for production use and carry no real rule value.
+# It is the validator's own copy of the limits the engine's tables give,
+# kept in its own folder, outside the folder the engine's loader reads,
+# in the same table file format (name, version, checked flag, then rows).
+# Sizes are in metres. The columns are kind, key, first and second:
+#   length, width     key = unit; first, second = smallest, largest, with
+#                     the smallest house taken into account
+#   layers            key = unit; first, second = smallest, largest birds
+#   land              key = ground answer; first, second = the longer
+#                     side and the shorter side of the smallest land
+#   lowest_band       first = the lowest offered budget band's key
+#   checked_against   key = engine table; first, second = the table's
+#                     version and fingerprint this copy was checked against
+#   unaffected        key = engine table; first, second = a later version
+#                     and fingerprint whose written check states that this
+#                     copy is unaffected (none yet)
+#   signoff           the made-up sign-off record (no real checker)
+table,version,checked
+answer_limits,1,no
+kind,key,first,second
+length,metres,3,30
+width,metres,2,12
+layers,whole_birds,20,5000
+land,flat_dry,8,4
+land,sloping,9,4
+land,wet_after_rain,9,4
+land,not_sure,8,4
+lowest_band,band,k200k_to_500k,
+checked_against,house_ranges,1,0e6d7153fd3a0cf3021609d2db6660cb69808be07a1910980d978a9dfb6ce195
+checked_against,sketch_sizes,1,d2595f5695fd5275a4622834a5537dc967e5dba15effaa10b8ede6288442d15e
+checked_against,placement,1,e663cb572f16a94dcf7ae94e5b691adcfcb99c8bf3e51f044080c68f18c60ce3
+checked_against,house,1,d2e6ddfbb345c9c687e0854fb529f0e4e9f6733c0bd339fcc615b5ad15f887dd
+signoff,list,LP-P1,
+signoff,status,unchecked,
+signoff,checker,made-up test checker (no real person),
+signoff,date,2026-12-10,
+signoff,note,made-up sign-off record for test copies only,

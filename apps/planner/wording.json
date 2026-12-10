@@ -80,10 +80,6 @@
       "en": "Feet",
       "sw": "Futi"
     },
-    "choice_under_200k": {
-      "en": "Under KES 200,000",
-      "sw": "Chini ya KES 200,000"
-    },
     "choice_k200k_to_500k": {
       "en": "KES 200,000 to 500,000",
       "sw": "KES 200,000 hadi 500,000"
@@ -223,10 +219,6 @@
     "submit": {
       "en": "Get my preliminary plan",
       "sw": "Nipatie mpango wa awali"
-    },
-    "message_inputs_do_not_fit": {
-      "en": "These inputs do not fit the rules, so the planner makes no plan. Please check your numbers and the budget band, then try again.",
-      "sw": "Majibu haya hayafani na sheria, hivyo mpangaji hautoi mpango. Tafadhali angalia namba zako na kundi la bajeti, kisha ujaribu tena."
     },
     "message_busy": {
       "en": "The planner is busy, please try again later",

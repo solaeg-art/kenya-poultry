@@ -39,7 +39,8 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.csrf import csrf_exempt
 
 from apps.planner import (
-    check, client, engine, fields, limits, plans, sketch, validate, wording,
+    check, client, engine, fields, limits, limitsgate, plans, refusals, sketch,
+    validate, wording,
 )
 
 SW = "sw"
@@ -146,6 +147,11 @@ def form_page(request, lang):
     with a hidden fresh 256-bit token. Nothing is stored (design flow 1)."""
     if not public_on():
         return _not_available(request)
+    if not limitsgate.submits_open():
+        # The limits list check has not passed for this release (ADR-016
+        # (7)(i), (8)): new submits are closed, the busy message shows.
+        limitsgate.count_turned_away()
+        return _busy(request, lang)
     token = secrets.token_hex(32)
     return _respond(request, loader.render_to_string(FORM_TEMPLATE, _form_context(lang, token)))
 
@@ -171,25 +177,28 @@ def submit(request, lang):
         for field in fields.FIELDS
     }
     token = (request.POST.get(fields.TOKEN_FIELD, "") or "").strip()
-    if not token or validate.invalid(values):
+    if not limitsgate.submits_open():
+        # ADR-016 (7)(i): while the limits list check has no current pass
+        # every new submit gets the busy message, counted under its own
+        # reason; nothing else is touched.
+        limitsgate.count_turned_away()
+        return _busy(request, lang)
+    if not token or validate.unreadable(values):
         plans.count_invalid_input()
         return _message_page(
             request, lang, wording.text("page_title", lang),
-            wording.text("message_inputs_do_not_fit", lang), link_to_form=True,
+            wording.refusal_text("fr009_form_unreadable", lang), link_to_form=True,
         )
     started = time.monotonic()
     try:
-        # The rule engine is the only source of the plan's numbers and it
-        # refuses an out-of-range input, or a table gap, before any
-        # request is made (ADR-003).
-        outputs = plans.jsonify(engine.rule_plan(values))
-    except engine.RuleOutOfRange:
-        plans.count_invalid_input()
-        return _message_page(
-            request, lang, wording.text("page_title", lang),
-            wording.text("message_inputs_do_not_fit", lang), link_to_form=True,
-        )
-    except (engine.RuleTableGap, ValueError):
+        # The validator lists what its copy refuses, the unchanged engine
+        # runs once on the answers (the only plan computation of the
+        # submit, before the token is claimed, a slot taken or a request
+        # sent) and decides answer by answer (ADR-016 (7)).
+        judgement = refusals.judge(values)
+        if judgement.kind == refusals.PLAN:
+            outputs = plans.jsonify(judgement.outputs)
+    except Exception:  # noqa: BLE001 - a gap, a wording mismatch or an unreadable copy
         # A gap in the shipped tables (the build tests make one
         # un-shippable), or a wording mismatch, is not the farmer's
         # invalid input: one neutral fixed answer, nothing counted, no
@@ -197,6 +206,19 @@ def submit(request, lang):
         return _message_page(
             request, lang, wording.text("page_title", lang),
             wording.text("message_not_planned", lang), link_to_form=True,
+        )
+    if judgement.disagree:
+        limitsgate.disagreement(judgement.listed, judgement.refused)
+    if judgement.kind == refusals.UNEXPLAINED:
+        return _message_page(
+            request, lang, wording.text("page_title", lang),
+            wording.text("message_not_planned", lang), link_to_form=True,
+        )
+    if judgement.kind == refusals.REFUSED:
+        plans.count_invalid_input()
+        return _message_page(
+            request, lang, wording.text("page_title", lang),
+            refusals.compose(judgement, lang), link_to_form=True,
         )
     plan = _make_plan(token, values, lang, outputs, started)
     if plan is not None and plan.state == plan.STATE_PRELIMINARY:
@@ -341,12 +363,13 @@ def _plan_page(request, lang, plan, token, help_note=False):
 
 
 def _message_page(request, lang, title, body, link_to_form=False):
-    """One fixed visitor answer, always 200 (ADR-005)."""
+    """One fixed visitor answer, always 200 (ADR-005). `body` is one text
+    or, for a refusal, the list of its lines."""
     html = loader.render_to_string(PAGE_TEMPLATE, {
         "lang": lang,
         "page_title": wording.text("page_title", lang),
         "heading": title,
-        "paragraphs": [body],
+        "paragraphs": [body] if isinstance(body, str) else body,
         "link_href": f"/planner/{lang}/" if link_to_form else "",
         "link_text": wording.text("start_again", lang) if link_to_form else "",
     })
