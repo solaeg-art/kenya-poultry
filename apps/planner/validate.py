@@ -1,35 +1,23 @@
-"""Server-side validation of the twelve allowed inputs (FR-001, FR-009).
+"""Server-side reading of the submitted fixed choices (FR-001, FR-009).
 
-One refusal for every input the rules cannot plan for: a select value
-outside its fixed choices, a number the reader cannot read, or an input
-outside the ranges. Since TASK-006, the range limits come from the rule
-engine (apps.planner.engine), which reads them from the one loader, so
-the form, the engine and the tests share one source of limits; the
-behaviour is unchanged (the same five range checks T-016 made).
+Since TASK-015 the number ranges are no longer judged here: the
+separate validator (apps/planner/validator.py) and the unchanged engine
+decide which answers do not fit, and apps/planner/refusals.py words the
+lines. What stays here is the one check that comes before them
+(ADR-016 (7)(i)): a fixed-choice answer other than the budget band that
+is not on its list means the form could not be read. The budget band is
+judged by the form's offered list in apps/planner/refusals.py
+(ADR-016 (7)(ii)).
 """
-from decimal import Decimal, InvalidOperation
-
-from apps.planner import engine, fields
+from apps.planner import fields
 
 
-def _number(value):
-    try:
-        return Decimal(value)
-    except (InvalidOperation, ValueError, TypeError):
-        return None
-
-
-def invalid(values):
-    """True when the rules cannot plan for these inputs (the view then
-    shows the plain FR-009 message, counts one invalid input and asks the
-    stand-in nothing)."""
-    if engine.inputs_out_of_range(values):
-        return True
+def unreadable(values):
+    """True when a fixed-choice answer other than the budget band is not
+    on its list (the view then shows the "form could not be read"
+    message, counts one invalid input and asks the stand-in nothing)."""
     for field in fields.FIELDS:
-        value = values.get(field["name"], "")
-        if field["kind"] == "number":
-            if _number(value) is None:
+        if field["kind"] == "choice" and field["name"] != fields.BUDGET_BAND:
+            if values.get(field["name"], "") not in field["choices"]:
                 return True
-        elif value not in field["choices"]:
-            return True
     return False

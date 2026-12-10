@@ -1,0 +1,72 @@
+{
+  "approval": {
+    "status": "unapproved",
+    "note": "Made-up FR-009 wording for test copies only (CON-004). These 16 entries per language are the new lines ADR-016 adds to the Q-070 list for komy's approval; every English and Swahili value here is made up, and every Swahili value is unchecked. Kept apart from wording.json so the plan wording list (wording.ENTRIES) is unchanged. The English heading line, the length line and the land-size line follow requirements v014 FR-009's examples; the budget lines follow PQ-114 and PQ-115."
+  },
+  "entries": {
+    "fr009_heading": {
+      "en": "Some answers do not fit the rules, so the planner makes no plan:",
+      "sw": "Baadhi ya majibu hayafai kwa sheria, hivyo mpangaji hautoi mpango:"
+    },
+    "fr009_length_metres": {
+      "en": "Length: must be from {low} to {high} metres.",
+      "sw": "Urefu: lazima uwe kuanzia mita {low} hadi mita {high}."
+    },
+    "fr009_length_feet": {
+      "en": "Length: must be from {low} to {high} feet.",
+      "sw": "Urefu: lazima uwe kuanzia futi {low} hadi futi {high}."
+    },
+    "fr009_width_metres": {
+      "en": "Width: must be from {low} to {high} metres.",
+      "sw": "Upana: lazima uwe kuanzia mita {low} hadi mita {high}."
+    },
+    "fr009_width_feet": {
+      "en": "Width: must be from {low} to {high} feet.",
+      "sw": "Upana: lazima uwe kuanzia futi {low} hadi futi {high}."
+    },
+    "fr009_land_metres": {
+      "en": "Land size: too small for the house and the other places the plan needs. The smallest land the planner can plan for here is about {longer} by {shorter} metres.",
+      "sw": "Ukubwa wa eneo: ni dogo mno kwa nyumba na sehemu nyingine ambazo mpango unahitaji. Eneo dogo zaidi ambalo mpangaji anaweza kupanga hapa ni takriban mita {longer} kwa {shorter}."
+    },
+    "fr009_land_feet": {
+      "en": "Land size: too small for the house and the other places the plan needs. The smallest land the planner can plan for here is about {longer} by {shorter} feet.",
+      "sw": "Ukubwa wa eneo: ni dogo mno kwa nyumba na sehemu nyingine ambazo mpango unahitaji. Eneo dogo zaidi ambalo mpangaji anaweza kupanga hapa ni takriban futi {longer} kwa {shorter}."
+    },
+    "fr009_budget_choice": {
+      "en": "Budget: choose one of the listed budgets.",
+      "sw": "Bajeti: chagua moja ya bajeti zilizoorodheshwa."
+    },
+    "fr009_budget_band": {
+      "en": "Budget: the planner cannot plan for this budget. The smallest budget it can plan for is {band}.",
+      "sw": "Bajeti: mpangaji hawezi kupanga kwa bajeti hii. Bajeti ndogo zaidi anayoweza kupanga ni {band}."
+    },
+    "fr009_layers": {
+      "en": "Number of layers: must be a whole number from {low} to {high}.",
+      "sw": "Idadi ya tabaka: lazima iwe namba nzima kuanzia {low} hadi {high}."
+    },
+    "fr009_length_no_range": {
+      "en": "Length: this answer does not fit the rules.",
+      "sw": "Urefu: jibu hili haliendani na sheria."
+    },
+    "fr009_width_no_range": {
+      "en": "Width: this answer does not fit the rules.",
+      "sw": "Upana: jibu hili haliendani na sheria."
+    },
+    "fr009_land_no_range": {
+      "en": "Land size: too small for the house and the other places the plan needs.",
+      "sw": "Ukubwa wa eneo: ni dogo mno kwa nyumba na sehemu nyingine ambazo mpango unahitaji."
+    },
+    "fr009_budget_band_no_range": {
+      "en": "Budget: the planner cannot plan for this budget.",
+      "sw": "Bajeti: mpangaji hawezi kupanga kwa bajeti hii."
+    },
+    "fr009_layers_no_range": {
+      "en": "Number of layers: this answer does not fit the rules.",
+      "sw": "Idadi ya tabaka: jibu hili haliendani na sheria."
+    },
+    "fr009_form_unreadable": {
+      "en": "The form could not be read, so the planner makes no plan. Please open the form again and try again.",
+      "sw": "Fomu haikuweza kusomwa, hivyo mpangaji hautoi mpango. Tafadhali fungua fomu tena na ujaribu tena."
+    }
+  }
+}

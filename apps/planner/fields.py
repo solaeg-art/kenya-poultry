@@ -40,12 +40,17 @@ COUNTIES = [
 # ranges table's lowest band that fits the smallest house.
 BUDGET_BANDS = ["under_200k", "k200k_to_500k", "over_500k"]
 
+# The budget choices the form offers (FR-001 v014): "under KES 200,000" is
+# off the form. The engine keeps its three-band order list above, byte for
+# byte; this separate list is only what a farmer can pick (ADR-016 (1)).
+OFFERED_BUDGET_BANDS = ["k200k_to_500k", "over_500k"]
+
 FIELDS = [
-    {"name": LENGTH, "kind": "number", "step": "0.1"},
-    {"name": WIDTH, "kind": "number", "step": "0.1"},
+    {"name": LENGTH, "kind": "number", "step": "any"},
+    {"name": WIDTH, "kind": "number", "step": "any"},
     {"name": UNIT, "kind": "choice", "choices": ["metres", "feet"]},
     {"name": COUNTY, "kind": "choice", "choices": COUNTIES},
-    {"name": BUDGET_BAND, "kind": "choice", "choices": BUDGET_BANDS},
+    {"name": BUDGET_BAND, "kind": "choice", "choices": OFFERED_BUDGET_BANDS},
     {"name": LAYERS, "kind": "number", "step": "1"},
     {"name": WATER_SOURCE, "kind": "choice",
      "choices": ["piped", "borehole", "rain_tank", "none"]},

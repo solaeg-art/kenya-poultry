@@ -8,7 +8,10 @@ never makes two plans (ADR-005). The full rule engine (TASK-006) and the
 full Claude client, stand-in and check (TASK-007) replace this slice's
 thinnest pieces without changing the form or the addresses.
 """
+import logging
+import os
 import sys
+import warnings
 from contextlib import contextmanager
 
 from django.apps import AppConfig
@@ -16,6 +19,10 @@ from django.apps import AppConfig
 # Migration commands that compare the models with the migration history
 # (the two that build a model state: makemigrations and migrate).
 MIGRATION_COMMANDS = frozenset({"makemigrations", "migrate"})
+
+# Commands that never run the limits list check, under any settings: the
+# migration commands (ADR-016 (8), packet Constraints (vii)).
+NO_CHECK_COMMANDS = frozenset({"makemigrations", "migrate", "sqlmigrate"})
 
 _state = {"original": None}
 
@@ -26,6 +33,27 @@ def command_name(argv):
     for arg in argv[1:]:
         if not arg.startswith("-"):
             return arg
+    return None
+
+
+def startup_decision(argv, process, environment, modules):
+    """What the ready step does about the limits list check (ADR-016 (8),
+    Constraints (ii) and (vii)): "worker" runs the worker's start-up check
+    (only with NAKURU_PROCESS "worker" and the "worker" command together);
+    "session" runs the test fallback's in-process check (only with
+    ENVIRONMENT "test" inside a pytest session that is not a management
+    command); None runs nothing. makemigrations, migrate and sqlmigrate
+    never run it, under any settings."""
+    from apps.planner import limitsgate
+
+    command = command_name(argv)
+    if command in NO_CHECK_COMMANDS:
+        return None
+    if process == "worker" and command == "worker":
+        return "worker"
+    if (environment == "test" and "pytest" in modules
+            and not limitsgate.is_management_command(argv)):
+        return "session"
     return None
 
 
@@ -99,3 +127,29 @@ class PlannerConfig(AppConfig):
         # check "models match migrations" covers it (T-026).
         if command_name(sys.argv) in MIGRATION_COMMANDS:
             _switch_on()
+
+        # The limits list check (ADR-016 (8)): only the background worker
+        # runs it at its start, and a pytest session runs it once
+        # in-process (the test fallback). Never raises: the worker's job
+        # loop starts whatever happens here.
+        from django.conf import settings
+
+        try:
+            from apps.planner import limitsgate
+
+            decision = startup_decision(
+                sys.argv, os.environ.get("NAKURU_PROCESS", "web"),
+                getattr(settings, "ENVIRONMENT", None), sys.modules)
+            if decision == "worker":
+                with warnings.catch_warnings():
+                    # The ready step reads and writes the status record on
+                    # purpose, in the worker only (Constraints (ii)).
+                    warnings.simplefilter("ignore", RuntimeWarning)
+                    limitsgate.startup()
+            elif decision == "session":
+                limitsgate.run_session()
+        except Exception as exc:  # noqa: BLE001 - nothing may stop the process
+            # the same one line limitsgate.log_step writes (limitsgate itself
+            # may be what failed to import)
+            logging.getLogger("apps.planner.limitsgate").error(
+                "limits check step %s failed: %s", "start-up check", type(exc).__name__)
