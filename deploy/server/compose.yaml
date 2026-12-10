@@ -21,12 +21,14 @@ x-app: &app
 services:
   db:
     image: postgres:16
-    # Start-up settings, logging only (T-029): when a statement fails the
-    # server writes the error line but never the statement's text
-    # (log_min_error_statement=panic) nor the DETAIL, HINT, QUERY and CONTEXT
-    # lines that can print row values (log_error_verbosity=terse), so a
-    # failing statement leaves no submitted answer in the database log.
-    command: ["postgres", "-c", "log_min_error_statement=panic", "-c", "log_error_verbosity=terse"]
+    # Start-up settings, logging only (T-029, T-030): when a statement fails
+    # the server writes no statement text (log_min_error_statement=panic) and
+    # no DETAIL, HINT, QUERY or CONTEXT lines that can print row values
+    # (log_error_verbosity=terse), and, because log_min_messages=log keeps
+    # notes but drops errors and warnings, no ERROR or WARNING line either,
+    # so a failing statement leaves no submitted answer in the database log.
+    # Routine LOG notes, FATAL and PANIC lines are still written.
+    command: ["postgres", "-c", "log_min_error_statement=panic", "-c", "log_error_verbosity=terse", "-c", "log_min_messages=log"]
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run setup.sh first}
