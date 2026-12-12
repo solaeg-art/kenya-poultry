@@ -54,11 +54,23 @@ def notice(lang, arrangement=STANDARD):
     return paragraphs
 
 
-# FR-009's refusal lines (requirements v014, ADR-016 (6)) live in their own
-# file, so wording.ENTRIES, which tests/test_planner_rules.py formats with
-# the plan's slots, stays the plan's list. Their slots are the refusal
-# numbers and the band, filled by apps/planner/refusals.py from the answer
-# limits copy or the engine's recomputation, never from a submitted value.
+def month_text(month, lang):
+    """A "YYYY-MM" month as the money warning names it ("March 2026"); the
+    month name is a list entry, the year is the table's own."""
+    year, number = month.split("-")
+    return f"{text('month_' + str(int(number)), lang)} {year}"
+
+
+def money_warning(lang, month):
+    """The money warning (Q-128) with the month the figures were last
+    checked."""
+    return text("money_warning", lang).format(month=month_text(month, lang))
+
+
+# FR-009's refusal lines (requirements v026, ADR-016 (3)) live in their own
+# file, so wording.ENTRIES stays the page's list. Their slots are the
+# answer's name and the bird range from the bird table, never a submitted
+# value (apps/planner/step1.py composes them).
 REFUSAL_FILE = Path(__file__).resolve().parent / "refusal_wording.json"
 
 with REFUSAL_FILE.open(encoding="utf-8") as _handle:

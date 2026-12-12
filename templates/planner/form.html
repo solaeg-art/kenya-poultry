@@ -7,7 +7,11 @@ body{margin:0;font-family:sans-serif;line-height:1.5;color:#222}
 main{max-width:34rem;margin:0 auto;padding:0 1rem}
 h1{font-size:1.3rem}
 label{display:block;margin:0.8rem 0 0.2rem;font-weight:bold}
+label.tick{display:inline;font-weight:bold}
 input,select{width:100%;padding:0.5rem;box-sizing:border-box}
+input.tickbox{width:auto}
+.bird{margin:0.8rem 0;padding:0.5rem;border:1px solid #bbb}
+.hint{margin:0.2rem 0;font-size:0.9rem;color:#444}
 .note{margin:1.2rem 0;padding:0.8rem;border:1px solid #bbb}
 .notice p{margin:0.4rem 0}
 button{margin:1.2rem 0;padding:0.7rem 1.2rem;width:100%}
@@ -16,15 +20,25 @@ button{margin:1.2rem 0;padding:0.7rem 1.2rem;width:100%}
 <main>
 <a class="lang" href="/planner/{{ other_lang }}/">{{ other_link_text }}</a>
 <h1>{{ heading }}</h1>
-<p>{{ layers_only }}</p>
 <form method="post" action="{{ action }}">
-{% for field in form_fields %}<label for="id_{{ field.name }}">{{ field.label }}</label>
-{% if field.kind == "number" %}<input id="id_{{ field.name }}" type="number" name="{{ field.name }}" step="{{ field.step }}">
-{% else %}<select id="id_{{ field.name }}" name="{{ field.name }}">{% for choice in field.choices %}
+{% for field in form_fields %}{% if field.kind == "number" %}<label for="id_{{ field.name }}">{{ field.label }}</label>
+<input id="id_{{ field.name }}" type="number" name="{{ field.name }}" step="any">
+{% elif field.kind == "choice" %}<label for="id_{{ field.name }}">{{ field.label }}</label>
+<select id="id_{{ field.name }}" name="{{ field.name }}"><option value="">{{ field.choose }}</option>{% for choice in field.choices %}
 <option value="{{ choice.value }}">{{ choice.label }}</option>{% endfor %}</select>
-{% endif %}{% endfor %}
-<input type="hidden" name="form_token" value="{{ token }}">
+{% elif field.kind == "heading" %}<p><strong>{{ field.label }}</strong></p>
+{% elif field.kind == "bird" %}<div class="bird"><input class="tickbox" id="id_{{ field.flag }}" type="checkbox" name="{{ field.flag }}" value="on"> <label class="tick" for="id_{{ field.flag }}">{{ field.flag_label }}</label>
+<label for="id_{{ field.name }}">{{ field.label }}</label>
+<input id="id_{{ field.name }}" type="number" name="{{ field.name }}" step="1" min="0">
+<p class="hint">{{ field.range }}</p>
+{% if field.start %}<label for="id_{{ field.start.name }}">{{ field.start.label }}</label>
+<select id="id_{{ field.start.name }}" name="{{ field.start.name }}"><option value="">{{ field.start.choose }}</option>{% for choice in field.start.choices %}
+<option value="{{ choice.value }}">{{ choice.label }}</option>{% endfor %}</select>
+{% endif %}</div>
+{% endif %}{% endfor %}<input type="hidden" name="form_token" value="{{ token }}">
+<p>{{ coverage }}</p>
 <p class="note">{{ warning }}</p>
+<p class="note">{{ money_warning }}</p>
 <div class="notice">{% for paragraph in notice %}<p>{{ paragraph }}</p>{% endfor %}</div>
 <button type="submit">{{ submit_label }}</button>
 </form>

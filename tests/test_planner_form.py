@@ -1,16 +1,19 @@
-"""TASK-005 (T-016): the planner form pages, the notice, the plain refusal
-with the invalid-input count, the page weight, and the form token claimed
-once (AC1, AC2, AC3, AC5, AC6). Synthetic wording and fixtures only
-(CON-004). The build's automatic run keeps the planner switch at its
+"""TASK-005 (T-016), brought to the free-entry form of requirements v026 by
+TASK-019 (T-038): the planner form pages (AC1, VER-001), the statements and
+the notice above submit (AC3, VER-020, the automated part), the page
+weight and the form token claimed once. Synthetic wording and fixtures
+only (CON-004). The build's automatic run keeps the planner switch at its
 default, off (Q-103 A), so these tests turn it on for themselves; the
 switch-off answer is tested here too.
 
-AC4 (cookies and the no-read rule) is in tests/test_planner_cookieless.py.
+AC4 of TASK-005 (cookies and the no-read rule) is in
+tests/test_planner_cookieless.py. FR-009's refusals (VER-009) are in
+tests/test_planner_fr009.py and step 1's page (VER-002) in
+tests/test_planner_step1.py.
 """
 import html
 import re
 import threading
-from decimal import Decimal
 from html.parser import HTMLParser
 
 import pytest
@@ -18,8 +21,9 @@ from django.test import Client
 
 from apps.core import clock, policy
 from apps.planner import fields as planner_fields
-from apps.planner import standin, tables, wording
+from apps.planner import standin, step1, wording
 from apps.planner.models import Arrangement, InvalidInputCount, Plan
+from tests.planner_plan_fixtures import BASE
 
 pytestmark = pytest.mark.django_db(databases=["default", "audit", "planner"])
 
@@ -34,50 +38,13 @@ Q057 = ("This is a preliminary guide, not a construction or veterinary "
         "plan. Have it checked by a qualified fundi, engineer and vet "
         "before building. We are not responsible for how it is built or "
         "used.")
-
-# Made-up valid inputs (AC6); the budget band fits the smallest house of
-# the made-up ranges table.
-VALID = {
-    "length": "10", "width": "6", "unit": "metres", "county": "Nakuru",
-    "budget_band": "k200k_to_500k", "layers": "300", "water_source": "borehole",
-    "power": "solar", "flock_start": "ready_to_lay", "warmth": "warm",
-    "ground": "flat_dry", "experience": "first_time",
-}
-
-# One made-up fixture per refusal case per language (AC3). The made-up
-# ranges: length 2-30 m, width 1.5-12 m, layers 20-5000, smallest house
-# 3 m by 2 m, lowest band that fits it is band index 1. Every direction
-# FR-009 names has its own fixture: below the minimum, above the maximum,
-# not a whole number, a length shorter than the smallest house, and a
-# budget band that is not on the form's list. Since requirements v014
-# (TASK-015) the refusal is the heading line and one line per answer that
-# does not fit (FR-009), so each case also names its expected lines:
-# (wording key, slots), in metres.
-INVALID_CASES = {
-    "length_below_minimum": {"length": "1"},
-    "length_above_maximum": {"length": "31"},
-    "width_below_minimum": {"width": "1"},
-    "width_above_maximum": {"width": "20"},
-    "layers_not_whole": {"layers": "300.5"},
-    "layers_below_minimum": {"layers": "10"},
-    "layers_above_maximum": {"layers": "6000"},
-    "length_shorter_than_smallest_house": {"length": "2.5"},
-    "budget_band_cannot_fit": {"budget_band": "under_200k"},
-}
-_LENGTH = ("fr009_length_metres", {"low": "3", "high": "30"})
-_WIDTH = ("fr009_width_metres", {"low": "2", "high": "12"})
-_LAYERS = ("fr009_layers", {"low": "20", "high": "5000"})
-EXPECTED_LINES = {
-    "length_below_minimum": [_LENGTH],
-    "length_above_maximum": [_LENGTH],
-    "width_below_minimum": [_WIDTH],
-    "width_above_maximum": [_WIDTH],
-    "layers_not_whole": [_LAYERS],
-    "layers_below_minimum": [_LAYERS],
-    "layers_above_maximum": [_LAYERS],
-    "length_shorter_than_smallest_house": [_LENGTH],  # 2.5 m is shorter than the smallest house
-    "budget_band_cannot_fit": [("fr009_budget_choice", {})],
-}
+# The money warning as requirements v026 BR-010 (Q-128) fixes it; the
+# month is filled in.
+Q128 = ("All prices, costs and profits are estimates from published sources "
+        "last checked in {month}. They change. Check prices locally before "
+        "you spend money. We do not promise any profit.")
+MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July",
+             "August", "September", "October", "November", "December"]
 
 
 @pytest.fixture(autouse=True)
@@ -113,12 +80,6 @@ def _plain(page_html):
     return re.sub(r"\s+", " ", text)
 
 
-def _paragraphs(page_html):
-    """The text of each paragraph of the page's main part."""
-    main = re.search(r"<main>(.*?)</main>", page_html, re.S).group(1)
-    return [html.unescape(text) for text in re.findall(r"<p>(.*?)</p>", main, re.S)]
-
-
 def _fresh_token(lang="sw"):
     page = Client().get(f"/planner/{lang}/").content.decode()
     found = re.search(r'name="form_token" value="([0-9a-f]{64})"', page)
@@ -149,16 +110,22 @@ def test_wording_list_is_made_up_and_marked_unapproved():
     assert wording.DATA["approval"]["status"] == "unapproved"
     assert "made up" in wording.DATA["approval"]["note"]
     assert "unchecked" in wording.DATA["approval"]["note"]
+    assert wording.REFUSAL_DATA["approval"]["status"] == "unapproved"
 
 
 def test_every_wording_entry_has_both_languages():
-    for key, entry in wording.ENTRIES.items():
-        for lang in LANGS:
-            assert entry.get(lang, "").strip(), (key, lang)
+    for entries in (wording.ENTRIES, wording.REFUSAL_ENTRIES):
+        for key, entry in entries.items():
+            for lang in LANGS:
+                assert entry.get(lang, "").strip(), (key, lang)
 
 
 def test_english_warning_is_komys_q057_text_word_for_word():
     assert wording.ENTRIES["warning"]["en"] == Q057
+
+
+def test_english_money_warning_is_the_q128_text_word_for_word():
+    assert wording.ENTRIES["money_warning"]["en"] == Q128
 
 
 def test_notice_entries_cover_every_fr011_element():
@@ -193,44 +160,40 @@ def test_no_anthropic_sentence_says_the_copy_is_gone_within_31_days():
 
 
 def test_fields_match_fr001_exactly():
-    """The twelve fields in FR-001's order with exactly its choices,
-    including each "not sure" (AC1)."""
-    assert planner_fields.FIELD_NAMES == [
-        "length", "width", "unit", "county", "budget_band", "layers",
-        "water_source", "power", "flock_start", "warmth", "ground",
-        "experience",
+    """FR-001 v026's fields with exactly its choices (AC1): no budget band,
+    a typed number each for length, width and budget, a typed whole number
+    for each bird type, the Q-141 experience choices, a flock start only
+    for layers and kienyeji."""
+    assert [f["name"] for f in planner_fields.FIELDS] == [
+        "unit", "length", "width", "budget", "county", "layers", "broilers",
+        "kienyeji", "water_source", "power", "flock_start", "warmth",
+        "ground", "experience",
     ]
-    choices = {f["name"]: f.get("choices") for f in planner_fields.FIELDS}
+    by_name = {f["name"]: f for f in planner_fields.FIELDS}
+    assert "budget_band" not in by_name
+    for name in ("length", "width", "budget"):
+        assert by_name[name]["kind"] == "number"
+    for name in ("layers", "broilers", "kienyeji"):
+        assert by_name[name]["kind"] == "count"
+    choices = {name: f.get("choices") for name, f in by_name.items()}
     assert choices["unit"] == ["metres", "feet"]
-    # requirements v014: "under KES 200,000" is off the form
-    assert choices["budget_band"] == ["k200k_to_500k", "over_500k"]
     assert choices["water_source"] == ["piped", "borehole", "rain_tank", "none"]
     assert choices["power"] == ["mains", "solar", "none"]
     assert choices["flock_start"] == ["day_old_chicks", "young_birds", "ready_to_lay", "not_sure"]
+    assert by_name["flock_start"]["per_type"] == ("layers", "kienyeji")
     assert choices["warmth"] == ["hot", "warm", "cool_highland", "not_sure"]
     assert choices["ground"] == ["flat_dry", "sloping", "wet_after_rain", "not_sure"]
     assert choices["experience"] == ["first_time", "few_home_chickens", "kept_layers"]
     assert len(planner_fields.COUNTIES) == 47
     assert planner_fields.COUNTIES[31] == "Nakuru"
-    assert "not_sure" in choices["flock_start"] + choices["warmth"] + choices["ground"]
-    for name in ("length", "width", "layers", "county", "budget_band"):
+    for name in ("length", "width", "budget", "county", "unit", "experience"):
         assert "not_sure" not in (choices.get(name) or []), name
 
 
-def test_ranges_table_is_made_up_unchecked_and_complete():
-    """The made-up ranges table is marked unchecked and carries the rows
-    validation reads (AC3)."""
-    ranges = tables.load()
-    assert ranges.checked is False
-    assert ranges.version == "1"
-    assert len(ranges.fingerprint) == 64
-    assert ranges.rows["length"] == (Decimal("2"), Decimal("30"))
-    assert ranges.rows["width"] == (Decimal("1.5"), Decimal("12"))
-    assert ranges.rows["layers"] == (Decimal("20"), Decimal("5000"))
-    assert ranges.smallest_house == (Decimal("3"), Decimal("2"))
-    assert ranges.lowest_budget_band == 1
-    raw = tables.FILE.read_text(encoding="utf-8")
-    assert "UNCHECKED" in raw and "made-up" in raw
+def test_the_bird_range_is_read_once_from_the_bird_table():
+    from apps.planner.fit_tables import TableSet
+
+    assert step1.bird_range(TableSet()) == (20, 5000)
 
 
 # --------------------------------------------------- AC1: the form
@@ -271,33 +234,79 @@ def _parse_form(page_html):
     return parser
 
 
+FORM_NAMES = [
+    "unit", "length", "width", "budget", "county",
+    "type_layers", "layers", "flock_start_layers",
+    "type_broilers", "broilers",
+    "type_kienyeji", "kienyeji", "flock_start_kienyeji",
+    "water_source", "power", "warmth", "ground", "experience",
+]
+
+
 @pytest.mark.parametrize("lang", LANGS)
-def test_ac1_form_fields_are_exactly_the_twelve(client, lang):
+def test_ac1_form_fields_are_exactly_fr001s(client, lang):
     response = client.get(f"/planner/{lang}/")
     assert response.status_code == 200
     page = response.content.decode()
     parser = _parse_form(page)
     names = [f["name"] for f in parser.fields if f["type"] != "hidden"]
-    assert names == planner_fields.FIELD_NAMES, (lang, names)
+    assert names == FORM_NAMES, (lang, names)
     hidden = [f["name"] for f in parser.fields if f["type"] == "hidden"]
     assert hidden == [planner_fields.TOKEN_FIELD], (lang, hidden)
     assert parser.textareas == 0, lang
-    for field in parser.fields:
-        if field["type"] != "select":
-            continue
-        spec = next(f for f in planner_fields.FIELDS if f["name"] == field["name"])
-        assert field["options"] == spec["choices"], (lang, field["name"], field["options"])
-    county_options = next(f for f in parser.fields if f["name"] == planner_fields.COUNTY)["options"]
-    assert county_options == planner_fields.COUNTIES
+    types = {f["name"]: f["type"] for f in parser.fields}
+    for name in ("length", "width", "budget", "layers", "broilers", "kienyeji"):
+        assert types[name] == "number", name
+    for name in ("type_layers", "type_broilers", "type_kienyeji"):
+        assert types[name] == "checkbox", name
+    spec = {f["name"]: f for f in planner_fields.FIELDS}
+    selects = {f["name"]: f["options"] for f in parser.fields if f["type"] == "select"}
+    # every select starts with the empty "choose one" option, then exactly
+    # its listed choices
+    for name, options in selects.items():
+        base = "flock_start" if name.startswith("flock_start_") else name
+        assert options == [""] + spec[base]["choices"], (lang, name, options)
+    assert selects["county"][1:] == planner_fields.COUNTIES
+    # one flock-start question per layer or kienyeji type, none for broilers
+    assert [n for n in selects if n.startswith("flock_start")] == [
+        "flock_start_layers", "flock_start_kienyeji"]
+    assert "flock_start_broilers" not in names
+    # experience once; no band, no free text, no name, phone or location
+    assert names.count("experience") == 1
+    assert "budget_band" not in names and "band" not in " ".join(names)
     text = _plain(page)
-    assert wording.text("layers_only", lang) in text, lang
-    assert wording.text("field_" + planner_fields.LENGTH, lang) in text
-    # no field asks for a name, phone, exact location or bird type: the
-    # exact field list above is the check, and no label mentions them.
-    for field in planner_fields.FIELDS:
-        label = wording.text("field_" + field["name"], lang).lower()
-        for marker in ("name", "phone", "bird type", "bird-type"):
-            assert marker not in label, (lang, field["name"], marker)
+    assert wording.text("coverage_statement", lang) in text, lang
+    for field in ("length", "width", "budget", "county", "unit"):
+        assert wording.text("field_" + field, lang) in text, (lang, field)
+    for key in [k for k in wording.ENTRIES if k.startswith(("field_", "type_"))]:
+        label = wording.text(key, lang).lower()
+        for marker in ("phone", "band", "exact location"):
+            if key not in ("field_budget_band",):
+                assert marker not in label, (lang, key, marker)
+    assert "budget_band" not in page and wording.text("field_budget_band", lang) not in text
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_ac1_the_allowed_range_is_shown_beside_each_bird_field(client, lang):
+    page = client.get(f"/planner/{lang}/").content.decode()
+    hint = wording.text("range_birds", lang).format(low="20", high="5,000")
+    for kind in ("layers", "broilers", "kienyeji"):
+        block = re.search(
+            rf'<div class="bird">(?:(?!</div>).)*name="{kind}"(?:(?!</div>).)*</div>', page, re.S)
+        assert block, kind
+        assert hint in _plain(block.group(0)), (lang, kind)
+    assert page.count(hint) == 3
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_ac1_experience_is_asked_once_with_the_q141_choices(client, lang):
+    page = client.get(f"/planner/{lang}/").content.decode()
+    options = _parse_form(page)
+    experience = next(f for f in options.fields if f["name"] == "experience")
+    assert experience["options"] == ["", "first_time", "few_home_chickens", "kept_layers"]
+    for key in ("first_time", "few_home_chickens", "kept_layers"):
+        assert wording.text("choice_" + key, lang) in _plain(page)
+    assert wording.text("choice_kept_layers", "en") == "Kept chickens as a business before"
 
 
 def test_ac1_each_page_links_to_the_other_language(client):
@@ -306,13 +315,101 @@ def test_ac1_each_page_links_to_the_other_language(client):
         assert f'href="/planner/{other}/"' in page, lang
 
 
-# --------------------------------------------------- AC2: the notice
+def _result_page(client, lang, **changes):
+    """Submit the base answer set with some answers changed; the page."""
+    return _post(client, lang, {**BASE, **changes}, _fresh_token(lang)).content.decode()
+
+
+def _is_result(page, lang):
+    text = _plain(page)
+    return wording.text("plan_title", lang) in text and \
+        wording.refusal_text("fr009_heading", lang) not in text
+
+
+SIZES = ("0.5", "3", "5000")
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("unit", ["metres", "feet"])
+@pytest.mark.parametrize("side", ["length", "width"])
+@pytest.mark.parametrize("size", SIZES)
+def test_ac1_lengths_and_widths_of_every_size_give_a_result(client, lang, unit, side, size):
+    page = _result_page(client, lang, unit=unit, **{side: size})
+    assert _is_result(page, lang), (unit, side, size)
+    assert standin.count() >= 1
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("budget", ["1", "150000", "50000000"])
+def test_ac1_budgets_of_every_size_give_a_result(client, lang, budget):
+    assert _is_result(_result_page(client, lang, budget=budget), lang), budget
+
+
+# The bird counts are tried on land and money that hold them, so the
+# result is quick; the cut with too little land or money is tested in
+# tests/test_planner_step1.py.
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("kind", ["layers", "broilers", "kienyeji"])
+@pytest.mark.parametrize("birds", ["20", "5000"])
+def test_ac1_20_and_5000_birds_of_each_type_give_a_result(client, lang, kind, birds):
+    changes = {"length": "5000", "width": "5000", "budget": "50000000",
+               "type_layers": "", "layers": "", "flock_start_layers": "",
+               "type_" + kind: "on", kind: birds}
+    if kind != "broilers":
+        changes["flock_start_" + kind] = "day_old_chicks"
+    assert _is_result(_result_page(client, lang, **changes), lang), (kind, birds)
+
+
+# ----------------------------- AC3: the statements and the notice (VER-020)
 
 def _notice_on(page_html):
     """The rendered notice block's text."""
     block = re.search(r'<div class="notice">(.*?)</div>', page_html, re.S)
     assert block, page_html[:200]
     return _plain(block.group(1))
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_ac3_the_four_statements_come_before_the_submit_button_word_for_word(client, lang):
+    page = client.get(f"/planner/{lang}/").content.decode()
+    text = _plain(page)
+    month = step1.oldest_month()
+    year, number = month.split("-")
+    month_name = wording.text(f"month_{int(number)}", lang) + " " + year
+    statements = [
+        wording.text("coverage_statement", lang),
+        wording.text("warning", lang),
+        wording.text("money_warning", lang).format(month=month_name),
+    ]
+    statements += wording.notice(lang, Arrangement.STANDARD)
+    before_submit = _plain(page[:page.index("<button")])
+    for statement in statements:
+        assert statement in before_submit, (lang, statement)
+
+
+def test_ac3_the_english_statements_are_the_requirements_wording(client):
+    page = client.get("/planner/en/").content.decode()
+    text = _plain(page)
+    assert "This planner covers layers, broilers and improved kienyeji, on deep litter only." in text
+    assert Q057 in text
+    year, number = step1.oldest_month().split("-")
+    assert Q128.format(month=f"{MONTHS_EN[int(number) - 1]} {year}") in text
+    assert Q066 in text
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_ac3_the_notice_names_the_new_answers_and_no_budget_band(client, lang):
+    notice = _notice_on(client.get(f"/planner/{lang}/").content.decode())
+    kept = wording.text("notice_kept", lang)
+    assert kept in notice
+    if lang == "en":
+        for name in ("length and width", "budget you type", "county", "bird types and numbers",
+                     "other choices"):
+            assert name in kept, name
+    assert "band" not in notice.lower() and "bandi" not in notice.lower()
+    # the picture-company line belongs to SLICE-012: the notice keeps its
+    # Anthropic sentence only
+    assert "picture" not in notice.lower() and "mchoro" not in notice.lower()
 
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -344,44 +441,14 @@ def test_ac2_with_no_record_the_standard_sentence_shows(client):
     assert Q066 in _notice_on(page)
 
 
-# --------------------------------------------------- AC3: plain refusal
+# --------------------------------- a submit without a form token is refused
 
-@pytest.mark.parametrize("lang", LANGS)
-@pytest.mark.parametrize("case,change", sorted(INVALID_CASES.items()))
-def test_ac3_inputs_that_do_not_fit_get_the_plain_message(client, lang, case, change):
-    values = {**VALID, **change}
+def test_a_submit_without_a_form_token_is_refused_and_counted(client):
     before = _invalid_count()
-    plans_before = _plan_count()
-    requests_before = standin.count()
-    response = _post(client, lang, values, _fresh_token(lang))
+    response = client.post("/planner/sw/submit/", BASE)
     assert response.status_code == 200
-    # FR-009 (v014): the heading line, then exactly one line per answer
-    # that does not fit, in the page's language
-    expected = [wording.refusal_text("fr009_heading", lang)] + [
-        wording.refusal_text(key, lang).format(**slots) for key, slots in EXPECTED_LINES[case]]
-    assert _paragraphs(response.content.decode()) == expected, (lang, case)
-    assert _plan_count() == plans_before, case
-    assert standin.count() == requests_before == 0, case
-    assert _invalid_count() == before + 1, (lang, case)
-
-
-def test_ac3_every_refused_submit_counts_once(client):
-    """The count equals the number of such submits, all in the same day."""
-    total = 0
-    for lang in LANGS:
-        for case, change in INVALID_CASES.items():
-            _post(client, lang, {**VALID, **change}, _fresh_token(lang))
-            total += 1
-            assert _invalid_count() == total, (lang, case)
-    assert _invalid_count() == total
-
-
-def test_ac3_a_submit_without_a_form_token_is_refused_and_counted(client):
-    before = _invalid_count()
-    response = client.post("/planner/sw/submit/", VALID)
-    assert response.status_code == 200
-    assert _paragraphs(response.content.decode()) == [
-        wording.refusal_text("fr009_form_unreadable", "sw")]
+    assert _plain(response.content.decode()).count(
+        wording.refusal_text("fr009_form_unreadable", "sw")) == 1
     assert _plan_count() == 0
     assert standin.count() == 0
     assert _invalid_count() == before + 1
@@ -403,10 +470,10 @@ def test_ac5_first_load_is_within_100kb_and_loads_nothing_outside(client, lang):
 
 def test_ac6_second_submit_of_the_same_token_shows_the_plan(client):
     token = _fresh_token()
-    first = _post(client, "sw", VALID, token)
+    first = _post(client, "sw", BASE, token)
     assert first.status_code == 200
     assert wording.text("plan_title", "sw") in _plain(first.content.decode())
-    second = _post(client, "sw", VALID, token)
+    second = _post(client, "sw", BASE, token)
     assert second.status_code == 200
     assert wording.text("plan_title", "sw") in _plain(second.content.decode())
     assert _plan_count() == 1
@@ -429,7 +496,7 @@ def test_ac6_simultaneous_submits_of_one_token_make_exactly_one_plan(client):
         try:
             thread_client = Client()
             barrier.wait(timeout=30)
-            results[index] = _post(thread_client, "sw", VALID, token)
+            results[index] = _post(thread_client, "sw", BASE, token)
         except Exception as exc:  # noqa: BLE001 - recorded and asserted on
             errors.append(exc)
         finally:
@@ -473,7 +540,7 @@ def test_switch_off_answers_one_fixed_page_and_creates_nothing(settings):
     client = Client()
     get_sw = client.get("/planner/sw/")
     get_en = client.get("/planner/en/")
-    post = client.post("/planner/en/submit/", VALID)
+    post = client.post("/planner/en/submit/", BASE)
     for response in (get_sw, get_en, post):
         assert response.status_code == 200
     assert get_sw.content == get_en.content == post.content
@@ -497,7 +564,6 @@ def test_plan_model_keeps_the_service_boundary():
     management command) reach the plan row only through the service
     module, which enters the policy scope after the token matches
     (TB-1, TB-2)."""
-    import re
     from pathlib import Path
 
     clone = Path(__file__).resolve().parents[1]

@@ -7,48 +7,39 @@ body{margin:0;font-family:sans-serif;line-height:1.5;color:#222}
 main{max-width:34rem;margin:0 auto;padding:0 1rem}
 h1{font-size:1.3rem}
 h2{margin-top:1.2rem;font-size:1.1rem}
+h3{margin:0.8rem 0 0.2rem;font-size:1rem}
 a{display:block;margin:0.8rem 0}
 p.note,.reason{border:1px solid #8a5a2a;padding:0.5rem}
-svg.site{width:100%;height:auto;background:#fbfaf7;border:1px solid #999}
-svg.site .land{fill:#f4f1ea;stroke:#6b6b6b;stroke-width:2}
-svg.site .house{fill:#e9c46a;stroke:#8a5a2a;stroke-width:2}
-svg.site .el{stroke-width:2}
-svg.site .el-feed_store{fill:#b7c9a8;stroke:#5a7a4a}
-svg.site .el-water_point{fill:#a8cbd9;stroke:#4a7a8a}
-svg.site .el-manure_shed{fill:#cbb8a5;stroke:#8a6a4a}
-svg.site .el-clean_entry{fill:#e3d3b3;stroke:#8a7a4a}
-svg.site .lbl{fill:#222;font-size:11px}
-svg.site .north{fill:#444}
-svg.site .scale{stroke:#444;stroke-width:2}
-ul.data{padding-left:1rem}
+ul.cases{padding-left:1rem;margin:0.2rem 0}
+.small{font-size:0.9rem;color:#444}
 </style></head><body>
 <main>
 <a href="/planner/{{ other_lang }}/">{{ other_link_text }}</a>
 <h1>{{ heading }}</h1>
 {% if help_note %}<p class="note">{{ help_note }}</p>{% endif %}
 <p class="note">{{ warning }}</p>
-<h2>{{ house_heading }}</h2>
-<p>{{ land_line }}</p>
-<p>{{ house_line }}</p>
-{% if too_many_text %}<p class="reason">{{ too_many_text }}</p>{% endif %}
-<h2>{{ sketch_heading }}</h2>
-{{ sketch_markup|safe }}
-<h2>{{ feed_water_heading }}</h2>
-<p>{{ feed_line }}</p>
-{% if brooding_text %}<p>{{ brooding_text }}</p>{% endif %}
-{% if no_power_text %}<p class="reason">{{ no_power_text }}</p>{% endif %}
-{% if water_first_text %}<p class="reason">{{ water_first_text }}</p>{% endif %}
-{% if water_storage_text %}<p>{{ water_storage_text }}</p>{% endif %}
-<h2>{{ vent_heading }}</h2>
-<p>{{ vent_text }}</p>
-<h2>{{ steps_heading }}</h2>
-<ul>{% for step in steps %}<li>{{ step }}</li>{% endfor %}</ul>
-{% if drainage_text %}<p class="reason">{{ drainage_text }}</p>{% endif %}
+<h2>{{ space_heading }}</h2>
+{% for line in space %}<p>{{ line }}</p>
+{% endfor %}{% if type_lines %}<ul>{% for line in type_lines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+<p>{{ space_line }}</p>
+<h2>{{ budget_heading }}</h2>
+<p{% if budget.english %} lang="en"{% endif %}>{{ budget.text }}</p>
+<p>{{ money_line }}</p>
+<h2>{{ money_heading }}</h2>
+{% for row in rows %}<h3>{{ row.label }}</h3>
+{% if row.no_figure %}<p lang="en">{{ row.no_figure_text }}</p>{% else %}<ul class="cases">{% for case in row.cases %}<li>{{ case.name }}: {{ case.value }}{% if case.line %} <span lang="en">{{ case.line }}</span>{% endif %}</li>{% endfor %}</ul>
+{% if row.english_label %}<p class="small" lang="en">{{ row.english_label }}</p>{% endif %}{% endif %}{% endfor %}
+<h2>{{ payback_heading }}</h2>
+<p lang="en">{{ payback.text }}</p>
+{% if payback.setup_loss %}<p class="reason" lang="en">{{ payback.setup_loss }}</p>{% endif %}
+{% if restocks %}<h2>{{ restock_heading }}</h2>
+{% for item in restocks %}<p lang="en">{{ item.text }}{% for note in item.notes %} ({{ note }}){% endfor %}</p>
+{% endfor %}{% endif %}
+{% if borrowed %}<p class="reason" lang="en">{{ borrowed }}</p>{% endif %}
 <h2>{{ notes_heading }}</h2>
+<p class="note">{{ money_warning }}</p>
+<p class="note">{{ estimate_line }}</p>
 <p class="note">{{ structure_note }}</p>
-<p class="note">{{ county_note }}</p>
-<h2>{{ data_heading }}</h2>
-<ul class="data">{% for label in labels %}<li>{{ label }}</li>{% endfor %}</ul>
 <p>{{ link_line }}</p>
 <a href="{{ private_path }}">{{ private_text }}</a>
 </main>

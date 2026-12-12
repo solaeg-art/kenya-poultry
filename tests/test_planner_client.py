@@ -15,7 +15,8 @@ from django.conf import settings as django_settings
 from django.test import Client
 
 from apps.core import policy
-from apps.planner import client, engine, fields, limits, plans, standin
+from apps.planner import client, fields, limits, standin, step1, validate
+from apps.planner.fit_tables import TableSet
 from apps.planner.models import Plan
 from tests.planner_plan_fixtures import (
     AC1_FIXTURES, AC2_FIXTURES, AC3_FIXTURES, case_by_name,
@@ -79,9 +80,22 @@ def _keys(value, found=None):
     return found
 
 
+def _allowed_for(values):
+    """The field names a request may carry for one fixture, written out
+    here from FR-001 and FR-007 (not from the client): the land, the
+    budget and the county; each chosen bird type with its number; the flock
+    start of each chosen layer or kienyeji type; the other choices."""
+    names = {"unit", "length", "width", "budget", "county"}
+    chosen = [kind for kind in ("layers", "broilers", "kienyeji")
+              if values.get("type_" + kind)]
+    for kind in chosen:
+        names |= {"type_" + kind, kind}
+        if kind != "broilers":
+            names.add("flock_start_" + kind)
+    return names | {"water_source", "power", "warmth", "ground", "experience"}
+
+
 def test_ac4_every_recorded_request_holds_only_the_allowed_fields():
-    allowed_inputs = {field["name"] for field in fields.FIELDS}
-    assert len(allowed_inputs) == 12
     tokens = []
     for lang in LANGS:
         for case in ALL_FIXTURES:
@@ -90,12 +104,15 @@ def test_ac4_every_recorded_request_holds_only_the_allowed_fields():
             tokens.append(token)
     recorded = standin.requests()
     assert len(recorded) == 2 * len(ALL_FIXTURES)
-    for request in recorded:
+    expected_sets = [_allowed_for(case["values"]) for lang in LANGS for case in ALL_FIXTURES]
+    low, high = step1.bird_range(TableSet())
+    for request, allowed in zip(recorded, expected_sets):
         assert set(request) == {"lang", "inputs", "rules"}
         assert request["lang"] in LANGS
-        assert set(request["inputs"]) == allowed_inputs
-        outputs = plans.jsonify(engine.rule_plan(request["inputs"]))
-        assert request["rules"] == outputs
+        assert set(request["inputs"]) == allowed
+        answers, failing = validate.read(request["inputs"], low, high)
+        assert not failing
+        assert request["rules"] == step1.claude_outputs(step1.build(answers))
         assert not [n for n in _keys(request) if re.search(
             r"token|address|account|session|user|meta|cookie|^ip$|^ip_", n, re.I)], _keys(request)
         text = json.dumps(request, default=str)
@@ -103,11 +120,14 @@ def test_ac4_every_recorded_request_holds_only_the_allowed_fields():
             assert token not in text
 
 
-def test_ac4_the_built_request_ignores_anything_but_the_twelve_inputs():
-    values = {**case_by_name("fr002_example"), "form_token": "x" * 64, "session": "s"}
+def test_ac4_the_built_request_ignores_anything_but_the_allowed_inputs():
+    values = {**case_by_name("fr002_example"), "form_token": "x" * 64, "session": "s",
+              "budget_band": "k200k_to_500k", "type_broilers": "on", "broilers": "50"}
     built = client.build_request(values, "en", {"birds": 1})
     assert set(built) == {"lang", "inputs", "rules"}
-    assert set(built["inputs"]) == {field["name"] for field in fields.FIELDS}
+    assert set(built["inputs"]) == _allowed_for(case_by_name("fr002_example")) | {
+        "type_broilers", "broilers"}
+    assert "budget_band" not in built["inputs"]
 
 
 def test_ac4_the_configured_service_is_the_messages_api_only(settings):
@@ -201,7 +221,7 @@ def test_ac5_the_full_flow_makes_no_outbound_connection(
     elif mode == "refuse":
         standin.behave("refuse")
     elif mode == "bad_text":
-        standin.script("[house]\nThe house holds 999 birds.\n[feed_water]\nFeed.")
+        standin.script("[space]\nThe land holds 999 birds.\n[money]\nMoney.")
     elif mode == "key_set":
         # a key set by mistake on a test copy still reaches nothing
         monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-real-key")
