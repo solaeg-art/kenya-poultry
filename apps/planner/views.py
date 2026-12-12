@@ -40,6 +40,7 @@ from django.template import loader
 from django.utils.safestring import mark_safe
 from django.views.decorators.csrf import csrf_exempt
 
+from apps.core import clock
 from apps.planner import (
     check, client, fields, limits, plans, step1, validate, wording,
 )
@@ -344,6 +345,66 @@ def _money_more_text(outputs, lang):
         low=f"{more['low']:,}", high=f"{more['high']:,}")
 
 
+def _land_x(outputs, lang):
+    """The land part of the top line's X (FR-019): the area in the farmer's
+    unit, or the side needed when a side is the limit (the same numbers as
+    the space check's own line)."""
+    more = outputs["land_more"]
+    area_unit = _UNIT_MARK[more["area_unit"]]
+    if more["kind"] == "area":
+        return wording.text("top_land_area", lang).format(area=more["area"], area_unit=area_unit)
+    return wording.text("top_land_" + more["side"], lang).format(
+        amount=more["amount"], unit=_UNIT_MARK[more["unit"]], area=more["area"], area_unit=area_unit)
+
+
+def _top_lines(lang, outputs):
+    """Case 3 (FR-019, ADR-023 (1)): the "not enough" top line first, then
+    the costs' fixed line when the money is short. X comes from the
+    space check and the budget check (the fixed tables), never from the
+    AI. Other cases have none."""
+    if outputs["case"] != 3:
+        return []
+    land = outputs["land_more"] is not None
+    money = (not outputs["money_no_figure"] and outputs["money_enough"] is False
+             and outputs["money_more"] is not None)
+    if not land and not money:
+        return []
+    # the line says which is short; its entries take the slots the wording list
+    # already has: the land part fills `area` and the money part fills `more`
+    if land and money:
+        top = wording.text("top_line_both", lang).format(
+            area=_land_x(outputs, lang), more=_money_more_text(outputs, lang))
+    elif land:
+        top = wording.text("top_line_land", lang).format(more=_land_x(outputs, lang))
+    else:
+        top = wording.text("top_line_money", lang).format(more=_money_more_text(outputs, lang))
+    out = [top]
+    # the drawing's own fixed line belongs with the drawing (SLICE-010; owner
+    # ruling 2026-12-12), so step 1 carries only the money line
+    if money:
+        out.append(wording.text("fixed_line_money", lang))
+    return out
+
+
+def _dated(month, lang, today):
+    """The month a figure was last checked and the old-range flag (FR-020):
+    flagged when more than 6 whole months before the current month (Kenya
+    time). A plan stored without a month shows neither."""
+    if not month:
+        return None, None
+    flag = wording.text("old_range_flag", lang) if step1.is_old(month, today) else None
+    return wording.text("checked_in", lang).format(month=wording.month_text(month, lang)), flag
+
+
+def _no_figure_lang(text, lang):
+    """The count's own English lines stay English on a Swahili page (their
+    Swahili waits for the wording release); its no-figure line is one
+    wording entry in both languages. Returns the text and the language mark."""
+    if text == lines.NO_FIGURE:
+        return wording.text("no_figure", lang), lang
+    return text, EN
+
+
 def _step1_sections(lang, outputs):
     """The step 1 blocks laid out in the fixed order of ADR-023 (1): the
     space check, the budget check, the money rows with the lines beside
@@ -352,6 +413,7 @@ def _step1_sections(lang, outputs):
     `lang="en"` marks them on a Swahili page until komy releases their
     Swahili."""
     t = lambda key, **slots: wording.text(key, lang).format(**slots)  # noqa: E731
+    today = clock.today_eat()
     asked, birds = outputs["asked_total"], outputs["birds_total"]
     space = []
     if outputs["land_more"] is None:
@@ -370,22 +432,28 @@ def _step1_sections(lang, outputs):
             for kind in fields.BIRD_TYPES if kind in outputs["asked"]
         ]
     if outputs["money_no_figure"]:
-        budget = {"text": lines.NO_FIGURE, "english": True}
+        budget = {"text": wording.text("no_figure", lang), "english": False}
     elif outputs["money_enough"]:
         budget = {"text": t("budget_fits", budget=_typed_kes(outputs["budget"])),
                   "english": False}
     else:
+        more = outputs["money_more"]
+        # "about KES A to B more" is a range and carries its month and flag;
+        # "up to about KES N more" is the one exempt form (FR-003)
+        checked, old = (None, None) if more["up_to"] else _dated(more.get("month"), lang, today)
         budget = {"text": t("budget_short", budget=_typed_kes(outputs["budget"]),
                             asked=asked, more=_money_more_text(outputs, lang)),
-                  "english": False}
+                  "english": False, "checked": checked, "old": old}
     rows = []
     for row in outputs["rows"]:
         if row["key"] == "profit_type":
             label = t("row_profit_type", name=wording.text("type_" + row["type"], lang))
         else:
             label = wording.text("row_" + row["key"], lang)
+        checked, old = _dated(row.get("month"), lang, today)
         entry = {"label": label, "cases": [], "no_figure": row["values"] is None,
-                 "english_label": row.get("label"), "no_figure_text": lines.NO_FIGURE}
+                 "english_label": row.get("label"), "no_figure_text": wording.text("no_figure", lang),
+                 "checked": checked, "old": old}
         if row["values"] is not None:
             for case in ("bad", "typical", "good"):
                 entry["cases"].append({
@@ -394,11 +462,21 @@ def _step1_sections(lang, outputs):
                     "line": (row.get("lines") or {}).get(case),
                 })
         rows.append(entry)
+    payback = dict(outputs["payback"])
+    payback["text"], payback["lang"] = _no_figure_lang(payback["text"], lang)
+    restocks = []
+    for item in outputs["restocks"]:
+        text, mark = _no_figure_lang(item["text"], lang)
+        checked, old = (None, None) if item["text"] == lines.NO_FIGURE else _dated(
+            item.get("month_checked"), lang, today)
+        restocks.append({**item, "text": text, "lang": mark, "checked": checked, "old": old})
     return {
+        "top_lines": _top_lines(lang, outputs),
         "space": space, "type_lines": type_lines, "budget": budget, "rows": rows,
-        "payback": outputs["payback"],
-        "restocks": outputs["restocks"],
+        "payback": payback,
+        "restocks": restocks,
         "borrowed": outputs["borrowed"],
+        "county_note": wording.text("county_note", lang),
     }
 
 

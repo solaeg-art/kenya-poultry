@@ -257,8 +257,8 @@
       "sw": "Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa."
     },
     "county_note": {
-      "en": "Check with your county office before you build.",
-      "sw": "Wasiliana na ofisi ya kaunti yako kabla ya kujenga."
+      "en": "Check with your county about building approval and distances from neighbours, boundaries and water sources before building.",
+      "sw": "Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga."
     },
     "element_house": {
       "en": "House",
@@ -707,6 +707,46 @@
     "plan_all": {
       "en": "Your land or your budget does not hold even the smallest plan, so the figures below are for the {asked} birds you asked for.",
       "sw": "Eneo lako au bajeti yako haitoshi hata mpango mdogo zaidi, hivyo takwimu zilizo hapa chini ni za ndege {asked} uliowaomba."
+    },
+    "top_line_land": {
+      "en": "Your land is not enough; you would need {more}.",
+      "sw": "Eneo lako halitoshi; ungehitaji {more}."
+    },
+    "top_line_money": {
+      "en": "Your money is not enough; you would need {more}.",
+      "sw": "Pesa zako hazitoshi; ungehitaji {more}."
+    },
+    "top_line_both": {
+      "en": "Your land and money are not enough; you would need {area} and {more}.",
+      "sw": "Eneo lako na pesa zako havitoshi; ungehitaji {area} na {more}."
+    },
+    "top_land_area": {
+      "en": "about {area} {area_unit} more",
+      "sw": "takriban {area} {area_unit} zaidi"
+    },
+    "top_land_longer": {
+      "en": "about {amount} {unit} longer (about {area} {area_unit} more)",
+      "sw": "urefu zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi)"
+    },
+    "top_land_wider": {
+      "en": "about {amount} {unit} wider (about {area} {area_unit} more)",
+      "sw": "upana zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi)"
+    },
+    "fixed_line_money": {
+      "en": "These costs are for the birds you asked for. Your money does not cover them.",
+      "sw": "Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia."
+    },
+    "checked_in": {
+      "en": "Last checked in {month}.",
+      "sw": "Ilikaguliwa mwisho mwezi {month}."
+    },
+    "old_range_flag": {
+      "en": "This range may be out of date.",
+      "sw": "Kiwango hiki huenda kimepitwa na wakati."
+    },
+    "no_figure": {
+      "en": "No reliable published figure was found.",
+      "sw": "Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana."
     }
   }
 }
