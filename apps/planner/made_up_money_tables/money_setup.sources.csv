@@ -1,0 +1,9 @@
+# Made-up source record for the money_setup table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed,bag_kg
+house_cost_m2|layers|-,made-up-T037,low,excerpt,no,2026-12,no,
+house_cost_m2|broilers|-,made-up-T037,low,excerpt,no,2026-12,no,
+house_cost_m2|kienyeji|-,made-up-T037,low,excerpt,no,2026-12,no,
+place_cost_m2|all|-,made-up-T037,low,excerpt,no,2026-12,no,
+equipment_bird|layers|-,made-up-T037,low,excerpt,no,2026-12,no,
+equipment_bird|broilers|-,made-up-T037,low,excerpt,no,2026-12,no,
+equipment_bird|kienyeji|-,made-up-T037,low,excerpt,no,2026-12,no,

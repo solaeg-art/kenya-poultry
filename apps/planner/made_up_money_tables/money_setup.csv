@@ -1,0 +1,14 @@
+# Made-up money_setup table (CON-004: made-up values only). UNCHECKED: not for production use.
+# Money needed to set up: houses, places and equipment, per square metre or per bird.
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends.
+# The money count reads the end each case needs (money_tables.BAD_END). Source records: money_setup.sources.csv; approval: money_setup.approval.csv.
+table,version,checked
+money_setup,1,no
+item,type,detail,low,typical,high,use
+house_cost_m2,layers,-,2550,2600,2650,typical
+house_cost_m2,broilers,-,2100,2200,2300,typical
+house_cost_m2,kienyeji,-,2500,2600,2700,typical
+place_cost_m2,all,-,3300,3500,3700,typical
+equipment_bird,layers,-,170,180,190,typical
+equipment_bird,broilers,-,70,80,90,typical
+equipment_bird,kienyeji,-,140,150,160,typical

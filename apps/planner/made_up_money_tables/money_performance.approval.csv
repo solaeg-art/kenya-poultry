@@ -1,0 +1,3 @@
+# Made-up approval for the money_performance table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+money_performance,1,d25eb252f3107a18d8308a752584c289f186723f065f489a2e5432aeee90befb,made-up approver,2026-12-12,made up and unchecked
