@@ -42,7 +42,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    check, client, fields, limits, plans, step1, validate, wording,
+    check, client, fields, limits, plans, step1, tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
 from apps.planner.fit_tables import TableSet
@@ -224,7 +224,9 @@ def submit(request, lang):
     except Exception:  # noqa: BLE001 - a gap in the shipped tables is not the farmer's input
         # A gap in the shipped tables (the build tests make one
         # un-shippable) is not the farmer's invalid input: one neutral
-        # fixed answer, nothing counted, no plan row, no request to the AI.
+        # fixed answer, no plan row, no request to the AI, one table-error
+        # count and one alert (ADR-017 (10)); not an invalid input.
+        tableerror.record(tableerror.GAP)
         return _message_page(
             request, lang, wording.text("page_title", lang),
             wording.text("message_not_planned", lang), link_to_form=True,
@@ -275,6 +277,10 @@ def _make_plan(token, values, lang, outputs, started):
             return plan
         claimed = plan
         limits.count(limits.REQUESTED)
+        if outputs.get("case_order_failed"):
+            # cases out of order: step 1 shows the no-figure line; one count
+            # and one alert, taken once with the claim so a repeat tap adds none
+            tableerror.record(tableerror.ORDER)
         slots = step1.claude_outputs(outputs)
         try:
             reply = client.ask(values, lang, slots, started)

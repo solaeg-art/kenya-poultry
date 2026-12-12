@@ -231,6 +231,11 @@ def build(answers, today=None):
         "money_more": money_more,
         "rows": rows,
         "payback": {"text": mp.payback_line["text"], "setup_loss": mp.payback_line["setup_loss"]},
+        # the case-order test failed at run time (ADR-017 (10)): the count's own
+        # `in_order` is that test's result (no payback counts as later than any
+        # month, so a plan with no payback in any case is in order); the line
+        # above is then the no-figure line, and the view counts and alerts it once
+        "case_order_failed": not mp.in_order,
         "restocks": [{"type": r["type"], "month": r["month"], "text": r["text"], "notes": r["notes"],
                       "month_checked": r["oldest_month"]}
                      for r in mp.restocks],
