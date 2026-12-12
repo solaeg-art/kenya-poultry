@@ -751,3 +751,25 @@ month | good net | good total | typical net | typical total | bad net | bad tota
 ## Test result
 
 Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env python -m pytest tests -q --create-db` (implementer's own run after review pass 1, informational, not the tester's evidence). Result: 1,522 tests, 0 failures, 0 errors, 4 skipped (the four opt-in long runs, as before). 102 of the tests are new. No existing file, test or table changed (AC7); the fee and money-path build checks pass over the new code. No new dependency.
+
+## Test run (tester)
+
+Date 2026-12-12. Head `aa179bd135e6bb8e0ef7a9469813a3924a3f87ce` on `t-037-task018` (clean tree before this append); base `578b62f2b07b5ee0596f00a4e586ffeeb03bd8bb`.
+
+Local command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db` — **blocked by environment**: PostgreSQL 16 is not running (`127.0.0.1:5432` connection refused), so the session fixture `tests/conftest.py::ledger_databases` errors for every database test; the four opt-in skips are still reported. The tester session's allowed shell commands cannot start a service. The new money tests are pure arithmetic and were run without the DB fixture: `… pytest …/tests -k planner_money --create-db --noconftest` → **102 passed, 0 failed, 0 skipped, 0 errors, 1,420 deselected in 18.22 s**.
+
+Counts and CI: head CI **run 48915207798** at `aa179bd` is `completed / success` (test job success, pytest step success); base CI **run 48908799361** at `578b62f` is `completed / success`. Head collects **1,522** tests (102 new money tests); base collects **1,420**; with five CI skips that is **1,517 passed at head and 1,415 at base** (derived). Skips: **base and head identical — no difference.** The four declared opt-in long runs (`test_planner_concurrency.py:350`, `:394`, `test_planner_logs.py:409`, `test_planner_threads.py:199`) are unchanged. In CI (non-root `runner`), `test_log_limits_deploy.py:381` also skips at runtime (`os.geteuid() != 0`), so the CI total is **5 skipped at both shas**; the implementer's local run as root shows 4. The fifth skip is byte-identical at base and head (no test file changed), so it cannot create a difference. The exact pytest summary line inside `gh run view --log` could not be isolated (it precedes the PostgreSQL `Stop containers` log block; the tester's shell policy allows no pipes/redirects); the 5 is derived from the unchanged workflow (no `container:`) and the standard non-root runner. Both CI jobs are green.
+
+AC7 diff: 23 paths, **all `A`**; `git diff --name-status --diff-filter=MDR 578b62f HEAD` is empty; `fit_engine.py`, `fit_tables.py` and `made_up_tables/` diff empty. Tables: approval fingerprint equals `hashlib.sha256` of the committed `.csv` bytes for **all 3** (`money_setup` c9f46f00…9e674, `money_prices` 2ff3d943…f0dab, `money_performance` d25eb252…befb); tests `test_a_made_up_approval_names_the_fingerprint[money_*]` pass. Label rule: `test_a_label_never_names_a_start_earlier_than_the_first_sales` passes (layers month 5, kienyeji month 6, mix month 5; ready-to-lay month 1, broilers week 6).
+
+| AC | Covering test (representative; all in the new money files) | Result |
+| --- | --- | --- |
+| AC1 | `test_planner_money_count.py::test_ac1_month_by_month_net_and_total_match_the_requirements[…dip/two_dip/ready]`, `::test_ac1_event_months_equal_the_requirements[…]`, the three pinned payback/first-year/restock tests, `::test_a_label_never_names_a_start_earlier_than_the_first_sales` | pass |
+| AC2 | `test_planner_money_count.py::test_ac2_*` (13 tests/cases: setup, no-payback, late, 4-case oracle, loss, mixed, mix label, kienyeji borrowed, kienyeji first egg, figure dates) | pass |
+| AC3 | `test_planner_money_fit.py::test_ac3_*` (5 tests: day-0 purchase, 2,300/2,450/2,600, 1,660.27/1,826.30/1,992.33, mix, purchase-left-out build failure) | pass |
+| AC4 | `test_planner_money_order.py::test_ac4_the_committed_table_version_keeps_the_cases_in_order`, `::test_ac4_every_fixture_table_version_in_the_build_keeps_the_cases_in_order`, `::test_ac4_a_none_counts_as_later_than_any_month`, `::test_ac4_a_made_up_version_that_breaks_the_order_fails_the_build` | pass |
+| AC5 | `test_planner_money_fit.py::test_ac5_*` (10 tests incl. both-limited, 9-case scan, mix, broiler-mix floor, range, no-source) | pass |
+| AC6 | `test_planner_money_dates.py::test_ac6_*` (14 tests: oldest month, >6 months, moved clock, bag size, no-source spread, KES 100 half up, outward ranges, per-phase dating) | pass |
+| AC7 | CI run 48915207798 at `aa179bd` (full suite, success) + all-added diff with empty `MDR`; local full-suite rerun environment-blocked only | pass |
+
+Tests authored by: implementer this task (all 102 new money tests). Failures: none in any test that could run; the only failure is the local full-suite environment (PostgreSQL not running), not a product or test defect.
