@@ -1,0 +1,33 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007."
+  },
+  "en": [
+    "every month",
+    "each month",
+    "every single month",
+    "every year",
+    "month after month",
+    "for the whole three years",
+    "for the 3 years",
+    "for three years",
+    "for all three years",
+    "all three years",
+    "all 3 years",
+    "throughout the three years",
+    "keep laying",
+    "lay every",
+    "lay all",
+    "lay for the whole"
+  ],
+  "sw": [
+    "kila mwezi",
+    "kila mwaka",
+    "mwezi baada ya mwezi",
+    "miaka mitatu yote",
+    "miaka 3 yote",
+    "kwa miaka mitatu",
+    "kwa miaka 3"
+  ]
+}

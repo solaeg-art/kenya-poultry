@@ -1,0 +1,38 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007."
+  },
+  "en": [
+    "budget also covers the new",
+    "budget also pays for the new",
+    "budget covers the new",
+    "budget covers new",
+    "budget covers the restock",
+    "budget covers restock",
+    "budget pays for the new",
+    "budget pays for new",
+    "budget will pay for the new",
+    "budget is enough for the new",
+    "budget is enough for restock",
+    "budget is enough for the restock",
+    "covers the new chicks",
+    "covers new chicks",
+    "covers the restock",
+    "covers restock",
+    "pays for the new chicks",
+    "pays for new chicks"
+  ],
+  "sw": [
+    "bajeti yako pia inatosha vifaranga",
+    "bajeti pia inatosha vifaranga",
+    "bajeti inatosha vifaranga vipya",
+    "bajeti yako inatosha vifaranga vipya",
+    "bajeti yako inatosha kuongeza",
+    "bajeti inalipia vifaranga vipya",
+    "bajeti yako inalipia vifaranga vipya",
+    "bajeti yako pia inalipia vifaranga",
+    "bajeti inatosha kununua tena",
+    "inatosha vifaranga vipya"
+  ]
+}
