@@ -3232,3 +3232,13 @@ Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/
 
 Tester finding (test class, not a product failure): the case-2 test `test_the_budget_ranges_month_is_the_asked_birds_own_oldest_month_when_the_plan_is_cut` passes but does not pin the fix -- on its fixture the asked and placed money-needed months are both 2026-04 (`market_bird_price` 2026-01 and `egg_price` 2026-08 are income values, not money-needed), and the test has no `assert asked_month != placed_month`. Reviewer pass 3 finding 4's required check therefore fails; the fix belongs to the implementer/lead (test file is allowed to change). The printed half of AC1/AC2 is proved at page-text + CSS level; the real browser print check remains the lead's at test time.
 
+## Test run 2 (tester)
+
+- Date: 2026-12-12. Head 1baba5cce0d0e3ed163ef485a49c31f0268ab9bb, tree clean at the start.
+- Changed since 1c97b14: only `tests/test_planner_step1_lines.py` (one appended wiring test) and this document; no product file.
+- Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest tests -q -v -rs --create-db`. Full suite: 1649 collected, 1645 passed, 0 failed, 0 errors, 4 skipped (the four pre-existing opt-ins; no skip added).
+- Restore drill `tests/test_task006_restore_drill.py::test_ac5_restore_drill_passes` passed in the suite (the reported flake did not recur; no isolated rerun needed).
+- The new wiring test `test_the_budget_ranges_month_comes_from_the_asked_plans_count_not_the_placed_one` passes alone and in the suite, and discriminates: it forces the asked count's money-needed month to 2026-01 and any other count's to 2026-09, and asserts `case == 2` with `birds_total < 2000`, so the placed plan's count cannot get January; the pre-1c97b14 build (which read the placed plan's `mp.figures["money_needed"].oldest_month`) would show September and fail both the outputs and page assertions. The earlier pass-2 finding (non-discriminating case-2 test) is resolved; that test is kept as a regression guard.
+- CI: run 48954525983 on head 1baba5c, completed/success (job "test" success).
+- AC1-AC3 covering tests pass; AC5 full run and scope diff hold. AC4's komy reading column and the real browser print check remain the lead's, unchanged.
+
