@@ -16,9 +16,10 @@ import pytest
 from django.test import Client
 
 from apps.core import policy
-from apps.planner import check, engine, limits, plans, standin, wording
+from apps.planner import check, limits, standin, step1, validate, wording
+from apps.planner.fit_tables import TableSet
 from apps.planner.models import Plan
-from tests.planner_plan_fixtures import case_by_name
+from tests.planner_plan_fixtures import BASE, case_by_name
 
 pytestmark = pytest.mark.django_db(databases=["default", "audit", "planner"])
 
@@ -55,7 +56,22 @@ def _token():
 
 
 def _values(entry):
-    return entry.get("inputs") or case_by_name(entry["fixture"])
+    """The submit's answers for one set entry. An entry that carries its
+    own answers (the old twelve, only the layer number matters to the
+    check) is read onto the new form's base answers."""
+    own = entry.get("inputs")
+    if own:
+        return {**BASE, "layers": own["layers"]}
+    return case_by_name(entry["fixture"])
+
+
+def _outputs(values):
+    """The numbers Claude's text may carry for these answers (step 1's
+    slot sources, ADR-023 (2))."""
+    low, high = step1.bird_range(TableSet())
+    answers, failing = validate.read(values, low, high)
+    assert not failing, failing
+    return step1.claude_outputs(step1.build(answers))
 
 
 def _plain(html):
@@ -69,9 +85,9 @@ def _rows():
 
 
 def _wrap(text):
-    """The AI's reply in the fixed layout: the text under the house
-    marker and the stand-in's slot-only feed and water line."""
-    return f"[house]\n{text}\n[feed_water]\n{wording.text('standin_feed_water', 'en')}"
+    """The AI's reply in the fixed layout: the text under the space
+    marker and the stand-in's slot-only money line."""
+    return f"[space]\n{text}\n[money]\n{wording.text('standin_money', 'en')}"
 
 
 def _submit(lang, values, reply):
@@ -113,19 +129,19 @@ def test_ac1_every_category_has_a_bad_text_in_each_language(lang):
 
 
 UNPARSED = {
-    "no_markers": "The house holds many birds.",
-    "text_before_marker": "Hello\n[house]\nA house.\n[feed_water]\nFeed.",
-    "missing_section": "[house]\nA house.",
-    "wrong_order": "[feed_water]\nFeed.\n[house]\nA house.",
-    "unknown_section": "[house]\nA house.\n[feed_water]\nFeed.\n[extra]\nMore.",
-    "repeated_section": "[house]\nA.\n[house]\nB.\n[feed_water]\nFeed.",
-    "empty_section": "[house]\n\n[feed_water]\nFeed.",
-    "unknown_slot": "[house]\nHolds {chickens} birds.\n[feed_water]\nFeed.",
-    "formatted_slot": "[house]\nHolds {birds:5} birds.\n[feed_water]\nFeed.",
-    "positional_slot": "[house]\nHolds {0} birds.\n[feed_water]\nFeed.",
-    "attribute_slot": "[house]\nHolds {birds.real} birds.\n[feed_water]\nFeed.",
-    "broken_brace": "[house]\nHolds {birds birds.\n[feed_water]\nFeed.",
-    "slot_the_plan_lacks": "[house]\nWater store {storage_l} litres.\n[feed_water]\nFeed.",
+    "no_markers": "The land holds many birds.",
+    "text_before_marker": "Hello\n[space]\nA land.\n[money]\nMoney.",
+    "missing_section": "[space]\nA land.",
+    "wrong_order": "[money]\nMoney.\n[space]\nA land.",
+    "unknown_section": "[space]\nA land.\n[money]\nMoney.\n[extra]\nMore.",
+    "repeated_section": "[space]\nA.\n[space]\nB.\n[money]\nMoney.",
+    "empty_section": "[space]\n\n[money]\nMoney.",
+    "unknown_slot": "[space]\nHolds {chickens} birds.\n[money]\nMoney.",
+    "formatted_slot": "[space]\nHolds {birds:5} birds.\n[money]\nMoney.",
+    "positional_slot": "[space]\nHolds {0} birds.\n[money]\nMoney.",
+    "attribute_slot": "[space]\nHolds {birds.real} birds.\n[money]\nMoney.",
+    "broken_brace": "[space]\nHolds {birds birds.\n[money]\nMoney.",
+    "slot_the_plan_lacks": "[space]\nWater store {storage_l} litres.\n[money]\nMoney.",
 }
 
 
@@ -215,10 +231,10 @@ def test_ac2_markup_in_the_text_appears_escaped(lang):
 def test_ac2_the_stored_plan_shows_the_same_text_again():
     values = case_by_name("fr002_example")
     token = _token()
-    standin.script(_wrap("Your land is 10 metres by 6 metres."))
+    standin.script(_wrap("Your land is 40 metres by 20 metres."))
     first = Client().post("/planner/en/submit/", {**values, "form_token": token})
     second = Client().post("/planner/en/submit/", {**values, "form_token": token})
-    assert "Your land is 10 metres by 6 metres." in _plain(second.content.decode())
+    assert "Your land is 40 metres by 20 metres." in _plain(second.content.decode())
     assert _plain(first.content.decode()) == _plain(second.content.decode())
     assert standin.count() == 1
 
@@ -233,7 +249,7 @@ def _score(lang):
         if entry["lang"] != lang:
             continue
         values = _values(entry)
-        outputs = plans.jsonify(engine.rule_plan(values))
+        outputs = _outputs(values)
         try:
             check.check_reply(_wrap(entry["text"]), values, outputs, lang)
             shown = True
@@ -280,7 +296,7 @@ def test_ac3_the_only_withheld_good_texts_are_the_listed_reader_gaps(lang):
 def test_ac3_the_eleventh_hour_text_is_shown():
     entry = next(e for e in GOOD if "eleventh-hour" in e["text"])
     values = _values(entry)
-    outputs = plans.jsonify(engine.rule_plan(values))
+    outputs = _outputs(values)
     assert check.check_reply(_wrap(entry["text"]), values, outputs, "en")
 
 
@@ -294,16 +310,17 @@ def test_the_word_lists_are_data_files_marked_unchecked():
 
 
 def test_a_warming_way_the_rules_do_not_name_is_withheld_but_the_named_way_passes():
-    values = case_by_name("fr002_example")  # the rules name the lamp
-    lamp = plans.jsonify(engine.rule_plan(values))
-    assert lamp["warmth_method"] == "lamp"
+    """The check's warming-way rule is unchanged (the rebuilt lists are
+    TASK-021): with the lamp named by the rules only the lamp passes, with
+    the bedding way named only the bedding passes, and step 1 names none."""
+    values = case_by_name("fr002_example")
+    lamp = {"warmth_method": "lamp"}
     assert not check.violations("Use a warm lamp for the chicks.", values, lamp)
     assert check.violations("Use thick dry litter for the chicks.", values, lamp)
-    bedding_values = case_by_name("small_flock")  # no power: the bedding way
-    bedding = plans.jsonify(engine.rule_plan(bedding_values))
-    assert bedding["warmth_method"] == "deep_bedding"
-    assert check.violations("Use a warm lamp for the chicks.", bedding_values, bedding)
-    assert not check.violations("Use thick dry litter for the chicks.", bedding_values, bedding)
+    bedding = {"warmth_method": "deep_bedding"}
+    assert check.violations("Use a warm lamp for the chicks.", values, bedding)
+    assert not check.violations("Use thick dry litter for the chicks.", values, bedding)
+    assert check.violations("Use a warm lamp for the chicks.", values, _outputs(values))
 
 
 def test_escape_makes_markup_harmless():

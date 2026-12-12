@@ -2,7 +2,8 @@
 wording list's plan entries and the rule engine (AC6's engine half and
 the data the other criteria are checked against). Synthetic data only
 (CON-004). The plan-page tests are in tests/test_planner_plan.py; the
-fixtures are in tests/planner_plan_fixtures.py.
+fixtures of the old form are in tests/planner_old_rule_fixtures.py (the new
+form's are in tests/planner_plan_fixtures.py).
 
 The build's automatic run keeps the planner switch at its default, off
 (Q-103 A); these tests call the loader and the engine directly, so they
@@ -16,17 +17,33 @@ from decimal import Decimal
 
 from apps.planner import engine, fields, sketch, tables, wording
 from apps.planner.plans import _SLOTS
-from tests.planner_plan_fixtures import BASE
+from tests.planner_old_rule_fixtures import BASE
 
 # Every number slot the plan's texts carry (ADR-004), plus the two page
 # slots that are not rule outputs (the reason and the step line's own
 # words), for the wording-format check below.
+# TASK-019: step 1's slots (plans._SLOTS) and the page's own slots (the
+# money warning's month, a type's name, the range and the "about more"
+# numbers) replace the old plan's.
 FULL_SLOTS = {
     **{slot: "1" for slot in _SLOTS},
     "warmth_method": "way",
     "reason": "why",
     "day": "1",
     "action": "do something",
+    "month": "March 2026",
+    "name": "Layers",
+    "low": "1",
+    "high": "1",
+    "more": "about KES 1 to 2 more",
+    "amount": "1",
+    "unit": "m",
+    "area": "1",
+    "area_unit": "m",
+    # the old plan's slots, kept for the old entries until TASK-023
+    **{slot: "1" for slot in ("house_length", "house_width", "feed_kg", "water_l", "storage_l",
+                              "brooder_m2", "warmth_weeks", "young_feed_g", "vent_opening_m",
+                              "target", "land_length", "land_width", "birds")},
 }
 
 
@@ -93,7 +110,7 @@ def test_every_wording_entry_formats_with_the_plan_slots():
 # --------------------------------------------------- the rule engine
 
 def _case(name):
-    from tests.planner_plan_fixtures import case_by_name
+    from tests.planner_old_rule_fixtures import case_by_name
 
     return case_by_name(name)
 
@@ -189,13 +206,13 @@ def test_the_engine_needs_no_power_for_nothing_else():
 
 def test_the_standin_returns_slot_only_text(clean_standin):
     """ADR-004: the stand-in's text carries named number slots and no
-    number of its own."""
+    number of its own (step 1's two sections, TASK-019)."""
     from apps.planner import standin
 
     for lang in ("en", "sw"):
         text = standin.record(BASE, lang)
-        assert "{house_length}" in text and "{birds}" in text, lang
-        assert "{feed_kg}" in text and "{water_l}" in text, lang
+        assert "[space]" in text and "[money]" in text, lang
+        assert "{birds}" in text and "{budget}" in text, lang
         assert not any(ch.isdigit() for ch in text), text
     assert standin.count() == 2
 
@@ -342,7 +359,7 @@ def test_every_element_lies_inside_the_land_at_its_rule_size():
     outline — here for the FR-002 example's 10 m by 6 m land, komy's
     10 m by 20 m example, and every ground choice, with every place at
     its sketch_sizes rule size."""
-    from tests.planner_plan_fixtures import case_by_name
+    from tests.planner_old_rule_fixtures import case_by_name
 
     scale = Decimal(sketch.SCALE)
     cases = ["fr002_example", "komy_land_10_by_20", "little_house",
@@ -374,7 +391,7 @@ def test_the_engine_sizes_the_house_from_the_rules_within_the_land():
     """The house size comes from the rule tables (house table): its area
     is the birds that fit times the made-up space per bird, at the rule
     width, inside the land with room left for the four places."""
-    from tests.planner_plan_fixtures import BASE, case_by_name
+    from tests.planner_old_rule_fixtures import BASE, case_by_name
 
     house_rule = {row["kind"]: row["value"] for row in tables.load_table("house").rows}
     space_per_bird = Decimal(house_rule["space_per_bird"])
@@ -414,23 +431,19 @@ def test_engine_sizes_the_house_smaller_when_the_land_cannot_hold_the_flock():
 # ------------------------------------------------------ the slot fill
 
 def test_fill_fills_every_text_the_page_uses():
-    """Finding 6: the page's texts fill from a plan whose storage slot
-    is not supplied, and a needed-but-unsupplied slot raises a clear
-    ValueError, never a KeyError 500."""
+    """Finding 6: step 1's texts fill from the slot numbers, and a
+    needed-but-unsupplied slot raises a clear ValueError, never a KeyError
+    500."""
     from apps.planner import plans
 
-    outputs = plans.jsonify(engine.rule_plan(BASE))
-    assert outputs["storage_l"] is None
-    assert plans.fill(wording.text("standin_house", "en"), outputs, "en")
-    assert plans.fill(wording.text("standin_feed_water", "en"), outputs, "en")
-    assert plans.fill(wording.text("vent_line", "en"), outputs, "en")
-    assert plans.fill(wording.text("brooding_line", "en"), outputs, "en")
+    outputs = {"land_length": "40", "land_width": "20", "asked_total": 300,
+               "birds_total": 300, "budget": "2000000"}
+    assert plans.fill(wording.text("standin_space", "en"), outputs, "en")
+    assert plans.fill(wording.text("standin_money", "en"), outputs, "en")
     with pytest.raises(ValueError):
         plans.fill(wording.text("water_storage_line", "en"), outputs, "en")
-    water_outputs = plans.jsonify(engine.rule_plan(_case("water_none_a")))
-    assert plans.fill(wording.text("water_storage_line", "en"), water_outputs, "en")
-    none_outputs = plans.jsonify(engine.rule_plan(_case("power_none_a")))
-    assert plans.fill(wording.text("message_no_power", "en"), none_outputs, "en")
+    with pytest.raises(ValueError):
+        plans.fill(wording.text("standin_money", "en"), {"birds_total": 1}, "en")
 
 
 # ---------------------------------------------- the drawing's looks
@@ -446,7 +459,7 @@ _FONT = Decimal(11)
 
 def _drawing_cases():
     """The sketch markup of every plan size the tests know, per language."""
-    from tests.planner_plan_fixtures import AC1_FIXTURES, case_by_name
+    from tests.planner_old_rule_fixtures import AC1_FIXTURES, case_by_name
 
     names = [case["name"] for case in AC1_FIXTURES]
     names += ["komy_land_10_by_20", "no_power_house", "little_house"]
@@ -461,20 +474,16 @@ def _drawing_cases():
 
 
 def test_the_svg_carries_the_class_every_style_rule_targets():
-    """The page's CSS targets svg.site and the shape classes; a shape
-    class with no style rule would render solid black."""
+    """TASK-019: step 1 shows no drawing, so its page carries none of the
+    drawing's styles; the old drawing still carries the one class its
+    (retired) page styled. A drawing's styles and their test come back with
+    the drawing in SLICE-010 (VER-034)."""
     html = (Path(__file__).resolve().parent.parent
             / "templates" / "planner" / "plan.html").read_text()
     for key, markup in _drawing_cases():
         tag = _SVG_TAG.search(markup).group(0)
         assert 'class="site"' in tag, key
-        assert "svg.site{" in html
-        used = set()
-        for css in re.findall(r'<(?:rect|line|polygon) class="([^"]+)"', markup):
-            used.update(css.split())
-        used.update({"lbl"})
-        for name in used:
-            assert f".{name}{{" in html, (key, name)
+    assert "svg.site{" not in html and "<svg" not in html
 
 
 def test_the_svg_has_no_fixed_size_so_it_fits_a_phone():

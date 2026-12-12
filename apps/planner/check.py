@@ -1,6 +1,7 @@
 """The check on the AI's text (ADR-004, TASK-007).
 
-The AI answers in a fixed layout: two named sections, each opened by a
+The AI answers in a fixed layout: two named sections (step 1: what the
+space check and the money check mean), each opened by a
 marker line, whose numbers are named slots ("{birds}") the platform fills
 from the rule outputs. This module parses the layout, fills the slots,
 and withholds the text unless every number the reader finds is a rule
@@ -29,7 +30,7 @@ from apps.planner import plans
 LISTS_DIR = Path(__file__).resolve().parent / "lists"
 
 # The fixed layout: the section names, in order, each on a marker line.
-SECTIONS = ("house", "feed_water")
+SECTIONS = ("space", "money")
 _MARKER = re.compile(r"^\[(\w+)\]$")
 
 # The words that make a text fail, by the list they come from.

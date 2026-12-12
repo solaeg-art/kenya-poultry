@@ -197,7 +197,7 @@ def test_open_my_plan_shows_the_plan_and_open_for_help_shows_what_the_farmer_see
     opened = press(Client(), lang, token).content.decode()
     helped = press(Client(), lang, token, "help").content.decode()
     assert wording.text("plan_title", lang) in opened
-    assert wording.text("warning", lang) in opened and "<svg" in opened
+    assert wording.text("warning", lang) in opened and "<svg" not in opened
     assert wording.text("help_note", lang) in helped
     note = f'<p class="note">{wording.text("help_note", lang)}</p>'
     assert re.sub(r"\n\s*\n", "\n", helped.replace(note, "")) == re.sub(r"\n\s*\n", "\n", opened)

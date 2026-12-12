@@ -1,6 +1,6 @@
 """The one planner client (ADR-004, ADR-006, ADR-008, DEC-011).
 
-It sends the AI only the twelve allowed answers, the language and the
+It sends the AI only the allowed answers, the language and the
 rule outputs, and reads back one reply text. On every copy, whatever the
 environment, the answer comes from the stand-in (apps.planner.standin):
 the choice is the constant LIVE below, which is False in this slice and
@@ -61,14 +61,30 @@ def budget_seconds():
 
 
 def build_request(inputs, lang, rules):
-    """The request: only the twelve allowed inputs, the language and the
-    rule outputs. Nothing else (no token, address, account, session, user
-    identifier or metadata) can enter it."""
+    """The request: only the allowed inputs (the form's own fields, those
+    of the bird types chosen), the language and the rule outputs. Nothing
+    else (no token, address, account, session, user identifier or
+    metadata) can enter it."""
     return {
         "lang": lang,
-        "inputs": {name: inputs[name] for name in (f["name"] for f in fields.FIELDS)},
+        "inputs": {name: inputs[name] for name in allowed_names(inputs)},
         "rules": dict(rules),
     }
+
+
+def allowed_names(inputs):
+    """The form's own field names present in these inputs: the land, the
+    budget, the county, each chosen bird type with its number and, for
+    layers and kienyeji, its flock start, and the other choices."""
+    names = [fields.UNIT, fields.LENGTH, fields.WIDTH, fields.BUDGET, fields.COUNTY]
+    for kind in fields.BIRD_TYPES:
+        if fields.type_flag(kind) in inputs:
+            names += [fields.type_flag(kind), kind]
+    names += [fields.WATER_SOURCE, fields.POWER]
+    names += [fields.start_name(kind) for kind in fields.START_TYPES
+              if fields.start_name(kind) in inputs]
+    names += [fields.WARMTH, fields.GROUND, fields.EXPERIENCE]
+    return [name for name in names if name in inputs]
 
 
 def _real_messages_kwargs(request):
@@ -79,7 +95,7 @@ def _real_messages_kwargs(request):
     return {
         "model": model,
         "max_tokens": 1024,
-        "system": "Write the house and the feed and water sections in the fixed layout.",
+        "system": "Write the space and the money sections in the fixed layout.",
         "messages": [{"role": "user", "content": repr(request)}],
     }
 

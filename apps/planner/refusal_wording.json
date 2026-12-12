@@ -1,68 +1,104 @@
 {
   "approval": {
     "status": "unapproved",
-    "note": "Made-up FR-009 wording for test copies only (CON-004). These 16 entries per language are the new lines ADR-016 adds to the Q-070 list for komy's approval; every English and Swahili value here is made up, and every Swahili value is unchecked. Kept apart from wording.json so the plan wording list (wording.ENTRIES) is unchanged. The English heading line, the length line and the land-size line follow requirements v014 FR-009's examples; the budget lines follow PQ-114 and PQ-115."
+    "note": "Made-up FR-009 wording for test copies only (CON-004), brought to requirements v026 by TASK-019 (T-038): a heading line and one line per answer that is missing or cannot be read, never a number the farmer typed. Every English and Swahili value here is made up, and every Swahili value is unchecked until komy or a Swahili speaker he trusts has read it (TASK-019 AC7). The English heading and the length and layers lines follow requirements v026 FR-009's proposed lines."
   },
   "entries": {
     "fr009_heading": {
-      "en": "Some answers do not fit the rules, so the planner makes no plan:",
-      "sw": "Baadhi ya majibu hayafai kwa sheria, hivyo mpangaji hautoi mpango:"
+      "en": "Some answers are missing or cannot be read, so the planner makes no plan:",
+      "sw": "Baadhi ya majibu hayapo au hayasomeki, hivyo mpangaji hautoi mpango:"
     },
-    "fr009_length_metres": {
-      "en": "Length: must be from {low} to {high} metres.",
-      "sw": "Urefu: lazima uwe kuanzia mita {low} hadi mita {high}."
+    "fr009_name_length": {
+      "en": "Length",
+      "sw": "Urefu"
     },
-    "fr009_length_feet": {
-      "en": "Length: must be from {low} to {high} feet.",
-      "sw": "Urefu: lazima uwe kuanzia futi {low} hadi futi {high}."
+    "fr009_name_width": {
+      "en": "Width",
+      "sw": "Upana"
     },
-    "fr009_width_metres": {
-      "en": "Width: must be from {low} to {high} metres.",
-      "sw": "Upana: lazima uwe kuanzia mita {low} hadi mita {high}."
+    "fr009_name_budget": {
+      "en": "Budget",
+      "sw": "Bajeti"
     },
-    "fr009_width_feet": {
-      "en": "Width: must be from {low} to {high} feet.",
-      "sw": "Upana: lazima uwe kuanzia futi {low} hadi futi {high}."
+    "fr009_name_budget_band": {
+      "en": "Budget band",
+      "sw": "Kundi la bajeti"
     },
-    "fr009_land_metres": {
-      "en": "Land size: too small for the house and the other places the plan needs. The smallest land the planner can plan for here is about {longer} by {shorter} metres.",
-      "sw": "Ukubwa wa eneo: ni dogo mno kwa nyumba na sehemu nyingine ambazo mpango unahitaji. Eneo dogo zaidi ambalo mpangaji anaweza kupanga hapa ni takriban mita {longer} kwa {shorter}."
+    "fr009_name_bird_types": {
+      "en": "Bird types",
+      "sw": "Aina za ndege"
     },
-    "fr009_land_feet": {
-      "en": "Land size: too small for the house and the other places the plan needs. The smallest land the planner can plan for here is about {longer} by {shorter} feet.",
-      "sw": "Ukubwa wa eneo: ni dogo mno kwa nyumba na sehemu nyingine ambazo mpango unahitaji. Eneo dogo zaidi ambalo mpangaji anaweza kupanga hapa ni takriban futi {longer} kwa {shorter}."
+    "fr009_name_layers": {
+      "en": "Layers",
+      "sw": "Tabaka"
     },
-    "fr009_budget_choice": {
-      "en": "Budget: choose one of the listed budgets.",
-      "sw": "Bajeti: chagua moja ya bajeti zilizoorodheshwa."
+    "fr009_name_broilers": {
+      "en": "Broilers",
+      "sw": "Broileri"
+    },
+    "fr009_name_kienyeji": {
+      "en": "Improved kienyeji",
+      "sw": "Kienyeji walioboreshwa"
+    },
+    "fr009_name_unit": {
+      "en": "Unit",
+      "sw": "Kipimo"
+    },
+    "fr009_name_county": {
+      "en": "County",
+      "sw": "Kaunti"
+    },
+    "fr009_name_water_source": {
+      "en": "Water source",
+      "sw": "Chanzo cha maji"
+    },
+    "fr009_name_power": {
+      "en": "Power",
+      "sw": "Umeme"
+    },
+    "fr009_name_flock_start_layers": {
+      "en": "How the layers start",
+      "sw": "Jinsi tabaka wanavyoanza"
+    },
+    "fr009_name_flock_start_kienyeji": {
+      "en": "How the improved kienyeji start",
+      "sw": "Jinsi kienyeji walioboreshwa wanavyoanza"
+    },
+    "fr009_name_warmth": {
+      "en": "How warm the area is",
+      "sw": "Jinsi eneo likivyo joto"
+    },
+    "fr009_name_ground": {
+      "en": "What the ground is like",
+      "sw": "Hali ya eneo"
+    },
+    "fr009_name_experience": {
+      "en": "Experience with chickens",
+      "sw": "Uzoefu wa kufuga kuku"
+    },
+    "fr009_number": {
+      "en": "{name}: type a number greater than 0.",
+      "sw": "{name}: andika namba kubwa kuliko 0."
+    },
+    "fr009_unreadable": {
+      "en": "{name}: this cannot be read as a number. Type digits only, for example 12.5.",
+      "sw": "{name}: hii haisomeki kama namba. Andika tarakimu tu, kwa mfano 12.5."
+    },
+    "fr009_types": {
+      "en": "Bird types: choose at least one of layers, broilers and improved kienyeji.",
+      "sw": "Aina za ndege: chagua angalau moja kati ya tabaka, broileri na kienyeji walioboreshwa."
+    },
+    "fr009_count": {
+      "en": "{name}: type a whole number from {low} to {high}.",
+      "sw": "{name}: andika namba nzima kuanzia {low} hadi {high}."
+    },
+    "fr009_choice": {
+      "en": "{name}: choose one of the listed choices.",
+      "sw": "{name}: chagua moja ya machaguo yaliyoorodheshwa."
     },
     "fr009_budget_band": {
-      "en": "Budget: the planner cannot plan for this budget. The smallest budget it can plan for is {band}.",
-      "sw": "Bajeti: mpangaji hawezi kupanga kwa bajeti hii. Bajeti ndogo zaidi anayoweza kupanga ni {band}."
-    },
-    "fr009_layers": {
-      "en": "Number of layers: must be a whole number from {low} to {high}.",
-      "sw": "Idadi ya tabaka: lazima iwe namba nzima kuanzia {low} hadi {high}."
-    },
-    "fr009_length_no_range": {
-      "en": "Length: this answer does not fit the rules.",
-      "sw": "Urefu: jibu hili haliendani na sheria."
-    },
-    "fr009_width_no_range": {
-      "en": "Width: this answer does not fit the rules.",
-      "sw": "Upana: jibu hili haliendani na sheria."
-    },
-    "fr009_land_no_range": {
-      "en": "Land size: too small for the house and the other places the plan needs.",
-      "sw": "Ukubwa wa eneo: ni dogo mno kwa nyumba na sehemu nyingine ambazo mpango unahitaji."
-    },
-    "fr009_budget_band_no_range": {
-      "en": "Budget: the planner cannot plan for this budget.",
-      "sw": "Bajeti: mpangaji hawezi kupanga kwa bajeti hii."
-    },
-    "fr009_layers_no_range": {
-      "en": "Number of layers: this answer does not fit the rules.",
-      "sw": "Idadi ya tabaka: jibu hili haliendani na sheria."
+      "en": "Budget band: this is not one of the choices on this form. Type your budget in KES instead.",
+      "sw": "Kundi la bajeti: hili si chaguo kwenye fomu hii. Andika bajeti yako kwa KES badala yake."
     },
     "fr009_form_unreadable": {
       "en": "The form could not be read, so the planner makes no plan. Please open the form again and try again.",

@@ -20,13 +20,15 @@ The form token is issued only as a hidden field on the form page and is
 stored only as its SHA-256 hash (planner row); it never appears in an
 address and is never logged (data handling policy).
 
-The plan page (TASK-006): after a valid submit the farmer reads his
-preliminary plan — the house, the sketch, the feed and water, the steps,
-the warning and both notes, every "approximate" label of an unchecked
-table. Every number on it is a rule output, a step number or his own
-answer; the AI's slot-only text is filled from the rule outputs (ADR-004)
-and the fixed texts are added by the page. A second submit of the same
-token shows that plan, or the busy message while the first attempt runs.
+Step 1 (TASK-019): after a submit whose answers can all be used, the
+farmer reads step 1 — the space check, the budget check, the rough money
+figures and their lines, the warnings. Every number on it is a fit-engine
+or money-count output or his own answer; the AI's slot-only text is
+filled from those outputs (ADR-004, ADR-023) and the fixed texts are
+added by the page. A second submit of the same token shows that plan, or
+the busy message while the first attempt runs. Answers that are missing
+or cannot be read (FR-009) get the heading line and one line each, no
+plan and no request to the AI.
 """
 import os
 import secrets
@@ -39,9 +41,10 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.csrf import csrf_exempt
 
 from apps.planner import (
-    check, client, engine, fields, limits, limitsgate, plans, refusals, sketch,
-    validate, wording,
+    check, client, fields, limits, plans, step1, validate, wording,
 )
+from apps.planner import money_lines as lines
+from apps.planner.fit_tables import TableSet
 
 SW = "sw"
 EN = "en"
@@ -106,33 +109,62 @@ def _respond(request, html):
     return _PlannerResponse(html)
 
 
+def _choice_entries(field, lang):
+    if field["name"] == fields.COUNTY:
+        # The county options are the 47 names themselves.
+        return [{"value": value, "label": value} for value in field["choices"]]
+    return [{"value": value, "label": wording.text("choice_" + value, lang)}
+            for value in field["choices"]]
+
+
+def _select(name, label, field, lang):
+    return {"kind": "choice", "name": name, "label": label,
+            "choose": wording.text("choose_one", lang),
+            "choices": _choice_entries(field, lang)}
+
+
 def _form_context(lang, token):
-    form_fields = []
-    for field in fields.FIELDS:
+    """The form's fields in the order the farmer fills them (FR-001): unit,
+    length, width, budget, county, the three bird types each with its tick
+    box, its typed number and its allowed range (and, for layers and
+    kienyeji, its flock-start question), then water, power, warmth,
+    ground and experience."""
+    by_name = {field["name"]: field for field in fields.FIELDS}
+    low, high = step1.bird_range(TableSet())
+    range_text = wording.text("range_birds", lang).format(
+        low=f"{low:,}", high=f"{high:,}")
+    form_fields = [
+        _select(fields.UNIT, wording.text("field_unit", lang), by_name[fields.UNIT], lang),
+        {"kind": "number", "name": fields.LENGTH, "label": wording.text("field_length", lang)},
+        {"kind": "number", "name": fields.WIDTH, "label": wording.text("field_width", lang)},
+        {"kind": "number", "name": fields.BUDGET, "label": wording.text("field_budget", lang)},
+        _select(fields.COUNTY, wording.text("field_county", lang), by_name[fields.COUNTY], lang),
+        {"kind": "heading", "label": wording.text("field_types", lang)},
+    ]
+    for kind in fields.BIRD_TYPES:
         entry = {
-            "name": field["name"],
-            "kind": field["kind"],
-            "label": wording.text("field_" + field["name"], lang),
+            "kind": "bird", "name": kind, "flag": fields.type_flag(kind),
+            "flag_label": wording.text("type_" + kind, lang),
+            "label": wording.text("field_count_" + kind, lang),
+            "range": range_text, "start": None,
         }
-        if field["kind"] == "number":
-            entry["step"] = field["step"]
-        elif field["name"] == fields.COUNTY:
-            # The county options are the 47 names themselves.
-            entry["choices"] = [{"value": value, "label": value} for value in field["choices"]]
-        else:
-            entry["choices"] = [
-                {"value": value, "label": wording.text("choice_" + value, lang)}
-                for value in field["choices"]
-            ]
+        if kind in fields.START_TYPES:
+            entry["start"] = _select(
+                fields.start_name(kind), wording.text("field_flock_start_" + kind, lang),
+                by_name[fields.FLOCK_START], lang)
         form_fields.append(entry)
+    for name in (fields.WATER_SOURCE, fields.POWER, fields.WARMTH, fields.GROUND,
+                 fields.EXPERIENCE):
+        form_fields.append(_select(name, wording.text("field_" + name, lang), by_name[name], lang))
     return {
         "lang": lang,
         "page_title": wording.text("page_title", lang),
         "heading": wording.text("form_heading", lang),
         "other_lang": OTHER[lang],
         "other_link_text": wording.text("link_to_" + OTHER[lang], lang),
-        "layers_only": wording.text("layers_only", lang),
+        "coverage": wording.text("coverage_statement", lang),
         "warning": wording.text("warning", lang),
+        "money_warning": wording.money_warning(lang, step1.oldest_month()),
         "notice": wording.notice(lang, plans.arrangement_value()),
         "form_fields": form_fields,
         "token": token,
@@ -142,16 +174,12 @@ def _form_context(lang, token):
 
 
 def form_page(request, lang):
-    """GET /planner/<lang>/: the twelve fixed fields, the layers-only
-    statement, the warning and the notice block above the submit button,
-    with a hidden fresh 256-bit token. Nothing is stored (design flow 1)."""
+    """GET /planner/<lang>/: the form's fields, the coverage statement, the
+    warning, the money warning and the notice block above the submit
+    button, with a hidden fresh 256-bit token. Nothing is stored (design
+    flow 1)."""
     if not public_on():
         return _not_available(request)
-    if not limitsgate.submits_open():
-        # The limits list check has not passed for this release (ADR-016
-        # (7)(i), (8)): new submits are closed, the busy message shows.
-        limitsgate.count_turned_away()
-        return _busy(request, lang)
     token = secrets.token_hex(32)
     return _respond(request, loader.render_to_string(FORM_TEMPLATE, _form_context(lang, token)))
 
@@ -173,17 +201,11 @@ def submit(request, lang):
             wording.text("message_post_only", lang), link_to_form=True,
         )
     values = {
-        field["name"]: (request.POST.get(field["name"], "") or "").strip()
-        for field in fields.FIELDS
+        name: (request.POST.get(name, "") or "").strip()
+        for name in fields.posted_names() + [fields.BUDGET_BAND]
     }
     token = (request.POST.get(fields.TOKEN_FIELD, "") or "").strip()
-    if not limitsgate.submits_open():
-        # ADR-016 (7)(i): while the limits list check has no current pass
-        # every new submit gets the busy message, counted under its own
-        # reason; nothing else is touched.
-        limitsgate.count_turned_away()
-        return _busy(request, lang)
-    if not token or validate.unreadable(values):
+    if not token:
         plans.count_invalid_input()
         return _message_page(
             request, lang, wording.text("page_title", lang),
@@ -191,36 +213,33 @@ def submit(request, lang):
         )
     started = time.monotonic()
     try:
-        # The validator lists what its copy refuses, the unchanged engine
-        # runs once on the answers (the only plan computation of the
-        # submit, before the token is claimed, a slot taken or a request
-        # sent) and decides answer by answer (ADR-016 (7)).
-        judgement = refusals.judge(values)
-        if judgement.kind == refusals.PLAN:
-            outputs = plans.jsonify(judgement.outputs)
-    except Exception:  # noqa: BLE001 - a gap, a wording mismatch or an unreadable copy
+        # The plain checks (ADR-016 (2)), then, before the token is claimed,
+        # a slot taken or a request sent, the one computation of step 1.
+        tables = TableSet()
+        low, high = step1.bird_range(tables)
+        answers, failing = validate.read(values, low, high)
+        if not failing:
+            outputs = step1.build(answers)
+    except Exception:  # noqa: BLE001 - a gap in the shipped tables is not the farmer's input
         # A gap in the shipped tables (the build tests make one
-        # un-shippable), or a wording mismatch, is not the farmer's
-        # invalid input: one neutral fixed answer, nothing counted, no
-        # plan row, no request to the AI (finding 4).
+        # un-shippable) is not the farmer's invalid input: one neutral
+        # fixed answer, nothing counted, no plan row, no request to the AI.
         return _message_page(
             request, lang, wording.text("page_title", lang),
             wording.text("message_not_planned", lang), link_to_form=True,
         )
-    if judgement.disagree:
-        limitsgate.disagreement(judgement.listed, judgement.refused)
-    if judgement.kind == refusals.UNEXPLAINED:
-        return _message_page(
-            request, lang, wording.text("page_title", lang),
-            wording.text("message_not_planned", lang), link_to_form=True,
-        )
-    if judgement.kind == refusals.REFUSED:
+    if failing:
+        # FR-009: the heading line and one line for each answer that is
+        # missing or cannot be used; one invalid-input count and nothing
+        # else is stored; no plan and no request to the AI.
         plans.count_invalid_input()
         return _message_page(
             request, lang, wording.text("page_title", lang),
-            refusals.compose(judgement, lang), link_to_form=True,
+            step1.refusal_lines(failing, lang, low, high, answers["unreadable"]),
+            link_to_form=True,
         )
-    plan = _make_plan(token, values, lang, outputs, started)
+    inputs = step1.allowed_inputs(values, answers)
+    plan = _make_plan(token, inputs, lang, outputs, started)
     if plan is not None and plan.state == plan.STATE_PRELIMINARY:
         return _plan_page(request, lang, plan, token)
     return _message_page(
@@ -255,13 +274,14 @@ def _make_plan(token, values, lang, outputs, started):
             return plan
         claimed = plan
         limits.count(limits.REQUESTED)
+        slots = step1.claude_outputs(outputs)
         try:
-            reply = client.ask(values, lang, outputs, started)
+            reply = client.ask(values, lang, slots, started)
         except client.Failure:
             limits.count(limits.NOT_MADE)
             return None
         try:
-            filled = check.check_reply(reply, values, outputs, lang)
+            filled = check.check_reply(reply, values, slots, lang)
         except (check.Unparsed, check.Withheld):
             limits.count(limits.WITHHELD)
             return None
@@ -284,11 +304,110 @@ def _ai_line(plan, section, fallback_key, lang):
     return mark_safe(check.escape(sections[section]))
 
 
+def _kes(amount):
+    """Whole KES for the page: KES 12,300, or -KES 12,300 below zero."""
+    return f"-KES {-amount:,}" if amount < 0 else f"KES {amount:,}"
+
+
+def _typed_kes(text):
+    """The farmer's own budget as KES with thousands commas."""
+    whole, _, rest = text.partition(".")
+    return f"{int(whole):,}" + (f".{rest}" if rest else "")
+
+
+_UNIT_MARK = {"m": "m", "ft": "ft", "m2": "m\u00b2", "ft2": "ft\u00b2"}
+
+
+def _land_more(outputs, lang):
+    """The land's "about X more" sentence (ADR-024 (4)), or None when the
+    land holds every bird asked."""
+    more = outputs["land_more"]
+    if more is None:
+        return None
+    asked = outputs["asked_total"]
+    area_unit = _UNIT_MARK[more["area_unit"]]
+    if more["kind"] == "area":
+        return wording.text("space_more_area", lang).format(
+            asked=asked, area=more["area"], area_unit=area_unit)
+    return wording.text("space_more_" + more["side"], lang).format(
+        asked=asked, amount=more["amount"], unit=_UNIT_MARK[more["unit"]],
+        area=more["area"], area_unit=area_unit)
+
+
+def _money_more_text(outputs, lang):
+    """Money "about X more" as one range (ADR-017 (14)): the same words as
+    the count's English line, in the page's language."""
+    more = outputs["money_more"]
+    if more["up_to"]:
+        return wording.text("money_more_up_to", lang).format(high=f"{more['high']:,}")
+    return wording.text("money_more_range", lang).format(
+        low=f"{more['low']:,}", high=f"{more['high']:,}")
+
+
+def _step1_sections(lang, outputs):
+    """The step 1 blocks laid out in the fixed order of ADR-023 (1): the
+    space check, the budget check, the money rows with the lines beside
+    their cases, the payback line, the restock lines. The money count's
+    own lines and labels are the count's English wording (TASK-018);
+    `lang="en"` marks them on a Swahili page until komy releases their
+    Swahili."""
+    t = lambda key, **slots: wording.text(key, lang).format(**slots)  # noqa: E731
+    asked, birds = outputs["asked_total"], outputs["birds_total"]
+    space = []
+    if outputs["land_more"] is None:
+        space.append(t("space_fits", asked=asked))
+    else:
+        space.append(t("space_short", asked=asked))
+        space.append(_land_more(outputs, lang))
+    type_lines = []
+    if outputs["case"] == 3:
+        space.append(t("plan_all", asked=asked))
+    elif outputs["case"] == 2:
+        space.append(t("plan_cut", birds=birds, asked=asked))
+        type_lines = [
+            t("space_type_line", name=wording.text("type_" + kind, lang),
+              birds=outputs["birds"][kind], asked=outputs["asked"][kind])
+            for kind in fields.BIRD_TYPES if kind in outputs["asked"]
+        ]
+    if outputs["money_no_figure"]:
+        budget = {"text": lines.NO_FIGURE, "english": True}
+    elif outputs["money_enough"]:
+        budget = {"text": t("budget_fits", budget=_typed_kes(outputs["budget"])),
+                  "english": False}
+    else:
+        budget = {"text": t("budget_short", budget=_typed_kes(outputs["budget"]),
+                            asked=asked, more=_money_more_text(outputs, lang)),
+                  "english": False}
+    rows = []
+    for row in outputs["rows"]:
+        if row["key"] == "profit_type":
+            label = t("row_profit_type", name=wording.text("type_" + row["type"], lang))
+        else:
+            label = wording.text("row_" + row["key"], lang)
+        entry = {"label": label, "cases": [], "no_figure": row["values"] is None,
+                 "english_label": row.get("label"), "no_figure_text": lines.NO_FIGURE}
+        if row["values"] is not None:
+            for case in ("bad", "typical", "good"):
+                entry["cases"].append({
+                    "name": wording.text("case_" + case, lang),
+                    "value": _kes(row["values"][case]),
+                    "line": (row.get("lines") or {}).get(case),
+                })
+        rows.append(entry)
+    return {
+        "space": space, "type_lines": type_lines, "budget": budget, "rows": rows,
+        "payback": outputs["payback"],
+        "restocks": outputs["restocks"],
+        "borrowed": outputs["borrowed"],
+    }
+
+
 def _plan_page(request, lang, plan, token, help_note=False):
-    """The preliminary plan: the land and the rule-sized house, the
-    sketch, the feed and water, the steps and the labels; the warning,
-    the structure note and the county note are page-fixed texts
-    (ADR-004), shown always."""
+    """Step 1: the space check, the budget check, the rough money figures,
+    Claude's two explaining sections (slot-only, checked) and the fixed
+    notes; no drawing, no picture and no Confirm (those are later slices).
+    The warning, the money warning, the estimate line and the structure
+    note are page-fixed texts (ADR-004, ADR-023), shown always."""
     outputs = plan.outputs
     context = {
         "lang": lang,
@@ -297,68 +416,26 @@ def _plan_page(request, lang, plan, token, help_note=False):
         "other_lang": OTHER[lang],
         "other_link_text": wording.text("link_to_" + OTHER[lang], lang),
         "warning": wording.text("warning", lang),
-        "house_heading": wording.text("plan_house_heading", lang),
-        "land_line": wording.text("land_line", lang).format(
-            land_length=plans.fmt(outputs["land_length"]),
-            land_width=plans.fmt(outputs["land_width"]),
-        ),
-        "house_line": _ai_line(plan, "house", "standin_house", lang),
-        "sketch_heading": wording.text("plan_sketch_heading", lang),
-        "sketch_markup": mark_safe(sketch.render(
-            outputs["sketch"], outputs["land_length"], outputs["land_width"],
-            outputs["house_length"], outputs["house_width"], lang)),
-        "feed_water_heading": wording.text("plan_feed_water_heading", lang),
-        "feed_line": _ai_line(plan, "feed_water", "standin_feed_water", lang),
-        "vent_heading": wording.text("plan_vent_heading", lang),
-        "vent_text": plans.fill(wording.text("vent_line", lang), outputs, lang),
-        "steps_heading": wording.text("plan_steps_heading", lang),
-        "steps": [
-            wording.text("step_line", lang).format(
-                day=step["day"], action=wording.text("step_" + step["action_key"], lang))
-            for step in outputs["steps"]
-        ],
-        "notes_heading": wording.text("plan_notes_heading", lang),
+        "money_warning": wording.money_warning(lang, outputs["oldest_month"]),
+        "estimate_line": wording.text("estimate_line", lang),
         "structure_note": wording.text("structure_note", lang),
-        "county_note": wording.text("county_note", lang),
-        "data_heading": wording.text("plan_data_heading", lang),
-        "labels": [],
+        "space_heading": wording.text("step1_space_heading", lang),
+        "budget_heading": wording.text("step1_budget_heading", lang),
+        "money_heading": wording.text("step1_money_heading", lang),
+        "payback_heading": wording.text("step1_payback_heading", lang),
+        "restock_heading": wording.text("step1_restock_heading", lang),
+        "notes_heading": wording.text("step1_notes_heading", lang),
+        "space_line": _ai_line(plan, "space", "standin_space", lang),
+        "money_line": _ai_line(plan, "money", "standin_money", lang),
         # The farmer's private link (TASK-008): one clickable link to the
         # link page (GET, records nothing) and the same address as text.
         "link_line": wording.text("plan_link_line", lang),
         "private_path": f"/planner/{lang}/p/{token}/",
         "private_text": f"{request.get_host()}/planner/{lang}/p/{token}/",
     }
+    context.update(_step1_sections(lang, outputs))
     if help_note:
         context["help_note"] = wording.text("help_note", lang)
-    if outputs.get("adjusted"):
-        context["too_many_text"] = wording.text("message_too_many_layers", lang).format(
-            target=outputs["target"], birds=outputs["birds"],
-            reason=wording.text("reason_" + outputs["limit"], lang),
-        )
-    if outputs.get("storage_l") is not None:
-        context["water_first_text"] = wording.text("message_water_first", lang)
-        context["water_storage_text"] = wording.text("water_storage_line", lang).format(
-            storage_l=plans.fmt(outputs["storage_l"]),
-        )
-    if plan.inputs.get(fields.POWER) == "none":
-        context["no_power_text"] = wording.text("message_no_power", lang).format(
-            warmth_method=wording.text(
-                "choice_method_" + outputs["warmth_method"], lang),
-        )
-    if int(outputs["warmth_weeks"]) > 0:
-        context["brooding_text"] = wording.text("brooding_line", lang).format(
-            brooder_m2=plans.fmt(outputs["brooder_m2"]),
-            warmth_weeks=outputs["warmth_weeks"],
-            young_feed_g=outputs["young_feed_g"],
-            warmth_method=wording.text(
-                "choice_method_" + outputs["warmth_method"], lang),
-        )
-    ground = plan.inputs.get(fields.GROUND)
-    if ground in ("sloping", "wet_after_rain"):
-        context["drainage_text"] = wording.text("note_drainage_" + ground, lang)
-    for used in plan.tables_used:
-        if not used.get("checked", False):
-            context["labels"].append(wording.text("label_" + used["table"], lang))
     return _respond(request, loader.render_to_string(PLAN_TEMPLATE, context))
 
 

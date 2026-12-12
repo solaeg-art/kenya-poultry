@@ -9,8 +9,8 @@
       "sw": "Mpangaji wa shamba"
     },
     "form_heading": {
-      "en": "Plan a layer house",
-      "sw": "Panga banda la tabaka"
+      "en": "Plan your poultry farm",
+      "sw": "Panga shamba lako la kuku"
     },
     "layers_only": {
       "en": "This planner covers layers only. Broilers and kienyeji may be added later.",
@@ -161,16 +161,16 @@
       "sw": "Kuku wachache wa nyumbani"
     },
     "choice_kept_layers": {
-      "en": "Kept layers",
-      "sw": "Nimefuga tabaka"
+      "en": "Kept chickens as a business before",
+      "sw": "Nimewahi kufuga kuku kama biashara"
     },
     "warning": {
       "en": "This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.",
       "sw": "Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika."
     },
     "notice_kept": {
-      "en": "What we keep: the answers you give here and the plans made from them.",
-      "sw": "Tunahifadhi nini: majibu unayotoa hapa na mipango inayotokana nayo."
+      "en": "What we keep: your answers (the length and width of your land and the budget you type, your county, the bird types and numbers, and your other choices) and the plans made from them.",
+      "sw": "Tunahifadhi nini: majibu yako (urefu na upana wa eneo lako na bajeti unayoandika, kaunti yako, aina na idadi ya ndege, na machaguo yako mengine) na mipango inayotokana nayo."
     },
     "notice_how_long": {
       "en": "They are due for deletion 30 days after your last visit to your plan, and the daily run removes them within 31 days at most.",
@@ -487,6 +487,226 @@
     "plan_link_line": {
       "en": "Your private link to come back to this plan. Keep it safe and do not share it.",
       "sw": "Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu."
+    },
+    "coverage_statement": {
+      "en": "This planner covers layers, broilers and improved kienyeji, on deep litter only.",
+      "sw": "Mpangaji huu ni wa tabaka, broileri na kienyeji walioboreshwa, kwa taka nzito pekee."
+    },
+    "money_warning": {
+      "en": "All prices, costs and profits are estimates from published sources last checked in {month}. They change. Check prices locally before you spend money. We do not promise any profit.",
+      "sw": "Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi {month}. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote."
+    },
+    "estimate_line": {
+      "en": "Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.",
+      "sw": "Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi."
+    },
+    "field_budget": {
+      "en": "Your budget in Kenya shillings (KES)",
+      "sw": "Bajeti yako kwa shilingi za Kenya (KES)"
+    },
+    "field_types": {
+      "en": "Bird types you want to keep",
+      "sw": "Aina za ndege unaotaka kufuga"
+    },
+    "type_layers": {
+      "en": "Layers",
+      "sw": "Tabaka"
+    },
+    "type_broilers": {
+      "en": "Broilers",
+      "sw": "Broileri"
+    },
+    "type_kienyeji": {
+      "en": "Improved kienyeji",
+      "sw": "Kienyeji walioboreshwa"
+    },
+    "field_count_layers": {
+      "en": "Number of layers",
+      "sw": "Idadi ya tabaka"
+    },
+    "field_count_broilers": {
+      "en": "Number of broilers",
+      "sw": "Idadi ya broileri"
+    },
+    "field_count_kienyeji": {
+      "en": "Number of improved kienyeji",
+      "sw": "Idadi ya kienyeji walioboreshwa"
+    },
+    "field_flock_start_layers": {
+      "en": "How the layers start",
+      "sw": "Jinsi tabaka wanavyoanza"
+    },
+    "field_flock_start_kienyeji": {
+      "en": "How the improved kienyeji start",
+      "sw": "Jinsi kienyeji walioboreshwa wanavyoanza"
+    },
+    "range_birds": {
+      "en": "Allowed: a whole number from {low} to {high}",
+      "sw": "Inaruhusiwa: namba nzima kuanzia {low} hadi {high}"
+    },
+    "choose_one": {
+      "en": "Choose one",
+      "sw": "Chagua moja"
+    },
+    "month_1": {
+      "en": "January",
+      "sw": "Januari"
+    },
+    "month_2": {
+      "en": "February",
+      "sw": "Februari"
+    },
+    "month_3": {
+      "en": "March",
+      "sw": "Machi"
+    },
+    "month_4": {
+      "en": "April",
+      "sw": "Aprili"
+    },
+    "month_5": {
+      "en": "May",
+      "sw": "Mei"
+    },
+    "month_6": {
+      "en": "June",
+      "sw": "Juni"
+    },
+    "month_7": {
+      "en": "July",
+      "sw": "Julai"
+    },
+    "month_8": {
+      "en": "August",
+      "sw": "Agosti"
+    },
+    "month_9": {
+      "en": "September",
+      "sw": "Septemba"
+    },
+    "month_10": {
+      "en": "October",
+      "sw": "Oktoba"
+    },
+    "month_11": {
+      "en": "November",
+      "sw": "Novemba"
+    },
+    "month_12": {
+      "en": "December",
+      "sw": "Desemba"
+    },
+    "step1_space_heading": {
+      "en": "Space check",
+      "sw": "Ukaguzi wa nafasi"
+    },
+    "step1_budget_heading": {
+      "en": "Budget check",
+      "sw": "Ukaguzi wa bajeti"
+    },
+    "step1_money_heading": {
+      "en": "Rough money figures",
+      "sw": "Makadirio ya fedha"
+    },
+    "step1_payback_heading": {
+      "en": "When your setup money comes back",
+      "sw": "Pesa yako ya kuanzisha inarudi lini"
+    },
+    "step1_restock_heading": {
+      "en": "Buying new birds later",
+      "sw": "Kununua ndege wapya baadaye"
+    },
+    "step1_notes_heading": {
+      "en": "Before you build",
+      "sw": "Kabla ya kujenga"
+    },
+    "space_fits": {
+      "en": "Your land holds the houses and the other places for the {asked} birds you asked for.",
+      "sw": "Eneo lako linatosha mabanda na sehemu nyingine kwa ndege {asked} uliowaomba."
+    },
+    "space_type_line": {
+      "en": "{name}: {birds} of {asked} birds",
+      "sw": "{name}: ndege {birds} kati ya {asked}"
+    },
+    "space_more_longer": {
+      "en": "To hold the {asked} birds you asked for, your land would need to be about {amount} {unit} longer (about {area} {area_unit} more).",
+      "sw": "Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji kuwa na urefu zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi)."
+    },
+    "space_more_wider": {
+      "en": "To hold the {asked} birds you asked for, your land would need to be about {amount} {unit} wider (about {area} {area_unit} more).",
+      "sw": "Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji kuwa na upana zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi)."
+    },
+    "space_more_area": {
+      "en": "To hold the {asked} birds you asked for, your land would need about {area} {area_unit} more.",
+      "sw": "Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji takriban {area} {area_unit} zaidi."
+    },
+    "budget_fits": {
+      "en": "Your budget of KES {budget} covers the money needed, even at its high end.",
+      "sw": "Bajeti yako ya KES {budget} inatosha pesa zinazohitajika, hata kwa upande wa juu."
+    },
+    "budget_short": {
+      "en": "Your budget of KES {budget} does not cover the money needed at its high end. For the {asked} birds you asked for you would need {more}.",
+      "sw": "Bajeti yako ya KES {budget} haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege {asked} uliowaomba ungehitaji {more}."
+    },
+    "money_more_range": {
+      "en": "about KES {low} to {high} more",
+      "sw": "takriban KES {low} hadi {high} zaidi"
+    },
+    "money_more_up_to": {
+      "en": "up to about KES {high} more",
+      "sw": "hadi takriban KES {high} zaidi"
+    },
+    "case_bad": {
+      "en": "Bad case",
+      "sw": "Hali mbaya"
+    },
+    "case_typical": {
+      "en": "Typical case",
+      "sw": "Hali ya kawaida"
+    },
+    "case_good": {
+      "en": "Good case",
+      "sw": "Hali nzuri"
+    },
+    "row_setup": {
+      "en": "Setup cost (KES)",
+      "sw": "Gharama ya kuanzisha (KES)"
+    },
+    "row_running": {
+      "en": "Running cost per month (KES)",
+      "sw": "Gharama ya uendeshaji kwa mwezi (KES)"
+    },
+    "row_profit_total": {
+      "en": "Profit per month once the birds produce (KES)",
+      "sw": "Faida kwa mwezi ndege wakianza kuzalisha (KES)"
+    },
+    "row_profit_type": {
+      "en": "Profit per month, {name} (KES)",
+      "sw": "Faida kwa mwezi, {name} (KES)"
+    },
+    "row_first_year": {
+      "en": "First-year figure after the setup cost (KES)",
+      "sw": "Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)"
+    },
+    "standin_space": {
+      "en": "This is a rough check of whether your land holds {birds} birds and the other places they need.",
+      "sw": "Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege {birds} na sehemu nyingine wanazohitaji."
+    },
+    "standin_money": {
+      "en": "This is a rough check of whether your budget of KES {budget} covers the building, the equipment and the running costs until the birds start to earn.",
+      "sw": "Huu ni ukaguzi wa awali wa kama bajeti yako ya KES {budget} inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa."
+    },
+    "space_short": {
+      "en": "Your land does not hold the houses and the other places for the {asked} birds you asked for.",
+      "sw": "Eneo lako halitoshi mabanda na sehemu nyingine kwa ndege {asked} uliowaomba."
+    },
+    "plan_cut": {
+      "en": "The figures below are for {birds} of the {asked} birds you asked for, the most that your land and your budget hold.",
+      "sw": "Takwimu zilizo hapa chini ni za ndege {birds} kati ya {asked} uliowaomba, wengi zaidi ambao eneo lako na bajeti yako vinatosha."
+    },
+    "plan_all": {
+      "en": "Your land or your budget does not hold even the smallest plan, so the figures below are for the {asked} birds you asked for.",
+      "sw": "Eneo lako au bajeti yako haitoshi hata mpango mdogo zaidi, hivyo takwimu zilizo hapa chini ni za ndege {asked} uliowaomba."
     }
   }
 }

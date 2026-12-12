@@ -10,6 +10,7 @@ nothing about any farmer, so they need no policy scope.
 TASK-006: the row stores the rule outputs (JSON-safe, numbers as their
 exact display strings), the filled result text and the running attempt
 with its start; the stand-in's slot-only text is filled here (ADR-004).
+TASK-019: the outputs are step 1's (apps/planner/step1.py).
 """
 import datetime as dt
 import hashlib
@@ -20,7 +21,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import F
 
 from apps.core import clock, policy
-from apps.planner import limits, wording
+from apps.planner import limits
 from apps.planner.models import Arrangement, InvalidInputCount, Plan
 
 
@@ -179,26 +180,19 @@ def jsonify(outputs):
 
 
 # The named slots the stand-in's text and the plan's fixed texts carry
-# (ADR-004), and the rule output each one is filled from.
+# (ADR-004, ADR-023 (2)), and the step 1 output each one is filled from.
+# Money figures are never slots: the planner lays them out itself.
 _SLOTS = {
     "land_length": "land_length",
     "land_width": "land_width",
-    "house_length": "house_length",
-    "house_width": "house_width",
-    "birds": "birds",
-    "target": "target",
-    "feed_kg": "feed_kg",
-    "water_l": "water_l",
-    "storage_l": "storage_l",
-    "brooder_m2": "brooder_m2",
-    "warmth_weeks": "warmth_weeks",
-    "young_feed_g": "young_feed_g",
-    "vent_opening_m": "vent_opening_m",
+    "asked": "asked_total",
+    "birds": "birds_total",
+    "budget": "budget",
 }
 
 
 def fill(text, outputs, lang):
-    """Fill the named number slots in one made-up text with the rule
+    """Fill the named number slots in one made-up text with the step 1
     outputs (ADR-004): numbers enter the text only through these slots.
     A slot the text needs but the plan does not supply raises a clear
     ValueError naming the slot, so a wording typo fails the tests
@@ -209,8 +203,6 @@ def fill(text, outputs, lang):
         if value is None:
             continue
         slots[slot] = fmt(value) if isinstance(value, (Decimal, str)) else str(value)
-    slots["warmth_method"] = wording.text(
-        "choice_method_" + outputs["warmth_method"], lang)
     for _, name, _, _ in Formatter().parse(text):
         if name is not None and name not in slots:
             raise ValueError(

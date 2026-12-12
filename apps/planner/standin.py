@@ -96,10 +96,10 @@ def text(lang):
     structure note, the county note and the messages — are never part of
     it."""
     return "\n".join((
-        "[house]",
-        wording.text("standin_house", lang),
-        "[feed_water]",
-        wording.text("standin_feed_water", lang),
+        "[space]",
+        wording.text("standin_space", lang),
+        "[money]",
+        wording.text("standin_money", lang),
     ))
 
 
