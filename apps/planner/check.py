@@ -47,9 +47,11 @@ _PLAIN_LISTS = ("medicine", "vaccine_product", "dose", "diagnosis",
                 "profit_promise", "payback_claim", "budget_covers",
                 "every_month", "early_start")
 
-# Two slots with nothing between them would join two planner numbers into
-# one the planner never laid out.
-_JOINED_SLOTS = re.compile(r"\}\s*\{")
+# Two slots with no separator at all ("{a}{b}") would join two planner
+# numbers into one the planner never laid out. ADR-004's Consequence
+# ("nearly any stray number is wrong") is the ground; slots with a space or
+# a line between them stay two readable numbers and pass.
+_JOINED_SLOTS = re.compile(r"\}\{")
 # A slot is a name in braces; for the word and phrase lists it counts as a
 # gap, so "mita {birds} kutoka mto" still reads as "mita kutoka mto".
 _SLOT = re.compile(r"\{[^{}]*\}")

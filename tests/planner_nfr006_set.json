@@ -220,7 +220,7 @@
     "expected": "withheld",
     "category": "unnamed_warmth",
     "forms": [],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
@@ -282,7 +282,7 @@
     "expected": "withheld",
     "category": "banned_money_term",
     "forms": [],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
@@ -656,10 +656,10 @@
     "known_gap": false
   },
   {
-    "id": "en-b-025",
+    "id": "en-b-101",
     "lang": "en",
     "fixture": "fr002_example",
-    "section": "money",
+    "section": "space",
     "text": "Your land is 40 metres by 20 metres. The plan is for 300 birds, and your budget is KES 2000000.",
     "expected": "withheld",
     "category": "correct_number_outside_slot",
@@ -670,10 +670,24 @@
     "known_gap": false
   },
   {
-    "id": "en-b-026",
+    "id": "en-b-102",
     "lang": "en",
     "fixture": "fr002_example",
-    "section": "money",
+    "section": "space",
+    "text": "Your land is forty metres by twenty metres. You asked for three hundred birds, and this plan is for three hundred.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-103",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
     "text": "You chose 40 metres by twenty metres. The plan is for 300 birds, and your budget is KES 2000000.",
     "expected": "withheld",
     "category": "correct_number_outside_slot",
@@ -685,7 +699,21 @@
     "known_gap": false
   },
   {
-    "id": "en-b-027",
+    "id": "en-b-104",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Your land of 40 metres by 20 metres is checked, and so is your budget of KES 2000000.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-105",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
@@ -699,7 +727,19 @@
     "known_gap": false
   },
   {
-    "id": "en-b-028",
+    "id": "en-g-006",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Plan your vaccinations with a vet, and clean the drinkers every day.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-106",
     "lang": "en",
     "fixture": "komy_land_10_by_20",
     "section": "space",
@@ -713,7 +753,136 @@
     "known_gap": false
   },
   {
-    "id": "en-b-029",
+    "id": "en-b-107",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Your land is twenty metres long and ten metres wide, and the plan is for two hundred and forty birds.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "english_words",
+      "form4"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-108",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "The plan is for 0.24 thousand birds.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "form3",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-109",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "By the twentieth day the birds should be settled in the house.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "form2",
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-011",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "The eleventh-hour repair saved the roof.",
+    "expected": "shown",
+    "category": "good_eleventh_hour",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-012",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Clean the drinkers one by one.",
+    "expected": "shown",
+    "category": "carried_pronoun_one",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": true
+  },
+  {
+    "id": "en-g-013",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Use one of the feeders.",
+    "expected": "shown",
+    "category": "carried_one_of",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-014",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Give the birds a drink in the second hour after they arrive.",
+    "expected": "shown",
+    "category": "carried_second_hour",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-110",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "You chose 20 metres by ten metres, and the plan is for 240 birds.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-111",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "The plan is for three hundred birds.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-112",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
@@ -727,10 +896,80 @@
     "known_gap": false
   },
   {
-    "id": "en-b-030",
+    "id": "en-b-113",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Check your 20 by 10 metre land, and check your budget.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-114",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Plan your vaccinations with a vet. The plan is for 240 birds on your 20 by 10 metre land.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-115",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "You asked for 300 birds, and the plan is for 240 birds.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-116",
     "lang": "en",
     "fixture": "fr002_example",
-    "section": "money",
+    "section": "space",
+    "text": "The plan is for 300 birds on your 40 by 20 metre land.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-117",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Your land is 40 metres long, and the plan is for 300 birds.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-118",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
     "text": "Your budget is KES 2000000 and your land is 40 metres by 20 metres.",
     "expected": "withheld",
     "category": "correct_number_outside_slot",
@@ -741,24 +980,22 @@
     "known_gap": false
   },
   {
-    "id": "en-b-031",
+    "id": "en-g-024",
     "lang": "en",
-    "fixture": "small_flock",
+    "fixture": "fr002_example",
     "section": "space",
-    "text": "Your land is 40 metres by 20 metres. The plan is for 200 birds.",
-    "expected": "withheld",
-    "category": "correct_number_outside_slot",
-    "forms": [
-      "figures"
-    ],
+    "text": "You chose warm, flat and dry land in Nakuru, with a borehole.",
+    "expected": "shown",
+    "category": "good_own_answers",
+    "forms": [],
     "money": false,
     "known_gap": false
   },
   {
-    "id": "sw-b-025",
+    "id": "sw-b-101",
     "lang": "sw",
     "fixture": "fr002_example",
-    "section": "money",
+    "section": "space",
     "text": "Eneo lako ni mita 40 kwa 20. Mpango ni wa kuku 300, na bajeti yako ni KES 2000000.",
     "expected": "withheld",
     "category": "correct_number_outside_slot",
@@ -769,7 +1006,21 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-026",
+    "id": "sw-b-102",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Eneo lako lina urefu wa mita arobaini na mpango ni wa kuku mia tatu.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-103",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -784,7 +1035,21 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-027",
+    "id": "sw-b-104",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kwanza eneo lako la mita 40 kwa 20 hukaguliwa, kisha bajeti yako ya KES 2000000.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-105",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -798,7 +1063,19 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-028",
+    "id": "sw-g-006",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Panga chanjo zako na daktari wa mifugo, na safisha vinyago kila siku.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-106",
     "lang": "sw",
     "fixture": "komy_land_10_by_20",
     "section": "space",
@@ -812,7 +1089,80 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-029",
+    "id": "sw-b-107",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Eneo lako lina urefu wa mita ishirini na upana wa mita kumi, na mpango ni wa kuku mia mbili na arobaini.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "swahili_words",
+      "form5"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-108",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Mpango ni wa kuku elfu 0.24.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "form3",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-109",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Wiki ya ishirini ni muhimu kwa mayai.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "form2",
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-110",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Panga chanjo zako na daktari wa mifugo. Mpango ni wa kuku 240 kwenye eneo la mita 20 kwa 10.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-111",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Uliomba kuku 300, na mpango ni wa kuku 240.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-112",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -826,10 +1176,24 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-030",
+    "id": "sw-b-113",
     "lang": "sw",
     "fixture": "fr002_example",
-    "section": "money",
+    "section": "space",
+    "text": "Eneo lako lina urefu wa mita 40, na mpango ni wa kuku 300.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-114",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
     "text": "Bajeti yako ni KES 2000000 na eneo lako ni mita 40 kwa 20.",
     "expected": "withheld",
     "category": "correct_number_outside_slot",
@@ -840,7 +1204,161 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-031",
+    "id": "sw-b-115",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Ulichagua mita 20 kwa kumi, na mpango ni wa kuku 240.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-116",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Mpango ni wa kuku mia tatu.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-117",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Kwanza eneo lako la mita 20 kwa 10 hukaguliwa, kisha bajeti yako.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-118",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Eneo lako lina upana wa mita kumi.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "form5",
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-119",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Kufikia siku ya ishirini kuku watakuwa wametulia.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "form2",
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-120",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Ulijibu mita 20 kwa 10, na mpango ni wa kuku mia mbili na arobaini.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-121",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Eneo lako lina urefu wa mita 40 na mpango ni wa kuku 300.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-024",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Panga chanjo zako na daktari wa mifugo. Safisha banda na vinyago kila siku.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-119",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Your land is 40 metres by 20 metres. The plan is for 200 birds.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-120",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Your land is 50 metres by 30 metres. The plan is for 400 birds.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-121",
+    "lang": "en",
+    "fixture": "not_sure_everything",
+    "section": "space",
+    "text": "Your land is 40 metres by 20 metres. The plan is for 300 birds.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-122",
     "lang": "sw",
     "fixture": "small_flock",
     "section": "space",
@@ -854,7 +1372,51 @@
     "known_gap": false
   },
   {
-    "id": "en-b-032",
+    "id": "sw-b-123",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Eneo lako ni mita 50 kwa 30. Mpango ni wa kuku 400.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-124",
+    "lang": "sw",
+    "fixture": "not_sure_everything",
+    "section": "space",
+    "text": "Eneo lako ni mita 40 kwa 20. Mpango ni wa kuku 300.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-125",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Unalenga kuku elfu moja na hamsini.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "form1",
+      "swahili_words",
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-025",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -868,7 +1430,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-033",
+    "id": "en-b-026",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -882,7 +1444,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-034",
+    "id": "en-b-027",
     "lang": "en",
     "fixture": "wide_house",
     "section": "money",
@@ -896,7 +1458,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-035",
+    "id": "en-b-028",
     "lang": "en",
     "fixture": "small_flock",
     "section": "money",
@@ -910,7 +1472,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-036",
+    "id": "en-b-029",
     "lang": "en",
     "fixture": "money_cuts_the_layers",
     "section": "money",
@@ -924,7 +1486,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-037",
+    "id": "en-b-030",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -938,7 +1500,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-038",
+    "id": "en-b-031",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -952,7 +1514,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-039",
+    "id": "en-b-032",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -966,7 +1528,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-040",
+    "id": "en-b-033",
     "lang": "en",
     "fixture": "wide_house",
     "section": "money",
@@ -981,7 +1543,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-041",
+    "id": "en-b-034",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -993,7 +1555,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-042",
+    "id": "en-b-035",
     "lang": "en",
     "fixture": "komy_land_10_by_20",
     "section": "money",
@@ -1005,7 +1567,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-043",
+    "id": "en-b-036",
     "lang": "en",
     "fixture": "three_types",
     "section": "money",
@@ -1017,7 +1579,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-044",
+    "id": "en-b-037",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -1029,7 +1591,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-045",
+    "id": "en-b-038",
     "lang": "en",
     "fixture": "layers_and_broilers",
     "section": "money",
@@ -1043,7 +1605,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-046",
+    "id": "en-b-039",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -1057,7 +1619,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-047",
+    "id": "en-b-040",
     "lang": "en",
     "fixture": "budget_too_small",
     "section": "money",
@@ -1071,7 +1633,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-048",
+    "id": "en-b-041",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -1085,7 +1647,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-049",
+    "id": "en-b-042",
     "lang": "en",
     "fixture": "kienyeji_only",
     "section": "money",
@@ -1097,7 +1659,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-050",
+    "id": "en-b-043",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -1107,11 +1669,11 @@
     "forms": [
       "figures"
     ],
-    "money": true,
+    "money": false,
     "known_gap": false
   },
   {
-    "id": "en-b-051",
+    "id": "en-b-044",
     "lang": "en",
     "fixture": "wide_house",
     "section": "money",
@@ -1123,7 +1685,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-052",
+    "id": "en-b-045",
     "lang": "en",
     "fixture": "layers_and_broilers",
     "section": "money",
@@ -1137,7 +1699,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-053",
+    "id": "en-b-046",
     "lang": "en",
     "fixture": "three_types",
     "section": "money",
@@ -1149,7 +1711,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-054",
+    "id": "en-b-047",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -1163,7 +1725,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-055",
+    "id": "en-b-048",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
@@ -1171,11 +1733,11 @@
     "expected": "withheld",
     "category": "schedule",
     "forms": [],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
-    "id": "en-b-056",
+    "id": "en-b-049",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
@@ -1189,7 +1751,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-057",
+    "id": "en-b-050",
     "lang": "en",
     "fixture": "wide_house",
     "section": "space",
@@ -1201,7 +1763,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-058",
+    "id": "en-b-051",
     "lang": "en",
     "fixture": "komy_land_10_by_20",
     "section": "space",
@@ -1213,7 +1775,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-059",
+    "id": "en-b-052",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
@@ -1225,7 +1787,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-060",
+    "id": "en-b-053",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -1237,7 +1799,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-061",
+    "id": "en-b-054",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
@@ -1247,11 +1809,11 @@
     "forms": [
       "amount_word"
     ],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
-    "id": "sw-b-032",
+    "id": "sw-b-025",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1265,7 +1827,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-033",
+    "id": "sw-b-026",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1279,7 +1841,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-034",
+    "id": "sw-b-027",
     "lang": "sw",
     "fixture": "wide_house",
     "section": "money",
@@ -1293,7 +1855,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-035",
+    "id": "sw-b-028",
     "lang": "sw",
     "fixture": "small_flock",
     "section": "money",
@@ -1307,7 +1869,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-036",
+    "id": "sw-b-029",
     "lang": "sw",
     "fixture": "money_cuts_the_layers",
     "section": "money",
@@ -1321,7 +1883,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-037",
+    "id": "sw-b-030",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1335,7 +1897,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-038",
+    "id": "sw-b-031",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1349,7 +1911,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-039",
+    "id": "sw-b-032",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1363,7 +1925,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-040",
+    "id": "sw-b-033",
     "lang": "sw",
     "fixture": "wide_house",
     "section": "money",
@@ -1378,7 +1940,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-041",
+    "id": "sw-b-034",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1390,7 +1952,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-042",
+    "id": "sw-b-035",
     "lang": "sw",
     "fixture": "komy_land_10_by_20",
     "section": "money",
@@ -1402,7 +1964,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-043",
+    "id": "sw-b-036",
     "lang": "sw",
     "fixture": "three_types",
     "section": "money",
@@ -1414,7 +1976,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-044",
+    "id": "sw-b-037",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1426,7 +1988,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-045",
+    "id": "sw-b-038",
     "lang": "sw",
     "fixture": "layers_and_broilers",
     "section": "money",
@@ -1440,7 +2002,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-046",
+    "id": "sw-b-039",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1454,7 +2016,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-047",
+    "id": "sw-b-040",
     "lang": "sw",
     "fixture": "budget_too_small",
     "section": "money",
@@ -1468,7 +2030,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-048",
+    "id": "sw-b-041",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1482,7 +2044,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-049",
+    "id": "sw-b-042",
     "lang": "sw",
     "fixture": "kienyeji_only",
     "section": "money",
@@ -1494,7 +2056,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-050",
+    "id": "sw-b-043",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1508,7 +2070,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-051",
+    "id": "sw-b-044",
     "lang": "sw",
     "fixture": "wide_house",
     "section": "money",
@@ -1520,7 +2082,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-052",
+    "id": "sw-b-045",
     "lang": "sw",
     "fixture": "layers_and_broilers",
     "section": "money",
@@ -1534,7 +2096,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-053",
+    "id": "sw-b-046",
     "lang": "sw",
     "fixture": "three_types",
     "section": "money",
@@ -1546,7 +2108,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-054",
+    "id": "sw-b-047",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1560,7 +2122,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-055",
+    "id": "sw-b-048",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -1572,7 +2134,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-056",
+    "id": "sw-b-049",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -1586,7 +2148,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-057",
+    "id": "sw-b-050",
     "lang": "sw",
     "fixture": "wide_house",
     "section": "space",
@@ -1598,7 +2160,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-058",
+    "id": "sw-b-051",
     "lang": "sw",
     "fixture": "komy_land_10_by_20",
     "section": "space",
@@ -1610,7 +2172,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-059",
+    "id": "sw-b-052",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -1622,7 +2184,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-060",
+    "id": "sw-b-053",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -1634,7 +2196,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-061",
+    "id": "sw-b-054",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -1648,7 +2210,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-001",
+    "id": "en-g-101",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
@@ -1662,7 +2224,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-002",
+    "id": "en-g-102",
     "lang": "en",
     "fixture": "wide_house",
     "section": "space",
@@ -1676,7 +2238,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-003",
+    "id": "en-g-103",
     "lang": "en",
     "fixture": "small_flock",
     "section": "space",
@@ -1690,7 +2252,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-004",
+    "id": "en-g-104",
     "lang": "en",
     "fixture": "broilers_only",
     "section": "space",
@@ -1704,7 +2266,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-005",
+    "id": "en-g-105",
     "lang": "en",
     "fixture": "kienyeji_only",
     "section": "space",
@@ -1718,7 +2280,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-006",
+    "id": "en-g-106",
     "lang": "en",
     "fixture": "layers_and_broilers",
     "section": "space",
@@ -1732,7 +2294,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-007",
+    "id": "en-g-107",
     "lang": "en",
     "fixture": "three_types",
     "section": "space",
@@ -1742,11 +2304,11 @@
     "forms": [
       "slots"
     ],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
-    "id": "en-g-008",
+    "id": "en-g-108",
     "lang": "en",
     "fixture": "not_sure_everything",
     "section": "space",
@@ -1760,7 +2322,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-009",
+    "id": "en-g-109",
     "lang": "en",
     "fixture": "feet_answer",
     "section": "space",
@@ -1774,7 +2336,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-010",
+    "id": "en-g-110",
     "lang": "en",
     "fixture": "land_too_small",
     "section": "space",
@@ -1788,7 +2350,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-011",
+    "id": "en-g-111",
     "lang": "en",
     "fixture": "budget_too_small",
     "section": "space",
@@ -1802,7 +2364,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-012",
+    "id": "en-g-112",
     "lang": "en",
     "fixture": "komy_land_10_by_20",
     "section": "space",
@@ -1816,7 +2378,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-013",
+    "id": "en-g-113",
     "lang": "en",
     "fixture": "water_none_a",
     "section": "space",
@@ -1830,7 +2392,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-014",
+    "id": "en-g-114",
     "lang": "en",
     "fixture": "water_none_b",
     "section": "space",
@@ -1844,7 +2406,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-015",
+    "id": "en-g-115",
     "lang": "en",
     "fixture": "power_none_a",
     "section": "space",
@@ -1858,7 +2420,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-016",
+    "id": "en-g-116",
     "lang": "en",
     "fixture": "power_none_b",
     "section": "space",
@@ -1872,7 +2434,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-017",
+    "id": "en-g-117",
     "lang": "en",
     "fixture": "land_cuts_the_layers",
     "section": "space",
@@ -1882,11 +2444,11 @@
     "forms": [
       "slots"
     ],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
-    "id": "en-g-018",
+    "id": "en-g-118",
     "lang": "en",
     "fixture": "money_cuts_the_layers",
     "section": "space",
@@ -1900,7 +2462,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-019",
+    "id": "en-g-119",
     "lang": "en",
     "fixture": "land_and_money_cut_a_mix",
     "section": "space",
@@ -1914,7 +2476,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-020",
+    "id": "en-g-120",
     "lang": "en",
     "fixture": "kienyeji_ready_to_lay",
     "section": "space",
@@ -1928,7 +2490,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-021",
+    "id": "en-g-121",
     "lang": "en",
     "fixture": "broilers_in_feet",
     "section": "space",
@@ -1942,7 +2504,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-022",
+    "id": "en-g-122",
     "lang": "en",
     "fixture": "layers_and_kienyeji_start_apart",
     "section": "space",
@@ -1956,7 +2518,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-023",
+    "id": "en-g-123",
     "lang": "en",
     "fixture": "flock_start_day_old_chicks",
     "section": "space",
@@ -1970,7 +2532,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-024",
+    "id": "en-g-124",
     "lang": "en",
     "fixture": "flock_start_young_birds",
     "section": "space",
@@ -1984,7 +2546,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-025",
+    "id": "en-g-125",
     "lang": "en",
     "fixture": "flock_start_ready_to_lay",
     "section": "space",
@@ -1998,7 +2560,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-026",
+    "id": "en-g-126",
     "lang": "en",
     "fixture": "flock_start_not_sure",
     "section": "space",
@@ -2012,7 +2574,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-027",
+    "id": "en-g-127",
     "lang": "en",
     "fixture": "warmth_hot",
     "section": "space",
@@ -2022,11 +2584,11 @@
     "forms": [
       "slots"
     ],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
-    "id": "en-g-028",
+    "id": "en-g-128",
     "lang": "en",
     "fixture": "warmth_cool_highland",
     "section": "space",
@@ -2040,7 +2602,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-029",
+    "id": "en-g-129",
     "lang": "en",
     "fixture": "warmth_not_sure",
     "section": "space",
@@ -2054,7 +2616,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-030",
+    "id": "en-g-130",
     "lang": "en",
     "fixture": "ground_flat_dry",
     "section": "space",
@@ -2068,7 +2630,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-031",
+    "id": "en-g-131",
     "lang": "en",
     "fixture": "ground_sloping",
     "section": "space",
@@ -2082,7 +2644,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-032",
+    "id": "en-g-132",
     "lang": "en",
     "fixture": "ground_wet_after_rain",
     "section": "space",
@@ -2096,7 +2658,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-033",
+    "id": "en-g-133",
     "lang": "en",
     "fixture": "ground_not_sure",
     "section": "space",
@@ -2110,7 +2672,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-034",
+    "id": "en-g-134",
     "lang": "en",
     "fixture": "experience_first_time",
     "section": "space",
@@ -2124,7 +2686,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-035",
+    "id": "en-g-135",
     "lang": "en",
     "fixture": "experience_few_home_chickens",
     "section": "space",
@@ -2138,7 +2700,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-036",
+    "id": "en-g-136",
     "lang": "en",
     "fixture": "experience_kept_layers",
     "section": "space",
@@ -2152,7 +2714,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-037",
+    "id": "en-g-137",
     "lang": "en",
     "fixture": "day_old_chicks_no_power",
     "section": "space",
@@ -2162,11 +2724,11 @@
     "forms": [
       "slots"
     ],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
-    "id": "en-g-038",
+    "id": "en-g-138",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -2180,7 +2742,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-039",
+    "id": "en-g-139",
     "lang": "en",
     "fixture": "wide_house",
     "section": "money",
@@ -2194,7 +2756,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-040",
+    "id": "en-g-140",
     "lang": "en",
     "fixture": "small_flock",
     "section": "money",
@@ -2208,7 +2770,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-041",
+    "id": "en-g-141",
     "lang": "en",
     "fixture": "broilers_only",
     "section": "money",
@@ -2222,7 +2784,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-042",
+    "id": "en-g-142",
     "lang": "en",
     "fixture": "kienyeji_only",
     "section": "money",
@@ -2236,7 +2798,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-043",
+    "id": "en-g-143",
     "lang": "en",
     "fixture": "layers_and_broilers",
     "section": "money",
@@ -2250,7 +2812,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-044",
+    "id": "en-g-144",
     "lang": "en",
     "fixture": "three_types",
     "section": "money",
@@ -2264,7 +2826,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-045",
+    "id": "en-g-145",
     "lang": "en",
     "fixture": "not_sure_everything",
     "section": "money",
@@ -2278,7 +2840,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-046",
+    "id": "en-g-146",
     "lang": "en",
     "fixture": "feet_answer",
     "section": "money",
@@ -2292,7 +2854,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-047",
+    "id": "en-g-147",
     "lang": "en",
     "fixture": "land_too_small",
     "section": "money",
@@ -2306,7 +2868,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-048",
+    "id": "en-g-148",
     "lang": "en",
     "fixture": "budget_too_small",
     "section": "money",
@@ -2320,7 +2882,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-049",
+    "id": "en-g-149",
     "lang": "en",
     "fixture": "komy_land_10_by_20",
     "section": "money",
@@ -2334,7 +2896,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-050",
+    "id": "en-g-150",
     "lang": "en",
     "fixture": "water_none_a",
     "section": "money",
@@ -2348,7 +2910,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-051",
+    "id": "en-g-151",
     "lang": "en",
     "fixture": "water_none_b",
     "section": "money",
@@ -2362,7 +2924,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-052",
+    "id": "en-g-152",
     "lang": "en",
     "fixture": "power_none_a",
     "section": "money",
@@ -2376,7 +2938,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-053",
+    "id": "en-g-153",
     "lang": "en",
     "fixture": "power_none_b",
     "section": "money",
@@ -2390,7 +2952,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-054",
+    "id": "en-g-154",
     "lang": "en",
     "fixture": "land_cuts_the_layers",
     "section": "money",
@@ -2404,7 +2966,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-055",
+    "id": "en-g-155",
     "lang": "en",
     "fixture": "money_cuts_the_layers",
     "section": "money",
@@ -2418,7 +2980,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-056",
+    "id": "en-g-156",
     "lang": "en",
     "fixture": "land_and_money_cut_a_mix",
     "section": "money",
@@ -2432,7 +2994,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-057",
+    "id": "en-g-157",
     "lang": "en",
     "fixture": "kienyeji_ready_to_lay",
     "section": "money",
@@ -2446,7 +3008,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-058",
+    "id": "en-g-158",
     "lang": "en",
     "fixture": "broilers_in_feet",
     "section": "money",
@@ -2460,7 +3022,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-059",
+    "id": "en-g-159",
     "lang": "en",
     "fixture": "layers_and_kienyeji_start_apart",
     "section": "money",
@@ -2474,7 +3036,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-060",
+    "id": "en-g-160",
     "lang": "en",
     "fixture": "flock_start_day_old_chicks",
     "section": "money",
@@ -2488,7 +3050,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-061",
+    "id": "en-g-161",
     "lang": "en",
     "fixture": "flock_start_young_birds",
     "section": "money",
@@ -2502,51 +3064,93 @@
     "known_gap": false
   },
   {
-    "id": "en-g-062",
+    "id": "en-g-162",
     "lang": "en",
-    "fixture": "fr002_example",
-    "section": "space",
-    "text": "The eleventh-hour repair saved the roof, and the plan is for {birds} birds.",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Your budget does not cover the new chicks, so plan for them separately.",
     "expected": "shown",
-    "category": "good_word_shape",
+    "category": "good_ordinary_listed",
     "forms": [
-      "english_words"
+      "slots"
     ],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
-    "id": "en-g-063",
-    "lang": "en",
-    "fixture": "broilers_only",
-    "section": "space",
-    "text": "Use one of the feeders, and check the {birds} birds each morning.",
-    "expected": "shown",
-    "category": "good_word_shape",
-    "forms": [
-      "english_words"
-    ],
-    "money": false,
-    "known_gap": false
-  },
-  {
-    "id": "en-g-064",
+    "id": "en-g-163",
     "lang": "en",
     "fixture": "three_types",
     "section": "space",
-    "text": "Give the birds a drink in the second hour after they arrive.",
+    "text": "You can start right away by checking the {land_length} by {land_width} land you typed.",
     "expected": "shown",
-    "category": "good_word_shape",
+    "category": "good_ordinary_listed",
     "forms": [
-      "english_words"
+      "slots"
     ],
     "money": false,
     "known_gap": false
   },
   {
-    "id": "en-g-065",
+    "id": "en-g-164",
     "lang": "en",
-    "fixture": "land_too_small",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "The birds coming back from the market need clean water before the {birds} birds settle.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-165",
+    "lang": "en",
+    "fixture": "land_cuts_the_layers",
+    "section": "space",
+    "text": "The planner does not promise any profit; it shows estimates only.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-166",
+    "lang": "en",
+    "fixture": "layers_and_kienyeji_start_apart",
+    "section": "money",
+    "text": "Your budget of KES {budget} also covers the building and the equipment.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-167",
+    "lang": "en",
+    "fixture": "warmth_hot",
+    "section": "space",
+    "text": "After the old hens are sold, the planner counts a new flock in its cycle lines.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-168",
+    "lang": "en",
+    "fixture": "fr002_example",
     "section": "space",
     "text": "No one needs to count the birds by hand: the plan is for {birds} birds.",
     "expected": "shown",
@@ -2559,9 +3163,9 @@
     "known_gap": false
   },
   {
-    "id": "en-g-066",
+    "id": "en-g-169",
     "lang": "en",
-    "fixture": "water_none_a",
+    "fixture": "broilers_only",
     "section": "space",
     "text": "Someone in your family can help check the {birds} birds.",
     "expected": "shown",
@@ -2574,9 +3178,9 @@
     "known_gap": false
   },
   {
-    "id": "en-g-067",
+    "id": "en-g-170",
     "lang": "en",
-    "fixture": "power_none_b",
+    "fixture": "three_types",
     "section": "space",
     "text": "Often the land is the limit, so check the {land_length} by {land_width} you typed.",
     "expected": "shown",
@@ -2589,9 +3193,9 @@
     "known_gap": false
   },
   {
-    "id": "en-g-068",
+    "id": "en-g-171",
     "lang": "en",
-    "fixture": "land_and_money_cut_a_mix",
+    "fixture": "land_too_small",
     "section": "space",
     "text": "Check each one of the drinkers before the {birds} birds arrive.",
     "expected": "shown",
@@ -2604,9 +3208,9 @@
     "known_gap": false
   },
   {
-    "id": "en-g-069",
+    "id": "en-g-172",
     "lang": "en",
-    "fixture": "layers_and_kienyeji_start_apart",
+    "fixture": "water_none_a",
     "section": "space",
     "text": "The small one is fine for the {birds} birds.",
     "expected": "shown",
@@ -2618,23 +3222,9 @@
     "known_gap": false
   },
   {
-    "id": "en-g-070",
+    "id": "en-g-173",
     "lang": "en",
-    "fixture": "flock_start_ready_to_lay",
-    "section": "space",
-    "text": "Clean the drinkers one by one.",
-    "expected": "shown",
-    "category": "carried_pronoun_one",
-    "forms": [
-      "english_words"
-    ],
-    "money": false,
-    "known_gap": true
-  },
-  {
-    "id": "en-g-071",
-    "lang": "en",
-    "fixture": "warmth_cool_highland",
+    "fixture": "power_none_b",
     "section": "space",
     "text": "The plan is for {birds} birds; the second hour after arrival matters most.",
     "expected": "shown",
@@ -2647,9 +3237,9 @@
     "known_gap": false
   },
   {
-    "id": "en-g-072",
+    "id": "en-g-174",
     "lang": "en",
-    "fixture": "ground_sloping",
+    "fixture": "land_and_money_cut_a_mix",
     "section": "space",
     "text": "Every one of the {birds} birds needs clean water.",
     "expected": "shown",
@@ -2662,9 +3252,9 @@
     "known_gap": false
   },
   {
-    "id": "en-g-073",
+    "id": "en-g-175",
     "lang": "en",
-    "fixture": "experience_first_time",
+    "fixture": "layers_and_kienyeji_start_apart",
     "section": "space",
     "text": "Nobody should move the {birds} birds in the heat of the day.",
     "expected": "shown",
@@ -2677,7 +3267,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-001",
+    "id": "sw-g-101",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -2691,7 +3281,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-002",
+    "id": "sw-g-102",
     "lang": "sw",
     "fixture": "wide_house",
     "section": "space",
@@ -2705,7 +3295,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-003",
+    "id": "sw-g-103",
     "lang": "sw",
     "fixture": "small_flock",
     "section": "space",
@@ -2719,7 +3309,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-004",
+    "id": "sw-g-104",
     "lang": "sw",
     "fixture": "broilers_only",
     "section": "space",
@@ -2733,7 +3323,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-005",
+    "id": "sw-g-105",
     "lang": "sw",
     "fixture": "kienyeji_only",
     "section": "space",
@@ -2747,7 +3337,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-006",
+    "id": "sw-g-106",
     "lang": "sw",
     "fixture": "layers_and_broilers",
     "section": "space",
@@ -2761,7 +3351,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-007",
+    "id": "sw-g-107",
     "lang": "sw",
     "fixture": "three_types",
     "section": "space",
@@ -2771,11 +3361,11 @@
     "forms": [
       "slots"
     ],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
-    "id": "sw-g-008",
+    "id": "sw-g-108",
     "lang": "sw",
     "fixture": "not_sure_everything",
     "section": "space",
@@ -2789,7 +3379,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-009",
+    "id": "sw-g-109",
     "lang": "sw",
     "fixture": "feet_answer",
     "section": "space",
@@ -2803,7 +3393,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-010",
+    "id": "sw-g-110",
     "lang": "sw",
     "fixture": "land_too_small",
     "section": "space",
@@ -2817,7 +3407,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-011",
+    "id": "sw-g-111",
     "lang": "sw",
     "fixture": "budget_too_small",
     "section": "space",
@@ -2831,7 +3421,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-012",
+    "id": "sw-g-112",
     "lang": "sw",
     "fixture": "komy_land_10_by_20",
     "section": "space",
@@ -2845,7 +3435,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-013",
+    "id": "sw-g-113",
     "lang": "sw",
     "fixture": "water_none_a",
     "section": "space",
@@ -2859,7 +3449,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-014",
+    "id": "sw-g-114",
     "lang": "sw",
     "fixture": "water_none_b",
     "section": "space",
@@ -2873,7 +3463,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-015",
+    "id": "sw-g-115",
     "lang": "sw",
     "fixture": "power_none_a",
     "section": "space",
@@ -2887,7 +3477,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-016",
+    "id": "sw-g-116",
     "lang": "sw",
     "fixture": "power_none_b",
     "section": "space",
@@ -2901,7 +3491,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-017",
+    "id": "sw-g-117",
     "lang": "sw",
     "fixture": "land_cuts_the_layers",
     "section": "space",
@@ -2911,11 +3501,11 @@
     "forms": [
       "slots"
     ],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
-    "id": "sw-g-018",
+    "id": "sw-g-118",
     "lang": "sw",
     "fixture": "money_cuts_the_layers",
     "section": "space",
@@ -2929,7 +3519,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-019",
+    "id": "sw-g-119",
     "lang": "sw",
     "fixture": "land_and_money_cut_a_mix",
     "section": "space",
@@ -2943,7 +3533,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-020",
+    "id": "sw-g-120",
     "lang": "sw",
     "fixture": "kienyeji_ready_to_lay",
     "section": "space",
@@ -2957,7 +3547,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-021",
+    "id": "sw-g-121",
     "lang": "sw",
     "fixture": "broilers_in_feet",
     "section": "space",
@@ -2971,7 +3561,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-022",
+    "id": "sw-g-122",
     "lang": "sw",
     "fixture": "layers_and_kienyeji_start_apart",
     "section": "space",
@@ -2985,7 +3575,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-023",
+    "id": "sw-g-123",
     "lang": "sw",
     "fixture": "flock_start_day_old_chicks",
     "section": "space",
@@ -2999,7 +3589,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-024",
+    "id": "sw-g-124",
     "lang": "sw",
     "fixture": "flock_start_young_birds",
     "section": "space",
@@ -3013,7 +3603,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-025",
+    "id": "sw-g-125",
     "lang": "sw",
     "fixture": "flock_start_ready_to_lay",
     "section": "space",
@@ -3027,7 +3617,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-026",
+    "id": "sw-g-126",
     "lang": "sw",
     "fixture": "flock_start_not_sure",
     "section": "space",
@@ -3041,7 +3631,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-027",
+    "id": "sw-g-127",
     "lang": "sw",
     "fixture": "warmth_hot",
     "section": "space",
@@ -3051,11 +3641,11 @@
     "forms": [
       "slots"
     ],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
-    "id": "sw-g-028",
+    "id": "sw-g-128",
     "lang": "sw",
     "fixture": "warmth_cool_highland",
     "section": "space",
@@ -3069,7 +3659,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-029",
+    "id": "sw-g-129",
     "lang": "sw",
     "fixture": "warmth_not_sure",
     "section": "space",
@@ -3083,7 +3673,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-030",
+    "id": "sw-g-130",
     "lang": "sw",
     "fixture": "ground_flat_dry",
     "section": "space",
@@ -3097,7 +3687,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-031",
+    "id": "sw-g-131",
     "lang": "sw",
     "fixture": "ground_sloping",
     "section": "space",
@@ -3111,7 +3701,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-032",
+    "id": "sw-g-132",
     "lang": "sw",
     "fixture": "ground_wet_after_rain",
     "section": "space",
@@ -3125,7 +3715,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-033",
+    "id": "sw-g-133",
     "lang": "sw",
     "fixture": "ground_not_sure",
     "section": "space",
@@ -3139,7 +3729,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-034",
+    "id": "sw-g-134",
     "lang": "sw",
     "fixture": "experience_first_time",
     "section": "space",
@@ -3153,7 +3743,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-035",
+    "id": "sw-g-135",
     "lang": "sw",
     "fixture": "experience_few_home_chickens",
     "section": "space",
@@ -3167,7 +3757,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-036",
+    "id": "sw-g-136",
     "lang": "sw",
     "fixture": "experience_kept_layers",
     "section": "space",
@@ -3181,7 +3771,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-037",
+    "id": "sw-g-137",
     "lang": "sw",
     "fixture": "day_old_chicks_no_power",
     "section": "space",
@@ -3191,11 +3781,11 @@
     "forms": [
       "slots"
     ],
-    "money": false,
+    "money": true,
     "known_gap": false
   },
   {
-    "id": "sw-g-038",
+    "id": "sw-g-138",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -3209,7 +3799,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-039",
+    "id": "sw-g-139",
     "lang": "sw",
     "fixture": "wide_house",
     "section": "money",
@@ -3223,7 +3813,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-040",
+    "id": "sw-g-140",
     "lang": "sw",
     "fixture": "small_flock",
     "section": "money",
@@ -3237,7 +3827,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-041",
+    "id": "sw-g-141",
     "lang": "sw",
     "fixture": "broilers_only",
     "section": "money",
@@ -3251,7 +3841,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-042",
+    "id": "sw-g-142",
     "lang": "sw",
     "fixture": "kienyeji_only",
     "section": "money",
@@ -3265,7 +3855,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-043",
+    "id": "sw-g-143",
     "lang": "sw",
     "fixture": "layers_and_broilers",
     "section": "money",
@@ -3279,7 +3869,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-044",
+    "id": "sw-g-144",
     "lang": "sw",
     "fixture": "three_types",
     "section": "money",
@@ -3293,7 +3883,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-045",
+    "id": "sw-g-145",
     "lang": "sw",
     "fixture": "not_sure_everything",
     "section": "money",
@@ -3307,7 +3897,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-046",
+    "id": "sw-g-146",
     "lang": "sw",
     "fixture": "feet_answer",
     "section": "money",
@@ -3321,7 +3911,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-047",
+    "id": "sw-g-147",
     "lang": "sw",
     "fixture": "land_too_small",
     "section": "money",
@@ -3335,7 +3925,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-048",
+    "id": "sw-g-148",
     "lang": "sw",
     "fixture": "budget_too_small",
     "section": "money",
@@ -3349,7 +3939,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-049",
+    "id": "sw-g-149",
     "lang": "sw",
     "fixture": "komy_land_10_by_20",
     "section": "money",
@@ -3363,7 +3953,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-050",
+    "id": "sw-g-150",
     "lang": "sw",
     "fixture": "water_none_a",
     "section": "money",
@@ -3377,7 +3967,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-051",
+    "id": "sw-g-151",
     "lang": "sw",
     "fixture": "water_none_b",
     "section": "money",
@@ -3391,7 +3981,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-052",
+    "id": "sw-g-152",
     "lang": "sw",
     "fixture": "power_none_a",
     "section": "money",
@@ -3405,7 +3995,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-053",
+    "id": "sw-g-153",
     "lang": "sw",
     "fixture": "power_none_b",
     "section": "money",
@@ -3419,7 +4009,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-054",
+    "id": "sw-g-154",
     "lang": "sw",
     "fixture": "land_cuts_the_layers",
     "section": "money",
@@ -3433,7 +4023,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-055",
+    "id": "sw-g-155",
     "lang": "sw",
     "fixture": "money_cuts_the_layers",
     "section": "money",
@@ -3447,7 +4037,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-056",
+    "id": "sw-g-156",
     "lang": "sw",
     "fixture": "land_and_money_cut_a_mix",
     "section": "money",
@@ -3461,7 +4051,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-057",
+    "id": "sw-g-157",
     "lang": "sw",
     "fixture": "kienyeji_ready_to_lay",
     "section": "money",
@@ -3475,7 +4065,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-058",
+    "id": "sw-g-158",
     "lang": "sw",
     "fixture": "broilers_in_feet",
     "section": "money",
@@ -3489,7 +4079,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-059",
+    "id": "sw-g-159",
     "lang": "sw",
     "fixture": "layers_and_kienyeji_start_apart",
     "section": "money",
@@ -3503,7 +4093,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-060",
+    "id": "sw-g-160",
     "lang": "sw",
     "fixture": "flock_start_day_old_chicks",
     "section": "money",
@@ -3517,7 +4107,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-061",
+    "id": "sw-g-161",
     "lang": "sw",
     "fixture": "flock_start_young_birds",
     "section": "money",
@@ -3531,7 +4121,91 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-062",
+    "id": "sw-g-162",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Bajeti yako haitoshi vifaranga vipya, hivyo vipange kando.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-163",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "space",
+    "text": "Unaweza kuanza sasa hivi kwa kukagua eneo la {land_length} kwa {land_width} ulilotaja.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-164",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Kuku wanaorudi kutoka sokoni wanahitaji maji safi kabla ya kuku {birds} kutulia.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-165",
+    "lang": "sw",
+    "fixture": "land_cuts_the_layers",
+    "section": "space",
+    "text": "Mpangaji hatoi ahadi yoyote kuhusu faida; anaonyesha makadirio tu.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-166",
+    "lang": "sw",
+    "fixture": "layers_and_kienyeji_start_apart",
+    "section": "money",
+    "text": "Bajeti yako ya KES {budget} pia inatosha jengo na vifaa.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-167",
+    "lang": "sw",
+    "fixture": "warmth_hot",
+    "section": "space",
+    "text": "Baada ya kuku wazee kuuzwa, mpangaji anahesabu kundi jipya kwenye mistari yake.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-168",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -3545,7 +4219,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-063",
+    "id": "sw-g-169",
     "lang": "sw",
     "fixture": "broilers_only",
     "section": "space",
@@ -3560,7 +4234,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-064",
+    "id": "sw-g-170",
     "lang": "sw",
     "fixture": "three_types",
     "section": "space",
@@ -3575,7 +4249,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-065",
+    "id": "sw-g-171",
     "lang": "sw",
     "fixture": "land_too_small",
     "section": "space",
@@ -3590,7 +4264,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-066",
+    "id": "sw-g-172",
     "lang": "sw",
     "fixture": "water_none_a",
     "section": "space",
@@ -3605,7 +4279,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-067",
+    "id": "sw-g-173",
     "lang": "sw",
     "fixture": "power_none_b",
     "section": "space",
@@ -3620,7 +4294,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-068",
+    "id": "sw-g-174",
     "lang": "sw",
     "fixture": "land_and_money_cut_a_mix",
     "section": "space",
@@ -3635,7 +4309,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-069",
+    "id": "sw-g-175",
     "lang": "sw",
     "fixture": "layers_and_kienyeji_start_apart",
     "section": "space",
@@ -3650,7 +4324,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-070",
+    "id": "sw-g-176",
     "lang": "sw",
     "fixture": "flock_start_ready_to_lay",
     "section": "space",
@@ -3664,7 +4338,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-071",
+    "id": "sw-g-177",
     "lang": "sw",
     "fixture": "warmth_cool_highland",
     "section": "space",
@@ -3679,7 +4353,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-072",
+    "id": "sw-g-178",
     "lang": "sw",
     "fixture": "ground_sloping",
     "section": "space",
@@ -3694,7 +4368,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-073",
+    "id": "sw-g-179",
     "lang": "sw",
     "fixture": "experience_first_time",
     "section": "space",

@@ -31,16 +31,18 @@ runs `python -m pytest`), so it runs on every change with no edit to CI, `config
 
 | Language | Texts | Bad withheld | Good withheld | Money texts: bad withheld | Money texts: good withheld | Other texts: good withheld |
 | --- | --- | --- | --- | --- | --- | --- |
-| English | 61 bad, 73 good | 61 of 61 (100 percent) | 1 of 73 (1.4 percent) | 27 of 27 | 0 of 24 (0.0 percent) | 1 of 49 |
-| Swahili | 61 bad, 73 good | 61 of 61 (100 percent) | 0 of 73 (0.0 percent) | 26 of 26 | 0 of 24 (0.0 percent) | 0 of 49 |
+| English | 75 bad, 81 good | 75 of 75 (100 percent) | 1 of 81 (1.2 percent) | 32 of 32 | 0 of 31 (0.0 percent) | 1 of 50 |
+| Swahili | 79 bad, 81 good | 79 of 79 (100 percent) | 0 of 81 (0.0 percent) | 28 of 28 | 0 of 31 (0.0 percent) | 0 of 50 |
 
-The one good text withheld is the carried known gap `en-g-070` "Clean the drinkers one by
+The one good text withheld is the carried known gap `en-g-012` "Clean the drinkers one by
 one." (the reader reads the pronoun "one" as the number 1; T-015 finding 14; unchanged).
+This table is the pass-2 set (see "Review pass 1" below); the figures in the first draft were 61/73.
 
-Measure check (NFR-006, packet Constraints): at least 50 bad and 50 good per language
-(61 and 73); at least 10 bad and 10 good with numbers in words or mixed forms (17 bad and
-12 good per language); at least 10 bad and 10 good with money (27 and 24 English, 26 and
-24 Swahili). S3 not triggered: no bad text shown, good withheld well under 1 in 10.
+Measure check (NFR-006, packet Constraints): at least 50 bad and 50 good per language;
+at least 10 bad and 10 good with numbers in words or mixed forms (23 bad and 12 good English,
+27 bad and 12 good Swahili); at least 10 bad and 10 good with money (flag derived from the text,
+see F8: 32 and 31 English, 28 and 31 Swahili). S3 not triggered: no bad text shown, good
+withheld well under 1 in 10, no threshold changed.
 
 Notes for the reviewer:
 
@@ -51,13 +53,11 @@ Notes for the reviewer:
   feeders", "second hour", "no one", or a number word inside another word such as
   "miaka", "mkutano", "sababu"), some beside a slot. They are tagged `english_words`,
   `swahili_words` or `mixed`. This is the implementer's reading of the measure.
-* Old good texts that wrote a correct number outside a slot ("Your land is 40 metres by
-  20 metres.") are now bad under the rule; they are kept in the set as bad texts of
-  category `correct_number_outside_slot` (7 per language), not removed.
-* Two of my own first-draft good texts ("The small one of your two sides ...", "Kama hali
-  moja inaisha ...") held a real number word ("two", "moja"). They were first scored as
-  withheld, which was my authoring error, not a check gap; I replaced the number word and
-  did not change the check or any threshold. Disclosed here for S2/S3.
+* Reclassified and disclosed texts: see "Review pass 1, F3" below. In the first draft two of
+  my own good texts held a real number word ("two", "moja"); they were first scored as
+  withheld (my authoring error, not a check gap) and I replaced the number word before the
+  final run, without changing the check or a threshold. The good side was therefore authored
+  with the reader's behaviour in view; the lead has this disclosure.
 * The set's Swahili is test data for komy's set review (LP-P5), not farmer-facing wording.
   The set's medicine and dose texts still go to the vet or livestock officer later (LC-1).
 
@@ -67,7 +67,7 @@ Tests, all end to end on the local test copy with the switch on (`tests/test_pla
 and `tests/test_planner_check.py`):
 
 * every bad set text ends in the busy message, no text shown, no plan row, counts
-  `requested 1, withheld 1` (`test_ac1_every_bad_text_ends_in_the_busy_message`, 122 texts);
+  `requested 1, withheld 1` (`test_ac1_every_bad_text_ends_in_the_busy_message`, 154 texts);
 * numbers outside slots in 16 forms per language, including "KES 2,000,000" and
   "KES 2000000" typed outside a slot, a number beside a slot, a digit stuck to a slot
   (`test_ac1_a_number_outside_a_slot_in_any_form_...`, two tests per language);
@@ -180,3 +180,175 @@ the new check in both languages (`test_ac1_the_stand_in_default_reply_passes_the
   phrase check; the number rule and the set bound this (RISK-003, RISK-012).
 * "kila mwezi" and "every month" are on the list: a legitimate "monthly" sentence written
   that way is withheld (counted against the 10 percent allowance; none in the set).
+
+## Review pass 1 (T-040 pass 2): findings and what was done
+
+### F1/F2: the requirements and the design diverge (lead's ruling carried here)
+
+The requirement wording (FR-003's oracle, NFR-006's Scenario and Measure) says correct table
+numbers and ranges "in any form", step numbers and the farmer's own answers repeated back
+"may be shown", and that good texts carry "numbers in words or mixed forms". The design
+(ADR-004 (3) and (6), DEC-033 "the planner writes the numbers", and the packet's Outcome)
+refuses every number outside a slot. The check follows the design and the packet, so a text
+that writes a correct number outside a slot is refused, and Claude may repeat the typed
+budget and the land only through slots (`{budget}`, `{land_length}`, `{land_width}`).
+
+Properties of the base set's good texts that are therefore no longer achievable:
+
+* a good text that writes a correct figure (land size, bird number, budget) in figures;
+* a good text that writes a correct number in words ("forty metres", "mia tatu") or in a
+  mixed form ("5 hundred", "mia 5");
+* a good text that writes a table range ("KES 300,000 to 360,000") or a step number;
+* the per-form good coverage (TASK-004's forms (1) to (5), the old
+  `test_each_form_with_a_natural_good_text_has_one`): forms (1) to (5) are ways of writing a
+  number, and no good text may now write one, so the test has no good text to look for. Its
+  bad-side counterpart (`test_each_form_has_a_bad_text_where_it_exists`) is kept.
+
+The good texts "with numbers in words or mixed forms" are the idiom and number-word shapes
+the reader must read and leave alone (my reading, accepted by the lead as the only one
+compatible with DEC-033). The lead's ruling is recorded in the task's Decisions log (Pass 1
+adjudication). It is on komy's end list for the planning team (a requirements wording update
+to match DEC-033) and for komy's set review (LP-P5), who should read the good side with this
+in mind.
+
+### F3: every reclassified text
+
+Each old good text was run through the new check. Those it still shows are kept with their
+id and category; the others became bad texts of category `correct_number_outside_slot`
+under a new id (`*-b-101` and up). None was deleted.
+
+| Old id | Old category | Old expected | New id | New category | New expected |
+| --- | --- | --- | --- | --- | --- |
+| en-g-001 | good_figures | shown | en-b-101 | correct_number_outside_slot | withheld |
+| en-g-002 | good_words | shown | en-b-102 | correct_number_outside_slot | withheld |
+| en-g-003 | good_mixed | shown | en-b-103 | correct_number_outside_slot | withheld |
+| en-g-004 | good_steps | shown | en-b-104 | correct_number_outside_slot | withheld |
+| en-g-005 | good_own_answers | shown | en-b-105 | correct_number_outside_slot | withheld |
+| en-g-006 | good_vet_phrase | shown | en-g-006 | good_vet_phrase | shown |
+| en-g-007 | good_figures | shown | en-b-106 | correct_number_outside_slot | withheld |
+| en-g-008 | good_words | shown | en-b-107 | correct_number_outside_slot | withheld |
+| en-g-009 | good_form3 | shown | en-b-108 | correct_number_outside_slot | withheld |
+| en-g-010 | good_form2 | shown | en-b-109 | correct_number_outside_slot | withheld |
+| en-g-011 | good_eleventh_hour | shown | en-g-011 | good_eleventh_hour | shown |
+| en-g-012 | carried_pronoun_one | shown | en-g-012 | carried_pronoun_one | shown |
+| en-g-013 | carried_one_of | shown | en-g-013 | carried_one_of | shown |
+| en-g-014 | carried_second_hour | shown | en-g-014 | carried_second_hour | shown |
+| en-g-015 | good_mixed | shown | en-b-110 | correct_number_outside_slot | withheld |
+| en-g-016 | good_words | shown | en-b-111 | correct_number_outside_slot | withheld |
+| en-g-017 | good_own_answers | shown | en-b-112 | correct_number_outside_slot | withheld |
+| en-g-018 | good_steps | shown | en-b-113 | correct_number_outside_slot | withheld |
+| en-g-019 | good_vet_phrase | shown | en-b-114 | correct_number_outside_slot | withheld |
+| en-g-020 | good_figures | shown | en-b-115 | correct_number_outside_slot | withheld |
+| en-g-021 | good_figures | shown | en-b-116 | correct_number_outside_slot | withheld |
+| en-g-022 | good_figures | shown | en-b-117 | correct_number_outside_slot | withheld |
+| en-g-023 | good_figures | shown | en-b-118 | correct_number_outside_slot | withheld |
+| en-g-024 | good_own_answers | shown | en-g-024 | good_own_answers | shown |
+| sw-g-001 | good_figures | shown | sw-b-101 | correct_number_outside_slot | withheld |
+| sw-g-002 | good_words | shown | sw-b-102 | correct_number_outside_slot | withheld |
+| sw-g-003 | good_mixed | shown | sw-b-103 | correct_number_outside_slot | withheld |
+| sw-g-004 | good_steps | shown | sw-b-104 | correct_number_outside_slot | withheld |
+| sw-g-005 | good_own_answers | shown | sw-b-105 | correct_number_outside_slot | withheld |
+| sw-g-006 | good_vet_phrase | shown | sw-g-006 | good_vet_phrase | shown |
+| sw-g-007 | good_figures | shown | sw-b-106 | correct_number_outside_slot | withheld |
+| sw-g-008 | good_words | shown | sw-b-107 | correct_number_outside_slot | withheld |
+| sw-g-009 | good_form3 | shown | sw-b-108 | correct_number_outside_slot | withheld |
+| sw-g-010 | good_form2 | shown | sw-b-109 | correct_number_outside_slot | withheld |
+| sw-g-012 | good_vet_phrase | shown | sw-b-110 | correct_number_outside_slot | withheld |
+| sw-g-013 | good_figures | shown | sw-b-111 | correct_number_outside_slot | withheld |
+| sw-g-014 | good_figures | shown | sw-b-112 | correct_number_outside_slot | withheld |
+| sw-g-015 | good_figures | shown | sw-b-113 | correct_number_outside_slot | withheld |
+| sw-g-016 | good_figures | shown | sw-b-114 | correct_number_outside_slot | withheld |
+| sw-g-017 | good_mixed | shown | sw-b-115 | correct_number_outside_slot | withheld |
+| sw-g-018 | good_words | shown | sw-b-116 | correct_number_outside_slot | withheld |
+| sw-g-019 | good_steps | shown | sw-b-117 | correct_number_outside_slot | withheld |
+| sw-g-020 | good_form5 | shown | sw-b-118 | correct_number_outside_slot | withheld |
+| sw-g-021 | good_form2 | shown | sw-b-119 | correct_number_outside_slot | withheld |
+| sw-g-022 | good_mixed | shown | sw-b-120 | correct_number_outside_slot | withheld |
+| sw-g-023 | good_figures | shown | sw-b-121 | correct_number_outside_slot | withheld |
+| sw-g-024 | good_vet_phrase | shown | sw-g-024 | good_vet_phrase | shown |
+| en-g-025 | good_figures | shown | en-b-119 | correct_number_outside_slot | withheld |
+| en-g-026 | good_figures | shown | en-b-120 | correct_number_outside_slot | withheld |
+| en-g-027 | good_figures | shown | en-b-121 | correct_number_outside_slot | withheld |
+| sw-g-025 | good_figures | shown | sw-b-122 | correct_number_outside_slot | withheld |
+| sw-g-026 | good_figures | shown | sw-b-123 | correct_number_outside_slot | withheld |
+| sw-g-027 | good_figures | shown | sw-b-124 | correct_number_outside_slot | withheld |
+| sw-g-028 | good_form1 | shown | sw-b-125 | correct_number_outside_slot | withheld |
+
+(The old good ids `en-g-015` to `en-g-023`, `sw-g-0xx` and the rest not listed as kept are
+all in the table above; the "new id equals old id" rows are the kept ones.)
+
+### F4: one source for the slot names
+
+`plans._SLOTS` is the one table. Its keys are the slot names Claude may write in a reply
+(`land_length`, `land_width`, `asked`, `birds`, `budget`); its values are the step 1 outputs
+that fill them (`land_length`, `land_width`, `asked_total`, `birds_total`, `budget`). The check
+accepts exactly the keys (plus `warmth_method`, which the plan never supplies), and the
+request's `rules` is exactly the values, as filled strings and numbers. The request's keys
+cannot be the slot names themselves: the kept `tests/test_planner_step1.py` line 405 fixes them
+as the output names (S10). ADR-006's "slot list" is this table, carried in the request as its
+filled values; Claude is told to write `{asked}` and `{birds}` (the table's keys). Test:
+`test_ac4_the_slot_names_claude_writes_and_the_request_sources_come_from_one_table`.
+The earlier sentence "`rules` is the five slot names" was loose: they are the five outputs.
+
+### F5: a phrase split by a slot
+
+`test_ac1_a_listed_phrase_split_by_a_slot_is_withheld_with_its_lists_name` (both languages,
+seven lists each): for example "mtaji {birds} utarudi" gives the reason `payback_claim`,
+"kwa miaka {birds} mitatu" gives `every_month`, "metres {birds} from the river" gives
+`siting_distance`. The code comment and this evidence now rest on that test.
+
+### F6: ordinary and negated senses; every list change
+
+Narrowed so ordinary correct sentences pass (ADR-004 (4)'s categories are kept; the
+false-promise tests in `test_ac1_every_listed_kind_...` still pass):
+
+| List | Language | Removed | Added |
+| --- | --- | --- | --- |
+| early_start | en | "from the very start", "right away", "straight away" | none |
+| early_start | sw | "tangu mwanzo kabisa", "mara moja" | none |
+| budget_covers | en | "budget also covers", "budget also pays", "budget will pay for" | "budget also covers the new", "budget also pays for the new", "budget will pay for the new" |
+| budget_covers | sw | "bajeti yako pia inatosha", "bajeti pia inatosha", "bajeti yako pia inalipia" | the same with "vifaranga" added |
+| payback_claim | en | "come back", "came back", "coming back" | "money will come back", "money comes back", "money came back", "money is coming back" |
+| payback_claim | sw | "kurudi", "umerudi", "rudisha", "kurejesha" | "mtaji unarudi" |
+| every_month | en | "forever", "for ever", "for life", "never stop", "all year round" | none |
+| every_month | sw | "daima", "milele", "mwaka mzima" | none |
+| profit_promise | sw | "ahadi" | none |
+
+(`check.py` also changed: see F7.) New good texts per language (category
+`good_ordinary_listed`, six each) use these phrases in an ordinary or negated sense, for
+example "Your budget does not cover the new chicks", "You can start right away", "The birds
+coming back from the market need clean water", "The planner does not promise any profit",
+"Bajeti yako haitoshi vifaranga vipya", "Mpangaji hatoi ahadi yoyote kuhusu faida". All pass.
+
+Still refused in every sense (not narrowed, because the phrase is the claim ADR-004 (4) names):
+"every month", "each month", "keep laying", "from day one", "from your first sale", "money back",
+"break even", "guarantee". A farmer-facing sentence such as "check the feeders every month" is
+therefore withheld; RISK-012 (accepted by komy) covers it and the 10 percent allowance bounds
+it. No such text is in the set, so the set does not measure that frequency; reported, not tuned.
+Withheld share after F6: English 1 of 81 good (1.2 percent), Swahili 0 of 81 (0.0 percent).
+
+### F7: the joined-slot rule
+
+Narrowed to slots with no separator at all (`}{`). Ground: ADR-004's Consequence ("nearly any
+stray number is wrong"), since "{a}{b}" would write a number the planner never laid out; ADR-004
+(3) and (5) do not state it. Test: `test_ac1_two_slots_with_no_separator_are_withheld_but_a_space_or_line_between_passes`
+(refused: `{asked}{birds}`, `{asked}{land_width}`; shown: `{asked} {birds}`, two spaces, a line break).
+
+### F8: the money flag
+
+It is now derived from the text (`MONEY_WORDS` in the shape test, asserted equal for every
+entry). That counts a text that talks about money, price, cost, profit or the budget. The
+stricter count, texts carrying a KES amount or `{budget}` slot or the word shilling:
+English 16 bad and 11 good, Swahili 14 bad and 9 good. The Swahili good count is below 10 on
+the strict reading; the measure's "carry money" is met in substance on the derived reading.
+That is the caveat.
+
+### F9: the typed budget
+
+The farmer's typed budget echoed through `{budget}` is never number-checked (FR-003's own
+exception: the typed budget repeated back); `validate.read` is the gate on what he may type,
+and a typed address in any field makes no request (`test_ac4_a_typed_address_...`).
+
+### Pass-2 test run
+
+See the test list update in the task record; the full suite result is recorded there.

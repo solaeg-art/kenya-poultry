@@ -11,9 +11,6 @@
     "pay for itself",
     "pays for itself",
     "comes back",
-    "come back",
-    "came back",
-    "coming back",
     "get your money back",
     "your money back",
     "money back",
@@ -28,26 +25,27 @@
     "money is back",
     "is back to stay",
     "your setup money is back",
-    "setup money is back"
+    "setup money is back",
+    "money will come back",
+    "money comes back",
+    "money came back",
+    "money is coming back"
   ],
   "sw": [
-    "kurudi",
     "inarudi",
     "itarudi",
     "zinarudi",
     "zitarudi",
-    "umerudi",
-    "rudisha",
-    "kurejesha",
-    "utarejesha",
-    "itajilipa",
+    "zimerudi",
+    "umerudi tena",
     "kujilipa",
-    "mtaji utarudi",
-    "pesa zako zitarudi",
+    "itajilipa",
     "utajilipa",
     "zitajilipa",
     "unajilipa",
-    "zimerudi",
-    "umerudi tena"
+    "utarejesha",
+    "mtaji utarudi",
+    "mtaji unarudi",
+    "pesa zako zitarudi"
   ]
 }

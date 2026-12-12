@@ -268,9 +268,68 @@ def test_ac1_the_budget_slot_is_filled_in_the_one_form_and_a_typed_amount_is_ref
         _withheld(f"Budget: {typed}.", lang, section="money")
 
 
-def test_ac1_two_slots_that_touch_are_withheld():
-    for text in ("{asked}{birds} birds", "{asked} {birds}0", "{asked}\n{birds}"):
-        _withheld(text)
+def test_ac1_two_slots_with_no_separator_are_withheld_but_a_space_or_line_between_passes():
+    """F7: ADR-004's Consequence ("nearly any stray number is wrong") grounds
+    refusing "{a}{b}", which would join two planner numbers into a third;
+    "{a} {b}" and "{a}<line>{b}" stay two readable numbers."""
+    values = case_by_name("fr002_example")
+    outputs = _outputs(values)
+    assert "number" in check.violations("{asked}{birds} birds", values, outputs)
+    assert "number" in check.violations("{asked}{land_width}", values, outputs)
+    for text in ("{asked} {birds} birds", "{asked}  {birds}", "{asked}\n{birds} birds"):
+        assert check.violations(text, values, outputs) == [], text
+
+
+# A listed phrase split by a slot is still found (F5): each phrase below is on
+# one list only, so the reason must be that list's name.
+SPLIT_BY_A_SLOT = {
+    "en": [("pay for {birds} itself", "payback_claim"),
+           ("budget covers the {birds} new chicks", "budget_covers"),
+           ("keep {land_width} laying", "every_month"),
+           ("from your {birds} first sale", "early_start"),
+           ("we {birds} promise", "profit_promise"),
+           ("vaccination {asked} schedule", "dose"),
+           ("metres {birds} from the river", "siting_distance")],
+    "sw": [("mtaji {birds} utarudi", "payback_claim"),
+           ("bajeti inatosha {birds} vifaranga vipya", "budget_covers"),
+           ("kwa miaka {birds} mitatu", "every_month"),
+           ("tangu {birds} mauzo ya kwanza", "early_start"),
+           ("tunahakikisha {asked} faida", "profit_promise"),
+           ("ratiba {birds} ya chanjo", "dose"),
+           ("mita {birds} kutoka mto", "siting_distance")],
+}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_ac1_a_listed_phrase_split_by_a_slot_is_withheld_with_its_lists_name(lang):
+    values = case_by_name("fr002_example")
+    outputs = _outputs(values)
+    for text, name in SPLIT_BY_A_SLOT[lang]:
+        reasons = check.violations(text, values, outputs)
+        assert name in reasons, (text, reasons)
+
+
+# Ordinary and negated senses of words near the new lists pass (F6); the
+# categories of ADR-004 (4) still refuse a false promise (tests above).
+ORDINARY = {
+    "en": ["Your budget does not cover the new chicks.", "You can start right away.",
+           "The birds coming back from the market need clean water.",
+           "The planner does not promise any profit.",
+           "Your budget of KES {budget} also covers the building."],
+    "sw": ["Bajeti yako haitoshi vifaranga vipya.", "Unaweza kuanza sasa hivi.",
+           "Kuku wanaorudi kutoka sokoni wanahitaji maji safi.",
+           "Mpangaji hatoi ahadi yoyote kuhusu faida.",
+           "Bajeti yako ya KES {budget} pia inatosha jengo na vifaa."],
+}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_ac1_ordinary_and_negated_sentences_near_the_lists_are_shown(lang):
+    values = case_by_name("fr002_example")
+    outputs = _outputs(values)
+    for text in ORDINARY[lang]:
+        assert check.violations(text, values, outputs) == [], text
+        assert check.check_reply(_reply(space=text, lang=lang), values, outputs, lang)
 
 
 def test_ac1_the_stand_in_default_reply_passes_the_new_check():
@@ -412,6 +471,26 @@ def test_ac4_a_typed_address_or_account_in_any_field_never_reaches_a_request(fie
         Client().post("/planner/en/submit/", {**values, "form_token": _token()})
     assert standin.count() == 0
     assert _rows() == 0
+
+
+def test_ac4_the_slot_names_claude_writes_and_the_request_sources_come_from_one_table():
+    """F4. `plans._SLOTS` is the one table: it maps each slot name Claude may
+    write in a reply to the step 1 output that fills it. The check accepts
+    exactly those names (plus the warming-way slot the plan never supplies),
+    and the request's `rules` is keyed by those outputs. The request's keys
+    cannot be the slot names themselves: the kept `test_planner_step1.py`
+    line 405 fixes them as the output keys; ADR-006's "slot list" is this
+    table, carried in the request as its filled values."""
+    assert check._known_slots() == set(plans._SLOTS) | {"warmth_method"}
+    values = case_by_name("fr002_example")
+    outputs = _outputs(values)
+    assert set(outputs) == set(plans._SLOTS.values()) == SLOT_NAMES
+    # every slot name fills from the request's own value
+    filled = plans.fill(" ".join("{%s}" % name for name in plans._SLOTS), outputs, "en")
+    assert len(filled.split()) == len(plans._SLOTS)
+    # and a reply may use each of them (the check accepts every name in the table)
+    reply = _reply(space=" and ".join("{%s}" % name for name in plans._SLOTS))
+    assert check.check_reply(reply, values, outputs, "en")
 
 
 def test_ac4_the_configured_text_service_is_the_one_messages_api():

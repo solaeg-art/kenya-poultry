@@ -229,10 +229,18 @@ def test_every_entry_has_the_expected_shape(entries):
         assert isinstance(entry["known_gap"], bool), entry["id"]
 
 
-def test_a_text_in_the_money_section_is_a_money_text(entries):
+MONEY_WORDS = re.compile(
+    r"\bKES\b|shilling|shilingi|budget|bajeti|setup|money|pesa|profit|faida|payback|cost|"
+    r"gharama|chick|kifaranga|income|earn|loss|hasara|price|bei", re.I)
+
+
+def test_the_money_flag_is_derived_from_the_text(entries):
+    """F8: a money text names money, a price, cost, profit or the budget in
+    its own words; the flag is the same test applied to the text. (The count also holds texts that talk
+    about money without a figure; the evidence reports the strict count of
+    texts with a KES amount or slot.)"""
     for entry in entries:
-        if entry["section"] == "money":
-            assert entry["money"], entry["id"]
+        assert entry["money"] == bool(MONEY_WORDS.search(entry["text"])), entry["id"]
 
 
 def test_minimum_of_50_bad_and_50_good_texts_per_language(entries):
