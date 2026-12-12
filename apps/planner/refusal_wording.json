@@ -81,8 +81,8 @@
       "sw": "{name}: andika namba kubwa kuliko 0."
     },
     "fr009_unreadable": {
-      "en": "{name}: this cannot be read as a number. Type digits only, for example 12.5, and nothing larger than 1,000,000,000,000.",
-      "sw": "{name}: hii haisomeki kama namba. Andika tarakimu tu, kwa mfano 12.5, na si zaidi ya 1,000,000,000,000."
+      "en": "{name}: this cannot be read as a number. Type digits only, for example 12.5.",
+      "sw": "{name}: hii haisomeki kama namba. Andika tarakimu tu, kwa mfano 12.5."
     },
     "fr009_types": {
       "en": "Bird types: choose at least one of layers, broilers and improved kienyeji.",

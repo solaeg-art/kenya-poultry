@@ -31,7 +31,7 @@
 
 ## Pass 2: the review-1 findings
 
-- **F1 fixed.** `validate.number_state` tells an empty, zero or negative number (the line "type a number greater than 0" is true) from one that cannot be read or is above 10^12 (new line `fr009_unreadable`: "{name}: this cannot be read as a number. Type digits only, for example 12.5, and nothing larger than 1,000,000,000,000."; Swahili drafted; both in the reading table). Tests: `test_a_number_above_the_storage_bound_is_named_as_unreadable`, `test_the_unreadable_line_is_true_advice_and_the_low_line_is_kept_for_zero_and_below`, and fixture 2 ("wide") now expects the unreadable line.
+- **F1 fixed.** `validate.number_state` tells an empty, zero or negative number (the line "type a number greater than 0" is true) from one that cannot be read or is above 10^12 (new line `fr009_unreadable`: "{name}: this cannot be read as a number. Type digits only, for example 12.5."; Swahili drafted; both in the reading table). Tests: `test_a_number_above_the_storage_bound_is_named_as_unreadable`, `test_the_unreadable_line_is_true_advice_and_the_low_line_is_kept_for_zero_and_below`, and fixture 2 ("wide") now expects the unreadable line.
 - **F2 fixed, no behaviour change.** Comment in `validate.py` and the note in the reading table: the old band value is handled as an off-list choice under FR-009 (d), deliberately not on this form's list.
 - **F3 fixed.** `test_a_mixed_plan_with_different_starts_and_a_cut_equals_the_engine_per_type` (three cases: the land cuts, the money cuts, both): layers ready to lay and kienyeji as young birds, asked 400 and 300; each type's houses equal the engine's own for that type alone and start; the placed layout fits the land; the next larger share does not fit land and money together. The key tuple of the equivalence test is fixed (it now compares `case`, `birds`, `asked`, `share`, `types` and `layout` of both results).
 - **F4 fixed.** The page-number audit test (six fixtures, both languages) and the corrected claim in the AC6 table.
@@ -118,84 +118,84 @@ Two things komy should know about the form (F6): the form works without script, 
 
 | # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `form_heading` (changed) | Plan your poultry farm | Panga shamba lako la kuku | none given: the implementer's draft |  | |
-| 2 | `choice_kept_layers` (changed) | Kept chickens as a business before | Nimewahi kufuga kuku kama biashara | FR-001 (Q-141): "kept chickens as a business before" |  | |
-| 3 | `coverage_statement` | This planner covers layers, broilers and improved kienyeji, on deep litter only. | Mpangaji huu ni wa tabaka, broileri na kienyeji walioboreshwa, kwa taka nzito pekee. | FR-001: "The page states that it covers layers, broilers and improved kienyeji, on deep litter only." (the sentence is the implementer's) |  | |
-| 4 | `field_budget` | Your budget in Kenya shillings (KES) | Bajeti yako kwa shilingi za Kenya (KES) | none given: the implementer's draft |  | |
-| 5 | `field_types` | Bird types you want to keep | Aina za ndege unaotaka kufuga | none given: the implementer's draft |  | |
-| 6 | `type_layers` | Layers | Tabaka | none given: the implementer's draft |  | |
-| 7 | `type_broilers` | Broilers | Broileri | none given: the implementer's draft |  | |
-| 8 | `type_kienyeji` | Improved kienyeji | Kienyeji walioboreshwa | none given: the implementer's draft |  | |
-| 9 | `field_count_layers` | Number of layers | Idadi ya tabaka | none given: the implementer's draft |  | |
-| 10 | `field_count_broilers` | Number of broilers | Idadi ya broileri | none given: the implementer's draft |  | |
-| 11 | `field_count_kienyeji` | Number of improved kienyeji | Idadi ya kienyeji walioboreshwa | none given: the implementer's draft |  | |
-| 12 | `field_flock_start_layers` | How the layers start | Jinsi tabaka wanavyoanza | FR-001: "how the flock starts ... asked once for each bird type chosen" (label is the implementer's) | The no-script form always shows this question; only a ticked layers type needs an answer (F6). | |
-| 13 | `field_flock_start_kienyeji` | How the improved kienyeji start | Jinsi kienyeji walioboreshwa wanavyoanza | FR-001: same | The no-script form always shows this question; only a ticked kienyeji type needs an answer (F6). | |
-| 14 | `range_birds` | Allowed: a whole number from {low} to {high} | Inaruhusiwa: namba nzima kuanzia {low} hadi {high} | none given: the implementer's draft |  | |
-| 15 | `choose_one` | Choose one | Chagua moja | none given: the implementer's draft |  | |
+| 1 | `form_heading` (changed) | Plan your poultry farm | Panga shamba lako la kuku | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 2 | `choice_kept_layers` (changed) | Kept chickens as a business before | Nimewahi kufuga kuku kama biashara | FR-001 (Q-141): "kept chickens as a business before" |  | komy 2026-12-12: fine |
+| 3 | `coverage_statement` | This planner covers layers, broilers and improved kienyeji, on deep litter only. | Mpangaji huu ni wa tabaka, broileri na kienyeji walioboreshwa, kwa taka nzito pekee. | FR-001: "The page states that it covers layers, broilers and improved kienyeji, on deep litter only." (the sentence is the implementer's) |  | komy 2026-12-12: fine |
+| 4 | `field_budget` | Your budget in Kenya shillings (KES) | Bajeti yako kwa shilingi za Kenya (KES) | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 5 | `field_types` | Bird types you want to keep | Aina za ndege unaotaka kufuga | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 6 | `type_layers` | Layers | Tabaka | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 7 | `type_broilers` | Broilers | Broileri | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 8 | `type_kienyeji` | Improved kienyeji | Kienyeji walioboreshwa | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 9 | `field_count_layers` | Number of layers | Idadi ya tabaka | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 10 | `field_count_broilers` | Number of broilers | Idadi ya broileri | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 11 | `field_count_kienyeji` | Number of improved kienyeji | Idadi ya kienyeji walioboreshwa | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 12 | `field_flock_start_layers` | How the layers start | Jinsi tabaka wanavyoanza | FR-001: "how the flock starts ... asked once for each bird type chosen" (label is the implementer's) | The no-script form always shows this question; only a ticked layers type needs an answer (F6). | komy 2026-12-12: fine |
+| 13 | `field_flock_start_kienyeji` | How the improved kienyeji start | Jinsi kienyeji walioboreshwa wanavyoanza | FR-001: same | The no-script form always shows this question; only a ticked kienyeji type needs an answer (F6). | komy 2026-12-12: fine |
+| 14 | `range_birds` | Allowed: a whole number from {low} to {high} | Inaruhusiwa: namba nzima kuanzia {low} hadi {high} | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 15 | `choose_one` | Choose one | Chagua moja | none given: the implementer's draft |  | komy 2026-12-12: fine |
 
 #### The notice and the two money statements
 
 | # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 16 | `notice_kept` (changed) | What we keep: your answers (the length and width of your land and the budget you type, your county, the bird types and numbers, and your other choices) and the plans made from them. | Tunahifadhi nini: majibu yako (urefu na upana wa eneo lako na bajeti unayoandika, kaunti yako, aina na idadi ya ndege, na machaguo yako mengine) na mipango inayotokana nayo. | FR-011: the notice says what is kept; the new answers are named (AC3); sentence is the implementer's |  | |
-| 17 | `money_warning` | All prices, costs and profits are estimates from published sources last checked in {month}. They change. Check prices locally before you spend money. We do not promise any profit. | Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi {month}. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote. | BR-010 (Q-128), word for word: "All prices, costs and profits are estimates from published sources last checked in [month]. They change. Check prices locally before you spend money. We do not promise any profit." (the month name is filled in) |  | |
-| 18 | `estimate_line` | Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi. | Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi. | Q-145 (v026 line 1693), word for word, proposed: "Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi." |  | |
+| 16 | `notice_kept` (changed) | What we keep: your answers (the length and width of your land and the budget you type, your county, the bird types and numbers, and your other choices) and the plans made from them. | Tunahifadhi nini: majibu yako (urefu na upana wa eneo lako na bajeti unayoandika, kaunti yako, aina na idadi ya ndege, na machaguo yako mengine) na mipango inayotokana nayo. | FR-011: the notice says what is kept; the new answers are named (AC3); sentence is the implementer's |  | komy 2026-12-12: fine |
+| 17 | `money_warning` | All prices, costs and profits are estimates from published sources last checked in {month}. They change. Check prices locally before you spend money. We do not promise any profit. | Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi {month}. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote. | BR-010 (Q-128), word for word: "All prices, costs and profits are estimates from published sources last checked in [month]. They change. Check prices locally before you spend money. We do not promise any profit." (the month name is filled in) |  | komy 2026-12-12: fine |
+| 18 | `estimate_line` | Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi. | Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi. | Q-145 (v026 line 1693), word for word, proposed: "Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi." |  | komy 2026-12-12: fine |
 
 #### Month names for the money warning
 
 | # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19 | `month_1` | January | Januari | none given: the implementer's draft |  | |
-| 20 | `month_2` | February | Februari | none given: the implementer's draft |  | |
-| 21 | `month_3` | March | Machi | none given: the implementer's draft |  | |
-| 22 | `month_4` | April | Aprili | none given: the implementer's draft |  | |
-| 23 | `month_5` | May | Mei | none given: the implementer's draft |  | |
-| 24 | `month_6` | June | Juni | none given: the implementer's draft |  | |
-| 25 | `month_7` | July | Julai | none given: the implementer's draft |  | |
-| 26 | `month_8` | August | Agosti | none given: the implementer's draft |  | |
-| 27 | `month_9` | September | Septemba | none given: the implementer's draft |  | |
-| 28 | `month_10` | October | Oktoba | none given: the implementer's draft |  | |
-| 29 | `month_11` | November | Novemba | none given: the implementer's draft |  | |
-| 30 | `month_12` | December | Desemba | none given: the implementer's draft |  | |
+| 19 | `month_1` | January | Januari | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 20 | `month_2` | February | Februari | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 21 | `month_3` | March | Machi | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 22 | `month_4` | April | Aprili | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 23 | `month_5` | May | Mei | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 24 | `month_6` | June | Juni | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 25 | `month_7` | July | Julai | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 26 | `month_8` | August | Agosti | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 27 | `month_9` | September | Septemba | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 28 | `month_10` | October | Oktoba | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 29 | `month_11` | November | Novemba | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 30 | `month_12` | December | Desemba | none given: the implementer's draft |  | komy 2026-12-12: fine |
 
 #### Step 1: headings, space check, budget check, row names, case names
 
 | # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 31 | `step1_space_heading` | Space check | Ukaguzi wa nafasi | none given: the implementer's draft |  | |
-| 32 | `step1_budget_heading` | Budget check | Ukaguzi wa bajeti | none given: the implementer's draft |  | |
-| 33 | `step1_money_heading` | Rough money figures | Makadirio ya fedha | none given: the implementer's draft |  | |
-| 34 | `step1_payback_heading` | When your setup money comes back | Pesa yako ya kuanzisha inarudi lini | none given: the implementer's draft |  | |
-| 35 | `step1_restock_heading` | Buying new birds later | Kununua ndege wapya baadaye | none given: the implementer's draft |  | |
-| 36 | `step1_notes_heading` | Before you build | Kabla ya kujenga | none given: the implementer's draft |  | |
-| 37 | `space_fits` | Your land holds the houses and the other places for the {asked} birds you asked for. | Eneo lako linatosha mabanda na sehemu nyingine kwa ndege {asked} uliowaomba. | none given: the implementer's draft |  | |
-| 38 | `space_type_line` | {name}: {birds} of {asked} birds | {name}: ndege {birds} kati ya {asked} | none given: the implementer's draft |  | |
-| 39 | `space_more_longer` | To hold the {asked} birds you asked for, your land would need to be about {amount} {unit} longer (about {area} {area_unit} more). | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji kuwa na urefu zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi). | none given: the implementer's draft |  | |
-| 40 | `space_more_wider` | To hold the {asked} birds you asked for, your land would need to be about {amount} {unit} wider (about {area} {area_unit} more). | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji kuwa na upana zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi). | none given: the implementer's draft |  | |
-| 41 | `space_more_area` | To hold the {asked} birds you asked for, your land would need about {area} {area_unit} more. | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji takriban {area} {area_unit} zaidi. | none given: the implementer's draft |  | |
-| 42 | `budget_fits` | Your budget of KES {budget} covers the money needed, even at its high end. | Bajeti yako ya KES {budget} inatosha pesa zinazohitajika, hata kwa upande wa juu. | none given: the implementer's draft |  | |
-| 43 | `budget_short` | Your budget of KES {budget} does not cover the money needed at its high end. For the {asked} birds you asked for you would need {more}. | Bajeti yako ya KES {budget} haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege {asked} uliowaomba ungehitaji {more}. | none given: the implementer's draft |  | |
-| 44 | `money_more_range` | about KES {low} to {high} more | takriban KES {low} hadi {high} zaidi | FR-002 example: "about KES 50,000 to 110,000 more" (TASK-018 wording item) |  | |
-| 45 | `money_more_up_to` | up to about KES {high} more | hadi takriban KES {high} zaidi | FR-002 example: "up to about KES 60,000 more" (TASK-018 wording item) |  | |
-| 46 | `case_bad` | Bad case | Hali mbaya | none given: the implementer's draft |  | |
-| 47 | `case_typical` | Typical case | Hali ya kawaida | none given: the implementer's draft |  | |
-| 48 | `case_good` | Good case | Hali nzuri | none given: the implementer's draft |  | |
-| 49 | `row_setup` | Setup cost (KES) | Gharama ya kuanzisha (KES) | none given: the implementer's draft |  | |
-| 50 | `row_running` | Running cost per month (KES) | Gharama ya uendeshaji kwa mwezi (KES) | none given: the implementer's draft |  | |
-| 51 | `row_profit_total` | Profit per month once the birds produce (KES) | Faida kwa mwezi ndege wakianza kuzalisha (KES) | none given: the implementer's draft |  | |
-| 52 | `row_profit_type` | Profit per month, {name} (KES) | Faida kwa mwezi, {name} (KES) | none given: the implementer's draft |  | |
-| 53 | `row_first_year` | First-year figure after the setup cost (KES) | Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES) | none given: the implementer's draft |  | |
-| 54 | `space_short` | Your land does not hold the houses and the other places for the {asked} birds you asked for. | Eneo lako halitoshi mabanda na sehemu nyingine kwa ndege {asked} uliowaomba. | none given: the implementer's draft |  | |
-| 55 | `plan_cut` | The figures below are for {birds} of the {asked} birds you asked for, the most that your land and your budget hold. | Takwimu zilizo hapa chini ni za ndege {birds} kati ya {asked} uliowaomba, wengi zaidi ambao eneo lako na bajeti yako vinatosha. | none given: the implementer's draft |  | |
-| 56 | `plan_all` | Your land or your budget does not hold even the smallest plan, so the figures below are for the {asked} birds you asked for. | Eneo lako au bajeti yako haitoshi hata mpango mdogo zaidi, hivyo takwimu zilizo hapa chini ni za ndege {asked} uliowaomba. | none given: the implementer's draft |  | |
+| 31 | `step1_space_heading` | Space check | Ukaguzi wa nafasi | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 32 | `step1_budget_heading` | Budget check | Ukaguzi wa bajeti | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 33 | `step1_money_heading` | Rough money figures | Makadirio ya fedha | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 34 | `step1_payback_heading` | When your setup money comes back | Pesa yako ya kuanzisha inarudi lini | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 35 | `step1_restock_heading` | Buying new birds later | Kununua ndege wapya baadaye | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 36 | `step1_notes_heading` | Before you build | Kabla ya kujenga | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 37 | `space_fits` | Your land holds the houses and the other places for the {asked} birds you asked for. | Eneo lako linatosha mabanda na sehemu nyingine kwa ndege {asked} uliowaomba. | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 38 | `space_type_line` | {name}: {birds} of {asked} birds | {name}: ndege {birds} kati ya {asked} | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 39 | `space_more_longer` | To hold the {asked} birds you asked for, your land would need to be about {amount} {unit} longer (about {area} {area_unit} more). | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji kuwa na urefu zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi). | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 40 | `space_more_wider` | To hold the {asked} birds you asked for, your land would need to be about {amount} {unit} wider (about {area} {area_unit} more). | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji kuwa na upana zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi). | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 41 | `space_more_area` | To hold the {asked} birds you asked for, your land would need about {area} {area_unit} more. | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji takriban {area} {area_unit} zaidi. | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 42 | `budget_fits` | Your budget of KES {budget} covers the money needed, even at its high end. | Bajeti yako ya KES {budget} inatosha pesa zinazohitajika, hata kwa upande wa juu. | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 43 | `budget_short` | Your budget of KES {budget} does not cover the money needed at its high end. For the {asked} birds you asked for you would need {more}. | Bajeti yako ya KES {budget} haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege {asked} uliowaomba ungehitaji {more}. | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 44 | `money_more_range` | about KES {low} to {high} more | takriban KES {low} hadi {high} zaidi | FR-002 example: "about KES 50,000 to 110,000 more" (TASK-018 wording item) |  | komy 2026-12-12: fine |
+| 45 | `money_more_up_to` | up to about KES {high} more | hadi takriban KES {high} zaidi | FR-002 example: "up to about KES 60,000 more" (TASK-018 wording item) |  | komy 2026-12-12: fine |
+| 46 | `case_bad` | Bad case | Hali mbaya | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 47 | `case_typical` | Typical case | Hali ya kawaida | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 48 | `case_good` | Good case | Hali nzuri | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 49 | `row_setup` | Setup cost (KES) | Gharama ya kuanzisha (KES) | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 50 | `row_running` | Running cost per month (KES) | Gharama ya uendeshaji kwa mwezi (KES) | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 51 | `row_profit_total` | Profit per month once the birds produce (KES) | Faida kwa mwezi ndege wakianza kuzalisha (KES) | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 52 | `row_profit_type` | Profit per month, {name} (KES) | Faida kwa mwezi, {name} (KES) | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 53 | `row_first_year` | First-year figure after the setup cost (KES) | Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES) | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 54 | `space_short` | Your land does not hold the houses and the other places for the {asked} birds you asked for. | Eneo lako halitoshi mabanda na sehemu nyingine kwa ndege {asked} uliowaomba. | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 55 | `plan_cut` | The figures below are for {birds} of the {asked} birds you asked for, the most that your land and your budget hold. | Takwimu zilizo hapa chini ni za ndege {birds} kati ya {asked} uliowaomba, wengi zaidi ambao eneo lako na bajeti yako vinatosha. | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 56 | `plan_all` | Your land or your budget does not hold even the smallest plan, so the figures below are for the {asked} birds you asked for. | Eneo lako au bajeti yako haitoshi hata mpango mdogo zaidi, hivyo takwimu zilizo hapa chini ni za ndege {asked} uliowaomba. | none given: the implementer's draft |  | komy 2026-12-12: fine |
 
 #### Step 1: the sentences Claude writes around the slots (the stand-in's fixed text)
 
 | # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 57 | `standin_space` | This is a rough check of whether your land holds {birds} birds and the other places they need. | Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege {birds} na sehemu nyingine wanazohitaji. | none given: the implementer's draft |  | |
-| 58 | `standin_money` | This is a rough check of whether your budget of KES {budget} covers the building, the equipment and the running costs until the birds start to earn. | Huu ni ukaguzi wa awali wa kama bajeti yako ya KES {budget} inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa. | none given: the implementer's draft |  | |
+| 57 | `standin_space` | This is a rough check of whether your land holds {birds} birds and the other places they need. | Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege {birds} na sehemu nyingine wanazohitaji. | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 58 | `standin_money` | This is a rough check of whether your budget of KES {budget} covers the building, the equipment and the running costs until the birds start to earn. | Huu ni ukaguzi wa awali wa kama bajeti yako ya KES {budget} inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa. | none given: the implementer's draft |  | komy 2026-12-12: fine |
 
 ### refusal_wording.json
 
@@ -203,30 +203,30 @@ Two things komy should know about the form (F6): the form works without script, 
 
 | # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 59 | `fr009_heading` (changed) | Some answers are missing or cannot be read, so the planner makes no plan: | Baadhi ya majibu hayapo au hayasomeki, hivyo mpangaji hautoi mpango: | FR-009, word for word, proposed: "Some answers are missing or cannot be read, so the planner makes no plan:" |  | |
-| 60 | `fr009_name_length` | Length | Urefu | none given: the implementer's draft |  | |
-| 61 | `fr009_name_width` | Width | Upana | none given: the implementer's draft |  | |
-| 62 | `fr009_name_budget` | Budget | Bajeti | none given: the implementer's draft |  | |
-| 63 | `fr009_name_budget_band` | Budget band | Kundi la bajeti | none given: the implementer's draft |  | |
-| 64 | `fr009_name_bird_types` | Bird types | Aina za ndege | none given: the implementer's draft |  | |
-| 65 | `fr009_name_layers` | Layers | Tabaka | none given: the implementer's draft |  | |
-| 66 | `fr009_name_broilers` | Broilers | Broileri | none given: the implementer's draft |  | |
-| 67 | `fr009_name_kienyeji` | Improved kienyeji | Kienyeji walioboreshwa | none given: the implementer's draft |  | |
-| 68 | `fr009_name_unit` | Unit | Kipimo | none given: the implementer's draft |  | |
-| 69 | `fr009_name_county` | County | Kaunti | none given: the implementer's draft |  | |
-| 70 | `fr009_name_water_source` | Water source | Chanzo cha maji | none given: the implementer's draft |  | |
-| 71 | `fr009_name_power` | Power | Umeme | none given: the implementer's draft |  | |
-| 72 | `fr009_name_flock_start_layers` | How the layers start | Jinsi tabaka wanavyoanza | none given: the implementer's draft |  | |
-| 73 | `fr009_name_flock_start_kienyeji` | How the improved kienyeji start | Jinsi kienyeji walioboreshwa wanavyoanza | none given: the implementer's draft |  | |
-| 74 | `fr009_name_warmth` | How warm the area is | Jinsi eneo likivyo joto | none given: the implementer's draft |  | |
-| 75 | `fr009_name_ground` | What the ground is like | Hali ya eneo | none given: the implementer's draft |  | |
-| 76 | `fr009_name_experience` | Experience with chickens | Uzoefu wa kufuga kuku | none given: the implementer's draft |  | |
-| 77 | `fr009_number` | {name}: type a number greater than 0. | {name}: andika namba kubwa kuliko 0. | FR-009 proposed pattern: "Length: type a number greater than 0." |  | |
-| 78 | `fr009_unreadable` | {name}: this cannot be read as a number. Type digits only, for example 12.5, and nothing larger than 1,000,000,000,000. | {name}: hii haisomeki kama namba. Andika tarakimu tu, kwa mfano 12.5, na si zaidi ya 1,000,000,000,000. | none given: the implementer's draft | For a number that cannot be read or is above 1,000,000,000,000 (ADR-016 (2): named as unreadable) (F1). | |
-| 79 | `fr009_types` | Bird types: choose at least one of layers, broilers and improved kienyeji. | Aina za ndege: chagua angalau moja kati ya tabaka, broileri na kienyeji walioboreshwa. | none given: the implementer's draft |  | |
-| 80 | `fr009_count` | {name}: type a whole number from {low} to {high}. | {name}: andika namba nzima kuanzia {low} hadi {high}. | FR-009 proposed: "Layers: type a whole number from 20 to 5,000." |  | |
-| 81 | `fr009_choice` | {name}: choose one of the listed choices. | {name}: chagua moja ya machaguo yaliyoorodheshwa. | none given: the implementer's draft |  | |
-| 82 | `fr009_budget_band` (changed) | Budget band: this is not one of the choices on this form. Type your budget in KES instead. | Kundi la bajeti: hili si chaguo kwenye fomu hii. Andika bajeti yako kwa KES badala yake. | none given: the implementer's draft | The old band value is handled as a choice that is not on this form (FR-009 (d); ADR-016 (2)); deliberately not on the form's list (F2). | |
+| 59 | `fr009_heading` (changed) | Some answers are missing or cannot be read, so the planner makes no plan: | Baadhi ya majibu hayapo au hayasomeki, hivyo mpangaji hautoi mpango: | FR-009, word for word, proposed: "Some answers are missing or cannot be read, so the planner makes no plan:" |  | komy 2026-12-12: fine |
+| 60 | `fr009_name_length` | Length | Urefu | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 61 | `fr009_name_width` | Width | Upana | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 62 | `fr009_name_budget` | Budget | Bajeti | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 63 | `fr009_name_budget_band` | Budget band | Kundi la bajeti | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 64 | `fr009_name_bird_types` | Bird types | Aina za ndege | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 65 | `fr009_name_layers` | Layers | Tabaka | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 66 | `fr009_name_broilers` | Broilers | Broileri | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 67 | `fr009_name_kienyeji` | Improved kienyeji | Kienyeji walioboreshwa | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 68 | `fr009_name_unit` | Unit | Kipimo | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 69 | `fr009_name_county` | County | Kaunti | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 70 | `fr009_name_water_source` | Water source | Chanzo cha maji | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 71 | `fr009_name_power` | Power | Umeme | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 72 | `fr009_name_flock_start_layers` | How the layers start | Jinsi tabaka wanavyoanza | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 73 | `fr009_name_flock_start_kienyeji` | How the improved kienyeji start | Jinsi kienyeji walioboreshwa wanavyoanza | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 74 | `fr009_name_warmth` | How warm the area is | Jinsi eneo likivyo joto | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 75 | `fr009_name_ground` | What the ground is like | Hali ya eneo | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 76 | `fr009_name_experience` | Experience with chickens | Uzoefu wa kufuga kuku | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 77 | `fr009_number` | {name}: type a number greater than 0. | {name}: andika namba kubwa kuliko 0. | FR-009 proposed pattern: "Length: type a number greater than 0." |  | komy 2026-12-12: fine |
+| 78 | `fr009_unreadable` | {name}: this cannot be read as a number. Type digits only, for example 12.5. | {name}: hii haisomeki kama namba. Andika tarakimu tu, kwa mfano 12.5. | none given: the implementer's draft | For a number that cannot be read or is above the storage bound (ADR-016 (2): named as unreadable) (F1). | komy 2026-12-12: fine after dropping the number limit (re-read of the changed line pending) |
+| 79 | `fr009_types` | Bird types: choose at least one of layers, broilers and improved kienyeji. | Aina za ndege: chagua angalau moja kati ya tabaka, broileri na kienyeji walioboreshwa. | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 80 | `fr009_count` | {name}: type a whole number from {low} to {high}. | {name}: andika namba nzima kuanzia {low} hadi {high}. | FR-009 proposed: "Layers: type a whole number from 20 to 5,000." |  | komy 2026-12-12: fine |
+| 81 | `fr009_choice` | {name}: choose one of the listed choices. | {name}: chagua moja ya machaguo yaliyoorodheshwa. | none given: the implementer's draft |  | komy 2026-12-12: fine |
+| 82 | `fr009_budget_band` (changed) | Budget band: this is not one of the choices on this form. Type your budget in KES instead. | Kundi la bajeti: hili si chaguo kwenye fomu hii. Andika bajeti yako kwa KES badala yake. | none given: the implementer's draft | The old band value is handled as a choice that is not on this form (FR-009 (d); ADR-016 (2)); deliberately not on the form's list (F2). | komy 2026-12-12: fine |
 
 ### The English lines the money count can write (TASK-018's wording-release items and the requirements' own words)
 
