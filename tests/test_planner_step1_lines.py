@@ -38,8 +38,6 @@ COUNTY_NOTE = {
 TOP = {"en": "Your land or money is not enough; you would need {x}.",
        "sw": "Eneo lako au pesa zako hazitoshi; ungehitaji {x}."}
 BOTH = {"en": "{land} and {money}", "sw": "{land} na {money}"}
-FIXED_LAND = {"en": "This drawing is for the birds you asked for. It does not fit your land.",
-              "sw": "Mchoro huu ni wa ndege uliowaomba. Hauingii kwenye eneo lako."}
 FIXED_MONEY = {"en": "These costs are for the birds you asked for. Your money does not cover them.",
                "sw": "Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia."}
 MONTH_NAMES = {
@@ -137,9 +135,9 @@ def _land_x(more, lang):
                 "sw": f"takriban {more['area']} {area} zaidi"}[lang]
     unit = UNIT_MARK[more["unit"]]
     if more["side"] == "longer":
-        return {"en": f"about {more['amount']} {unit} more length (about {more['area']} {area} more)",
+        return {"en": f"about {more['amount']} {unit} longer (about {more['area']} {area} more)",
                 "sw": f"urefu zaidi wa takriban {more['amount']} {unit} (takriban {more['area']} {area} zaidi)"}[lang]
-    return {"en": f"about {more['amount']} {unit} more width (about {more['area']} {area} more)",
+    return {"en": f"about {more['amount']} {unit} wider (about {more['area']} {area} more)",
             "sw": f"upana zaidi wa takriban {more['amount']} {unit} (takriban {more['area']} {area} zaidi)"}[lang]
 
 
@@ -166,8 +164,6 @@ def _expected_top(result, lang):
         parts.append(_money_x(money, lang))
     x = parts[0] if len(parts) == 1 else BOTH[lang].format(land=parts[0], money=parts[1])
     out = [TOP[lang].format(x=x)]
-    if land is not None:
-        out.append(FIXED_LAND[lang])
     if money_short:
         out.append(FIXED_MONEY[lang])
     return out
@@ -186,7 +182,7 @@ def test_ac1_a_far_too_small_plan_opens_with_the_top_line_and_its_fixed_lines(
     assert (result["land_about_more"] is not None) == (shortage in ("land", "both"))
     assert (result["money"]["fits_asked"] is False) == (shortage in ("money", "both"))
     expected = _expected_top(result, lang)
-    assert len(expected) == (3 if shortage == "both" else 2)
+    assert len(expected) == (1 if shortage == "land" else 2)
     page = _submit(lang, values)
     # first on the page, in order, before the page's own heading
     body = _body(page)
@@ -196,6 +192,8 @@ def test_ac1_a_far_too_small_plan_opens_with_the_top_line_and_its_fixed_lines(
     # printed form: the same block is the page's first block and the print
     # rules show it (as the header repeated on every printed sheet)
     assert re.search(r'<div class="sheet">\s*<div class="top">', page)
+    # the drawing's own line is not on step 1 (SLICE-010)
+    assert "This drawing" not in page and "Mchoro huu" not in page
     # the money is for the birds asked, as is the land
     asked = sum(int(values[k]) for k in ("layers", "broilers", "kienyeji") if values.get(k))
     assert result["birds"] == result["asked"] and sum(result["asked"].values()) == asked
@@ -209,7 +207,7 @@ def test_ac1_no_top_line_or_fixed_line_when_the_plan_is_not_case_3(lang):
         page = _submit(lang, values)
         assert 'class="top"' not in page
         text = _plain(page)
-        for line in (FIXED_LAND[lang], FIXED_MONEY[lang], TOP[lang].split("{x}")[0]):
+        for line in (FIXED_MONEY[lang], "This drawing is for the birds", "Mchoro huu", TOP[lang].split("{x}")[0]):
             assert line not in text
 
 
@@ -439,12 +437,91 @@ def test_ac3_a_plan_stored_before_the_dates_existed_still_opens(use, lang):
     assert sections["top_lines"] == []
 
 
-def test_ac3_the_typed_budget_and_up_to_about_n_more_carry_no_month(dated, use):
+LINEAR_ANSWERS = {"length": "60", "width": "40", "layers": "200", "flock_start_layers": "ready_to_lay"}
+
+
+def _budget_part(page):
+    return page.split("<h2>")[2]      # the budget check: the third heading block
+
+
+@pytest.fixture
+def linear_dated(tmp_path):
+    return fx.tables(tmp_path, fx.linear_rows(), month="2026-03")
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("today,old", [((2026, 9, 30), False), ((2026, 10, 1), True)])
+def test_ac3_the_budget_checks_about_a_to_b_more_range_carries_its_month_and_flag(
+        linear_dated, use, lang, today, old):
+    use(linear_dated)
+    clock.set(clock.eat(*today, 10))
+    page = _submit(lang, {**LINEAR_ANSWERS, "budget": "15000"})
+    part = _budget_part(page)
+    assert "<p>" in part and ("takriban KES" if lang == "sw" else "about KES") in part
+    assert "hadi takriban" not in part and "up to about" not in part
+    from apps.planner import money_count as mc
+    plan = mc.count(mc.inputs_from_engine(_oracle({**LINEAR_ANSWERS, "budget": "15000"})),
+                    linear_dated, clock.today_eat())
+    month = plan.figures["money_needed"].oldest_month
+    assert month == "2026-03"
+    assert CHECKED[lang].format(month=_month_text(month, lang)) in html.unescape(part)
+    assert ('class="flag"' in part) == old
+    assert (FLAG[lang] in html.unescape(part)) == old
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_ac3_up_to_about_n_more_and_the_typed_budget_carry_no_month(linear_dated, use, lang):
+    use(linear_dated)
+    clock.set(clock.eat(2027, 6, 1, 10))
+    page = _submit(lang, {**LINEAR_ANSWERS, "budget": "22000"})
+    part = _budget_part(page)
+    assert ("hadi takriban KES" if lang == "sw" else "up to about KES") in part
+    assert "Last checked" not in part and "Ilikaguliwa" not in part and 'class="flag"' not in part
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("kind", ["egg", "chick"])
+def test_ac3_each_no_source_figure_shows_the_no_figure_line_exactly_once(tmp_path, use, lang, kind):
+    money = fx.tables(tmp_path, fx.dip_rows(), month="2026-11", no_source={f"{kind}_price|layers|-"})
+    use(money)
+    clock.set(clock.eat(2026, 12, 12, 10))
+    page = _submit(lang, DATED_ANSWERS)
+    mp = _count(money, clock.today_eat())
+    line = NO_FIGURE[lang]
+    blocks = _blocks(page)
+    expected = 0
+    for key, figure in ROW_FIGURES.items():
+        want = 1 if mp.figures[figure].no_figure else 0
+        assert html.unescape(blocks[ROW_LABELS[lang][key]]).count(line) == want, (kind, key)
+        expected += want
+    budget = 1 if mp.figures["money_needed"].no_figure else 0
+    assert _budget_part(page).count(line) == budget
+    payback = 1 if mp.payback_line["text"] == lines.NO_FIGURE else 0
+    assert page[page.index("</ul>", page.rindex('class="cases"')):].count(line) >= payback
+    restocks = sum(1 for r in mp.restocks if r["no_figure"])
+    # one line for each affected figure, in whichever path shows it, and no more
+    assert _plain(page).count(line) == expected + budget + payback + restocks
+    assert expected + budget + payback + restocks >= 1
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_ac3_a_new_plan_reopened_later_shows_its_months_and_the_flags_of_that_day(dated, use, lang):
     use(dated)
     clock.set(clock.eat(2026, 12, 12, 10))
-    page = _submit("en", {**DATED_ANSWERS, "budget": "9000000", "length": "5000", "width": "5000"})
-    budget_part = page[page.index("<h2>Budget check</h2>"):page.index("<h2>Rough money figures</h2>")]
-    assert "Last checked" not in budget_part
+    token = _token(lang)
+    values = {k: v for k, v in {**BASE, **DATED_ANSWERS}.items() if v != ""}
+    first = Client().post(f"/planner/{lang}/submit/", {**values, "form_token": token}).content.decode()
+    assert 'class="flag"' in first            # setup, profit, first year are old in December
+    clock.set(clock.eat(2027, 4, 1, 10))
+    opened = Client().post(f"/planner/{lang}/open/", {"form_token": token}).content.decode()
+    blocks = _blocks(opened)
+    mp = _count(dated, clock.today_eat())
+    for key, figure in ROW_FIGURES.items():
+        month = mp.figures[figure].oldest_month
+        block = html.unescape(blocks[ROW_LABELS[lang][key]])
+        assert CHECKED[lang].format(month=_month_text(month, lang)) in block
+        assert (FLAG[lang] in block) == (_months_between(month, clock.today_eat()) > 6)
+    assert opened.count('class="flag"') > first.count('class="flag"')   # the running cost is old by April
 
 
 def test_nfr001_a_case_3_step_1_with_every_new_line_stays_within_100_kb():

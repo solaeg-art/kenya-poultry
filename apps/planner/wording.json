@@ -721,16 +721,12 @@
       "sw": "takriban {area} {area_unit} zaidi"
     },
     "top_land_longer": {
-      "en": "about {amount} {unit} more length (about {area} {area_unit} more)",
+      "en": "about {amount} {unit} longer (about {area} {area_unit} more)",
       "sw": "urefu zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi)"
     },
     "top_land_wider": {
-      "en": "about {amount} {unit} more width (about {area} {area_unit} more)",
+      "en": "about {amount} {unit} wider (about {area} {area_unit} more)",
       "sw": "upana zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi)"
-    },
-    "fixed_line_land": {
-      "en": "This drawing is for the birds you asked for. It does not fit your land.",
-      "sw": "Mchoro huu ni wa ndege uliowaomba. Hauingii kwenye eneo lako."
     },
     "fixed_line_money": {
       "en": "These costs are for the birds you asked for. Your money does not cover them.",

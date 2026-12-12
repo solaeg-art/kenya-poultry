@@ -76,9 +76,9 @@ TASK20 = [
     ("No source for the chick price: the money needed has no figure", "no_chick_source", LAYERS,
      (2026, 12, 12)),
 ]
-# the pages shown in the printed form too (the same page; the print rules
-# hide only the other-language link and repeat the top block on every sheet)
-PRINTED = (0, 3)
+# the pages shown in the printed form too: a model (page text without the
+# other-language link, top block marked), not a print rendering
+PRINTED = tuple(range(8))
 SWAHILI = ("A Kiswahili page (the fits case); the count's own lines stay English", None, {})
 SWAHILI_MORE = [
     ("A Kiswahili page: land holds only part (20 m by 10 m)", None, {"length": "20", "width": "10"}),
@@ -249,10 +249,8 @@ REQUIREMENTS_WORDING = {
     "top_line": "FR-019: \"Your land or money is not enough; you would need about X more\"",
     "top_line_both": "- (FR-019: X is the land, or the money, \"or both\"; no words given)",
     "top_land_area": "FR-019/\"How much fits\": \"about X more\", the land as an area in the farmer's unit",
-    "top_land_longer": "\"How much fits\": \"about N m longer\" (or feet), \"with the area after it\"",
-    "top_land_wider": "\"How much fits\": \"about N m wider\" (or feet), \"with the area after it\"",
-    "fixed_line_land": "FR-019/Q-156, word for word: \"This drawing is for the birds you asked for. It does "
-                       "not fit your land.\"",
+    "top_land_longer": "\"How much fits\": \"about N m longer\" (or feet), \"with the area after it\"; same words as the space check",
+    "top_land_wider": "\"How much fits\": \"about N m wider\" (or feet), \"with the area after it\"; same words as the space check",
     "fixed_line_money": "FR-019/Q-156, word for word: \"These costs are for the birds you asked for. Your "
                         "money does not cover them.\"",
     "checked_in": "FR-020, \"Months last checked\" (Q-128): \"last checked in March 2026\"",

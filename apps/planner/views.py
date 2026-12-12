@@ -359,8 +359,7 @@ def _land_x(outputs, lang):
 
 def _top_lines(lang, outputs):
     """Case 3 (FR-019, ADR-023 (1)): the "not enough" top line first, then
-    the fixed line of each shortfall that applies, the drawing's wording for
-    short land and the costs' wording for short money. X comes from the
+    the costs' fixed line when the money is short. X comes from the
     space check and the budget check (the fixed tables), never from the
     AI. Other cases have none."""
     if outputs["case"] != 3:
@@ -380,8 +379,8 @@ def _top_lines(lang, outputs):
     x = parts[0] if len(parts) == 1 else wording.text("top_line_both", lang).format(
         area=parts[0], more=parts[1])
     out = [wording.text("top_line", lang).format(more=x)]
-    if land:
-        out.append(wording.text("fixed_line_land", lang))
+    # the drawing's own fixed line belongs with the drawing (SLICE-010; owner
+    # ruling 2026-12-12), so step 1 carries only the money line
     if money:
         out.append(wording.text("fixed_line_money", lang))
     return out
@@ -438,9 +437,13 @@ def _step1_sections(lang, outputs):
         budget = {"text": t("budget_fits", budget=_typed_kes(outputs["budget"])),
                   "english": False}
     else:
+        more = outputs["money_more"]
+        # "about KES A to B more" is a range and carries its month and flag;
+        # "up to about KES N more" is the one exempt form (FR-003)
+        checked, old = (None, None) if more["up_to"] else _dated(more.get("month"), lang, today)
         budget = {"text": t("budget_short", budget=_typed_kes(outputs["budget"]),
                             asked=asked, more=_money_more_text(outputs, lang)),
-                  "english": False}
+                  "english": False, "checked": checked, "old": old}
     rows = []
     for row in outputs["rows"]:
         if row["key"] == "profit_type":

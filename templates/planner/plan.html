@@ -41,6 +41,7 @@ ul.cases{padding-left:1rem;margin:0.2rem 0}
 <p>{{ space_line }}</p>
 <h2>{{ budget_heading }}</h2>
 <p{% if budget.english %} lang="en"{% endif %}>{{ budget.text }}</p>
+{% if budget.checked %}<p class="small">{{ budget.checked }}</p>{% endif %}{% if budget.old %}<p class="flag">{{ budget.old }}</p>{% endif %}
 <p>{{ money_line }}</p>
 <h2>{{ money_heading }}</h2>
 {% for row in rows %}<h3>{{ row.label }}</h3>

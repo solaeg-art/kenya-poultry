@@ -173,7 +173,8 @@ def build(answers, today=None):
         low, high = lines.outward_100(more["good"], more["bad"])
         money_more = {"low": low, "high": high,
                       "up_to": bool(Fraction(more["good"]) <= 0 or low == 0),
-                      "text": more["text"]}
+                      "text": more["text"],
+                      "month": mp.figures["money_needed"].oldest_month}
     kinds = list(mp.kinds)
 
     def figure(name):

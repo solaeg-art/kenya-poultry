@@ -15,14 +15,14 @@
 
 ## Decisions and differences the reviewer should know
 
-1. **The two fixed lines on step 1.** AC1 says the two fixed lines follow the top line on step 1. The drawing line reads "This drawing is for the birds you asked for...". Step 1 has no drawing (SLICE-010), so on step 1 the line sits under the top line as AC1 asks, word for word; the drawing's own placement on the drawing page is SLICE-010's. Each fixed line shows when its own shortfall applies (analyst reading in FR-019): the drawing line when the land is short, the costs line when the money is short, so a plan short of both carries both. For komy to confirm (it is the requirements' own reading, "for komy to confirm").
-2. **X in the top line.** The top line is one entry with a slot: "Your land or money is not enough; you would need {X}." X is the land part (the space check's own numbers: an area in the farmer's unit, or the side needed with the area after it), the money part (the budget check's own range, rounded outward, "up to about KES N more" when the good end is zero) or both joined by "and". The words of the fragments are drafts (reading table). No new number is computed: X is the same figure the space and budget checks already show.
-3. **The month on each figure.** The requirements' form is "last checked in March 2026" (FR-020, Q-128). It is shown once under each three-case row (the row is one figure: bad, typical and good), as "Last checked in March 2026.", and under each restock line. The month is the oldest of the values the figure draws on, as the count gives it. The payback line counts months, not money, and carries none; the typed budget and "up to about KES N more" carry none (FR-003).
+1. **The fixed lines on step 1 (pass 2, owner ruling of komy, 2026-12-12).** The drawing's fixed line ("This drawing is for the birds you asked for...") is not shown on step 1; it belongs with the drawing (SLICE-010). On step 1 the top line is followed only by the money fixed line ("These costs are for the birds you asked for. Your money does not cover them."), when the money is short, so a land-short plan has the top line alone. This amends AC1 for step 1. The unused `fixed_line_land` entry was removed.
+2. **X in the top line.** The top line is one entry with a slot: "Your land or money is not enough; you would need {X}." X is the land part (an area in the farmer's unit, or "about N m wider" / "about N m longer" with the area after it, word for word the space check's own form, pass 2), the money part (the budget check's own range, rounded outward, "up to about KES N more" when the good end is zero) or both joined by "and". No new number is computed.
+3. **The month on each figure.** The requirements' form is "last checked in March 2026" (FR-020, Q-128). It is shown once under each three-case row (the row is one figure: bad, typical and good), as "Last checked in March 2026.", and under each restock line. The month is the oldest of the values the figure draws on, as the count gives it. The budget check's "about KES A to B more" range carries the money-needed figure's oldest month and the old-range flag (pass 2, same two entries); the payback line counts months, not money, and carries none; the typed budget and "up to about KES N more" carry none (FR-003).
 4. **The old-range flag.** A fixed line under the month, "This range may be out of date.", on exactly the figures whose month is more than 6 whole months before the current month in Kenya time (the count's own `is_old`). It is worked out when the page is drawn, from the stored month, so a plan opened later is judged by the day it is opened. A plan stored by TASK-019 holds no month and shows neither line.
 5. **The no-figure line.** TASK-019 already showed the line (English, marked `lang="en"` on a Swahili page). It is now one wording entry, `no_figure`, English identical to `money_lines.NO_FIGURE`, with a Swahili draft; the budget check, the money rows, the payback line and the restock lines show that same entry in the page's language. It is not shown twice and no third spelling of the budget is added (the "KES 2,000,000" and "KES 2000000" forms stay as TASK-019 left them, for TASK-021).
 6. **The money warning.** It already names the plan's oldest month (TASK-019, from the count's `oldest_month`). Unchanged; tests now prove it moves with the tables (AC3).
 7. **County note.** One paragraph in the notes section of every step 1, the requirements' proposed wording (BR-008). It is in the printed form: the print rules hide only the other-language link.
-8. **Print layout.** Inside `plan.html`: on paper the top block becomes a table header group, which browsers repeat at the head of every printed sheet (ADR-023 (5)); the language link is hidden; list items, flags and notes do not split across sheets. **Not checked in a browser:** the tests read the page's text and its print rules; nobody has printed it. The first real print is for the sitting that checks the hosted copy (TASK-024).
+8. **Print layout.** Inside `plan.html`: on paper the top block becomes a table header group, which browsers repeat at the head of every printed sheet (ADR-023 (5)); the language link is hidden; list items, flags and notes do not split across sheets. **Not checked in a browser:** the print model here is page text plus CSS; the printed-form samples below are a model (the page text without the other-language link, top block marked), not a print rendering. The lead does a real browser print check at test time.
 9. **Retired and untouched.** `layers_only`, `field_budget_band` and the old `county_note` text are not used by any page; the first two are left for TASK-021/023.
 10. **Money-count English lines on a Swahili page** (the labels, the payback and restock lines, the lines beside cases) stay English and marked `lang="en"` as in TASK-019; only the no-figure line gained a Swahili form.
 
@@ -39,15 +39,15 @@
 
 | AC | Where | What it proves |
 | --- | --- | --- |
-| AC1 | `tests/test_planner_step1_lines.py::test_ac1_*` | For layers, broilers, kienyeji and a mix, land-short, money-short and both-short, in metres and feet, in English and Swahili: the page's first words are the top line then the fixed lines that apply, written out in the test; X equals TASK-017's land "about more" and TASK-018's money "about more" called directly; the plan is for the birds asked; no top line or fixed line in cases 1 and 2; the print rules show the top block as a repeating header and hide only the other-language link. |
+| AC1 | `tests/test_planner_step1_lines.py::test_ac1_*` | (Step 1 carries the top line and, when money is short, the money line; no drawing line.) For layers, broilers, kienyeji and a mix, land-short, money-short and both-short, in metres and feet, in English and Swahili: the page's first words are the top line then the money line when money is short, written out in the test; X equals TASK-017's land "about more" and TASK-018's money "about more" called directly; the plan is for the birds asked; no top line or fixed line in cases 1 and 2; the print rules show the top block as a repeating header and hide only the other-language link. |
 | AC2 | `test_ac2_*` | The county note, word for word in both languages, once on every step 1 of the 37 planner fixtures; no siting word or distance-from phrase in any other planner line; the print rules hide neither the note nor the top block. |
-| AC3 | `test_ac3_*` | Dated tables on a moved clock (six dates): every row shows its month; a flag on exactly the rows whose month is more than 6 whole months old (boundary checked on five dates); restock lines likewise; a no-source egg price and chick price give the no-figure line and no number (and the Swahili line on a Swahili page); the money warning names the oldest month and moves with the tables; a plan stored without months still opens. |
+| AC3 | `test_ac3_*` | Dated tables on a moved clock (six dates): every row shows its month; the budget check's range with its month and flag (and none on "up to about KES N more"); a flag on exactly the rows whose month is more than 6 whole months old (boundary checked on five dates); restock lines likewise; a no-source egg price and chick price give the no-figure line and no number (and the Swahili line on a Swahili page); the money warning names the oldest month and moves with the tables; each no-figure line exactly once per affected figure; a plan stored without months still opens; a new plan reopened on a later date shows its months and that day's flags. |
 | AC4 | the reading table below | Every new or changed wording entry, English beside Swahili beside the requirements' words. komy's reading is recorded in the last column. |
 | AC5 | the full run below | 0 failures; kept files untouched. |
 
 ## AC4: the reading table (komy reads every English draft and every Swahili line before merge)
 
-Drafts: the English of every entry except the county note, the two fixed lines and the English of `no_figure` (those four are the requirements' own words); the Swahili of every entry. Money warning (`money_warning`): its month form is unchanged this task, so it is not in the table. komy's reading: to be recorded by the lead in the last column.
+Drafts: the English of every entry except the county note, the money fixed line and the English of `no_figure` (those four are the requirements' own words); the Swahili of every entry. Money warning (`money_warning`): its month form is unchanged this task, so it is not in the table. komy's reading: to be recorded by the lead in the last column.
 
 <!-- BEGIN GENERATED reading-table -->
 | Entry | New or changed | English draft | Swahili draft | Requirements' wording |
@@ -56,9 +56,8 @@ Drafts: the English of every entry except the county note, the two fixed lines a
 | `top_line` | new | Your land or money is not enough; you would need {more}. | Eneo lako au pesa zako hazitoshi; ungehitaji {more}. | FR-019: "Your land or money is not enough; you would need about X more" |
 | `top_line_both` | new | {area} and {more} | {area} na {more} | - (FR-019: X is the land, or the money, "or both"; no words given) |
 | `top_land_area` | new | about {area} {area_unit} more | takriban {area} {area_unit} zaidi | FR-019/"How much fits": "about X more", the land as an area in the farmer's unit |
-| `top_land_longer` | new | about {amount} {unit} more length (about {area} {area_unit} more) | urefu zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi) | "How much fits": "about N m longer" (or feet), "with the area after it" |
-| `top_land_wider` | new | about {amount} {unit} more width (about {area} {area_unit} more) | upana zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi) | "How much fits": "about N m wider" (or feet), "with the area after it" |
-| `fixed_line_land` | new | This drawing is for the birds you asked for. It does not fit your land. | Mchoro huu ni wa ndege uliowaomba. Hauingii kwenye eneo lako. | FR-019/Q-156, word for word: "This drawing is for the birds you asked for. It does not fit your land." |
+| `top_land_longer` | new | about {amount} {unit} longer (about {area} {area_unit} more) | urefu zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi) | "How much fits": "about N m longer" (or feet), "with the area after it"; same words as the space check |
+| `top_land_wider` | new | about {amount} {unit} wider (about {area} {area_unit} more) | upana zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi) | "How much fits": "about N m wider" (or feet), "with the area after it"; same words as the space check |
 | `fixed_line_money` | new | These costs are for the birds you asked for. Your money does not cover them. | Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia. | FR-019/Q-156, word for word: "These costs are for the birds you asked for. Your money does not cover them." |
 | `checked_in` | new | Last checked in {month}. | Ilikaguliwa mwisho mwezi {month}. | FR-020, "Months last checked" (Q-128): "last checked in March 2026" |
 | `old_range_flag` | new | This range may be out of date. | Kiwango hiki huenda kimepitwa na wakati. | FR-020: "a fixed line (Q-070) saying it may be out of date"; no words given |
@@ -73,13 +72,12 @@ Drafts: the English of every entry except the county note, the two fixed lines a
 | `top_land_area` | |
 | `top_land_longer` | |
 | `top_land_wider` | |
-| `fixed_line_land` | |
 | `fixed_line_money` | |
 | `checked_in` | |
 | `old_range_flag` | |
 | `no_figure` | |
 
-Points for komy: (a) for a side that is the limit the requirements say "about N m wider" / "about N m longer"; the drafts read "about N m more width / length (about A m² more)" so they fit after "you would need". Say if he prefers the requirements' form. (b) The old-range flag and the month form have no exact words in the requirements; the English is a draft. (c) The Swahili of `no_figure` is new: until now a Swahili page showed the English line.
+Points for komy: (a) the side forms now read "about N m longer / wider (about A m² more)", the requirements' and the space check's own words. (b) The old-range flag and the month form have no exact words in the requirements; the English is a draft. (c) The Swahili of `no_figure` is new: until now a Swahili page showed the English line.
 
 ## Sample step 1 pages (screen text; the printed form for the case 3 pages)
 
@@ -208,8 +206,7 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 #### Nothing holds: 300 layers asked on a 12 m by 8 m piece of land
 
 ```
-Your land or money is not enough; you would need about 13 m more length (about 104 m² more).
-This drawing is for the birds you asked for. It does not fit your land.
+Your land or money is not enough; you would need about 13 m longer (about 104 m² more).
 
 Kiswahili
 Your preliminary plan (draft)
@@ -1277,7 +1274,6 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 Your land or money is not enough; you would need about 151 m² more.
-This drawing is for the birds you asked for. It does not fit your land.
 
 Kiswahili
 Your preliminary plan (draft)
@@ -1341,7 +1337,6 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 ```
 [head of every printed sheet]
 Your land or money is not enough; you would need about 151 m² more.
-This drawing is for the birds you asked for. It does not fit your land.
 
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
@@ -1403,7 +1398,6 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 Eneo lako au pesa zako hazitoshi; ungehitaji takriban 151 m² zaidi.
-Mchoro huu ni wa ndege uliowaomba. Hauingii kwenye eneo lako.
 
 English
 Mpango wako wa awali (rasimu)
@@ -1467,7 +1461,6 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 ```
 [head of every printed sheet]
 Eneo lako au pesa zako hazitoshi; ungehitaji takriban 151 m² zaidi.
-Mchoro huu ni wa ndege uliowaomba. Hauingii kwenye eneo lako.
 
 Mpango wako wa awali (rasimu)
 Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
@@ -1587,6 +1580,68 @@ Your private link to come back to this plan. Keep it safe and do not share it.
 testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
+#### Case 3, money short: 300 layers asked, a budget of KES 5,000 (English, printed form)
+
+```
+[head of every printed sheet]
+Your land or money is not enough; you would need about KES 524,600 to 557,400 more.
+These costs are for the birds you asked for. Your money does not cover them.
+
+Your preliminary plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+
+Space check
+  Your land holds the houses and the other places for the 300 birds you asked for.
+  Your land or your budget does not hold even the smallest plan, so the figures below are for the 300 birds you asked for.
+  This is a rough check of whether your land holds 300 birds and the other places they need.
+
+Budget check
+  Your budget of KES 5,000 does not cover the money needed at its high end. For the 300 birds you asked for you would need about KES 524,600 to 557,400 more.
+  This is a rough check of whether your budget of KES 5000 covers the building, the equipment and the running costs until the birds start to earn.
+
+Rough money figures
+  Setup cost (KES)
+    Bad case: KES 322,400
+    Typical case: KES 312,000
+    Good case: KES 301,700
+    Last checked in December 2026.
+  Running cost per month (KES)
+    Bad case: KES 59,700
+    Typical case: KES 59,700
+    Good case: KES 59,500
+    Last checked in December 2026.
+  Profit per month once the birds produce (KES)
+    Bad case: KES 19,100
+    Typical case: KES 26,800
+    Good case: KES 32,300
+    Last checked in December 2026.
+    (per month from about month 1, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away)
+  First-year figure after the setup cost (KES)
+    Bad case: -KES 42,500  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Typical case: KES 55,700
+    Good case: KES 117,200
+    Last checked in December 2026.
+    (first year: income less running costs and less the setup cost)
+
+When your setup money comes back
+  Your setup money is back to stay in about 10 to 24 months. It may come back around month 11 but drop below again while you raise new birds.
+
+Buying new birds later
+  By about month 12 (counted from when your first birds arrive) you will need about KES 262,600 to 293,600 for new chicks and feed. (the money from selling your old hens is not taken off)
+    Last checked in December 2026.
+  By about month 29 (counted from when your first birds arrive) you will need about KES 262,600 to 293,600 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+    Last checked in December 2026.
+
+Before you build
+  All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+  The structure must be designed and checked by a qualified builder or engineer.
+  Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
 #### Case 3, money short: 300 layers asked, a budget of KES 5,000 (Kiswahili, on screen)
 
 ```
@@ -1649,14 +1704,138 @@ Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe m
 testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
+#### Case 3, money short: 300 layers asked, a budget of KES 5,000 (Kiswahili, printed form)
+
+```
+[head of every printed sheet]
+Eneo lako au pesa zako hazitoshi; ungehitaji takriban KES 524,600 hadi 557,400 zaidi.
+Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia.
+
+Mpango wako wa awali (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+
+Ukaguzi wa nafasi
+  Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 300 uliowaomba.
+  Eneo lako au bajeti yako haitoshi hata mpango mdogo zaidi, hivyo takwimu zilizo hapa chini ni za ndege 300 uliowaomba.
+  Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege 300 na sehemu nyingine wanazohitaji.
+
+Ukaguzi wa bajeti
+  Bajeti yako ya KES 5,000 haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege 300 uliowaomba ungehitaji takriban KES 524,600 hadi 557,400 zaidi.
+  Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 5000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+
+Makadirio ya fedha
+  Gharama ya kuanzisha (KES)
+    Hali mbaya: KES 322,400
+    Hali ya kawaida: KES 312,000
+    Hali nzuri: KES 301,700
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+  Gharama ya uendeshaji kwa mwezi (KES)
+    Hali mbaya: KES 59,700
+    Hali ya kawaida: KES 59,700
+    Hali nzuri: KES 59,500
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+  Faida kwa mwezi ndege wakianza kuzalisha (KES)
+    Hali mbaya: KES 19,100
+    Hali ya kawaida: KES 26,800
+    Hali nzuri: KES 32,300
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+    (per month from about month 1, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away)
+  Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+    Hali mbaya: -KES 42,500  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Hali ya kawaida: KES 55,700
+    Hali nzuri: KES 117,200
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+    (first year: income less running costs and less the setup cost)
+
+Pesa yako ya kuanzisha inarudi lini
+  Your setup money is back to stay in about 10 to 24 months. It may come back around month 11 but drop below again while you raise new birds.
+
+Kununua ndege wapya baadaye
+  By about month 12 (counted from when your first birds arrive) you will need about KES 262,600 to 293,600 for new chicks and feed. (the money from selling your old hens is not taken off)
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+  By about month 29 (counted from when your first birds arrive) you will need about KES 262,600 to 293,600 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+
+Kabla ya kujenga
+  Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+  Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+  Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+  Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
 #### Case 3, land and money short: 300 layers on 6 m by 4 m, a budget of KES 5,000 (English, on screen)
 
 ```
 Your land or money is not enough; you would need about 151 m² more and about KES 524,600 to 557,400 more.
-This drawing is for the birds you asked for. It does not fit your land.
 These costs are for the birds you asked for. Your money does not cover them.
 
 Kiswahili
+Your preliminary plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+
+Space check
+  Your land does not hold the houses and the other places for the 300 birds you asked for.
+  To hold the 300 birds you asked for, your land would need about 151 m² more.
+  Your land or your budget does not hold even the smallest plan, so the figures below are for the 300 birds you asked for.
+  This is a rough check of whether your land holds 300 birds and the other places they need.
+
+Budget check
+  Your budget of KES 5,000 does not cover the money needed at its high end. For the 300 birds you asked for you would need about KES 524,600 to 557,400 more.
+  This is a rough check of whether your budget of KES 5000 covers the building, the equipment and the running costs until the birds start to earn.
+
+Rough money figures
+  Setup cost (KES)
+    Bad case: KES 322,400
+    Typical case: KES 312,000
+    Good case: KES 301,700
+    Last checked in December 2026.
+  Running cost per month (KES)
+    Bad case: KES 59,700
+    Typical case: KES 59,700
+    Good case: KES 59,500
+    Last checked in December 2026.
+  Profit per month once the birds produce (KES)
+    Bad case: KES 19,100
+    Typical case: KES 26,800
+    Good case: KES 32,300
+    Last checked in December 2026.
+    (per month from about month 1, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away)
+  First-year figure after the setup cost (KES)
+    Bad case: -KES 42,500  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Typical case: KES 55,700
+    Good case: KES 117,200
+    Last checked in December 2026.
+    (first year: income less running costs and less the setup cost)
+
+When your setup money comes back
+  Your setup money is back to stay in about 10 to 24 months. It may come back around month 11 but drop below again while you raise new birds.
+
+Buying new birds later
+  By about month 12 (counted from when your first birds arrive) you will need about KES 262,600 to 293,600 for new chicks and feed. (the money from selling your old hens is not taken off)
+    Last checked in December 2026.
+  By about month 29 (counted from when your first birds arrive) you will need about KES 262,600 to 293,600 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+    Last checked in December 2026.
+
+Before you build
+  All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+  The structure must be designed and checked by a qualified builder or engineer.
+  Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
+#### Case 3, land and money short: 300 layers on 6 m by 4 m, a budget of KES 5,000 (English, printed form)
+
+```
+[head of every printed sheet]
+Your land or money is not enough; you would need about 151 m² more and about KES 524,600 to 557,400 more.
+These costs are for the birds you asked for. Your money does not cover them.
+
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
@@ -1717,10 +1896,72 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 Eneo lako au pesa zako hazitoshi; ungehitaji takriban 151 m² zaidi na takriban KES 524,600 hadi 557,400 zaidi.
-Mchoro huu ni wa ndege uliowaomba. Hauingii kwenye eneo lako.
 Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia.
 
 English
+Mpango wako wa awali (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+
+Ukaguzi wa nafasi
+  Eneo lako halitoshi mabanda na sehemu nyingine kwa ndege 300 uliowaomba.
+  Ili kutosha ndege 300 uliowaomba, eneo lako lingehitaji takriban 151 m² zaidi.
+  Eneo lako au bajeti yako haitoshi hata mpango mdogo zaidi, hivyo takwimu zilizo hapa chini ni za ndege 300 uliowaomba.
+  Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege 300 na sehemu nyingine wanazohitaji.
+
+Ukaguzi wa bajeti
+  Bajeti yako ya KES 5,000 haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege 300 uliowaomba ungehitaji takriban KES 524,600 hadi 557,400 zaidi.
+  Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 5000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+
+Makadirio ya fedha
+  Gharama ya kuanzisha (KES)
+    Hali mbaya: KES 322,400
+    Hali ya kawaida: KES 312,000
+    Hali nzuri: KES 301,700
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+  Gharama ya uendeshaji kwa mwezi (KES)
+    Hali mbaya: KES 59,700
+    Hali ya kawaida: KES 59,700
+    Hali nzuri: KES 59,500
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+  Faida kwa mwezi ndege wakianza kuzalisha (KES)
+    Hali mbaya: KES 19,100
+    Hali ya kawaida: KES 26,800
+    Hali nzuri: KES 32,300
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+    (per month from about month 1, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away)
+  Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+    Hali mbaya: -KES 42,500  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Hali ya kawaida: KES 55,700
+    Hali nzuri: KES 117,200
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+    (first year: income less running costs and less the setup cost)
+
+Pesa yako ya kuanzisha inarudi lini
+  Your setup money is back to stay in about 10 to 24 months. It may come back around month 11 but drop below again while you raise new birds.
+
+Kununua ndege wapya baadaye
+  By about month 12 (counted from when your first birds arrive) you will need about KES 262,600 to 293,600 for new chicks and feed. (the money from selling your old hens is not taken off)
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+  By about month 29 (counted from when your first birds arrive) you will need about KES 262,600 to 293,600 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+    Ilikaguliwa mwisho mwezi Desemba 2026.
+
+Kabla ya kujenga
+  Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+  Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+  Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+  Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
+#### Case 3, land and money short: 300 layers on 6 m by 4 m, a budget of KES 5,000 (Kiswahili, printed form)
+
+```
+[head of every printed sheet]
+Eneo lako au pesa zako hazitoshi; ungehitaji takriban 151 m² zaidi na takriban KES 524,600 hadi 557,400 zaidi.
+Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia.
+
 Mpango wako wa awali (rasimu)
 Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
 
@@ -1781,7 +2022,6 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 Your land or money is not enough; you would need about 1936 ft² more and about KES 509,900 to 556,300 more.
-This drawing is for the birds you asked for. It does not fit your land.
 These costs are for the birds you asked for. Your money does not cover them.
 
 Kiswahili
@@ -1858,7 +2098,6 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 ```
 [head of every printed sheet]
 Your land or money is not enough; you would need about 1936 ft² more and about KES 509,900 to 556,300 more.
-This drawing is for the birds you asked for. It does not fit your land.
 These costs are for the birds you asked for. Your money does not cover them.
 
 Your preliminary plan (draft)
@@ -1933,7 +2172,6 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 Eneo lako au pesa zako hazitoshi; ungehitaji takriban 1936 ft² zaidi na takriban KES 509,900 hadi 556,300 zaidi.
-Mchoro huu ni wa ndege uliowaomba. Hauingii kwenye eneo lako.
 Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia.
 
 English
@@ -2010,7 +2248,6 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 ```
 [head of every printed sheet]
 Eneo lako au pesa zako hazitoshi; ungehitaji takriban 1936 ft² zaidi na takriban KES 509,900 hadi 556,300 zaidi.
-Mchoro huu ni wa ndege uliowaomba. Hauingii kwenye eneo lako.
 Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia.
 
 Mpango wako wa awali (rasimu)
@@ -2142,6 +2379,66 @@ Your private link to come back to this plan. Keep it safe and do not share it.
 testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
+#### Dated figures on 12 December 2026 (values last checked from March to November 2026) (English, printed form)
+
+```
+Your preliminary plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+
+Space check
+  Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
+
+Budget check
+  Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
+
+Rough money figures
+  Setup cost (KES)
+    Bad case: KES 1,400,000
+    Typical case: KES 1,350,000
+    Good case: KES 1,250,000
+    Last checked in March 2026.
+    [flag] This range may be out of date.
+  Running cost per month (KES)
+    Bad case: KES 202,900
+    Typical case: KES 200,100
+    Good case: KES 192,900
+    Last checked in September 2026.
+  Profit per month once the birds produce (KES)
+    Bad case: KES 59,100
+    Typical case: KES 73,500
+    Good case: KES 94,800
+    Last checked in May 2026.
+    [flag] This range may be out of date.
+    (per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away)
+  First-year figure after the setup cost (KES)
+    Bad case: -KES 1,320,800  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Typical case: -KES 1,131,800  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Good case: -KES 814,200  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Last checked in March 2026.
+    [flag] This range may be out of date.
+    (first year: income less running costs and less the setup cost)
+
+When your setup money comes back
+  Your setup money is back to stay in about 25 to 32 months. In a good case, it may come back around month 18 but drop below again while you raise new birds.
+
+Buying new birds later
+  By about month 17 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+    Last checked in September 2026.
+  By about month 34 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+    Last checked in September 2026.
+
+Before you build
+  All prices, costs and profits are estimates from published sources last checked in March 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+  The structure must be designed and checked by a qualified builder or engineer.
+  Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
 #### Dated figures on 12 December 2026 (values last checked from March to November 2026) (Kiswahili, on screen)
 
 ```
@@ -2203,10 +2500,133 @@ Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe m
 testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
+#### Dated figures on 12 December 2026 (values last checked from March to November 2026) (Kiswahili, printed form)
+
+```
+Mpango wako wa awali (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+
+Ukaguzi wa nafasi
+  Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+  Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege 1000 na sehemu nyingine wanazohitaji.
+
+Ukaguzi wa bajeti
+  Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+  Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 50000000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+
+Makadirio ya fedha
+  Gharama ya kuanzisha (KES)
+    Hali mbaya: KES 1,400,000
+    Hali ya kawaida: KES 1,350,000
+    Hali nzuri: KES 1,250,000
+    Ilikaguliwa mwisho mwezi Machi 2026.
+    [flag] Kiwango hiki huenda kimepitwa na wakati.
+  Gharama ya uendeshaji kwa mwezi (KES)
+    Hali mbaya: KES 202,900
+    Hali ya kawaida: KES 200,100
+    Hali nzuri: KES 192,900
+    Ilikaguliwa mwisho mwezi Septemba 2026.
+  Faida kwa mwezi ndege wakianza kuzalisha (KES)
+    Hali mbaya: KES 59,100
+    Hali ya kawaida: KES 73,500
+    Hali nzuri: KES 94,800
+    Ilikaguliwa mwisho mwezi Mei 2026.
+    [flag] Kiwango hiki huenda kimepitwa na wakati.
+    (per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away)
+  Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+    Hali mbaya: -KES 1,320,800  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Hali ya kawaida: -KES 1,131,800  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Hali nzuri: -KES 814,200  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Ilikaguliwa mwisho mwezi Machi 2026.
+    [flag] Kiwango hiki huenda kimepitwa na wakati.
+    (first year: income less running costs and less the setup cost)
+
+Pesa yako ya kuanzisha inarudi lini
+  Your setup money is back to stay in about 25 to 32 months. In a good case, it may come back around month 18 but drop below again while you raise new birds.
+
+Kununua ndege wapya baadaye
+  By about month 17 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+    Ilikaguliwa mwisho mwezi Septemba 2026.
+  By about month 34 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+    Ilikaguliwa mwisho mwezi Septemba 2026.
+
+Kabla ya kujenga
+  Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Machi 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+  Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+  Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+  Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
 #### Dated figures on 1 April 2027: more figures are old (English, on screen)
 
 ```
 Kiswahili
+Your preliminary plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+
+Space check
+  Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
+
+Budget check
+  Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
+
+Rough money figures
+  Setup cost (KES)
+    Bad case: KES 1,400,000
+    Typical case: KES 1,350,000
+    Good case: KES 1,250,000
+    Last checked in March 2026.
+    [flag] This range may be out of date.
+  Running cost per month (KES)
+    Bad case: KES 202,900
+    Typical case: KES 200,100
+    Good case: KES 192,900
+    Last checked in September 2026.
+    [flag] This range may be out of date.
+  Profit per month once the birds produce (KES)
+    Bad case: KES 59,100
+    Typical case: KES 73,500
+    Good case: KES 94,800
+    Last checked in May 2026.
+    [flag] This range may be out of date.
+    (per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away)
+  First-year figure after the setup cost (KES)
+    Bad case: -KES 1,320,800  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Typical case: -KES 1,131,800  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Good case: -KES 814,200  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Last checked in March 2026.
+    [flag] This range may be out of date.
+    (first year: income less running costs and less the setup cost)
+
+When your setup money comes back
+  Your setup money is back to stay in about 25 to 32 months. In a good case, it may come back around month 18 but drop below again while you raise new birds.
+
+Buying new birds later
+  By about month 17 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+    Last checked in September 2026.
+    [flag] This range may be out of date.
+  By about month 34 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+    Last checked in September 2026.
+    [flag] This range may be out of date.
+
+Before you build
+  All prices, costs and profits are estimates from published sources last checked in March 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+  The structure must be designed and checked by a qualified builder or engineer.
+  Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
+#### Dated figures on 1 April 2027: more figures are old (English, printed form)
+
+```
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
@@ -2331,10 +2751,122 @@ Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe m
 testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
+#### Dated figures on 1 April 2027: more figures are old (Kiswahili, printed form)
+
+```
+Mpango wako wa awali (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+
+Ukaguzi wa nafasi
+  Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+  Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege 1000 na sehemu nyingine wanazohitaji.
+
+Ukaguzi wa bajeti
+  Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+  Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 50000000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+
+Makadirio ya fedha
+  Gharama ya kuanzisha (KES)
+    Hali mbaya: KES 1,400,000
+    Hali ya kawaida: KES 1,350,000
+    Hali nzuri: KES 1,250,000
+    Ilikaguliwa mwisho mwezi Machi 2026.
+    [flag] Kiwango hiki huenda kimepitwa na wakati.
+  Gharama ya uendeshaji kwa mwezi (KES)
+    Hali mbaya: KES 202,900
+    Hali ya kawaida: KES 200,100
+    Hali nzuri: KES 192,900
+    Ilikaguliwa mwisho mwezi Septemba 2026.
+    [flag] Kiwango hiki huenda kimepitwa na wakati.
+  Faida kwa mwezi ndege wakianza kuzalisha (KES)
+    Hali mbaya: KES 59,100
+    Hali ya kawaida: KES 73,500
+    Hali nzuri: KES 94,800
+    Ilikaguliwa mwisho mwezi Mei 2026.
+    [flag] Kiwango hiki huenda kimepitwa na wakati.
+    (per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away)
+  Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+    Hali mbaya: -KES 1,320,800  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Hali ya kawaida: -KES 1,131,800  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Hali nzuri: -KES 814,200  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Ilikaguliwa mwisho mwezi Machi 2026.
+    [flag] Kiwango hiki huenda kimepitwa na wakati.
+    (first year: income less running costs and less the setup cost)
+
+Pesa yako ya kuanzisha inarudi lini
+  Your setup money is back to stay in about 25 to 32 months. In a good case, it may come back around month 18 but drop below again while you raise new birds.
+
+Kununua ndege wapya baadaye
+  By about month 17 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+    Ilikaguliwa mwisho mwezi Septemba 2026.
+    [flag] Kiwango hiki huenda kimepitwa na wakati.
+  By about month 34 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+    Ilikaguliwa mwisho mwezi Septemba 2026.
+    [flag] Kiwango hiki huenda kimepitwa na wakati.
+
+Kabla ya kujenga
+  Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Machi 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+  Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+  Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+  Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
 #### No source for the egg price: the figures that need it show the no-figure line (English, on screen)
 
 ```
 Kiswahili
+Your preliminary plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+
+Space check
+  Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
+
+Budget check
+  Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
+
+Rough money figures
+  Setup cost (KES)
+    Bad case: KES 1,400,000
+    Typical case: KES 1,350,000
+    Good case: KES 1,250,000
+    Last checked in November 2026.
+  Running cost per month (KES)
+    Bad case: KES 202,900
+    Typical case: KES 200,100
+    Good case: KES 192,900
+    Last checked in November 2026.
+  Profit per month once the birds produce (KES)
+    No reliable published figure was found.
+  First-year figure after the setup cost (KES)
+    No reliable published figure was found.
+
+When your setup money comes back
+  No reliable published figure was found.
+
+Buying new birds later
+  By about month 17 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+    Last checked in November 2026.
+  By about month 34 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+    Last checked in November 2026.
+
+Before you build
+  All prices, costs and profits are estimates from published sources last checked in November 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+  The structure must be designed and checked by a qualified builder or engineer.
+  Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
+#### No source for the egg price: the figures that need it show the no-figure line (English, printed form)
+
+```
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
@@ -2431,10 +2963,103 @@ Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe m
 testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
+#### No source for the egg price: the figures that need it show the no-figure line (Kiswahili, printed form)
+
+```
+Mpango wako wa awali (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+
+Ukaguzi wa nafasi
+  Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+  Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege 1000 na sehemu nyingine wanazohitaji.
+
+Ukaguzi wa bajeti
+  Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+  Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 50000000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+
+Makadirio ya fedha
+  Gharama ya kuanzisha (KES)
+    Hali mbaya: KES 1,400,000
+    Hali ya kawaida: KES 1,350,000
+    Hali nzuri: KES 1,250,000
+    Ilikaguliwa mwisho mwezi Novemba 2026.
+  Gharama ya uendeshaji kwa mwezi (KES)
+    Hali mbaya: KES 202,900
+    Hali ya kawaida: KES 200,100
+    Hali nzuri: KES 192,900
+    Ilikaguliwa mwisho mwezi Novemba 2026.
+  Faida kwa mwezi ndege wakianza kuzalisha (KES)
+    Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana.
+  Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+    Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana.
+
+Pesa yako ya kuanzisha inarudi lini
+  Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana.
+
+Kununua ndege wapya baadaye
+  By about month 17 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+    Ilikaguliwa mwisho mwezi Novemba 2026.
+  By about month 34 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+    Ilikaguliwa mwisho mwezi Novemba 2026.
+
+Kabla ya kujenga
+  Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Novemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+  Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+  Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+  Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
 #### No source for the chick price: the money needed has no figure (English, on screen)
 
 ```
 Kiswahili
+Your preliminary plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+
+Space check
+  Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
+
+Budget check
+  No reliable published figure was found.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
+
+Rough money figures
+  Setup cost (KES)
+    Bad case: KES 1,400,000
+    Typical case: KES 1,350,000
+    Good case: KES 1,250,000
+    Last checked in November 2026.
+  Running cost per month (KES)
+    No reliable published figure was found.
+  Profit per month once the birds produce (KES)
+    No reliable published figure was found.
+  First-year figure after the setup cost (KES)
+    No reliable published figure was found.
+
+When your setup money comes back
+  No reliable published figure was found.
+
+Buying new birds later
+  No reliable published figure was found. (the money from selling your old hens is not taken off)
+  No reliable published figure was found. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+
+Before you build
+  All prices, costs and profits are estimates from published sources last checked in November 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+  The structure must be designed and checked by a qualified builder or engineer.
+  Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
+#### No source for the chick price: the money needed has no figure (English, printed form)
+
+```
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
@@ -2520,9 +3145,53 @@ Kabla ya kujenga
 Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
 testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
+
+#### No source for the chick price: the money needed has no figure (Kiswahili, printed form)
+
+```
+Mpango wako wa awali (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+
+Ukaguzi wa nafasi
+  Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+  Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege 1000 na sehemu nyingine wanazohitaji.
+
+Ukaguzi wa bajeti
+  Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana.
+  Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 50000000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+
+Makadirio ya fedha
+  Gharama ya kuanzisha (KES)
+    Hali mbaya: KES 1,400,000
+    Hali ya kawaida: KES 1,350,000
+    Hali nzuri: KES 1,250,000
+    Ilikaguliwa mwisho mwezi Novemba 2026.
+  Gharama ya uendeshaji kwa mwezi (KES)
+    Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana.
+  Faida kwa mwezi ndege wakianza kuzalisha (KES)
+    Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana.
+  Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+    Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana.
+
+Pesa yako ya kuanzisha inarudi lini
+  Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana.
+
+Kununua ndege wapya baadaye
+  Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana. (the money from selling your old hens is not taken off)
+  Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+
+Kabla ya kujenga
+  Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Novemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+  Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+  Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+  Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
 <!-- END GENERATED step1-samples -->
 
 ## AC5: the full run
 
-Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest tests -q --create-db` at the working tree of this pass (base 32d530e plus this task's changes, nothing committed). Result: 1634 tests, 0 failures, 0 errors, 4 skipped (no skip added by this task). The new file adds the AC1 to AC3 tests; no kept test file is changed (`git status` lists only the files named above).
+Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest tests -q --create-db` at the working tree of this pass (base 32d530e plus this task's changes, nothing committed). Result (pass 2): 1645 tests, 0 failures, 0 errors, 4 skipped (no skip added by this task). The new file adds the AC1 to AC3 tests; no kept test file is changed (`git status` lists only the files named above).
 
