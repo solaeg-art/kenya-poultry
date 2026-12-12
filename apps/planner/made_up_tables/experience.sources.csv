@@ -1,0 +1,5 @@
+# Made-up source record for the experience table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+first_time|roadmap_key,made-up-T036,low,excerpt,no,2026-12,no
+few_home_chickens|roadmap_key,made-up-T036,low,excerpt,no,2026-12,no
+kept_layers|roadmap_key,made-up-T036,low,excerpt,no,2026-12,no

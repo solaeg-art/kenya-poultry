@@ -1,0 +1,12 @@
+# Made-up source record for the water_storage table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+layers|0|litres_per_bird_day,made-up-T036,low,excerpt,no,2026-12,no
+broilers|0|litres_per_bird_day,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|0|litres_per_bird_day,made-up-T036,low,excerpt,no,2026-12,no
+all|0|storage_days,made-up-T036,low,excerpt,no,2026-12,no
+all|500|tank_length_m,made-up-T036,low,excerpt,no,2026-12,no
+all|500|tank_width_m,made-up-T036,low,excerpt,no,2026-12,no
+all|2000|tank_length_m,made-up-T036,low,excerpt,no,2026-12,no
+all|2000|tank_width_m,made-up-T036,low,excerpt,no,2026-12,no
+all|5000|tank_length_m,made-up-T036,low,excerpt,no,2026-12,no
+all|5000|tank_width_m,made-up-T036,low,excerpt,no,2026-12,no

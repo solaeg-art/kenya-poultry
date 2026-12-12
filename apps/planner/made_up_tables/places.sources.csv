@@ -1,0 +1,22 @@
+# Made-up source record for the places table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+feed_store|500|length_m,made-up-T036,low,excerpt,no,2026-12,no
+feed_store|500|width_m,made-up-T036,low,excerpt,no,2026-12,no
+feed_store|2000|length_m,made-up-T036,low,excerpt,no,2026-12,no
+feed_store|2000|width_m,made-up-T036,low,excerpt,no,2026-12,no
+feed_store|6000|length_m,made-up-T036,low,excerpt,no,2026-12,no
+feed_store|6000|width_m,made-up-T036,low,excerpt,no,2026-12,no
+feed_store|15000|length_m,made-up-T036,low,excerpt,no,2026-12,no
+feed_store|15000|width_m,made-up-T036,low,excerpt,no,2026-12,no
+manure_shed|500|length_m,made-up-T036,low,excerpt,no,2026-12,no
+manure_shed|500|width_m,made-up-T036,low,excerpt,no,2026-12,no
+manure_shed|2000|length_m,made-up-T036,low,excerpt,no,2026-12,no
+manure_shed|2000|width_m,made-up-T036,low,excerpt,no,2026-12,no
+manure_shed|6000|length_m,made-up-T036,low,excerpt,no,2026-12,no
+manure_shed|6000|width_m,made-up-T036,low,excerpt,no,2026-12,no
+manure_shed|15000|length_m,made-up-T036,low,excerpt,no,2026-12,no
+manure_shed|15000|width_m,made-up-T036,low,excerpt,no,2026-12,no
+water_point|15000|length_m,made-up-T036,low,excerpt,no,2026-12,no
+water_point|15000|width_m,made-up-T036,low,excerpt,no,2026-12,no
+clean_entry|15000|length_m,made-up-T036,low,excerpt,no,2026-12,no
+clean_entry|15000|width_m,made-up-T036,low,excerpt,no,2026-12,no

@@ -1,0 +1,3 @@
+# Made-up approval for the flock_start table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+flock_start,1,7e02b5b80fccd66969d645260f41ae0921e8290670ef248baeec0d4c8b7846aa,made-up approver,2026-12-11,made up and unchecked

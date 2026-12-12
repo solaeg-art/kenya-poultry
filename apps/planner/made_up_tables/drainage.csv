@@ -1,0 +1,16 @@
+# Made-up drainage table (CON-004: made-up values only). UNCHECKED: not for production use.
+# Drainage note key and the width of a drain strip beside the places band, per ground answer. Not sure takes the wettest values. The engine uses the high end. A shallow surface drain only.
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends
+# (a value with one answer repeats it); the column use names the end the engine reads.
+# Source records: drainage.sources.csv; approval: drainage.approval.csv.
+table,version,checked
+drainage,1,no
+ground,item,low,typical,high,use
+flat_dry,note_key,drain_note_flat,drain_note_flat,drain_note_flat,typical
+flat_dry,drain_strip_m,0,0,0,high
+sloping,note_key,drain_note_slope,drain_note_slope,drain_note_slope,typical
+sloping,drain_strip_m,0,0.5,1,high
+wet_after_rain,note_key,drain_note_wet,drain_note_wet,drain_note_wet,typical
+wet_after_rain,drain_strip_m,1,1.5,2,high
+not_sure,note_key,drain_note_not_sure,drain_note_not_sure,drain_note_not_sure,typical
+not_sure,drain_strip_m,1,1.5,2,high

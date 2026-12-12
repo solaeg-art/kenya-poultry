@@ -1,0 +1,3 @@
+# Made-up approval for the bird_range table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+bird_range,1,2162843b300ca000f5360937330aee9e85c11f7c93676f46824a842e7477f54b,made-up approver,2026-12-11,made up and unchecked

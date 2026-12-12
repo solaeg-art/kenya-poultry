@@ -1,0 +1,14 @@
+# Made-up source record for the house_sizes table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+layers|width_m,made-up-T036,low,excerpt,no,2026-12,no
+layers|smallest_length_m,made-up-T036,low,excerpt,no,2026-12,no
+layers|largest_length_m,made-up-T036,low,excerpt,no,2026-12,no
+layers|step_m,made-up-T036,low,excerpt,no,2026-12,no
+broilers|width_m,made-up-T036,low,excerpt,no,2026-12,no
+broilers|smallest_length_m,made-up-T036,low,excerpt,no,2026-12,no
+broilers|largest_length_m,made-up-T036,low,excerpt,no,2026-12,no
+broilers|step_m,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|width_m,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|smallest_length_m,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|largest_length_m,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|step_m,made-up-T036,low,excerpt,no,2026-12,no

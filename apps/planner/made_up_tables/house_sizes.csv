@@ -1,0 +1,20 @@
+# Made-up house_sizes table (CON-004: made-up values only). UNCHECKED: not for production use.
+# House width, smallest and largest length and the rounding step, per bird type. Every house has the table's width; its length is its floor area divided by the width, rounded up to the step and never below the smallest length or above the largest.
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends
+# (a value with one answer repeats it); the column use names the end the engine reads.
+# Source records: house_sizes.sources.csv; approval: house_sizes.approval.csv.
+table,version,checked
+house_sizes,1,no
+type,item,low,typical,high,use
+layers,width_m,3,3,3,typical
+layers,smallest_length_m,1.5,1.5,1.5,typical
+layers,largest_length_m,30,30,30,typical
+layers,step_m,0.5,0.5,0.5,typical
+broilers,width_m,4,4,4,typical
+broilers,smallest_length_m,2,2,2,typical
+broilers,largest_length_m,25,25,25,typical
+broilers,step_m,0.5,0.5,0.5,typical
+kienyeji,width_m,4,4,4,typical
+kienyeji,smallest_length_m,1.5,1.5,1.5,typical
+kienyeji,largest_length_m,20,20,20,typical
+kienyeji,step_m,0.5,0.5,0.5,typical

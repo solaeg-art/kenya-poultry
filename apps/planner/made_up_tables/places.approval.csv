@@ -1,0 +1,3 @@
+# Made-up approval for the places table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+places,1,0d44f4fae225fb203fe23251f73660efdea817f98a0d782bfee0b50f5d08a7d2,made-up approver,2026-12-11,made up and unchecked

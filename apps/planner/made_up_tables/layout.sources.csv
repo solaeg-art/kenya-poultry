@@ -1,0 +1,5 @@
+# Made-up source record for the layout table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+house_gap_m,made-up-T036,low,excerpt,no,2026-12,no
+band_gap_m,made-up-T036,low,excerpt,no,2026-12,no
+place_gap_m,made-up-T036,low,excerpt,no,2026-12,no

@@ -1,0 +1,26 @@
+# Made-up flock_start table (CON-004: made-up values only). UNCHECKED: not for production use.
+# Extra house floor, as a percent of the bird floor, kept for brooding and the weeks of brooding, per bird type and flock start. Broilers are always day-old chicks. The engine uses the high end of the extra floor.
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends
+# (a value with one answer repeats it); the column use names the end the engine reads.
+# Source records: flock_start.sources.csv; approval: flock_start.approval.csv.
+table,version,checked
+flock_start,1,no
+type,start,item,low,typical,high,use
+layers,day_old_chicks,extra_floor_pct,10,15,20,high
+layers,young_birds,extra_floor_pct,5,8,10,high
+layers,ready_to_lay,extra_floor_pct,0,0,0,high
+layers,not_sure,extra_floor_pct,10,15,20,high
+layers,day_old_chicks,brooding_weeks,5,6,7,typical
+layers,young_birds,brooding_weeks,1,2,3,typical
+layers,ready_to_lay,brooding_weeks,0,0,0,typical
+layers,not_sure,brooding_weeks,5,6,7,typical
+kienyeji,day_old_chicks,extra_floor_pct,10,15,20,high
+kienyeji,young_birds,extra_floor_pct,5,8,10,high
+kienyeji,ready_to_lay,extra_floor_pct,0,0,0,high
+kienyeji,not_sure,extra_floor_pct,10,15,20,high
+kienyeji,day_old_chicks,brooding_weeks,5,6,7,typical
+kienyeji,young_birds,brooding_weeks,1,2,3,typical
+kienyeji,ready_to_lay,brooding_weeks,0,0,0,typical
+kienyeji,not_sure,brooding_weeks,5,6,7,typical
+broilers,day_old_chicks,extra_floor_pct,5,8,10,high
+broilers,day_old_chicks,brooding_weeks,2,3,4,typical

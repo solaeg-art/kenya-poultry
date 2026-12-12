@@ -1,0 +1,18 @@
+# Made-up water_storage table (CON-004: made-up values only). UNCHECKED: not for production use.
+# Water storage, read only when the water source is none: litres per bird per day by bird type (high end used), days of storage (high end used), and tank size steps by litres. Above the largest step, tanks of the largest size are added.
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends
+# (a value with one answer repeats it); the column use names the end the engine reads.
+# Source records: water_storage.sources.csv; approval: water_storage.approval.csv.
+table,version,checked
+water_storage,1,no
+type,up_to_litres,item,low,typical,high,use
+layers,0,litres_per_bird_day,0.2,0.25,0.3,high
+broilers,0,litres_per_bird_day,0.35,0.4,0.5,high
+kienyeji,0,litres_per_bird_day,0.2,0.25,0.3,high
+all,0,storage_days,2,3,4,high
+all,500,tank_length_m,1,1,1,typical
+all,500,tank_width_m,1,1,1,typical
+all,2000,tank_length_m,1.5,1.5,1.5,typical
+all,2000,tank_width_m,1.5,1.5,1.5,typical
+all,5000,tank_length_m,2,2,2,typical
+all,5000,tank_width_m,2,2,2,typical

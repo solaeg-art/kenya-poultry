@@ -1,0 +1,3 @@
+# Made-up approval for the water_storage table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+water_storage,1,24d1e938ed2665238af128e5058f290ecb5f27db9f4801dcd7f9aa1b02433750,made-up approver,2026-12-11,made up and unchecked
