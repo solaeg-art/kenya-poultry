@@ -139,8 +139,17 @@ def test_ac2_cases_out_of_order_show_step_1_with_the_no_figure_line(lang, monkey
     # step 1 is shown, with the no-figure line where the payback line was
     assert wording.text("plan_title", lang) in page
     assert wording.text("no_figure", lang) in page
-    assert good_payback["text"] not in page and "drop below again" not in page
-    assert good_payback["setup_loss"] is None or good_payback["setup_loss"] not in page
+    assert good_payback["text"] not in page
+    # no dip sentence and no setup-loss line beside it, in either language (the
+    # count's own lines are English on both pages); the constants are the ones
+    # the shipped payback line writes, shown not empty by a dipping summary
+    dipping = lines.payback_line({"good": {"payback": None, "first_reach": 5},
+                                  "typical": {"payback": None, "first_reach": 6},
+                                  "bad": {"payback": None, "first_reach": 7}})
+    assert lines.DIP_TAIL in dipping["text"] and dipping["setup_loss"]
+    for text in (lines.DIP_TAIL, lines.SETUP_LOSS, lines.SETUP_LOSS_STRONG, dipping["text"],
+                 dipping["setup_loss"]):
+        assert text not in page, (lang, text)
     # the first-year case lines are the ones the count works out for each case
     first_year = next(r for r in rows if r["key"] == "first_year")
     assert first_year["lines"] == good_first_year
@@ -161,6 +170,54 @@ def test_ac2_a_repeated_submit_of_the_same_token_adds_no_second_count(monkeypatc
         Client().post("/planner/en/submit/", {**BASE, "form_token": token})
     assert [row.count for row in TableErrorCount.objects.all()] == [1]
     assert len(_alert_texts()) == 1
+
+
+def test_ac2_an_order_failure_whose_payback_is_already_a_no_figure_is_still_one_count_one_alert(monkeypatch):
+    """ADR-017 (10): the trigger is the case-order test failing, whatever the
+    payback figure is. Here the payback figure is also marked no-figure."""
+    real = money_count.MoneyPlan._figure
+
+    def figure(self, name, values, ids):
+        real(self, name, values, ids)
+        if name == "payback":
+            self.figures[name].no_figure = True
+
+    monkeypatch.setattr(money_count.MoneyPlan, "_figure", figure)
+    _force_out_of_order(monkeypatch)
+    page = _plain(_submit("en"))
+    assert wording.text("no_figure", "en") in page
+    assert _plans() == 1
+    assert [row.count for row in TableErrorCount.objects.all()] == [1]
+    assert len(_alert_texts()) == 1
+
+
+def test_a_plan_with_no_payback_in_any_case_is_in_order_so_no_count_and_no_alert(monkeypatch):
+    monkeypatch.setattr(money_count, "reach_and_payback", lambda totals, setup: (None, None))
+    page = _plain(_submit("en"))
+    with policy.system_scope("planner test: reading the row"):
+        plan = Plan.objects.get()
+    assert plan.outputs["case_order_failed"] is False
+    assert wording.text("plan_title", "en") in page
+    assert not TableErrorCount.objects.exists() and not _alert_texts()
+
+
+@pytest.mark.parametrize("broken", ["count", "alert"])
+def test_a_failing_counter_or_alert_never_changes_the_farmers_answer(broken, tmp_path, monkeypatch):
+    from apps.planner import tableerror
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(tableerror, "count_one" if broken == "count" else "alerts", boom
+                        if broken == "count" else type("A", (), {"send": staticmethod(boom)}))
+    _force_out_of_order(monkeypatch)
+    assert wording.text("plan_title", "en") in _plain(_submit("en"))
+    assert _plans() == 1
+    monkeypatch.undo()
+    _gap_tables(tmp_path, monkeypatch)
+    monkeypatch.setattr(tableerror, "count_one" if broken == "count" else "alerts", boom
+                        if broken == "count" else type("A", (), {"send": staticmethod(boom)}))
+    assert wording.text("message_not_planned", "en") in _plain(_submit("en"))
 
 
 def test_a_good_plan_has_no_table_error_and_no_alert():

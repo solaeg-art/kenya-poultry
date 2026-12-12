@@ -10,6 +10,7 @@ Two kinds, one count and one alert each time:
 The count is one row a day in the platform database, apart from the four
 outcome kinds. The alert goes through the existing alert function and holds
 a kind and counts only: never anything the farmer typed (ADR-003, CON-002).
+A failing count write or alert is logged and never changes what the farmer reads.
 """
 import logging
 
@@ -42,8 +43,13 @@ def record(kind):
     changes what the farmer reads."""
     if kind not in KINDS:
         raise ValueError(kind)
-    today = count_one()
+    log = logging.getLogger("apps.planner")
+    try:
+        today = count_one()
+    except Exception:  # noqa: BLE001 - the answer to the farmer does not depend on the counter
+        log.error("planner table error count could not be written")
+        today = "unknown"
     try:
         alerts.send("planner_table_error", _MESSAGE[kind].format(today=today))
     except Exception:  # noqa: BLE001 - the answer to the farmer does not depend on the alert
-        logging.getLogger("apps.planner").error("planner table error alert could not be sent")
+        log.error("planner table error alert could not be sent")

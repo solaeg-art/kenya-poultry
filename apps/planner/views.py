@@ -277,7 +277,7 @@ def _make_plan(token, values, lang, outputs, started):
             return plan
         claimed = plan
         limits.count(limits.REQUESTED)
-        if outputs["case_order_failed"]:
+        if outputs.get("case_order_failed"):
             # cases out of order: step 1 shows the no-figure line; one count
             # and one alert, taken once with the claim so a repeat tap adds none
             tableerror.record(tableerror.ORDER)

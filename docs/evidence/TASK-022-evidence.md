@@ -14,17 +14,43 @@ the lead, reviewer and tester record outcomes.
    farmer typed. The four outcome kinds and their counts are untouched.
 2. Table gap (`views.py`): the existing neutral "not planned" answer now also counts once and
    alerts once. Still no plan row, no AI request, no invalid-input count.
+   The count write is protected like the alert: a failing count or alert is logged (a fixed
+   line, nothing typed) and the farmer's answer is the same (finding 3; tested for both
+   branches).
 3. Cases out of order (`step1.py`, `views.py`): the money count already shows the no-figure
    line (no dip sentence, no setup-loss line) and keeps each first-year line when its cases
-   fall out of order. `step1.build` now records that this happened (`case_order_failed`), and
-   the view counts and alerts once, when the form token is claimed, so a repeat tap adds
-   nothing.
+   fall out of order. `step1.build` now records that the case-order test failed
+   (`case_order_failed = not mp.in_order`), and the view counts and alerts once, when the
+   form token is claimed, so a repeat tap adds nothing (read with `outputs.get`, so an
+   outputs dict without the key counts as no failure).
+
+   How the shipped failure surfaces (review finding 1): `MoneyPlan.case_order_ok()` in
+   `money_count.py` RETURNS a bool; it never raises. At run time `MoneyPlan._lines` stores it
+   as `self.in_order`. Only the build-time `money_fit.assert_case_order` raises
+   `CaseOrderError`, and nothing at run time calls it. So an order failure cannot reach the
+   gap branch's `except`; the plan is made and shown. The test seam returns False the same
+   way. The shipped meanings (finding 2):
+
+   - `case_order_ok`: `g <= t <= b` over the good, typical and bad paybacks, a payback of
+     `None` counting as later than any month (`float("inf")`), so a plan with no payback in
+     any case is IN order (no count, no alert); the same rule as `money_fit.in_order`
+     (ADR-017 (10)).
+   - `in_order` is always computed (`_lines`, before the payback line is chosen), whatever
+     the payback figure is.
+   - `figures["payback"].no_figure` is True only when a value the payback needs is missing
+     (`_figure`: `missing = bool(ids & self.missing)`); it is not set by the order failure.
+   - `_lines`: `if pay_fig.no_figure` gives the no-figure line, `elif not self.in_order`
+     gives `payback_none()` (also the no-figure line, no dip sentence, no setup-loss line).
+
+   So the trigger is exactly "the case-order test failed" (`not in_order`), independent of
+   the payback figure; tests cover an order failure whose payback is already a no-figure
+   (one count, one alert) and a legitimate no-payback plan (none).
 4. komy's page (`backoffice.py`): shows requested, withheld, not made, turned away, invalid
    inputs and table errors by day and month. The two counts of the retired limits list
-   check (and its status line) are no longer shown; their models and the sweep stay for
+   check (and its status line, lead decision F7: counts only, ADR-018) are no longer shown; their models and the sweep stay for
    TASK-023. The sign-in, second factor and komy check are the existing `komy_required`
    guard (Open question 2: reachable inside `apps/planner`, nothing outside needed).
-5. Tests: `tests/test_planner_table_errors.py` (new, 10 tests); `tests/test_planner_counts.py`
+5. Tests: `tests/test_planner_table_errors.py` (new, 14 tests); `tests/test_planner_counts.py`
    changed (allowed).
 
 ## Test-only seams (unreachable outside the test runner)
@@ -90,14 +116,14 @@ changes are the two `tableerror.record` calls and an import.
 ## AC6: tests and diff
 
 Full suite (`NAKURU_ENV_FILE=/home/user/nakuru-ci.env python -m pytest tests -q --create-db`):
-1928 passed, 4 skipped, 0 failed (implementer's run, informational).
+1932 passed, 4 skipped, 0 failed (implementer's run, informational).
 
 Changed or added test files:
 
 | File | Change | Reason |
 | --- | --- | --- |
 | `tests/test_planner_counts.py` | allowed change: the seven number columns become six (the two retired limits-check counts removed, `table_errors` added); expected rows adjusted | packet allows it: komy's page without the retired counters and with the new ones |
-| `tests/test_planner_table_errors.py` | new, 10 tests | AC1 (both languages, repeat), AC2 (both languages, repeat tap, good plan has none, seams unreachable), AC3 (counts page, refusals) |
+| `tests/test_planner_table_errors.py` | new, 14 tests | AC1 (both languages, repeat), AC2 (both languages, repeat tap, good plan has none, seams unreachable), AC3 (counts page, refusals) |
 
 No other test file or helper changed (`tests/planner_plan_fixtures.py` untouched). Kept files
 (`test_planner_link.py` and the others named in the spec) are byte-identical to Base-sha.
