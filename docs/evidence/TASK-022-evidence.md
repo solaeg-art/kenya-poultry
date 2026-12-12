@@ -156,3 +156,24 @@ this task did not make them reachable or unreachable; TASK-023 removes them.
 
 Pots on komy's page (SLICE-011); alerts (a) to (c) (SLICE-013); deleting the retired limits
 models and their sweep (TASK-023); the money count's second-count timing (carry-over (c)).
+
+## Test run (tester)
+
+- Date: 2026-12-12. Head tested: e23de1d58823c8b6c7568ef40127cf8e83a1f955 (branch t-041-task022); base 3857207.
+- Full suite: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db` — **1932 passed, 0 failed, 4 skipped, 0 errors** (1936 collected). Skips are the pre-existing opt-in runs: test_planner_concurrency.py:350 and :394, test_planner_logs.py:409, test_planner_threads.py:199.
+- Task tests by name (`-k "planner_table_errors or planner_counts or planner_link"`): 41 passed, 1895 deselected, 0 failed — 14 new table-error tests, 5 counts-page tests, 22 kept link tests unchanged.
+- CI: head run **48970892762** (headSha e23de1d) success — 1931 passed, 5 skipped; base run **48966988564** (headSha 3857207) success — 1917 passed, 5 skipped. Skips equal (5 = 5); the extra CI skip over the local 4 is the pre-existing non-root logrotate skip at tests/test_log_limits_deploy.py:389–390.
+- Diff: 10 paths (7 apps/planner, 2 tests, 1 evidence), all in the spec's Files in scope, no deletions. Kept/frozen files byte-identical to base: test_planner_link.py and the other kept planner tests, tests/planner_plan_fixtures.py, templates/planner/_front_link.html/_marker.html/_tab.html, every existing migration, fit_engine.py, fit_tables.py, money_*.py, wording.json, wording.py, templates/web, static. Only tests/test_planner_counts.py changed (allowed) plus the new test file.
+- Reviewer routings: (a) money_lines DIP_TAIL/SETUP_LOSS/SETUP_LOSS_STRONG exist and the absence checks are guarded live by the synthetic dipping summary (passes); (b) the `monkeypatch.undo()` test was run twice in one process (28/28 passed) and does not affect later tests; (c) migration 0008 is one additive CreateModel (day, count) routed to the platform database; (d) wording files unchanged, wording diff empty.
+
+| AC | Covering test | Result |
+| --- | --- | --- |
+| AC1 | tests/test_planner_table_errors.py::test_ac1_a_table_gap_gives_the_neutral_message_one_count_one_alert_no_plan_no_request[en]/[sw], ::test_ac1_each_gap_is_its_own_count_and_alert | pass |
+| AC2 | ::test_ac2_cases_out_of_order_show_step_1_with_the_no_figure_line[en]/[sw], ::test_ac2_a_repeated_submit_of_the_same_token_adds_no_second_count, ::test_ac2_an_order_failure_whose_payback_is_already_a_no_figure_is_still_one_count_one_alert, ::test_a_plan_with_no_payback_in_any_case_is_in_order_so_no_count_and_no_alert, ::test_a_failing_counter_or_alert_never_changes_the_farmers_answer[count]/[alert], ::test_a_good_plan_has_no_table_error_and_no_alert, ::test_the_seams_are_not_reachable_from_any_request | pass |
+| AC3 | ::test_ac3_komys_page_shows_the_table_error_counts_by_day_and_month_and_nothing_more, ::test_ac3_other_roles_and_a_session_without_the_second_factor_are_refused, plus the kept tests/test_planner_counts.py page/identity/refusal tests | pass |
+| AC4 | tests/test_planner_link.py kept tests (22/22), incl. last-visit, help/preview no-move, deleted-plan expired page | pass |
+| AC5 | test_planner_link.py::test_100000_random_links_find_no_plan_and_get_the_expired_page, ::test_the_token_has_256_random_bits_and_only_its_hash_is_stored; token code unchanged in the diff (architect inspection still komy's) | pass (automated half) |
+| AC6 | Full local suite 1932/0/4/0 at e23de1d; CI head 1931 passed/5 skipped vs base 1917/5; kept files byte-identical; changed paths all in scope | pass |
+| AC7 | Wording diff empty (not tester-owned) | n/a |
+
+Failures: none.
