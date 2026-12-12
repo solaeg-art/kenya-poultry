@@ -88,3 +88,27 @@ The full list of fixture inputs and expected outputs is `LAND_FIXTURES`, `TOO_SM
 ## Test run
 
 Full suite result: see the task file's Decisions log and Test results (command `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q`).
+
+## Test run (tester)
+
+- Date: 2026-12-12. Head under test: `06f2248072444f67250a05ffa68b38c231eb8bf1` (branch `t-036-task017`, clean tree), base `1756d3c5e3c9eb47913f6513d4eab1c386cfd8ad`.
+- Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db`
+- Local counts: **1420 tests, 1416 passed, 0 failed, 0 errors, 4 skipped** (270.7 s; the 4 skips are the existing opt-in concurrency ×2, planner_logs and planner_threads tests). The two new files alone: **204 passed**, no skips.
+- CI at the head: run **48902899633** (job `test`) — **completed, success**, **1415 passed, 5 skipped in 347.74 s**.
+- Base CI at `1756d3c` (main, run **48575693406**): **completed, success**, **1211 passed, 5 skipped in 332.01 s**. Skips are the same 5 in CI at base and at head (the four opt-ins plus the logrotate test, which skips on the non-root CI runner and runs locally as root); the +204 passed at head are the new test files. No skip differs.
+- AC7 second half: `git diff --name-status 1756d3c HEAD` is 42 paths, all `A` (Added); no `M` or `D`. The tests diff is 3 new files, 639 insertions, 0 deletions — no test present at Base-sha changed.
+- F7: all 12 approval fingerprints equal `sha256(<table>.csv bytes)` and equal `parse(...).fingerprint` (`test_ac4_made_up_approval_names_the_fingerprint`, 12/12 passed; the covering tests compute the digest because the tester's command allowlist has no `sha256sum`).
+- F8: covered by `test_ac4_table_names_itself_and_its_version_unchecked` (12/12: `parse` accepts every new table, `checked is False`) and `test_ac4_made_up_approval_names_the_fingerprint` (12/12: fingerprint is the sha256 of the bytes).
+- AC5/AC6: both required sections are present above ("Table summary" and "Extra-answer summary"). One readability note for komy: the table summary pairs power "solar" with `electric_brooder_lamp` ("needs power: yes"), which a non-technical reader could briefly find odd; the engine only ever reports the table's own row and no number changes. komy records AC5 and AC6.
+
+| AC | Covering test(s) | Result |
+| --- | --- | --- |
+| AC1 | `test_ac1_land_fixture_equals_hand_worked_output` (27), `test_ac1_cut_is_the_largest_fitting_share_whatever_the_search`, `test_ac1_decide_cut_scans_and_does_not_assume_fit_gets_harder`, `test_ac1_water_none_adds_the_storage_the_table_gives`, `test_ac1_power_none_adds_nothing_needing_power_and_changes_no_size`, `test_ac1_large_flock_gets_several_houses_split_evenly`, `test_ac1_no_house_is_larger_than_the_largest_size` | pass |
+| AC2 | `test_ac2_flock_start_rows`, `test_ac2_warmth_rows_set_ventilation`, `test_ac2_ground_rows_set_placement_and_drainage`, `test_ac2_warmth_method_rows_per_power_and_start`, `test_ac2_experience_changes_only_wording_never_a_number`, `test_ac2_every_offered_choice_is_covered`, `test_ac2_smoke_every_choice_combination_runs_for_every_type`, `test_ac2_combination_fixture_layers_wet_ground_hot_water_none_power_none`, `test_ac2_combination_fixture_broilers_sloping_cool_water_none_ready_to_lay_answer` | pass |
+| AC3 | `test_ac3_land_far_too_small_is_case_3_for_the_birds_asked` (6 × metres/feet), `test_ac3_floor_fixtures_on_real_land` (4), `test_ac3_smallest_birds_are_20_or_the_smallest_house`, `test_ac3_25_kienyeji_at_60_percent_is_case_3_for_25`, `test_ac3_200_layers_with_25_kienyeji_at_60_percent_is_case_3`, `test_ac3_cut_at_exactly_the_floor_or_the_smallest_house_is_case_2`, `test_ac3_no_result_holds_fewer_than_20_birds_of_a_type`, `test_ac3_birds_outside_20_to_5000_are_refused` | pass |
+| AC4 | `test_ac4_the_tables_are_the_ones_the_engine_needs`, `test_ac4_table_names_itself_and_its_version_unchecked` (12), `test_ac4_every_value_holds_low_typical_and_high_ends` (12), `test_ac4_one_source_record_row_per_value` (12), `test_ac4_made_up_approval_names_the_fingerprint` (12), `test_ac4_bird_range_is_20_to_5000`, `test_ac4_no_structural_value_and_no_banned_source` (12), `test_ac4_every_table_value_the_engine_reads_has_a_row`, `test_ac4_every_output_names_each_table_version_and_fingerprint` | pass |
+| AC5 | owner inspection (table summary) | present — komy records |
+| AC6 | owner inspection (extra-answer summary) | present — komy records |
+| AC7 | full suite at head + CI run 48902899633 + base-to-head diff (42 A, no M/D) | pass |
+
+- No failure against the product or the new tests. A local run without `--create-db` reused a stale test database and failed at fixture setup (`TermsVersion` / `NoticeVersion` missing): environment only; with `--create-db` (as CI runs) the suite is green.
