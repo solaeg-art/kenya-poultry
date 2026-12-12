@@ -1338,3 +1338,24 @@ Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe m
 testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 <!-- END GENERATED step1-samples -->
+
+## Test run (tester)
+
+Independent verification, 2026-12-12. Head `65bae5154fd5ff720275c4c3589183d94fe60ad4` on `t-038-task019`; tree clean; base `f06e557cd5b9288dacdf40816bebb21564261ab8`. Full notes: `../logs/T-038/tester-2-notes.md`.
+
+- Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db` (the summary line needs one extra `-v` because `pyproject.toml` adds a second `-q`: `addopts = "-q --reuse-db"`).
+- Local result: **1,478 passed, 4 skipped, 0 failed, 0 errors** (the four skipped are the opt-in kept tests: two long timed runs in `tests/test_planner_concurrency.py`, the gunicorn run in `tests/test_planner_logs.py`, the mixed run in `tests/test_planner_threads.py`).
+- Planner-name run (`-k "planner_form or planner_fr009 or planner_step1 or planner_link or planner_plan"`): **323 passed, 1,159 deselected, 0 failed**.
+- CI at this head: run **48928265758**, `completed / success` (job 150483963389), pytest summary **1,477 passed, 5 skipped**. Base CI at `f06e557`: run **48919498026**, success, **1,517 passed, 5 skipped**. Skips base 5 = head 5: both skip the four opt-in planner tests plus the environment-dependent logrotate case in `tests/test_log_limits_deploy.py`; the local run has four because logrotate is available locally. No kept planner test begins skipping. Head CI collected 1,482 = local 1,482.
+- Diff (base→head): 34 files, 8 A / 20 M / 6 D. Every changed or removed test file is one the packet allows and is named with a reason above. `tests/test_planner_link.py` has exactly one changed line, line 200, the `"<svg" in opened` assertion, with the warning check kept. The three frozen partials, every existing migration, `fit_engine.py`, `fit_tables.py` and all `money_*.py` are unchanged; every other base test file is unchanged.
+- F4 routing: `apps/planner/money_lines.py` read in full; every sentence it can write is present in E1–E25 — **the E-list is complete**, including E6's "not back to stay within 3 years" form.
+- Failures: none.
+
+| AC | Covering test | Result |
+| --- | --- | --- |
+| AC1 | `tests/test_planner_form.py::test_ac1_form_fields_are_exactly_fr001s`, `::test_ac1_the_allowed_range_is_shown_beside_each_bird_field`, `::test_ac1_experience_is_asked_once_with_the_q141_choices`, `::test_ac1_lengths_and_widths_of_every_size_give_a_result`, `::test_ac1_budgets_of_every_size_give_a_result`, `::test_ac1_20_and_5000_birds_of_each_type_give_a_result` (en+sw) | PASS |
+| AC2 | `tests/test_planner_fr009.py::test_each_fixture_gets_the_heading_and_one_line_per_failing_answer` (fixtures 1–13 × en/sw), `::test_the_old_form_in_full_names_each_answer_once_in_the_fixed_order`, `::test_bird_numbers_19_and_5001_are_named_with_the_range_20_and_5000_are_accepted`, `::test_the_kept_logs_test_number_9999999_is_named_with_20_to_5000`, `::test_the_sweep_refuses_no_value_above_zero_for_its_size`, `::test_the_sweep_gives_a_result_through_the_form`, `::test_a_number_above_the_storage_bound_is_named_as_unreadable`, `::test_a_refusal_stores_only_the_one_count` | PASS |
+| AC3 | `tests/test_planner_form.py::test_ac3_the_four_statements_come_before_the_submit_button_word_for_word`, `::test_ac3_the_english_statements_are_the_requirements_wording`, `::test_ac3_the_notice_names_the_new_answers_and_no_budget_band`, `::test_ac2_notice_shows_every_entry_word_for_word_before_submit` (en+sw) | PASS |
+| AC4 | `tests/test_planner_step1.py::test_the_three_case_rows_and_the_lines_equal_the_count` (10 fixtures × en/sw), `::test_the_requirements_pinned_lines_are_on_the_page`, `::test_the_kienyeji_plan_shows_the_borrowed_from_layers_line`, `::test_the_space_check_holds_fits_cut_and_none`, `::test_the_budget_check_judges_at_the_high_end_and_names_about_x_more_as_one_range`, `::test_step_1_has_the_explaining_sections_the_warnings_and_the_link_and_nothing_more`, `::test_open_my_plan_shows_the_same_step_1`, `::test_every_number_on_step_1_is_an_output_a_step_number_or_the_farmers_own_answer`, `::test_the_whole_page_text_equals_the_evidence_layout` | PASS |
+| AC5 | `git diff -U0` (one line at 200) plus `tests/test_planner_link.py::test_open_my_plan_shows_the_plan_and_open_for_help_shows_what_the_farmer_sees[en|sw]` | PASS |
+| AC6 | full suite (1,478/4/0 local; CI run 48928265758 success, 1,477/5) and test-file diff; base CI 1,517/5 | PASS |
