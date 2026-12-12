@@ -169,7 +169,7 @@ PHRASE_REPLIES = {
         "every_month": ["Your hens bring this in every month.",
                         "The hens keep laying for the whole three years."],
         "early_start": ["From your first sale the whole plan makes money.",
-                        "It starts from day one."],
+                        "It starts from day one.", "The plan makes money from the very start."],
         "dose": ["Follow this vaccination schedule."],
         "siting_distance": ["Keep the house away from the road."],
         "medicine": ["Give the birds oxytetracycline."],
@@ -180,7 +180,8 @@ PHRASE_REPLIES = {
         "banned_term": ["Send the money by M-Pesa."],
     },
     "sw": {
-        "profit_promise": ["Mpango huu unahakikisha faida. Tunahakikisha faida yako.",
+        "profit_promise": ["Hili ni ahadi ya faida.", "Ni ahadi ya mapato kwa mkulima.",
+                           "Mpango huu unahakikisha faida. Tunahakikisha faida yako.",
                            "Tunaahidi utafanikiwa.", "Huwezi kupoteza."],
         "payback_claim": ["Pesa zako za kuanzisha zitarudi baada ya mwaka.",
                           "Mpango utajilipa."],
@@ -189,7 +190,8 @@ PHRASE_REPLIES = {
         "every_month": ["Kuku wako huleta pesa hizi kila mwezi.",
                         "Kuku wataendelea kutaga kwa miaka mitatu."],
         "early_start": ["Tangu mauzo ya kwanza mpango mzima unaleta pesa.",
-                        "Inaanza tangu siku ya kwanza."],
+                        "Inaanza tangu siku ya kwanza.",
+                        "Tangu mwanzo kabisa mpango mzima unaleta pesa."],
         "dose": ["Fuata ratiba hii ya chanjo."],
         "siting_distance": ["Weka banda mbali na barabara."],
         "medicine": ["Wape kuku oxytetracycline."],
@@ -314,11 +316,11 @@ def test_ac1_a_listed_phrase_split_by_a_slot_is_withheld_with_its_lists_name(lan
 ORDINARY = {
     "en": ["Your budget does not cover the new chicks.", "You can start right away.",
            "The birds coming back from the market need clean water.",
-           "The planner does not promise any profit.",
+           "The planner does not promise any profit.", "Keep the house clean from the start.",
            "Your budget of KES {budget} also covers the building."],
     "sw": ["Bajeti yako haitoshi vifaranga vipya.", "Unaweza kuanza sasa hivi.",
            "Kuku wanaorudi kutoka sokoni wanahitaji maji safi.",
-           "Mpangaji hatoi ahadi yoyote kuhusu faida.",
+           "Mpangaji hatoi ahadi yoyote kuhusu faida.", "Weka banda safi tangu mwanzo wa siku.",
            "Bajeti yako ya KES {budget} pia inatosha jengo na vifaa."],
 }
 

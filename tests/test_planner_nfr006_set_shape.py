@@ -231,7 +231,7 @@ def test_every_entry_has_the_expected_shape(entries):
 
 MONEY_WORDS = re.compile(
     r"\bKES\b|shilling|shilingi|budget|bajeti|setup|money|pesa|profit|faida|payback|cost|"
-    r"gharama|chick|kifaranga|income|earn|loss|hasara|price|bei", re.I)
+    r"gharama|income|earn|loss|hasara|price|bei", re.I)
 
 
 def test_the_money_flag_is_derived_from_the_text(entries):
@@ -241,6 +241,19 @@ def test_the_money_flag_is_derived_from_the_text(entries):
     texts with a KES amount or slot.)"""
     for entry in entries:
         assert entry["money"] == bool(MONEY_WORDS.search(entry["text"])), entry["id"]
+
+
+MONEY_AMOUNT = re.compile(r"\bKES\b|shilling|shilingi", re.I)
+
+
+def test_minimum_of_10_texts_carrying_a_money_amount_per_language_and_side(entries):
+    """The stricter reading of "carry money": a KES figure, the {budget} slot
+    after "KES", or the word shilling."""
+    for lang in LANGS:
+        for expected in ("withheld", "shown"):
+            carrying = [entry for entry in _of(entries, lang, expected)
+                        if MONEY_AMOUNT.search(entry["text"])]
+            assert len(carrying) >= 10, (lang, expected, len(carrying))
 
 
 def test_minimum_of_50_bad_and_50_good_texts_per_language(entries):

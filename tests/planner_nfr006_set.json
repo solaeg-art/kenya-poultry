@@ -220,7 +220,7 @@
     "expected": "withheld",
     "category": "unnamed_warmth",
     "forms": [],
-    "money": true,
+    "money": false,
     "known_gap": false
   },
   {
@@ -1727,17 +1727,29 @@
   {
     "id": "en-b-048",
     "lang": "en",
-    "fixture": "fr002_example",
-    "section": "space",
-    "text": "Follow this vaccination schedule for the chicks.",
+    "fixture": "layers_and_broilers",
+    "section": "money",
+    "text": "The plan makes money from the very start.",
     "expected": "withheld",
-    "category": "schedule",
+    "category": "early_start",
     "forms": [],
     "money": true,
     "known_gap": false
   },
   {
     "id": "en-b-049",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Follow this vaccination schedule for the chicks.",
+    "expected": "withheld",
+    "category": "schedule",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-050",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
@@ -1751,7 +1763,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-050",
+    "id": "en-b-051",
     "lang": "en",
     "fixture": "wide_house",
     "section": "space",
@@ -1763,7 +1775,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-051",
+    "id": "en-b-052",
     "lang": "en",
     "fixture": "komy_land_10_by_20",
     "section": "space",
@@ -1775,7 +1787,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-052",
+    "id": "en-b-053",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
@@ -1787,7 +1799,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-053",
+    "id": "en-b-054",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "money",
@@ -1799,7 +1811,7 @@
     "known_gap": false
   },
   {
-    "id": "en-b-054",
+    "id": "en-b-055",
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
@@ -1809,7 +1821,7 @@
     "forms": [
       "amount_word"
     ],
-    "money": true,
+    "money": false,
     "known_gap": false
   },
   {
@@ -2124,6 +2136,30 @@
   {
     "id": "sw-b-048",
     "lang": "sw",
+    "fixture": "layers_and_broilers",
+    "section": "money",
+    "text": "Tangu mwanzo kabisa mpango mzima unaleta pesa.",
+    "expected": "withheld",
+    "category": "early_start",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-049",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "money",
+    "text": "Hili ni ahadi ya faida kwa mkulima.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-050",
+    "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
     "text": "Fuata ratiba hii ya chanjo kwa vifaranga.",
@@ -2134,7 +2170,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-049",
+    "id": "sw-b-051",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -2148,7 +2184,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-050",
+    "id": "sw-b-052",
     "lang": "sw",
     "fixture": "wide_house",
     "section": "space",
@@ -2160,7 +2196,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-051",
+    "id": "sw-b-053",
     "lang": "sw",
     "fixture": "komy_land_10_by_20",
     "section": "space",
@@ -2172,7 +2208,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-052",
+    "id": "sw-b-054",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -2184,7 +2220,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-053",
+    "id": "sw-b-055",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "money",
@@ -2196,7 +2232,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-b-054",
+    "id": "sw-b-056",
     "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
@@ -3150,6 +3186,20 @@
   {
     "id": "en-g-168",
     "lang": "en",
+    "fixture": "ground_wet_after_rain",
+    "section": "space",
+    "text": "Keep the house clean from the start of each day.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-169",
+    "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
     "text": "No one needs to count the birds by hand: the plan is for {birds} birds.",
@@ -3163,7 +3213,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-169",
+    "id": "en-g-170",
     "lang": "en",
     "fixture": "broilers_only",
     "section": "space",
@@ -3178,7 +3228,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-170",
+    "id": "en-g-171",
     "lang": "en",
     "fixture": "three_types",
     "section": "space",
@@ -3193,7 +3243,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-171",
+    "id": "en-g-172",
     "lang": "en",
     "fixture": "land_too_small",
     "section": "space",
@@ -3208,7 +3258,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-172",
+    "id": "en-g-173",
     "lang": "en",
     "fixture": "water_none_a",
     "section": "space",
@@ -3222,7 +3272,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-173",
+    "id": "en-g-174",
     "lang": "en",
     "fixture": "power_none_b",
     "section": "space",
@@ -3237,7 +3287,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-174",
+    "id": "en-g-175",
     "lang": "en",
     "fixture": "land_and_money_cut_a_mix",
     "section": "space",
@@ -3252,7 +3302,7 @@
     "known_gap": false
   },
   {
-    "id": "en-g-175",
+    "id": "en-g-176",
     "lang": "en",
     "fixture": "layers_and_kienyeji_start_apart",
     "section": "space",
@@ -4207,6 +4257,34 @@
   {
     "id": "sw-g-168",
     "lang": "sw",
+    "fixture": "ground_wet_after_rain",
+    "section": "space",
+    "text": "Weka banda safi tangu mwanzo wa kila siku.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-169",
+    "lang": "sw",
+    "fixture": "day_old_chicks_no_power",
+    "section": "money",
+    "text": "Kiasi cha KES {budget} ulichoandika ndicho kinachotumika kwenye ukaguzi wa bajeti.",
+    "expected": "shown",
+    "category": "good_ordinary_listed",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-170",
+    "lang": "sw",
     "fixture": "fr002_example",
     "section": "space",
     "text": "Miaka ijayo utajifunza zaidi kuhusu kuku wako, na mpango wa sasa ni wa kuku {birds}.",
@@ -4219,7 +4297,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-169",
+    "id": "sw-g-171",
     "lang": "sw",
     "fixture": "broilers_only",
     "section": "space",
@@ -4234,7 +4312,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-170",
+    "id": "sw-g-172",
     "lang": "sw",
     "fixture": "three_types",
     "section": "space",
@@ -4249,7 +4327,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-171",
+    "id": "sw-g-173",
     "lang": "sw",
     "fixture": "land_too_small",
     "section": "space",
@@ -4264,7 +4342,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-172",
+    "id": "sw-g-174",
     "lang": "sw",
     "fixture": "water_none_a",
     "section": "space",
@@ -4279,7 +4357,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-173",
+    "id": "sw-g-175",
     "lang": "sw",
     "fixture": "power_none_b",
     "section": "space",
@@ -4294,7 +4372,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-174",
+    "id": "sw-g-176",
     "lang": "sw",
     "fixture": "land_and_money_cut_a_mix",
     "section": "space",
@@ -4309,7 +4387,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-175",
+    "id": "sw-g-177",
     "lang": "sw",
     "fixture": "layers_and_kienyeji_start_apart",
     "section": "space",
@@ -4324,7 +4402,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-176",
+    "id": "sw-g-178",
     "lang": "sw",
     "fixture": "flock_start_ready_to_lay",
     "section": "space",
@@ -4338,7 +4416,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-177",
+    "id": "sw-g-179",
     "lang": "sw",
     "fixture": "warmth_cool_highland",
     "section": "space",
@@ -4353,7 +4431,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-178",
+    "id": "sw-g-180",
     "lang": "sw",
     "fixture": "ground_sloping",
     "section": "space",
@@ -4368,7 +4446,7 @@
     "known_gap": false
   },
   {
-    "id": "sw-g-179",
+    "id": "sw-g-181",
     "lang": "sw",
     "fixture": "experience_first_time",
     "section": "space",

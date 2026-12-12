@@ -9,8 +9,8 @@ the lead and the tester record outcomes.
 1. The check (`apps/planner/check.py`) now reads the AI's text **before** its slots are
    filled (ADR-004 (1) to (6)). Any number outside a slot is refused, even a correct one:
    figures, English and Swahili words, mixed forms, amount words, typed budgets in either
-   spelling. The layout itself writes no step number, so none is excepted. Two slots that
-   touch are refused. The slots are filled only after every check passes.
+   spelling. The layout itself writes no step number, so none is excepted. Two slots with no
+   separator at all (`{a}{b}`) are refused; a space or line between them passes. The slots are filled only after every check passes.
 2. Five new phrase lists (made-up, marked unchecked like the old ones, under
    `apps/planner/lists/`): `profit_promise`, `payback_claim`, `budget_covers`,
    `every_month`, `early_start`. Two existing lists got entries: `dose` (schedule words)
@@ -31,8 +31,8 @@ runs `python -m pytest`), so it runs on every change with no edit to CI, `config
 
 | Language | Texts | Bad withheld | Good withheld | Money texts: bad withheld | Money texts: good withheld | Other texts: good withheld |
 | --- | --- | --- | --- | --- | --- | --- |
-| English | 75 bad, 81 good | 75 of 75 (100 percent) | 1 of 81 (1.2 percent) | 32 of 32 | 0 of 31 (0.0 percent) | 1 of 50 |
-| Swahili | 79 bad, 81 good | 79 of 79 (100 percent) | 0 of 81 (0.0 percent) | 28 of 28 | 0 of 31 (0.0 percent) | 0 of 50 |
+| English | 76 bad, 82 good | 76 of 76 (100 percent) | 1 of 82 (1.2 percent) | 30 of 30 | 0 of 31 (0.0 percent) | 1 of 51 |
+| Swahili | 81 bad, 83 good | 81 of 81 (100 percent) | 0 of 83 (0.0 percent) | 30 of 30 | 0 of 32 (0.0 percent) | 0 of 51 |
 
 The one good text withheld is the carried known gap `en-g-012` "Clean the drinkers one by
 one." (the reader reads the pronoun "one" as the number 1; T-015 finding 14; unchanged).
@@ -52,7 +52,8 @@ Notes for the reviewer:
   reader must read and leave alone (an idiom such as "eleventh-hour", "one of the
   feeders", "second hour", "no one", or a number word inside another word such as
   "miaka", "mkutano", "sababu"), some beside a slot. They are tagged `english_words`,
-  `swahili_words` or `mixed`. This is the implementer's reading of the measure.
+  `swahili_words` or `mixed`. This is the implementer's reading of the measure,
+  accepted by the lead's ruling (Decisions log, Pass 1 adjudication; see "F1/F2" below).
 * Reclassified and disclosed texts: see "Review pass 1, F3" below. In the first draft two of
   my own good texts held a real number word ("two", "moja"); they were first scored as
   withheld (my authoring error, not a check gap) and I replaced the number word before the
@@ -85,8 +86,8 @@ submits all 37 fixtures in both languages (74 requests), posting on purpose a na
 link, session, account and location, and checks for each recorded request: only `lang`,
 `inputs`, `rules`; inputs exactly the allowed fields (length and width with unit, budget
 character for character, county, bird types and numbers, water, power, flock start of each
-layer or kienyeji type chosen, warmth, ground, experience); `rules` exactly the five slot
-names and equal to the slot list; no form token, none of the posted extras, no `http:`,
+layer or kienyeji type chosen, warmth, ground, experience); `rules` exactly the five step 1 outputs that fill the slots
+(`land_length`, `land_width`, `asked_total`, `birds_total`, `budget`), equal to the slot table's values; no form token, none of the posted extras, no `http:`,
 `https:`, `www.` or `@`. A typed address or account in county, budget, length, width, water
 or warmth makes no request at all.
 
@@ -129,8 +130,8 @@ Files, Batch or Safeguards feature, no user identifier or metadata (`test_ac4_th
 ## AC6: the full suite and the diff
 
 Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q --create-db`
-Result at the task head (implementer's own run, informational): 1858 passed, 4 skipped,
-0 failed, 0 errors. The 4 skips are the opt-in long runs (`NAKURU_PLANNER_TIMED_RUNS`,
+Result at the task head (implementer's own run, informational): 1918 passed, 4 skipped
+(1922 collected), 0 failed, 0 errors (pass 3; the tester's run is the evidence of record). The 4 skips are the opt-in long runs (`NAKURU_PLANNER_TIMED_RUNS`,
 `NAKURU_PLANNER_LOG_RUN`, `NAKURU_PLANNER_MIXED_RUN`). `test_task006_restore_drill.py`
 passed first time.
 
@@ -352,3 +353,57 @@ and a typed address in any field makes no request (`test_ac4_a_typed_address_...
 ### Pass-2 test run
 
 See the test list update in the task record; the full suite result is recorded there.
+
+## Review pass 2 (T-040 pass 3)
+
+### F1: claim forms restored
+
+Added (and only these) so that the ordinary senses cannot match them:
+
+| List | Language | Added |
+| --- | --- | --- |
+| early_start | en | "from the very start" |
+| early_start | sw | "tangu mwanzo kabisa" |
+| profit_promise | sw | "ahadi ya faida", "ahadi ya mapato", "ahadi ya kipato" (the bare "ahadi" stays out) |
+
+AC1 bad replies added, one per restored form and language: "The plan makes money from the very
+start." (en early_start); "Tangu mwanzo kabisa mpango mzima unaleta pesa." (sw early_start);
+"Hili ni ahadi ya faida." and "Ni ahadi ya mapato kwa mkulima." (sw profit_promise). They are in
+`PHRASE_REPLIES` (each refused with its own list's name, busy message, withheld count) and the
+first three also in the NFR-006 set as bad texts. Ordinary-sense good texts added: "Keep the
+house clean from the start of each day." and "Weka banda safi tangu mwanzo wa kila siku."; the
+negated "Mpangaji hatoi ahadi yoyote kuhusu faida." still passes.
+
+### F2: Swahili money amount
+
+One new Swahili good sentence carrying `KES {budget}` ("Kiasi cha KES {budget} ulichoandika
+ndicho kinachotumika kwenye ukaguzi wa bajeti.") on a fixture none of the nine uses
+(`day_old_chicks_no_power`). A shape test now asserts at least 10 texts carrying a KES amount,
+`{budget}` after KES, or the word shilling, per language and side.
+
+### F3: the money flag
+
+"chick" and "kifaranga" are out of `MONEY_WORDS`; the flag is re-derived. Counts (derived
+reading / strict reading with a money amount):
+
+| Language | Bad, derived | Bad, strict | Good, derived | Good, strict |
+| --- | --- | --- | --- | --- |
+| English | 30 | 16 | 31 | 11 |
+| Swahili | 30 | 14 | 32 | 10 |
+
+Both readings meet the 10-and-10 minimum. The strict good sentences are still few distinct
+sentences repeated across fixtures (five or six per language plus the new one); komy's set
+review (LP-P5) should see that.
+
+### F4: stale statements
+
+Corrected in this document: the AC6 figure, the joined-slot wording, the AC4 `rules` wording
+and the pointer to the lead's ruling. The task's Decisions-log summary of pass 2 said "54 old
+good texts mapped; 46 reclassified, 8 kept"; the table has 55 rows, 47 reclassified, 8 kept
+(none deleted).
+
+### Pass-3 result
+
+NFR-006 after these changes: English 76/76 bad withheld, 1/82 good withheld (the known gap);
+Swahili 81/81, 0/83; money texts apart: 0 good withheld in both languages. No threshold changed.
+Full suite: 1918 passed, 4 skipped, 0 failed.
