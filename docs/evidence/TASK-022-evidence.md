@@ -1,0 +1,132 @@
+# TASK-022 evidence (SLICE-009): a table gap or cases out of order never show a half plan, komy's page counts only, links unchanged
+
+Made-up data only (CON-004). Both stand-ins on, no AI key, no outbound call (VER-205).
+Base: 3857207. Branch: t-041-task022. Written by the implementer (Claude senior-dev);
+the lead, reviewer and tester record outcomes.
+
+## What changed, in plain terms
+
+1. `apps/planner/tableerror.py` (new): one table-error count a day (new table
+   `TableErrorCount`, platform database, a day and a number, nothing about any farmer;
+   additive migration `0008_table_error_count.py`; the router lists it as a platform model)
+   and one alert to komy through the existing `apps/core/alerts.py` function (used, not
+   edited). The alert holds a fixed sentence and today's count only, never anything the
+   farmer typed. The four outcome kinds and their counts are untouched.
+2. Table gap (`views.py`): the existing neutral "not planned" answer now also counts once and
+   alerts once. Still no plan row, no AI request, no invalid-input count.
+3. Cases out of order (`step1.py`, `views.py`): the money count already shows the no-figure
+   line (no dip sentence, no setup-loss line) and keeps each first-year line when its cases
+   fall out of order. `step1.build` now records that this happened (`case_order_failed`), and
+   the view counts and alerts once, when the form token is claimed, so a repeat tap adds
+   nothing.
+4. komy's page (`backoffice.py`): shows requested, withheld, not made, turned away, invalid
+   inputs and table errors by day and month. The two counts of the retired limits list
+   check (and its status line) are no longer shown; their models and the sweep stay for
+   TASK-023. The sign-in, second factor and komy check are the existing `komy_required`
+   guard (Open question 2: reachable inside `apps/planner`, nothing outside needed).
+5. Tests: `tests/test_planner_table_errors.py` (new, 10 tests); `tests/test_planner_counts.py`
+   changed (allowed).
+
+## Test-only seams (unreachable outside the test runner)
+
+No code seam exists in the shipped code. The gap is a real gap: the test copies the shipped
+fit tables to a temporary folder, removes the layers' "birds_per_m2" row and points the
+loader at the copy with pytest's monkeypatch. The out-of-order plan is made by monkeypatching
+`MoneyPlan.case_order_ok`. No setting, address, header or form field switches either on;
+`test_the_seams_are_not_reachable_from_any_request` posts such fields and headers and gets a
+normal plan and no count.
+
+## AC1 and AC2 runs (sample pages, plain text, from the new tests' own runs)
+
+Table gap, English (no plan row, no AI request, table-error count 1, alert 1):
+
+> Farm planner / Back to the form / Farm planner / The planner could not prepare a plan for these answers just now. Please try again later.
+
+Table gap, Swahili:
+
+> Mpangaji wa shamba / Rudi kwenye fomu / Mpangaji wa shamba / Mpangaji hakuweza kuandaa mpango kwa majibu haya kwa sasa. Tafadhali jaribu tena baadaye.
+
+Cases out of order, English, step 1 (excerpt, the rest of the page is the normal step 1):
+
+> ... First-year figure after the setup cost (KES) Bad case: -KES 42,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below. Typical case: KES 55,700 Good case: KES 117,200 ... When your setup money comes back **No reliable published figure was found.** Buying new birds later ...
+
+Cases out of order, Swahili, step 1 (excerpt):
+
+> ... Pesa yako ya kuanzisha inarudi lini **Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana.** Kununua ndege wapya baadaye ...
+
+(The English lines left on the Swahili page are the money count's own, carry-over (b); not this task's.)
+
+Alerts sent in that run (counts only, nothing typed by the farmer):
+
+- Planner table error: a value a plan needs is missing from a table; the plan was not made. Table errors today: N.
+- Planner table error: the three cases fell out of order; the plan was shown with the no-figure line. Table errors today: N.
+
+## AC3: komy's counts page (made-up run: 2 out-of-order plans and 2 gaps on one day)
+
+Headings: Month / Day, Asked for, Withheld, Not made, Turned away (four already running),
+Refused as not fitting, Table errors.
+
+| Each month (East Africa Time) | Asked for | Withheld | Not made | Turned away | Refused as not fitting | Table errors |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12 | 2 | 0 | 0 | 0 | 0 | 4 |
+
+The day table gives the same row for 2026-12-30. No plan, id, token, link or address is on
+the page (the tests check it). Other roles, no session and a session before the second factor
+are refused (`test_ac3_other_roles_and_a_session_without_the_second_factor_are_refused`; the
+kept test in `test_planner_counts.py` checks the same). Plans made from sessions of each role
+hold no identity (kept `test_plans_made_from_signed_in_sessions_of_each_role_hold_no_identity`,
+still passing).
+
+## AC4 and AC5: the kept link tests, run unchanged
+
+`tests/test_planner_link.py` is byte-identical to Base-sha (`git diff` empty) and passes on
+the new-shape plans: "Open my plan" moves the last visit, the help opening and link-preview
+fetches do not, a deleted plan gives the expired page, and the 100,000 made-up links find no
+plan. Link making is not touched by this task (`plans.py`, token creation in `views.py`
+`form_page`: `secrets.token_hex(32)`, only the SHA-256 hash stored): for the architect's
+inspection, `git diff 3857207 -- apps/planner/plans.py` is empty and the only `views.py`
+changes are the two `tableerror.record` calls and an import.
+
+## AC6: tests and diff
+
+Full suite (`NAKURU_ENV_FILE=/home/user/nakuru-ci.env python -m pytest tests -q --create-db`):
+1928 passed, 4 skipped, 0 failed (implementer's run, informational).
+
+Changed or added test files:
+
+| File | Change | Reason |
+| --- | --- | --- |
+| `tests/test_planner_counts.py` | allowed change: the seven number columns become six (the two retired limits-check counts removed, `table_errors` added); expected rows adjusted | packet allows it: komy's page without the retired counters and with the new ones |
+| `tests/test_planner_table_errors.py` | new, 10 tests | AC1 (both languages, repeat), AC2 (both languages, repeat tap, good plan has none, seams unreachable), AC3 (counts page, refusals) |
+
+No other test file or helper changed (`tests/planner_plan_fixtures.py` untouched). Kept files
+(`test_planner_link.py` and the others named in the spec) are byte-identical to Base-sha.
+The three shared partials, existing migrations, `apps/core/`, `config/`, `templates/`,
+`deploy/` are unchanged.
+
+## AC7: wording-list diff and the reading table for komy
+
+`apps/planner/wording.json` and `wording.py` are unchanged: the neutral "not planned" message
+(`message_not_planned`) and the no-figure line (`no_figure`) already exist in both languages
+and are reused as they are. No new or changed Swahili line, so there is nothing to read in
+Swahili.
+
+New English-only drafts, for komy's one end-of-step reading (not farmer-facing; komy's own
+page and alerts are English, as before). No requirements wording exists for them; they are
+the implementer's delegated choices (alert text, counts-page label).
+
+| Where | English | Swahili | Requirements wording |
+| --- | --- | --- | --- |
+| komy's page, column heading | Table errors | none (komy's page is English) | none (delegated) |
+| alert to komy, gap | Planner table error: a value a plan needs is missing from a table; the plan was not made. Table errors today: N. | none (alert to komy) | none (delegated) |
+| alert to komy, order | Planner table error: the three cases fell out of order; the plan was shown with the no-figure line. Table errors today: N. | none (alert to komy) | none (delegated) |
+
+## Carry-over (a): retired wording keys left in place
+
+`layers_only` and `field_budget_band` stay in `apps/planner/wording.json` (lines 15 and 43);
+this task did not make them reachable or unreachable; TASK-023 removes them.
+
+## Not done here (out of scope)
+
+Pots on komy's page (SLICE-011); alerts (a) to (c) (SLICE-013); deleting the retired limits
+models and their sweep (TASK-023); the money count's second-count timing (carry-over (c)).

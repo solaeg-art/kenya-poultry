@@ -107,6 +107,16 @@ class OutcomeCount(models.Model):
     turned_away = models.PositiveIntegerField(default=0)
 
 
+class TableErrorCount(models.Model):
+    """How many times a day a plan hit a table problem (TASK-022, ADR-017
+    (10)): a gap in a table, or the three cases out of order at run time.
+    Kept apart from the four outcome kinds, which keep their shape.
+    Platform database; a day and a number, nothing about any farmer."""
+
+    day = models.DateField(primary_key=True)
+    count = models.PositiveIntegerField(default=0)
+
+
 class LimitsCount(models.Model):
     """Two more daily counts (TASK-015, ADR-016 (7)): form pages and
     submits turned away because the limits list check had failed or had

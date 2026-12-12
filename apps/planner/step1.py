@@ -231,6 +231,9 @@ def build(answers, today=None):
         "money_more": money_more,
         "rows": rows,
         "payback": {"text": mp.payback_line["text"], "setup_loss": mp.payback_line["setup_loss"]},
+        # the cases fell out of order at run time (ADR-017 (10)): the line above is
+        # then the no-figure line, and the view counts and alerts it once
+        "case_order_failed": bool(not mp.in_order and not mp.figures["payback"].no_figure),
         "restocks": [{"type": r["type"], "month": r["month"], "text": r["text"], "notes": r["notes"],
                       "month_checked": r["oldest_month"]}
                      for r in mp.restocks],
