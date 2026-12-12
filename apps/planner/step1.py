@@ -180,20 +180,26 @@ def build(answers, today=None):
         shown = mp.display(name)
         return None if shown is None else {c: shown[c] for c in CASES}
 
-    rows = [{"key": "setup", "values": figure("setup:total")},
-            {"key": "running", "values": figure("running:total")}]
+    def month(name):
+        return mp.figures[name].oldest_month
+
+    rows = [{"key": "setup", "values": figure("setup:total"), "month": month("setup:total")},
+            {"key": "running", "values": figure("running:total"), "month": month("running:total")}]
     if len(kinds) > 1:
         for kind in kinds:
             rows.append({"key": "profit_type", "type": kind, "values": figure(f"profit:{kind}"),
+                         "month": month(f"profit:{kind}"),
                          "lines": {c: mp.profit_lines[kind][c] for c in CASES},
                          "label": mp.labels[kind]})
     # one type: its own label; a mix: the whole plan's label naming the month
     # from which every type sells (requirements FR-002 (c))
     total_label = mp.labels[kinds[0]] if len(kinds) == 1 else mp.labels["total"]
     rows.append({"key": "profit_total", "values": figure("profit:total"),
+                 "month": month("profit:total"),
                  "lines": {c: mp.profit_lines["total"][c] for c in CASES},
                  "label": total_label})
     rows.append({"key": "first_year", "values": figure("first_year"),
+                 "month": month("first_year"),
                  "lines": {c: mp.first_year_lines[c] for c in CASES},
                  "label": mp.labels["first_year"]})
     out = {
@@ -214,7 +220,8 @@ def build(answers, today=None):
         "money_more": money_more,
         "rows": rows,
         "payback": {"text": mp.payback_line["text"], "setup_loss": mp.payback_line["setup_loss"]},
-        "restocks": [{"type": r["type"], "month": r["month"], "text": r["text"], "notes": r["notes"]}
+        "restocks": [{"type": r["type"], "month": r["month"], "text": r["text"], "notes": r["notes"],
+                      "month_checked": r["oldest_month"]}
                      for r in mp.restocks],
         "borrowed": mp.borrowed_line,
         "oldest_month": mp.oldest_month,
@@ -228,6 +235,12 @@ def claude_outputs(outputs):
     slot sources only. The planner lays out every other number itself, so
     none of them is a number the AI may write."""
     return {key: outputs[key] for key in plans._SLOTS.values()}
+
+
+def is_old(month, today):
+    """A range last checked more than 6 whole months before the current
+    month (Kenya time) is flagged (FR-020); the count's own rule."""
+    return mc.is_old(month, today)
 
 
 def oldest_month():
