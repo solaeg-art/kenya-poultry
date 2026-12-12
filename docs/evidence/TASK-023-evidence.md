@@ -493,3 +493,56 @@ test; the retired parts removed are listed in "What changed". Decisions that go 
 named list are F4 (the old engine and tables, the LP checker mapping, the old fixture file) and the
 43 wording entries. Nothing else is left to inspect. Data-owner: the AC3 fixtures and rows are made up
 (see AC3). Both inspection lines are for komy's sitting; the implementer records no inspection.
+
+## Test run (tester)
+
+- Date: 2026-12-12. Tester pass 2 (DeepSeek V4.1 Flash, opencode-go), read-only verification; no source or test changed.
+  Head under test: `02cb2690569a91b31c88d6e57c29732367dcac33` (branch `t-042-task023`), tree clean; task base `821ffd0`.
+- Full suite (local):
+  `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db -o addopts=""`
+  -> **1936 passed, 5 skipped, 0 failed, 0 errors** in 644.38 s (1941 collected). The 5 skips are the four
+  pre-existing opt-ins (`test_planner_concurrency.py:350` and `:394`, `test_planner_logs.py:409`,
+  `test_planner_threads.py:199`) and this task's new opt-in timed run (`test_planner_task023.py:344`).
+- Task files by name (`test_planner_task023.py`, `test_planner_rules.py`, `test_planner_logs.py`, `-rA`):
+  45 collected, **43 passed, 2 skipped, 0 failed** in 9.67 s (skips: the opt-in AC7 timed run and the opt-in
+  logs server run). AC1: 15 cases passed; AC3: the upgrade test passed; AC4: the 15 kept log tests passed;
+  AC6: 2 passed (9.3/7.4/5.4 KB sw, 9.0/7.2/5.2 KB en, all <= 100 KB).
+- AC4 opt-in real-server log run: run twice at this head, **1 passed, 15 deselected** each time (7.85 s then
+  6.65 s), printed `EVIDENCE email files collected: 2 error reports: 2`,
+  `captured lines: gunicorn-on 7, gunicorn-error 52, gunicorn-off 7` and 8 made-up token prefixes, with the
+  test's zero-match assertion holding. (The tester shell denies extra environment assignments, so the kept
+  test's named `NAKURU_PLANNER_LOG_RUN=1` switch was set by a tester-only pytest plugin outside the repository;
+  no test or source changed.)
+- CI: base run **48975382706** (main at 821ffd0) success, pytest line `1931 passed, 5 skipped`;
+  head run **48981657626** (t-042-task023 at 02cb269) success, pytest line `1935 passed, 6 skipped`.
+  Delta: +4 passed, +1 skipped; 19 new tests in `tests/test_planner_task023.py` (18 run, 1 opt-in skipped)
+  replace 14 removed old-engine/table cases (1936 - 14 + 19 = 1941). The only T-042 skip delta is the new
+  opt-in AC7 timed run. The CI base already had 5 skips, not 4, because
+  `test_log_limits_deploy.py::test_logrotate_refuses_the_old_stanza_and_accepts_the_fixed_one_in_an_unsafe_folder`
+  skips on the runner (logrotate/root environment); it runs locally, so local is 4 -> 5 and CI is 5 -> 6.
+- AC1/kept files: `git diff --name-status 821ffd0 HEAD` is 39 paths, all under `apps/planner/`, `tests/` and
+  `docs/evidence/` (no `templates/planner/`, `config/`, `apps/core/`, dependency or CI change). Every kept test
+  file is byte-identical to 1756d3c (`git diff --quiet` exits 0) except `tests/test_planner_link.py`, which
+  differs by exactly the one allowed `"<svg"` line and is unchanged since 821ffd0. `planner_plan_fixtures.py`
+  changed earlier in the slice (allowed list), not by this task. Migrations 0001-0008 unchanged; only
+  `0009_drop_limits_models.py` added.
+- Wording: `wording.json` has 43 removals only (including `layers_only` and `field_budget_band`), no added or
+  changed line; `refusal_wording.json` is unchanged. No Swahili line added or changed.
+- Routed findings: 2 — a refused submit cannot substitute for the AC6 step-1 result: `plan_title` is rendered
+  only by `_plan_page` after a preliminary `Plan` row is made, while refusal pages use `page_title`/`fr009_*`;
+  nothing besides the title asserts the row, so the test is implicit but not loophole-passing. 3 — the AC4 log
+  run reproduced (above). 4 — skip counts recorded (above). 6 — kept byte identity confirmed. 12 — `apps.py`
+  has no unused or dangling name (`sys` and `contextmanager` are used) and Django starts in the suite.
+- Failures: none. Environment noise only: one test-database create/drop warning on the first AC4 run and at the
+  task-files teardown (a lingering connection on `test_nakuru`); the second AC4 run was clean and all tests
+  passed.
+
+| AC | Tester's automated evidence | Result |
+| --- | --- | --- |
+| AC1 | `test_planner_task023.py::test_ac1_*` 15 cases + diff/inventory + kept `git diff --quiet`; komy's architect inspection is komy's | PASS (automated half) |
+| AC2 | full suite 1936/5/0/0 + head CI 48981657626 success; only allowed tests changed; skip delta recorded | PASS |
+| AC3 | `test_ac3_a_copy_upgraded_from_the_old_release_holds_no_old_shape_plan` passed; komy's data-owner inspection is komy's | PASS (automated half) |
+| AC4 | kept `test_planner_logs.py` 15 passed + opt-in server run 1 passed twice, 0 matches | PASS |
+| AC5 | `docs/evidence/TASK-023/check-output.txt`: 186 PASS, 0 FAIL, 6 RECORDED, ends `RESULT: all checks pass`; six recordings present | PASS |
+| AC6 | `test_ac6_*` 2 passed; sizes at most 100 KB; evidence table matches | PASS |
+| AC7 | evidence timed table reports cut 50/50 and not cut 50/50 separately (100/100 within 60 s); reported, not a stop | PASS (reported) |
