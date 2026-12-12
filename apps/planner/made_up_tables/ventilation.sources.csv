@@ -1,0 +1,14 @@
+# Made-up source record for the ventilation table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+layers|hot|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no
+layers|warm|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no
+layers|cool_highland|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no
+layers|not_sure|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no
+broilers|hot|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no
+broilers|warm|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no
+broilers|cool_highland|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no
+broilers|not_sure|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|hot|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|warm|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|cool_highland|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|not_sure|opening_pct_of_floor,made-up-T036,low,excerpt,no,2026-12,no

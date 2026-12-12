@@ -1,0 +1,20 @@
+# Made-up source record for the flock_start table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+layers|day_old_chicks|extra_floor_pct,made-up-T036,low,excerpt,no,2026-12,no
+layers|young_birds|extra_floor_pct,made-up-T036,low,excerpt,no,2026-12,no
+layers|ready_to_lay|extra_floor_pct,made-up-T036,low,excerpt,no,2026-12,no
+layers|not_sure|extra_floor_pct,made-up-T036,low,excerpt,no,2026-12,no
+layers|day_old_chicks|brooding_weeks,made-up-T036,low,excerpt,no,2026-12,no
+layers|young_birds|brooding_weeks,made-up-T036,low,excerpt,no,2026-12,no
+layers|ready_to_lay|brooding_weeks,made-up-T036,low,excerpt,no,2026-12,no
+layers|not_sure|brooding_weeks,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|day_old_chicks|extra_floor_pct,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|young_birds|extra_floor_pct,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|ready_to_lay|extra_floor_pct,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|not_sure|extra_floor_pct,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|day_old_chicks|brooding_weeks,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|young_birds|brooding_weeks,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|ready_to_lay|brooding_weeks,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|not_sure|brooding_weeks,made-up-T036,low,excerpt,no,2026-12,no
+broilers|day_old_chicks|extra_floor_pct,made-up-T036,low,excerpt,no,2026-12,no
+broilers|day_old_chicks|brooding_weeks,made-up-T036,low,excerpt,no,2026-12,no

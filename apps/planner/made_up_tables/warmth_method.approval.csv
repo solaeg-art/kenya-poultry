@@ -1,0 +1,3 @@
+# Made-up approval for the warmth_method table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+warmth_method,1,64777a5042872962282656fcb12cc79fc4c30eae27e6a6114bcdca3a65a3b47e,made-up approver,2026-12-11,made up and unchecked

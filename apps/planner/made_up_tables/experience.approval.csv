@@ -1,0 +1,3 @@
+# Made-up approval for the experience table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+experience,1,496daccb8971fd20939a4c865c9467d402af0d1d2a00859ee13071958cd6165a,made-up approver,2026-12-11,made up and unchecked

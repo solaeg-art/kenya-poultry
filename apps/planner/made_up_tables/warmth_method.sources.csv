@@ -1,0 +1,26 @@
+# Made-up source record for the warmth_method table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+mains|day_old_chicks|method,made-up-T036,low,excerpt,no,2026-12,no
+mains|day_old_chicks|needs_power,made-up-T036,low,excerpt,no,2026-12,no
+mains|young_birds|method,made-up-T036,low,excerpt,no,2026-12,no
+mains|young_birds|needs_power,made-up-T036,low,excerpt,no,2026-12,no
+mains|ready_to_lay|method,made-up-T036,low,excerpt,no,2026-12,no
+mains|ready_to_lay|needs_power,made-up-T036,low,excerpt,no,2026-12,no
+mains|not_sure|method,made-up-T036,low,excerpt,no,2026-12,no
+mains|not_sure|needs_power,made-up-T036,low,excerpt,no,2026-12,no
+solar|day_old_chicks|method,made-up-T036,low,excerpt,no,2026-12,no
+solar|day_old_chicks|needs_power,made-up-T036,low,excerpt,no,2026-12,no
+solar|young_birds|method,made-up-T036,low,excerpt,no,2026-12,no
+solar|young_birds|needs_power,made-up-T036,low,excerpt,no,2026-12,no
+solar|ready_to_lay|method,made-up-T036,low,excerpt,no,2026-12,no
+solar|ready_to_lay|needs_power,made-up-T036,low,excerpt,no,2026-12,no
+solar|not_sure|method,made-up-T036,low,excerpt,no,2026-12,no
+solar|not_sure|needs_power,made-up-T036,low,excerpt,no,2026-12,no
+none|day_old_chicks|method,made-up-T036,low,excerpt,no,2026-12,no
+none|day_old_chicks|needs_power,made-up-T036,low,excerpt,no,2026-12,no
+none|young_birds|method,made-up-T036,low,excerpt,no,2026-12,no
+none|young_birds|needs_power,made-up-T036,low,excerpt,no,2026-12,no
+none|ready_to_lay|method,made-up-T036,low,excerpt,no,2026-12,no
+none|ready_to_lay|needs_power,made-up-T036,low,excerpt,no,2026-12,no
+none|not_sure|method,made-up-T036,low,excerpt,no,2026-12,no
+none|not_sure|needs_power,made-up-T036,low,excerpt,no,2026-12,no

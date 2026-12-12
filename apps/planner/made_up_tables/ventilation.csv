@@ -1,0 +1,20 @@
+# Made-up ventilation table (CON-004: made-up values only). UNCHECKED: not for production use.
+# Ventilation opening, as a percent of the house floor, per bird type and warmth answer. Not sure takes the hot row, the safer one. The engine uses the high end.
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends
+# (a value with one answer repeats it); the column use names the end the engine reads.
+# Source records: ventilation.sources.csv; approval: ventilation.approval.csv.
+table,version,checked
+ventilation,1,no
+type,warmth,item,low,typical,high,use
+layers,hot,opening_pct_of_floor,10,11,12,high
+layers,warm,opening_pct_of_floor,7,8,9,high
+layers,cool_highland,opening_pct_of_floor,4,5,6,high
+layers,not_sure,opening_pct_of_floor,10,11,12,high
+broilers,hot,opening_pct_of_floor,12,14,16,high
+broilers,warm,opening_pct_of_floor,9,11,13,high
+broilers,cool_highland,opening_pct_of_floor,6,8,10,high
+broilers,not_sure,opening_pct_of_floor,12,14,16,high
+kienyeji,hot,opening_pct_of_floor,10,11,12,high
+kienyeji,warm,opening_pct_of_floor,7,8,9,high
+kienyeji,cool_highland,opening_pct_of_floor,4,5,6,high
+kienyeji,not_sure,opening_pct_of_floor,10,11,12,high

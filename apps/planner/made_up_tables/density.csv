@@ -1,0 +1,11 @@
+# Made-up density table (CON-004: made-up values only). UNCHECKED: not for production use.
+# Birds per square metre of house floor, per bird type. The engine uses the low end, which gives each bird the most room (the safer number).
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends
+# (a value with one answer repeats it); the column use names the end the engine reads.
+# Source records: density.sources.csv; approval: density.approval.csv.
+table,version,checked
+density,1,no
+type,item,low,typical,high,use
+layers,birds_per_m2,4,5,6,low
+broilers,birds_per_m2,8,10,12,low
+kienyeji,birds_per_m2,3,4,5,low

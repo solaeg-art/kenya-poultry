@@ -1,0 +1,11 @@
+# Made-up experience table (CON-004: made-up values only). UNCHECKED: not for production use.
+# Roadmap wording key per experience answer. It changes wording only, never a number.
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends
+# (a value with one answer repeats it); the column use names the end the engine reads.
+# Source records: experience.sources.csv; approval: experience.approval.csv.
+table,version,checked
+experience,1,no
+experience,item,low,typical,high,use
+first_time,roadmap_key,roadmap_first_time,roadmap_first_time,roadmap_first_time,typical
+few_home_chickens,roadmap_key,roadmap_few_home_chickens,roadmap_few_home_chickens,roadmap_few_home_chickens,typical
+kept_layers,roadmap_key,roadmap_kept_layers,roadmap_kept_layers,roadmap_kept_layers,typical

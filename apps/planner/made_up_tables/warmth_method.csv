@@ -1,0 +1,32 @@
+# Made-up warmth_method table (CON-004: made-up values only). UNCHECKED: not for production use.
+# The warmth method the tables name, per power answer and flock start. Power none gets only methods that need no power. A method that is not in this table is never offered.
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends
+# (a value with one answer repeats it); the column use names the end the engine reads.
+# Source records: warmth_method.sources.csv; approval: warmth_method.approval.csv.
+table,version,checked
+warmth_method,1,no
+power,start,item,low,typical,high,use
+mains,day_old_chicks,method,electric_brooder_lamp,electric_brooder_lamp,electric_brooder_lamp,typical
+mains,day_old_chicks,needs_power,yes,yes,yes,typical
+mains,young_birds,method,extra_bedding,extra_bedding,extra_bedding,typical
+mains,young_birds,needs_power,no,no,no,typical
+mains,ready_to_lay,method,none_needed,none_needed,none_needed,typical
+mains,ready_to_lay,needs_power,no,no,no,typical
+mains,not_sure,method,electric_brooder_lamp,electric_brooder_lamp,electric_brooder_lamp,typical
+mains,not_sure,needs_power,yes,yes,yes,typical
+solar,day_old_chicks,method,electric_brooder_lamp,electric_brooder_lamp,electric_brooder_lamp,typical
+solar,day_old_chicks,needs_power,yes,yes,yes,typical
+solar,young_birds,method,extra_bedding,extra_bedding,extra_bedding,typical
+solar,young_birds,needs_power,no,no,no,typical
+solar,ready_to_lay,method,none_needed,none_needed,none_needed,typical
+solar,ready_to_lay,needs_power,no,no,no,typical
+solar,not_sure,method,electric_brooder_lamp,electric_brooder_lamp,electric_brooder_lamp,typical
+solar,not_sure,needs_power,yes,yes,yes,typical
+none,day_old_chicks,method,deep_bedding_and_cover,deep_bedding_and_cover,deep_bedding_and_cover,typical
+none,day_old_chicks,needs_power,no,no,no,typical
+none,young_birds,method,extra_bedding,extra_bedding,extra_bedding,typical
+none,young_birds,needs_power,no,no,no,typical
+none,ready_to_lay,method,none_needed,none_needed,none_needed,typical
+none,ready_to_lay,needs_power,no,no,no,typical
+none,not_sure,method,deep_bedding_and_cover,deep_bedding_and_cover,deep_bedding_and_cover,typical
+none,not_sure,needs_power,no,no,no,typical

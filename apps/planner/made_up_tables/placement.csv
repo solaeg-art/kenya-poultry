@@ -1,0 +1,48 @@
+# Made-up placement table (CON-004: made-up values only). UNCHECKED: not for production use.
+# Where each place goes, by the ground answer: which side and the order in the places band. Not sure takes the sloping row, the safer one. No structural value.
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends
+# (a value with one answer repeats it); the column use names the end the engine reads.
+# Source records: placement.sources.csv; approval: placement.approval.csv.
+table,version,checked
+placement,1,no
+ground,place,item,low,typical,high,use
+flat_dry,feed_store,side,beside,beside,beside,typical
+flat_dry,feed_store,order,1,1,1,typical
+flat_dry,water_point,side,beside,beside,beside,typical
+flat_dry,water_point,order,2,2,2,typical
+flat_dry,water_storage,side,beside,beside,beside,typical
+flat_dry,water_storage,order,3,3,3,typical
+flat_dry,manure_shed,side,far,far,far,typical
+flat_dry,manure_shed,order,4,4,4,typical
+flat_dry,clean_entry,side,entry,entry,entry,typical
+flat_dry,clean_entry,order,5,5,5,typical
+sloping,water_point,side,upslope,upslope,upslope,typical
+sloping,water_point,order,1,1,1,typical
+sloping,water_storage,side,upslope,upslope,upslope,typical
+sloping,water_storage,order,2,2,2,typical
+sloping,feed_store,side,beside,beside,beside,typical
+sloping,feed_store,order,3,3,3,typical
+sloping,clean_entry,side,entry,entry,entry,typical
+sloping,clean_entry,order,4,4,4,typical
+sloping,manure_shed,side,downslope,downslope,downslope,typical
+sloping,manure_shed,order,5,5,5,typical
+wet_after_rain,water_point,side,upslope,upslope,upslope,typical
+wet_after_rain,water_point,order,1,1,1,typical
+wet_after_rain,water_storage,side,upslope,upslope,upslope,typical
+wet_after_rain,water_storage,order,2,2,2,typical
+wet_after_rain,feed_store,side,beside,beside,beside,typical
+wet_after_rain,feed_store,order,3,3,3,typical
+wet_after_rain,clean_entry,side,entry,entry,entry,typical
+wet_after_rain,clean_entry,order,4,4,4,typical
+wet_after_rain,manure_shed,side,downslope,downslope,downslope,typical
+wet_after_rain,manure_shed,order,5,5,5,typical
+not_sure,water_point,side,upslope,upslope,upslope,typical
+not_sure,water_point,order,1,1,1,typical
+not_sure,water_storage,side,upslope,upslope,upslope,typical
+not_sure,water_storage,order,2,2,2,typical
+not_sure,feed_store,side,beside,beside,beside,typical
+not_sure,feed_store,order,3,3,3,typical
+not_sure,clean_entry,side,entry,entry,entry,typical
+not_sure,clean_entry,order,4,4,4,typical
+not_sure,manure_shed,side,downslope,downslope,downslope,typical
+not_sure,manure_shed,order,5,5,5,typical

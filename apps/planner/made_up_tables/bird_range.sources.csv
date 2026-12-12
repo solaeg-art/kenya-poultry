@@ -1,0 +1,4 @@
+# Made-up source record for the bird_range table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+min_birds,made-up-T036,low,excerpt,no,2026-12,no
+max_birds,made-up-T036,low,excerpt,no,2026-12,no

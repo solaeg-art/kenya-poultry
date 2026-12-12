@@ -1,0 +1,3 @@
+# Made-up approval for the house_sizes table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+house_sizes,1,dc83fc96d6d39d647d09b12796276b3d36bc68f25ef2347a015cf2ae74c866f0,made-up approver,2026-12-11,made up and unchecked

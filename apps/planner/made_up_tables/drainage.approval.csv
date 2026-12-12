@@ -1,0 +1,3 @@
+# Made-up approval for the drainage table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+drainage,1,24e632a49042c1265839df60939ffaeb470e7f68e97c839fbbd66bba70f67dde,made-up approver,2026-12-11,made up and unchecked

@@ -1,0 +1,10 @@
+# Made-up source record for the drainage table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+flat_dry|note_key,made-up-T036,low,excerpt,no,2026-12,no
+flat_dry|drain_strip_m,made-up-T036,low,excerpt,no,2026-12,no
+sloping|note_key,made-up-T036,low,excerpt,no,2026-12,no
+sloping|drain_strip_m,made-up-T036,low,excerpt,no,2026-12,no
+wet_after_rain|note_key,made-up-T036,low,excerpt,no,2026-12,no
+wet_after_rain|drain_strip_m,made-up-T036,low,excerpt,no,2026-12,no
+not_sure|note_key,made-up-T036,low,excerpt,no,2026-12,no
+not_sure|drain_strip_m,made-up-T036,low,excerpt,no,2026-12,no
