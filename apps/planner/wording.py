@@ -8,7 +8,8 @@ SLICE-007. Two English values are fixed exactly: the warning (Q-057) and
 the standard-keeping sentence about Anthropic (Q-066).
 
 TASK-006 and TASK-007 extend this list without changing the form. The
-FR-009 refusal lines (TASK-015) are in apps/planner/refusal_wording.json.
+FR-009 named-back refusal lines (TASK-019) are in
+apps/planner/refusal_wording.json.
 """
 import json
 from pathlib import Path
@@ -67,10 +68,10 @@ def money_warning(lang, month):
     return text("money_warning", lang).format(month=month_text(month, lang))
 
 
-# FR-009's refusal lines (requirements v026, ADR-016 (3)) live in their own
-# file, so wording.ENTRIES stays the page's list. Their slots are the
-# answer's name and the bird range from the bird table, never a submitted
-# value (apps/planner/step1.py composes them).
+# FR-009's refusal lines (requirements v026) live in their own file, so
+# wording.ENTRIES stays the page's list. Their slots are the answer's name
+# and the bird range from the bird table, never a submitted value
+# (apps/planner/step1.py composes them).
 REFUSAL_FILE = Path(__file__).resolve().parent / "refusal_wording.json"
 
 with REFUSAL_FILE.open(encoding="utf-8") as _handle:

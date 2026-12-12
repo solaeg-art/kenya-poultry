@@ -7,8 +7,9 @@ fixtures are in tests/planner_plan_fixtures.py.
 The old layers-only page's numbers (the house, the sketch, the feed and
 water, the steps, the labels of unchecked tables) are retired behaviour:
 step 1's own numbers and lines are tested in tests/test_planner_step1.py,
-and the old tables and rules keep their loader, version and fingerprint
-tests in tests/test_planner_rules.py until TASK-023.
+and the loader, version and fingerprint cases of the tables step 1 reads
+are in tests/test_planner_fit_tables.py. TASK-023 removed the old engine,
+tables and rules.
 """
 import re
 from html import unescape
