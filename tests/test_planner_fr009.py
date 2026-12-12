@@ -66,8 +66,12 @@ def _name(code, lang):
     return wording.refusal_text("fr009_name_" + code, lang)
 
 
-def _line(code, lang):
-    """The approved line of one failing answer, composed from the list."""
+def _line(code, lang, unreadable=False):
+    """The approved line of one failing answer, composed from the list;
+    `unreadable` for a number that cannot be read or is above the storage
+    bound (ADR-016 (2))."""
+    if unreadable:
+        return wording.refusal_text("fr009_unreadable", lang).format(name=_name(code, lang))
     if code in ("length", "width", "budget"):
         return wording.refusal_text("fr009_number", lang).format(name=_name(code, lang))
     if code == "bird_types":
@@ -86,7 +90,7 @@ KIENYEJI = {"type_kienyeji": "on", "kienyeji": "10", "flock_start_kienyeji": "da
 # named, in the fixed order).
 FIXTURES = {
     "1_length_empty": ({"length": ""}, ["length"]),
-    "2_width_not_a_number": ({"width": "wide"}, ["width"]),
+    "2_width_not_a_number": ({"width": "wide"}, ["width!"]),
     "3_budget_zero": ({"budget": "0"}, ["budget"]),
     "4_budget_negative": ({"budget": "-5"}, ["budget"]),
     "5_no_bird_type": ({"type_layers": "", "layers": ""}, ["bird_types"]),
@@ -110,7 +114,8 @@ def test_each_fixture_gets_the_heading_and_one_line_per_failing_answer(lang, nam
     response = _submit(lang, **changes)
     assert response.status_code == 200
     page = response.content.decode()
-    expected = [wording.refusal_text("fr009_heading", lang)] + [_line(a, lang) for a in answers]
+    expected = [wording.refusal_text("fr009_heading", lang)] + [
+        _line(a.rstrip("!"), lang, a.endswith("!")) for a in answers]
     assert _paragraphs(page) == expected, (lang, name)
     # no result, no plan row, no request to the AI, one invalid-input count
     assert wording.text("plan_title", lang) not in page
@@ -237,8 +242,21 @@ def test_the_sweep_gives_a_result_through_the_form(lang, field, value):
 @pytest.mark.parametrize("field", ["length", "width", "budget"])
 def test_a_number_above_the_storage_bound_is_named_as_unreadable(lang, field):
     page = _submit(lang, **{field: "1000000000001"}).content.decode()
-    assert _paragraphs(page) == [wording.refusal_text("fr009_heading", lang), _line(field, lang)]
+    assert _paragraphs(page) == [
+        wording.refusal_text("fr009_heading", lang), _line(field, lang, unreadable=True)]
+    assert "greater than 0" not in page and "kubwa kuliko 0" not in page
     assert _rows() == 0 and standin.count() == 0
+
+
+def test_the_unreadable_line_is_true_advice_and_the_low_line_is_kept_for_zero_and_below():
+    for value in ("", "0", "-5"):
+        page = _submit("en", length=value).content.decode()
+        assert _paragraphs(page)[1] == LENGTH_EN, value
+    for value in ("wide", "1,000", "1e3", "1000000000001"):
+        page = _submit("en", length=value).content.decode()
+        line = _paragraphs(page)[1]
+        assert line == _line("length", "en", unreadable=True), value
+        assert "greater than 0" not in line and "cannot be read as a number" in line
 
 
 @pytest.mark.parametrize("value", ["1e3", "1,000", "+5", "5.", "0x10", "NaN", "Infinity", " ", "٣"])

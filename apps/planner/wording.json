@@ -497,8 +497,8 @@
       "sw": "Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi {month}. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote."
     },
     "estimate_line": {
-      "en": "These numbers are estimates from published sources that a vet and a fundi have not yet checked.",
-      "sw": "Namba hizi ni makadirio kutoka vyanzo vilivyochapishwa ambavyo daktari wa mifugo na fundi bado hawajavikagua."
+      "en": "Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.",
+      "sw": "Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi."
     },
     "field_budget": {
       "en": "Your budget in Kenya shillings (KES)",

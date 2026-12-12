@@ -465,14 +465,54 @@ def test_with_the_same_start_for_both_types_the_result_is_money_fits_own(start, 
     theirs = mf.plan("metres", land[0], land[1], {"layers": 150, "kienyeji": 150}, 3000000,
                      water_source="borehole", power="solar", flock_start=start, warmth="warm",
                      ground="flat_dry", experience="first_time", today=TODAY)
-    for key in ("case", "birds", "asked", "share", "types", "layout", "land_about_more"
-                if "land_about_more" in theirs else "case"):
+    for key in ("case", "birds", "asked", "share", "types", "layout"):
         assert ours[key] == theirs[key], key
     assert ours["land_about_more"] == theirs["land_about_more"]
     assert ours["money"]["needed_asked"] == theirs["money"]["needed_asked"]
     assert ours["money"]["fits_asked"] == theirs["money"]["fits_asked"]
     assert ours["money"]["plan"].payback_line == theirs["money"]["plan"].payback_line
     assert ours["money"]["plan"].labels == theirs["money"]["plan"].labels
+
+
+@pytest.mark.parametrize("land,budget", [
+    ((20, 15), "50000000"),       # the land cuts the birds
+    ((5000, 5000), "250000"),     # the money cuts the birds
+    ((20, 15), "400000"),         # both limit
+])
+def test_a_mixed_plan_with_different_starts_and_a_cut_equals_the_engine_per_type(land, budget):
+    """Layers ready to lay and kienyeji as young birds, asked 400 and 300:
+    the cut keeps one share for both types; each type's houses equal the
+    engine's own for that type alone and that start; the placed birds fit
+    the land; the next larger share does not fit the land and the money."""
+    base = dict(water_source="borehole", power="solar", warmth="warm", ground="flat_dry",
+                experience="first_time")
+    answers = _answers(length=str(land[0]), width=str(land[1]), budget=budget, layers="400",
+                       type_kienyeji="on", kienyeji="300", flock_start_layers="ready_to_lay",
+                       flock_start_kienyeji="young_birds")
+    result = step1.plan(answers, today=TODAY)
+    assert result["case"] == 2, result["case"]
+    placed = result["birds"]
+    assert set(placed) == {"layers", "kienyeji"}
+    for kind, start in (("layers", "ready_to_lay"), ("kienyeji", "young_birds")):
+        alone = fit_engine.plan("metres", 5000, 5000, {kind: placed[kind]}, flock_start=start, **base)
+        assert result["types"][kind] == alone["types"][kind], kind
+    longer, shorter = max(land), min(land)
+    foot = (Fraction(str(result["layout"]["footprint_longer_m"])),
+            Fraction(str(result["layout"]["footprint_shorter_m"])))
+    assert foot[0] <= longer and foot[1] <= shorter
+    share = Fraction(*[int(x) for x in result["share"].split("/")])
+    asked = {"layers": 400, "kienyeji": 300}
+    bigger = sorted({Fraction(k, n) for n in asked.values() for k in range(1, n + 1)
+                     if Fraction(k, n) > share})
+    # the next larger share does not fit land and money together
+    nxt = {k: int(bigger[0] * n) for k, n in asked.items()}
+    starts = answers["flock_start"]
+    tables = TableSet()
+    laid = step1.layout(tables, nxt, {**base}, starts)
+    money_ok = mf.money_fits(mf.needs(mc.inputs_from_engine(laid), mt.MoneyTables())[0],
+                             Fraction(budget))
+    land_ok = laid["_fp"][0] <= longer and laid["_fp"][1] <= shorter
+    assert not (land_ok and money_ok)
 
 
 def test_experience_changes_no_number_on_step_1():
@@ -504,3 +544,89 @@ def test_a_gap_in_the_money_tables_is_the_neutral_message_with_no_plan_and_no_re
         assert Plan.objects.count() == 0
     assert standin.count() == 0
     assert views  # the module under test is imported
+
+
+# ------------------------------------------------ the page-number audit (F4)
+
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _walk_numbers(value, out):
+    if isinstance(value, bool) or value is None:
+        return
+    if isinstance(value, dict):
+        for item in value.values():
+            _walk_numbers(item, out)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            _walk_numbers(item, out)
+    elif isinstance(value, int):
+        out.add(abs(Fraction(value)))
+    elif isinstance(value, str) and re.fullmatch(r"-?\d+(\.\d+)?", value):
+        out.add(abs(Fraction(value)))
+
+
+AUDIT_CASES = {
+    "fits": {},
+    "land cut": {"length": "20", "width": "10"},
+    "money cut": {"budget": "250000"},
+    "mix": {"type_broilers": "on", "broilers": "300", "type_kienyeji": "on", "kienyeji": "100",
+            "flock_start_kienyeji": "young_birds"},
+    "feet": {"unit": "feet", "length": "130", "width": "65", "layers": "250"},
+    "nothing holds": {"length": "12", "width": "8"},
+}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("name", sorted(AUDIT_CASES))
+def test_every_number_on_step_1_is_an_output_a_step_number_or_the_farmers_own_answer(lang, name):
+    """BR-010, RISK-016: the page's own numbers are the engine's and the
+    count's outputs (the fit, the cut, the rows, the months, "about X
+    more"), the month the figures were last checked, or what the farmer
+    typed. The count's own sentences are compared with the count elsewhere
+    and are taken out here, so what is left is the planner's own layout."""
+    changes = AUDIT_CASES[name]
+    values = {**BASE, **changes}
+    values = {k: v for k, v in values.items() if v != ""}
+    page = _submit(lang, **changes)
+    token_free = re.sub(r"[0-9a-f]{64}", "", page)
+    text = _plain(token_free)
+    # the count's own English sentences (TASK-018), taken out
+    answers = _answers(**changes)
+    outputs = step1.build(answers, today=TODAY)
+    own = [outputs["payback"]["text"], outputs["payback"]["setup_loss"] or "", outputs["borrowed"] or ""]
+    for row in outputs["rows"]:
+        own += [row.get("label") or ""] + list((row.get("lines") or {}).values())
+    for item in outputs["restocks"]:
+        own += [item["text"]] + list(item["notes"])
+    for sentence in filter(None, own):
+        text = text.replace(sentence, " ")
+    text = re.sub(r"testserver/planner/\w+/p//", " ", text)
+    allowed = set()
+    _walk_numbers({k: v for k, v in outputs.items() if k != "tables_used"}, allowed)
+    _walk_numbers(values, allowed)
+    year, month = outputs["oldest_month"].split("-")
+    allowed |= {Fraction(int(year))}
+    for found in _NUMBER.findall(text):
+        number = Fraction(found.replace(",", ""))
+        assert number in allowed, (lang, name, found)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_whole_page_text_equals_the_evidence_layout(lang):
+    """Every line of the evidence's full page rendering (the stand-in's
+    sections, the link line and address, the language link included) is on
+    the real page."""
+    from tests import planner_step1_evidence as ev
+
+    token = _token(lang)
+    page = Client().post(f"/planner/{lang}/submit/", {**BASE, "form_token": token}).content.decode()
+    text = _plain(page).replace(token, ev.FAKE_TOKEN)
+    outputs = step1.build(_answers(), today=TODAY)
+    rendered = ev.render(outputs, lang)
+    for line in rendered.splitlines():
+        line = re.sub(r"\s+", " ", re.sub(r"^\s*(- )?", "", line)).strip()
+        if line.startswith("(") and line.endswith(")"):
+            line = line[1:-1]   # a label, shown in brackets in the evidence only
+        if line:
+            assert line in text, line

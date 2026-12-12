@@ -40,13 +40,15 @@ def _plain_count(number):
     return f"{number:,}"
 
 
-def refusal_lines(failing, lang, low, high):
+def refusal_lines(failing, lang, low, high, unreadable=()):
     """The heading line and one line per failing answer, in the order given
     (FR-009). Takes answer codes only, never a submitted value."""
     out = [wording.refusal_text("fr009_heading", lang)]
     for code in failing:
         name = wording.refusal_text("fr009_name_" + code, lang)
-        if code in (validate.LENGTH, validate.WIDTH, validate.BUDGET):
+        if code in unreadable:
+            line = wording.refusal_text("fr009_unreadable", lang).format(name=name)
+        elif code in (validate.LENGTH, validate.WIDTH, validate.BUDGET):
             line = wording.refusal_text("fr009_number", lang).format(name=name)
         elif code == validate.TYPES:
             line = wording.refusal_text("fr009_types", lang)

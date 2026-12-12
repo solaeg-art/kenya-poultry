@@ -1,12 +1,13 @@
 """The sample step 1 pages of docs/evidence/TASK-019-evidence.md, made from
-made-up fixtures (CON-004): the page's text in the page's own order, built
-by the view's own layout function from step 1's outputs. A test
+made-up fixtures (CON-004): the whole page's text in the page's own order,
+built by the view's own layout function from step 1's outputs; a test
+(tests/test_planner_step1.py) proves every line is on the real page. A test
 (tests/test_planner_step1_evidence.py) proves the evidence document holds
 exactly what this module writes."""
 import tempfile
 from pathlib import Path
 
-from apps.planner import money_tables as mt, step1, validate, views, wording
+from apps.planner import money_tables as mt, plans, step1, validate, views, wording
 from apps.planner.fit_tables import TableSet
 from tests import planner_money_fixtures as fx
 from tests.planner_plan_fixtures import BASE
@@ -47,6 +48,11 @@ SAMPLES = [
     ("Kienyeji fixture: improved kienyeji from day-old chicks", "kienyeji", KIENYEJI),
 ]
 SWAHILI = ("A Kiswahili page (the fits case); the count's own lines stay English", None, {})
+SWAHILI_MORE = [
+    ("A Kiswahili page: land holds only part (20 m by 10 m)", None, {"length": "20", "width": "10"}),
+    ("A Kiswahili page: money cuts the birds (linear fixture, KES 15,000)", "linear", {**LINEAR, "budget": "15000"}),
+    ("A Kiswahili page: the dip fixture", "dip", LAYERS),
+]
 
 
 def _tables(kind, root):
@@ -71,14 +77,24 @@ def _kes(n):
     return f"-KES {-n:,}" if n < 0 else f"KES {n:,}"
 
 
+FAKE_TOKEN = "f" * 64
+HOST = "testserver"
+
+
 def render(outputs, lang):
-    """The page's text in page order (headings, lines, rows)."""
+    """The whole page's text in page order: the language link, the
+    headings and lines, Claude's two sections (the stand-in's slot-only
+    text, filled), the rows, the notes and the private link."""
     t = lambda key: wording.text(key, lang)  # noqa: E731
+    other = "en" if lang == "sw" else "sw"
+    slots = step1.claude_outputs(outputs)
     sections = views._step1_sections(lang, outputs)
-    out = [t("plan_title"), t("warning"), "", t("step1_space_heading")]
+    out = [t("link_to_" + other), t("plan_title"), t("warning"), "", t("step1_space_heading")]
     out += [f"  {line}" for line in sections["space"]]
     out += [f"  - {line}" for line in sections["type_lines"]]
-    out += ["", t("step1_budget_heading"), f"  {sections['budget']['text']}", "",
+    out += [f"  {plans.fill(t('standin_space'), slots, lang)}"]
+    out += ["", t("step1_budget_heading"), f"  {sections['budget']['text']}",
+            f"  {plans.fill(t('standin_money'), slots, lang)}", "",
             t("step1_money_heading")]
     for row in sections["rows"]:
         out.append(f"  {row['label']}")
@@ -102,7 +118,8 @@ def render(outputs, lang):
         out += ["", sections["borrowed"]]
     year_month = outputs["oldest_month"]
     out += ["", t("step1_notes_heading"), f"  {wording.money_warning(lang, year_month)}",
-            f"  {t('estimate_line')}", f"  {t('structure_note')}"]
+            f"  {t('estimate_line')}", f"  {t('structure_note')}", "",
+            t("plan_link_line"), f"{HOST}/planner/{lang}/p/{FAKE_TOKEN}/"]
     return "\n".join(out)
 
 
@@ -129,7 +146,7 @@ def document(today):
     with tempfile.TemporaryDirectory() as root:
         for title, kind, changes in SAMPLES:
             parts.append(f"#### {title}\n\n```\n{render(build(changes, kind, root, today), 'en')}\n```")
-        title, kind, changes = SWAHILI
-        parts.append(f"#### {title}\n\n```\n{render(build(changes, kind, root, today), 'sw')}\n```")
+        for title, kind, changes in [SWAHILI] + SWAHILI_MORE:
+            parts.append(f"#### {title}\n\n```\n{render(build(changes, kind, root, today), 'sw')}\n```")
     return "\n\n".join(parts)
 

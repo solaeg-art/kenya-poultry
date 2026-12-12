@@ -235,7 +235,8 @@ def submit(request, lang):
         plans.count_invalid_input()
         return _message_page(
             request, lang, wording.text("page_title", lang),
-            step1.refusal_lines(failing, lang, low, high), link_to_form=True,
+            step1.refusal_lines(failing, lang, low, high, answers["unreadable"]),
+            link_to_form=True,
         )
     inputs = step1.allowed_inputs(values, answers)
     plan = _make_plan(token, inputs, lang, outputs, started)

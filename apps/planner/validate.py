@@ -51,6 +51,24 @@ STORAGE_BOUND = Decimal(10) ** 12
 MAX_CHARS = 40
 
 
+def number_state(text):
+    """How a typed length, width or budget reads: "ok" (a plain number
+    above zero and within the storage bound), "low" (empty, zero or
+    below: "type a number greater than 0" is true advice) or
+    "unreadable" (not a number, or above the storage bound: ADR-016 (2),
+    "named as unreadable")."""
+    text = (text or "").strip()
+    if not text:
+        return "low"
+    if len(text) <= MAX_CHARS and re.fullmatch(r"-?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)", text):
+        number = Decimal(text)
+        if number <= 0:
+            return "low"
+        if number <= STORAGE_BOUND:
+            return "ok"
+    return "unreadable"
+
+
 def read_number(text):
     """A typed number above zero and within the storage bound, as an
     exact Decimal, or None."""
@@ -90,7 +108,18 @@ def read(values, low, high):
         if number is None:
             failing.add(code)
     answers.update(length=length, width=width, budget=budget)
-    # An old form's budget band is a choice that is not on this form.
+    # the failing numbers that cannot be read (not "low"): they get their
+    # own line, not "type a number greater than 0"
+    answers["unreadable"] = {
+        code for code, name in ((LENGTH, fields.LENGTH), (WIDTH, fields.WIDTH),
+                                (BUDGET, fields.BUDGET))
+        if number_state(values.get(name)) == "unreadable"}
+    # An old form's budget band is not one of this form's choices: under
+    # FR-009 (d) a fixed-choice answer that is not one of its listed
+    # choices is named, and the band is deliberately not on this form's
+    # list (ADR-016 (2): "an old band value is named under (d)"). It gets
+    # its own line, not the generic "choose one" line, because the farmer
+    # has no list to choose from. A posted band is never read as a budget.
     if (values.get(fields.BUDGET_BAND) or "").strip():
         failing.add(BUDGET_BAND)
     chosen = [kind for kind in fields.BIRD_TYPES

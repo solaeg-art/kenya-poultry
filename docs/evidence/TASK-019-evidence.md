@@ -29,12 +29,24 @@
 9. **The limits check is bypassed.** The form and the submit no longer call `limitsgate`; the module, its models and its start-up run stay until TASK-023 (retired behaviour, ADR-016 (5)).
 10. **Answer cost.** The cut search of TASK-017 scans from the whole share down. A submit with a huge bird number on land or money that cannot hold it takes up to about 10 seconds on this machine (5,000 layers, 20 m by 10 m: about 9 seconds); the plan is made inside the 90-second budget. Measured, not changed.
 
+## Pass 2: the review-1 findings
+
+- **F1 fixed.** `validate.number_state` tells an empty, zero or negative number (the line "type a number greater than 0" is true) from one that cannot be read or is above 10^12 (new line `fr009_unreadable`: "{name}: this cannot be read as a number. Type digits only, for example 12.5, and nothing larger than 1,000,000,000,000."; Swahili drafted; both in the reading table). Tests: `test_a_number_above_the_storage_bound_is_named_as_unreadable`, `test_the_unreadable_line_is_true_advice_and_the_low_line_is_kept_for_zero_and_below`, and fixture 2 ("wide") now expects the unreadable line.
+- **F2 fixed, no behaviour change.** Comment in `validate.py` and the note in the reading table: the old band value is handled as an off-list choice under FR-009 (d), deliberately not on this form's list.
+- **F3 fixed.** `test_a_mixed_plan_with_different_starts_and_a_cut_equals_the_engine_per_type` (three cases: the land cuts, the money cuts, both): layers ready to lay and kienyeji as young birds, asked 400 and 300; each type's houses equal the engine's own for that type alone and start; the placed layout fits the land; the next larger share does not fit land and money together. The key tuple of the equivalence test is fixed (it now compares `case`, `birds`, `asked`, `share`, `types` and `layout` of both results).
+- **F4 fixed.** The page-number audit test (six fixtures, both languages) and the corrected claim in the AC6 table.
+- **F5 fixed.** The reading table has a column for the requirements' own wording; the estimate line now is the requirements' proposed wording word for word (Q-145, v026 line 1693); the money-count list is every form `money_lines.py` can write (E1 to E25), with the requirements' own sentences marked.
+- **F6 fixed (evidence only).** The static form's two always-shown flock-start questions are recorded above the reading table and in the entries' note column.
+- **F7 accepted-risk.** The retired entries are listed above; carried to TASK-021 and TASK-023.
+- **F8 fixed.** The sample pages are the whole page text, English and Swahili (language link, Claude's two sections, link line and address); `test_the_whole_page_text_equals_the_evidence_layout` proves every line is on the real page.
+- **F9 fixed (evidence).** The column table above.
+
 ## How each acceptance criterion is proved
 
 | AC | Where | What it proves |
 | --- | --- | --- |
 | AC1 | `tests/test_planner_form.py` | The form's field names in order, in both languages; each choice list exactly (with the empty first option); a tick box and a typed number per bird type; one flock-start question for layers and one for kienyeji, none for broilers; experience once with the Q-141 choices; no budget band; the range 20 to 5,000 beside each of the three bird fields; each of lengths and widths 0.5, 3 and 5,000 in metres and in feet, budgets 1, 150,000 and 50,000,000, and 20 and 5,000 birds of each type gives step 1, not a refusal. |
-| AC2 | `tests/test_planner_fr009.py` | FR-009 fixtures (1) to (13) in English and Swahili: the heading and exactly the listed lines in order, no plan row, no stand-in request, one invalid-input count, nothing typed repeated; 19 and 5,001 of each type named with 20 to 5,000 and 20 and 5,000 accepted; `9999999` layers named; an old band value named; every fixed choice missing or off its list; the sweep of length, width and budget (0.000001 up to 10^12) refuses none for size and gives a result; one number above 10^12 is named as unreadable; a refusal stores only the one count. |
+| AC2 | `tests/test_planner_fr009.py` | FR-009 fixtures (1) to (13) in English and Swahili: the heading and exactly the listed lines in order, no plan row, no stand-in request, one invalid-input count, nothing typed repeated; 19 and 5,001 of each type named with 20 to 5,000 and 20 and 5,000 accepted; `9999999` layers named; an old band value named; every fixed choice missing or off its list; the sweep of length, width and budget (0.000001 up to 10^12) refuses none for size and gives a result; a number that cannot be read or is above 10^12 gets the "cannot be read" line, not "greater than 0"; a refusal stores only the one count. |
 | AC3 | `tests/test_planner_form.py` | Before the submit button, in both languages, word for word from the wording list: the coverage statement, the warning, the money warning and the notice with the Anthropic sentence for the recorded arrangement; the English warning, money warning and Anthropic sentence equal the requirements' text; the notice names the new answers, no band, no picture-company line. |
 | AC4 | `tests/test_planner_step1.py` | For each fixture of VER-002 (dip, two-dip, ready-to-lay gap, broiler setup-dipped, setup, no-payback, late-payback, loss, mixed, kienyeji): every row and every line beside a case, the payback line and the line beside it, the restock lines with their notes, the labels and the borrowed line equal what TASK-018's count gives for the same tables; the requirements' pinned lines word for word; the space check (fits, land part, nothing holds, feet, area), the budget check at the high end (below, between the ends, at the end, below the smallest plan) with "about X more" as one range; Claude's two sections slot-only; the warning, money warning, estimate line, structure note and private link; no drawing, picture, button or Confirm; "Open my plan" gives the same page. |
 | AC5 | the diff below | One line of `tests/test_planner_link.py` changed. |
@@ -77,7 +89,7 @@ Changed to the new behaviour (allowed by the packet):
 | --- | --- |
 | `tests/planner_plan_fixtures.py` | Rewritten to the new answer shape (`fr002_example` kept and valid; keys `county` and `layers` kept; 37 or more fixture names kept for the NFR-006 shape test). |
 | `tests/test_planner_form.py` | Rewritten for FR-001 v026 and FR-009 v026. Kept as equivalent cases: wording list marked unapproved and made up; both languages in every entry; the Q-057 warning text; the notice entries and order; the Anthropic sentence and the arrangement cases; no 31-day claim; fields exactly FR-001's; link to the other language; page weight; same token twice; two submits at once; switch off; the plan model's boundary; a submit with no token refused and counted. Removed with the retired behaviour: `test_ac1_form_fields_are_exactly_the_twelve` (now `test_ac1_form_fields_are_exactly_fr001s`), `test_ac3_inputs_that_do_not_fit_get_the_plain_message` and `test_ac3_every_refused_submit_counts_once` (the v014 range refusals; the FR-009 equivalents are in `tests/test_planner_fr009.py`), `test_ranges_table_is_made_up_unchecked_and_complete` (the form no longer reads the old ranges table; its loader, version and fingerprint cases stay in `tests/test_planner_rules.py`). |
-| `tests/test_planner_plan.py` | Removed the old layers-only page tests: `test_ac1_plan_page_shows_only_rule_numbers`, `test_ac2_the_rule_answers_show`, `test_ac3_every_extra_answer_changes_the_plan_only_through_the_rules`, `test_ac3_changing_only_the_experience_answer_changes_no_number`, `test_ac4_every_plan_shows_the_county_note_and_no_siting_distance`, `test_ac5_an_unchecked_table_shows_its_label_a_checked_one_shows_none`. Their properties (every page number is a table number; the extra answers act only through the tables; experience changes no number; no siting distance; labels of unchecked tables) are covered for step 1 by `tests/test_planner_step1.py` (the rows and lines equal the count; `test_experience_changes_no_number_on_step_1`; `test_step_1_names_no_siting_distance_and_no_medicine`) and, for the engine, by `tests/test_planner_fit_engine.py`. The county note and the old-range flags are TASK-020's. Kept: the page weight test (now on step 1), the GET-on-submit rule, the migrations-match-columns test. Added: the migration deletes old-shape plans. |
+| `tests/test_planner_plan.py` | Removed the old layers-only page tests: `test_ac1_plan_page_shows_only_rule_numbers`, `test_ac2_the_rule_answers_show`, `test_ac3_every_extra_answer_changes_the_plan_only_through_the_rules`, `test_ac3_changing_only_the_experience_answer_changes_no_number`, `test_ac4_every_plan_shows_the_county_note_and_no_siting_distance`, `test_ac5_an_unchecked_table_shows_its_label_a_checked_one_shows_none`. Their properties (every page number is a table number; the extra answers act only through the tables; experience changes no number; no siting distance; labels of unchecked tables) are covered for step 1 by `tests/test_planner_step1.py`: the rows and lines equal the count; `test_every_number_on_step_1_is_an_output_a_step_number_or_the_farmers_own_answer` (pass 2, the page-number audit that replaces the removed number check: every number on the page, with the count's own sentences taken out, is an engine or count output, the month the figures were last checked, or the farmer's own answer); `test_experience_changes_no_number_on_step_1`; `test_step_1_names_no_siting_distance_and_no_medicine`; and, for the engine, by `tests/test_planner_fit_engine.py`. The county note and the old-range flags are TASK-020's. Kept: the page weight test (now on step 1), the GET-on-submit rule, the migrations-match-columns test. Added: the migration deletes old-shape plans. |
 | `tests/test_planner_check.py` | Only the old layout markers (`[house]`, `[feed_water]` become `[space]`, `[money]`), the old plan numbers (the numbers a text may carry are now step 1's slot numbers) and the warming-way test (the check's rule is unchanged and tested with the way named directly). Layout-parsing and number-reading cases are kept as they were. |
 | `tests/planner_nfr006_set.json` | The 21 English and 23 Swahili good texts whose numbers were the old plan's (house size, feed, water, steps) now say the numbers of step 1 (land, birds asked and planned, budget). Bad texts, categories, forms and expected outcomes are unchanged. The rebuilt set is TASK-021's. |
 | `tests/test_planner_client.py` | Only the allowed-field set: the fields of the new form for the types chosen, the request's rules equal step 1's slot numbers. The "Anthropic only, no key, retries off, no outbound connection" cases are unchanged (the stand-in's bad-text script uses the new markers). |
@@ -92,179 +104,210 @@ Kept and byte-identical, all passing: `tests/test_planner_link.py` (except the o
 
 Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q --create-db` at the pass 1 head (uncommitted working tree on `f06e557`).
 
-Result: 1,460 passed, 4 skipped, 0 failed. The four skips are the opt-in skips of kept tests: the local gunicorn run in `tests/test_planner_logs.py` (`NAKURU_PLANNER_LOG_RUN`), the one in `tests/test_planner_threads.py` (`NAKURU_PLANNER_MIXED_RUN`) and the two long timed runs in `tests/test_planner_concurrency.py` (`NAKURU_PLANNER_TIMED_RUNS`); none comes from a test this task removed or changed. The count counts each parameter of a test once.
+Result at pass 1: 1,460 passed, 4 skipped, 0 failed. Result at pass 2 (after the review-1 fixes): 1,478 passed, 4 skipped, 0 failed. The four skips are the opt-in skips of kept tests: the local gunicorn run in `tests/test_planner_logs.py` (`NAKURU_PLANNER_LOG_RUN`), the one in `tests/test_planner_threads.py` (`NAKURU_PLANNER_MIXED_RUN`) and the two long timed runs in `tests/test_planner_concurrency.py` (`NAKURU_PLANNER_TIMED_RUNS`); none comes from a test this task removed or changed. The count counts each parameter of a test once.
 
 ## AC7: komy's reading table
 
-komy (or a Swahili speaker he trusts) reads every line below before this task merges. "Reads naturally" and "says the same" are for the Swahili beside its English line. A line marked wrong is fixed and read again. All English lines the task adds come from the requirements' wording where the requirements give it (the warning, the money warning, the coverage statement, the FR-009 heading and the length and layers lines) and are the implementer's draft otherwise. Every Swahili line here is a draft, not from a translator.
+komy (or a Swahili speaker he trusts) reads every line below before this task merges. "Reads naturally" and "says the same" are for the Swahili beside its English line. A line marked wrong is fixed and read again. The "Requirements' wording" column shows what the requirements give for a line, so komy can compare. Every Swahili line here is the implementer's draft, not from a translator. Pass 2 changes: the estimate line now carries the requirements' proposed English wording word for word (the pass 1 line was the implementer's own); `fr009_unreadable` is new.
+
+Two things komy should know about the form (F6): the form works without script, so it **always shows both flock-start questions** (layers and improved kienyeji) whether or not the type is ticked, and no flock-start question for broilers; only a ticked layers or kienyeji type needs an answer, and a missing one is named. And (F2): a budget band value sent by an old form is named as "not one of the choices on this form", on its own line.
 
 ### wording.json
 
 #### The form: headings, statements, field labels, choices, ranges
 
-| # | Entry | English | Swahili | Read by komy: reads naturally? says the same? (to fill) |
-| --- | --- | --- | --- | --- |
-| 1 | `form_heading` (changed) | Plan your poultry farm | Panga shamba lako la kuku | |
-| 2 | `choice_kept_layers` (changed) | Kept chickens as a business before | Nimewahi kufuga kuku kama biashara | |
-| 3 | `coverage_statement` | This planner covers layers, broilers and improved kienyeji, on deep litter only. | Mpangaji huu ni wa tabaka, broileri na kienyeji walioboreshwa, kwa taka nzito pekee. | |
-| 4 | `field_budget` | Your budget in Kenya shillings (KES) | Bajeti yako kwa shilingi za Kenya (KES) | |
-| 5 | `field_types` | Bird types you want to keep | Aina za ndege unaotaka kufuga | |
-| 6 | `type_layers` | Layers | Tabaka | |
-| 7 | `type_broilers` | Broilers | Broileri | |
-| 8 | `type_kienyeji` | Improved kienyeji | Kienyeji walioboreshwa | |
-| 9 | `field_count_layers` | Number of layers | Idadi ya tabaka | |
-| 10 | `field_count_broilers` | Number of broilers | Idadi ya broileri | |
-| 11 | `field_count_kienyeji` | Number of improved kienyeji | Idadi ya kienyeji walioboreshwa | |
-| 12 | `field_flock_start_layers` | How the layers start | Jinsi tabaka wanavyoanza | |
-| 13 | `field_flock_start_kienyeji` | How the improved kienyeji start | Jinsi kienyeji walioboreshwa wanavyoanza | |
-| 14 | `range_birds` | Allowed: a whole number from {low} to {high} | Inaruhusiwa: namba nzima kuanzia {low} hadi {high} | |
-| 15 | `choose_one` | Choose one | Chagua moja | |
+| # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `form_heading` (changed) | Plan your poultry farm | Panga shamba lako la kuku | none given: the implementer's draft |  | |
+| 2 | `choice_kept_layers` (changed) | Kept chickens as a business before | Nimewahi kufuga kuku kama biashara | FR-001 (Q-141): "kept chickens as a business before" |  | |
+| 3 | `coverage_statement` | This planner covers layers, broilers and improved kienyeji, on deep litter only. | Mpangaji huu ni wa tabaka, broileri na kienyeji walioboreshwa, kwa taka nzito pekee. | FR-001: "The page states that it covers layers, broilers and improved kienyeji, on deep litter only." (the sentence is the implementer's) |  | |
+| 4 | `field_budget` | Your budget in Kenya shillings (KES) | Bajeti yako kwa shilingi za Kenya (KES) | none given: the implementer's draft |  | |
+| 5 | `field_types` | Bird types you want to keep | Aina za ndege unaotaka kufuga | none given: the implementer's draft |  | |
+| 6 | `type_layers` | Layers | Tabaka | none given: the implementer's draft |  | |
+| 7 | `type_broilers` | Broilers | Broileri | none given: the implementer's draft |  | |
+| 8 | `type_kienyeji` | Improved kienyeji | Kienyeji walioboreshwa | none given: the implementer's draft |  | |
+| 9 | `field_count_layers` | Number of layers | Idadi ya tabaka | none given: the implementer's draft |  | |
+| 10 | `field_count_broilers` | Number of broilers | Idadi ya broileri | none given: the implementer's draft |  | |
+| 11 | `field_count_kienyeji` | Number of improved kienyeji | Idadi ya kienyeji walioboreshwa | none given: the implementer's draft |  | |
+| 12 | `field_flock_start_layers` | How the layers start | Jinsi tabaka wanavyoanza | FR-001: "how the flock starts ... asked once for each bird type chosen" (label is the implementer's) | The no-script form always shows this question; only a ticked layers type needs an answer (F6). | |
+| 13 | `field_flock_start_kienyeji` | How the improved kienyeji start | Jinsi kienyeji walioboreshwa wanavyoanza | FR-001: same | The no-script form always shows this question; only a ticked kienyeji type needs an answer (F6). | |
+| 14 | `range_birds` | Allowed: a whole number from {low} to {high} | Inaruhusiwa: namba nzima kuanzia {low} hadi {high} | none given: the implementer's draft |  | |
+| 15 | `choose_one` | Choose one | Chagua moja | none given: the implementer's draft |  | |
 
 #### The notice and the two money statements
 
-| # | Entry | English | Swahili | Read by komy: reads naturally? says the same? (to fill) |
-| --- | --- | --- | --- | --- |
-| 16 | `notice_kept` (changed) | What we keep: your answers (the length and width of your land and the budget you type, your county, the bird types and numbers, and your other choices) and the plans made from them. | Tunahifadhi nini: majibu yako (urefu na upana wa eneo lako na bajeti unayoandika, kaunti yako, aina na idadi ya ndege, na machaguo yako mengine) na mipango inayotokana nayo. | |
-| 17 | `money_warning` | All prices, costs and profits are estimates from published sources last checked in {month}. They change. Check prices locally before you spend money. We do not promise any profit. | Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi {month}. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote. | |
-| 18 | `estimate_line` | These numbers are estimates from published sources that a vet and a fundi have not yet checked. | Namba hizi ni makadirio kutoka vyanzo vilivyochapishwa ambavyo daktari wa mifugo na fundi bado hawajavikagua. | |
+| # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 16 | `notice_kept` (changed) | What we keep: your answers (the length and width of your land and the budget you type, your county, the bird types and numbers, and your other choices) and the plans made from them. | Tunahifadhi nini: majibu yako (urefu na upana wa eneo lako na bajeti unayoandika, kaunti yako, aina na idadi ya ndege, na machaguo yako mengine) na mipango inayotokana nayo. | FR-011: the notice says what is kept; the new answers are named (AC3); sentence is the implementer's |  | |
+| 17 | `money_warning` | All prices, costs and profits are estimates from published sources last checked in {month}. They change. Check prices locally before you spend money. We do not promise any profit. | Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi {month}. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote. | BR-010 (Q-128), word for word: "All prices, costs and profits are estimates from published sources last checked in [month]. They change. Check prices locally before you spend money. We do not promise any profit." (the month name is filled in) |  | |
+| 18 | `estimate_line` | Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi. | Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi. | Q-145 (v026 line 1693), word for word, proposed: "Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi." |  | |
 
 #### Month names for the money warning
 
-| # | Entry | English | Swahili | Read by komy: reads naturally? says the same? (to fill) |
-| --- | --- | --- | --- | --- |
-| 19 | `month_1` | January | Januari | |
-| 20 | `month_2` | February | Februari | |
-| 21 | `month_3` | March | Machi | |
-| 22 | `month_4` | April | Aprili | |
-| 23 | `month_5` | May | Mei | |
-| 24 | `month_6` | June | Juni | |
-| 25 | `month_7` | July | Julai | |
-| 26 | `month_8` | August | Agosti | |
-| 27 | `month_9` | September | Septemba | |
-| 28 | `month_10` | October | Oktoba | |
-| 29 | `month_11` | November | Novemba | |
-| 30 | `month_12` | December | Desemba | |
+| # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 19 | `month_1` | January | Januari | none given: the implementer's draft |  | |
+| 20 | `month_2` | February | Februari | none given: the implementer's draft |  | |
+| 21 | `month_3` | March | Machi | none given: the implementer's draft |  | |
+| 22 | `month_4` | April | Aprili | none given: the implementer's draft |  | |
+| 23 | `month_5` | May | Mei | none given: the implementer's draft |  | |
+| 24 | `month_6` | June | Juni | none given: the implementer's draft |  | |
+| 25 | `month_7` | July | Julai | none given: the implementer's draft |  | |
+| 26 | `month_8` | August | Agosti | none given: the implementer's draft |  | |
+| 27 | `month_9` | September | Septemba | none given: the implementer's draft |  | |
+| 28 | `month_10` | October | Oktoba | none given: the implementer's draft |  | |
+| 29 | `month_11` | November | Novemba | none given: the implementer's draft |  | |
+| 30 | `month_12` | December | Desemba | none given: the implementer's draft |  | |
 
 #### Step 1: headings, space check, budget check, row names, case names
 
-| # | Entry | English | Swahili | Read by komy: reads naturally? says the same? (to fill) |
-| --- | --- | --- | --- | --- |
-| 31 | `step1_space_heading` | Space check | Ukaguzi wa nafasi | |
-| 32 | `step1_budget_heading` | Budget check | Ukaguzi wa bajeti | |
-| 33 | `step1_money_heading` | Rough money figures | Makadirio ya fedha | |
-| 34 | `step1_payback_heading` | When your setup money comes back | Pesa yako ya kuanzisha inarudi lini | |
-| 35 | `step1_restock_heading` | Buying new birds later | Kununua ndege wapya baadaye | |
-| 36 | `step1_notes_heading` | Before you build | Kabla ya kujenga | |
-| 37 | `space_fits` | Your land holds the houses and the other places for the {asked} birds you asked for. | Eneo lako linatosha mabanda na sehemu nyingine kwa ndege {asked} uliowaomba. | |
-| 38 | `space_type_line` | {name}: {birds} of {asked} birds | {name}: ndege {birds} kati ya {asked} | |
-| 39 | `space_more_longer` | To hold the {asked} birds you asked for, your land would need to be about {amount} {unit} longer (about {area} {area_unit} more). | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji kuwa na urefu zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi). | |
-| 40 | `space_more_wider` | To hold the {asked} birds you asked for, your land would need to be about {amount} {unit} wider (about {area} {area_unit} more). | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji kuwa na upana zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi). | |
-| 41 | `space_more_area` | To hold the {asked} birds you asked for, your land would need about {area} {area_unit} more. | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji takriban {area} {area_unit} zaidi. | |
-| 42 | `budget_fits` | Your budget of KES {budget} covers the money needed, even at its high end. | Bajeti yako ya KES {budget} inatosha pesa zinazohitajika, hata kwa upande wa juu. | |
-| 43 | `budget_short` | Your budget of KES {budget} does not cover the money needed at its high end. For the {asked} birds you asked for you would need {more}. | Bajeti yako ya KES {budget} haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege {asked} uliowaomba ungehitaji {more}. | |
-| 44 | `money_more_range` | about KES {low} to {high} more | takriban KES {low} hadi {high} zaidi | |
-| 45 | `money_more_up_to` | up to about KES {high} more | hadi takriban KES {high} zaidi | |
-| 46 | `case_bad` | Bad case | Hali mbaya | |
-| 47 | `case_typical` | Typical case | Hali ya kawaida | |
-| 48 | `case_good` | Good case | Hali nzuri | |
-| 49 | `row_setup` | Setup cost (KES) | Gharama ya kuanzisha (KES) | |
-| 50 | `row_running` | Running cost per month (KES) | Gharama ya uendeshaji kwa mwezi (KES) | |
-| 51 | `row_profit_total` | Profit per month once the birds produce (KES) | Faida kwa mwezi ndege wakianza kuzalisha (KES) | |
-| 52 | `row_profit_type` | Profit per month, {name} (KES) | Faida kwa mwezi, {name} (KES) | |
-| 53 | `row_first_year` | First-year figure after the setup cost (KES) | Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES) | |
-| 54 | `space_short` | Your land does not hold the houses and the other places for the {asked} birds you asked for. | Eneo lako halitoshi mabanda na sehemu nyingine kwa ndege {asked} uliowaomba. | |
-| 55 | `plan_cut` | The figures below are for {birds} of the {asked} birds you asked for, the most that your land and your budget hold. | Takwimu zilizo hapa chini ni za ndege {birds} kati ya {asked} uliowaomba, wengi zaidi ambao eneo lako na bajeti yako vinatosha. | |
-| 56 | `plan_all` | Your land or your budget does not hold even the smallest plan, so the figures below are for the {asked} birds you asked for. | Eneo lako au bajeti yako haitoshi hata mpango mdogo zaidi, hivyo takwimu zilizo hapa chini ni za ndege {asked} uliowaomba. | |
+| # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 31 | `step1_space_heading` | Space check | Ukaguzi wa nafasi | none given: the implementer's draft |  | |
+| 32 | `step1_budget_heading` | Budget check | Ukaguzi wa bajeti | none given: the implementer's draft |  | |
+| 33 | `step1_money_heading` | Rough money figures | Makadirio ya fedha | none given: the implementer's draft |  | |
+| 34 | `step1_payback_heading` | When your setup money comes back | Pesa yako ya kuanzisha inarudi lini | none given: the implementer's draft |  | |
+| 35 | `step1_restock_heading` | Buying new birds later | Kununua ndege wapya baadaye | none given: the implementer's draft |  | |
+| 36 | `step1_notes_heading` | Before you build | Kabla ya kujenga | none given: the implementer's draft |  | |
+| 37 | `space_fits` | Your land holds the houses and the other places for the {asked} birds you asked for. | Eneo lako linatosha mabanda na sehemu nyingine kwa ndege {asked} uliowaomba. | none given: the implementer's draft |  | |
+| 38 | `space_type_line` | {name}: {birds} of {asked} birds | {name}: ndege {birds} kati ya {asked} | none given: the implementer's draft |  | |
+| 39 | `space_more_longer` | To hold the {asked} birds you asked for, your land would need to be about {amount} {unit} longer (about {area} {area_unit} more). | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji kuwa na urefu zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi). | none given: the implementer's draft |  | |
+| 40 | `space_more_wider` | To hold the {asked} birds you asked for, your land would need to be about {amount} {unit} wider (about {area} {area_unit} more). | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji kuwa na upana zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi). | none given: the implementer's draft |  | |
+| 41 | `space_more_area` | To hold the {asked} birds you asked for, your land would need about {area} {area_unit} more. | Ili kutosha ndege {asked} uliowaomba, eneo lako lingehitaji takriban {area} {area_unit} zaidi. | none given: the implementer's draft |  | |
+| 42 | `budget_fits` | Your budget of KES {budget} covers the money needed, even at its high end. | Bajeti yako ya KES {budget} inatosha pesa zinazohitajika, hata kwa upande wa juu. | none given: the implementer's draft |  | |
+| 43 | `budget_short` | Your budget of KES {budget} does not cover the money needed at its high end. For the {asked} birds you asked for you would need {more}. | Bajeti yako ya KES {budget} haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege {asked} uliowaomba ungehitaji {more}. | none given: the implementer's draft |  | |
+| 44 | `money_more_range` | about KES {low} to {high} more | takriban KES {low} hadi {high} zaidi | FR-002 example: "about KES 50,000 to 110,000 more" (TASK-018 wording item) |  | |
+| 45 | `money_more_up_to` | up to about KES {high} more | hadi takriban KES {high} zaidi | FR-002 example: "up to about KES 60,000 more" (TASK-018 wording item) |  | |
+| 46 | `case_bad` | Bad case | Hali mbaya | none given: the implementer's draft |  | |
+| 47 | `case_typical` | Typical case | Hali ya kawaida | none given: the implementer's draft |  | |
+| 48 | `case_good` | Good case | Hali nzuri | none given: the implementer's draft |  | |
+| 49 | `row_setup` | Setup cost (KES) | Gharama ya kuanzisha (KES) | none given: the implementer's draft |  | |
+| 50 | `row_running` | Running cost per month (KES) | Gharama ya uendeshaji kwa mwezi (KES) | none given: the implementer's draft |  | |
+| 51 | `row_profit_total` | Profit per month once the birds produce (KES) | Faida kwa mwezi ndege wakianza kuzalisha (KES) | none given: the implementer's draft |  | |
+| 52 | `row_profit_type` | Profit per month, {name} (KES) | Faida kwa mwezi, {name} (KES) | none given: the implementer's draft |  | |
+| 53 | `row_first_year` | First-year figure after the setup cost (KES) | Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES) | none given: the implementer's draft |  | |
+| 54 | `space_short` | Your land does not hold the houses and the other places for the {asked} birds you asked for. | Eneo lako halitoshi mabanda na sehemu nyingine kwa ndege {asked} uliowaomba. | none given: the implementer's draft |  | |
+| 55 | `plan_cut` | The figures below are for {birds} of the {asked} birds you asked for, the most that your land and your budget hold. | Takwimu zilizo hapa chini ni za ndege {birds} kati ya {asked} uliowaomba, wengi zaidi ambao eneo lako na bajeti yako vinatosha. | none given: the implementer's draft |  | |
+| 56 | `plan_all` | Your land or your budget does not hold even the smallest plan, so the figures below are for the {asked} birds you asked for. | Eneo lako au bajeti yako haitoshi hata mpango mdogo zaidi, hivyo takwimu zilizo hapa chini ni za ndege {asked} uliowaomba. | none given: the implementer's draft |  | |
 
 #### Step 1: the sentences Claude writes around the slots (the stand-in's fixed text)
 
-| # | Entry | English | Swahili | Read by komy: reads naturally? says the same? (to fill) |
-| --- | --- | --- | --- | --- |
-| 57 | `standin_space` | This is a rough check of whether your land holds {birds} birds and the other places they need. | Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege {birds} na sehemu nyingine wanazohitaji. | |
-| 58 | `standin_money` | This is a rough check of whether your budget of KES {budget} covers the building, the equipment and the running costs until the birds start to earn. | Huu ni ukaguzi wa awali wa kama bajeti yako ya KES {budget} inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa. | |
+| # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 57 | `standin_space` | This is a rough check of whether your land holds {birds} birds and the other places they need. | Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege {birds} na sehemu nyingine wanazohitaji. | none given: the implementer's draft |  | |
+| 58 | `standin_money` | This is a rough check of whether your budget of KES {budget} covers the building, the equipment and the running costs until the birds start to earn. | Huu ni ukaguzi wa awali wa kama bajeti yako ya KES {budget} inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa. | none given: the implementer's draft |  | |
 
 ### refusal_wording.json
 
 #### FR-009: heading and one line per answer that is missing or cannot be read
 
-| # | Entry | English | Swahili | Read by komy: reads naturally? says the same? (to fill) |
+| # | Entry | English | Swahili | Requirements' wording, if it gives any | Note | Read by komy: reads naturally? says the same? (to fill) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 59 | `fr009_heading` (changed) | Some answers are missing or cannot be read, so the planner makes no plan: | Baadhi ya majibu hayapo au hayasomeki, hivyo mpangaji hautoi mpango: | FR-009, word for word, proposed: "Some answers are missing or cannot be read, so the planner makes no plan:" |  | |
+| 60 | `fr009_name_length` | Length | Urefu | none given: the implementer's draft |  | |
+| 61 | `fr009_name_width` | Width | Upana | none given: the implementer's draft |  | |
+| 62 | `fr009_name_budget` | Budget | Bajeti | none given: the implementer's draft |  | |
+| 63 | `fr009_name_budget_band` | Budget band | Kundi la bajeti | none given: the implementer's draft |  | |
+| 64 | `fr009_name_bird_types` | Bird types | Aina za ndege | none given: the implementer's draft |  | |
+| 65 | `fr009_name_layers` | Layers | Tabaka | none given: the implementer's draft |  | |
+| 66 | `fr009_name_broilers` | Broilers | Broileri | none given: the implementer's draft |  | |
+| 67 | `fr009_name_kienyeji` | Improved kienyeji | Kienyeji walioboreshwa | none given: the implementer's draft |  | |
+| 68 | `fr009_name_unit` | Unit | Kipimo | none given: the implementer's draft |  | |
+| 69 | `fr009_name_county` | County | Kaunti | none given: the implementer's draft |  | |
+| 70 | `fr009_name_water_source` | Water source | Chanzo cha maji | none given: the implementer's draft |  | |
+| 71 | `fr009_name_power` | Power | Umeme | none given: the implementer's draft |  | |
+| 72 | `fr009_name_flock_start_layers` | How the layers start | Jinsi tabaka wanavyoanza | none given: the implementer's draft |  | |
+| 73 | `fr009_name_flock_start_kienyeji` | How the improved kienyeji start | Jinsi kienyeji walioboreshwa wanavyoanza | none given: the implementer's draft |  | |
+| 74 | `fr009_name_warmth` | How warm the area is | Jinsi eneo likivyo joto | none given: the implementer's draft |  | |
+| 75 | `fr009_name_ground` | What the ground is like | Hali ya eneo | none given: the implementer's draft |  | |
+| 76 | `fr009_name_experience` | Experience with chickens | Uzoefu wa kufuga kuku | none given: the implementer's draft |  | |
+| 77 | `fr009_number` | {name}: type a number greater than 0. | {name}: andika namba kubwa kuliko 0. | FR-009 proposed pattern: "Length: type a number greater than 0." |  | |
+| 78 | `fr009_unreadable` | {name}: this cannot be read as a number. Type digits only, for example 12.5, and nothing larger than 1,000,000,000,000. | {name}: hii haisomeki kama namba. Andika tarakimu tu, kwa mfano 12.5, na si zaidi ya 1,000,000,000,000. | none given: the implementer's draft | For a number that cannot be read or is above 1,000,000,000,000 (ADR-016 (2): named as unreadable) (F1). | |
+| 79 | `fr009_types` | Bird types: choose at least one of layers, broilers and improved kienyeji. | Aina za ndege: chagua angalau moja kati ya tabaka, broileri na kienyeji walioboreshwa. | none given: the implementer's draft |  | |
+| 80 | `fr009_count` | {name}: type a whole number from {low} to {high}. | {name}: andika namba nzima kuanzia {low} hadi {high}. | FR-009 proposed: "Layers: type a whole number from 20 to 5,000." |  | |
+| 81 | `fr009_choice` | {name}: choose one of the listed choices. | {name}: chagua moja ya machaguo yaliyoorodheshwa. | none given: the implementer's draft |  | |
+| 82 | `fr009_budget_band` (changed) | Budget band: this is not one of the choices on this form. Type your budget in KES instead. | Kundi la bajeti: hili si chaguo kwenye fomu hii. Andika bajeti yako kwa KES badala yake. | none given: the implementer's draft | The old band value is handled as a choice that is not on this form (FR-009 (d); ADR-016 (2)); deliberately not on the form's list (F2). | |
+
+### The English lines the money count can write (TASK-018's wording-release items and the requirements' own words)
+
+The owner's ruling of 2026-12-12: komy reads these before merge. They are the money count's sentences. They reach the page in English only, also on a Swahili page, marked `lang="en"`. No Swahili exists for them: **Swahili needed**. N, M and R are whole months, A and B whole KES, X a month or a week. The list is every sentence `apps/planner/money_lines.py` can write, by its forms.
+
+Payback line (one sentence from the first group, then at most one from the second group):
+
+| # | English line | Source | Swahili | Read by komy (to fill) |
 | --- | --- | --- | --- | --- |
-| 59 | `fr009_heading` (changed) | Some answers are missing or cannot be read, so the planner makes no plan: | Baadhi ya majibu hayapo au hayasomeki, hivyo mpangaji hautoi mpango: | |
-| 60 | `fr009_name_length` | Length | Urefu | |
-| 61 | `fr009_name_width` | Width | Upana | |
-| 62 | `fr009_name_budget` | Budget | Bajeti | |
-| 63 | `fr009_name_budget_band` | Budget band | Kundi la bajeti | |
-| 64 | `fr009_name_bird_types` | Bird types | Aina za ndege | |
-| 65 | `fr009_name_layers` | Layers | Tabaka | |
-| 66 | `fr009_name_broilers` | Broilers | Broileri | |
-| 67 | `fr009_name_kienyeji` | Improved kienyeji | Kienyeji walioboreshwa | |
-| 68 | `fr009_name_unit` | Unit | Kipimo | |
-| 69 | `fr009_name_county` | County | Kaunti | |
-| 70 | `fr009_name_water_source` | Water source | Chanzo cha maji | |
-| 71 | `fr009_name_power` | Power | Umeme | |
-| 72 | `fr009_name_flock_start_layers` | How the layers start | Jinsi tabaka wanavyoanza | |
-| 73 | `fr009_name_flock_start_kienyeji` | How the improved kienyeji start | Jinsi kienyeji walioboreshwa wanavyoanza | |
-| 74 | `fr009_name_warmth` | How warm the area is | Jinsi eneo likivyo joto | |
-| 75 | `fr009_name_ground` | What the ground is like | Hali ya eneo | |
-| 76 | `fr009_name_experience` | Experience with chickens | Uzoefu wa kufuga kuku | |
-| 77 | `fr009_number` | {name}: type a number greater than 0. | {name}: andika namba kubwa kuliko 0. | |
-| 78 | `fr009_types` | Bird types: choose at least one of layers, broilers and improved kienyeji. | Aina za ndege: chagua angalau moja kati ya tabaka, broileri na kienyeji walioboreshwa. | |
-| 79 | `fr009_count` | {name}: type a whole number from {low} to {high}. | {name}: andika namba nzima kuanzia {low} hadi {high}. | |
-| 80 | `fr009_choice` | {name}: choose one of the listed choices. | {name}: chagua moja ya machaguo yaliyoorodheshwa. | |
-| 81 | `fr009_budget_band` (changed) | Budget band: this is not one of the choices on this form. Type your budget in KES instead. | Kundi la bajeti: hili si chaguo kwenye fomu hii. Andika bajeti yako kwa KES badala yake. | |
+| E1 | Your setup money comes back in about N to M months. | implementer's form (no dip) | Swahili needed | |
+| E2 | Your setup money comes back in about N months. | implementer's form (no dip, one month) | Swahili needed | |
+| E3 | Your setup money comes back in about N to M months, or not within 3 years in a bad case. (also "about N months, or not ...") | implementer's form | Swahili needed | |
+| E4 | Your setup money comes back in about N to M months, or not within 3 years in a typical or bad case. (also "about N months, or ...") | implementer's form; the one the requirements do not cover | Swahili needed | |
+| E5 | On these figures your setup money does not come back within 3 years. | implementer's form (no case pays back, no dip) | Swahili needed | |
+| E6 | On these figures your setup money is not back to stay within 3 years. | requirements, v026 line 820, word for word (no case is back to stay, one dips) | Swahili needed | |
+| E7 | Your setup money is back to stay in about N to M months. (also "about N months", and the tails ", or not within 3 years in a bad case." and ", or not within 3 years in a typical or bad case.") | requirements v026 lines 818 to 819, word for word for the first two; the typical-or-bad tail is the implementer's | Swahili needed | |
+| E8 | In a good case, it may come back around month R but drop below again while you raise new birds. (also "In a typical case", "In a bad case") | requirements v026 line 821 pattern, word for word | Swahili needed | |
+| E9 | It may come back around month R but drop below again while you raise new birds. (when more than one case dips: no case named) | requirements v026 line 821, word for word | Swahili needed | |
 
-### The English lines TASK-018 listed as wording-release items (the owner's ruling of 2026-12-12: komy reads these before merge)
+Lines beside a case, and notes:
 
-These are the money count's own sentences. They reach the page in English only (also on a Swahili page, marked `lang="en"`). No Swahili exists for them: **Swahili needed**. N and M are whole months, A and B whole KES, X a month.
-
-| # | English line | Where on step 1 | Swahili | Read by komy (to fill) |
+| # | English line | Source | Swahili | Read by komy (to fill) |
 | --- | --- | --- | --- | --- |
-| E1 | Your setup money comes back in about N to M months. | the payback line, no case dips | Swahili needed | |
-| E2 | Your setup money comes back in about N months. | the same, one month for every case | Swahili needed | |
-| E3 | Your setup money comes back in about N to M months, or not within 3 years in a bad case. | the same, the bad case does not pay back | Swahili needed | |
-| E4 | Your setup money comes back in about N to M months, or not within 3 years in a typical or bad case. (the one form the requirements do not cover) | the same, only the good case pays back | Swahili needed | |
-| E5 | On these figures your setup money does not come back within 3 years. | the same, no case pays back | Swahili needed | |
-| E6 | On these figures your setup money is not back to stay within 3 years. | the same, no case is back to stay but one dips | Swahili needed | |
-| E7 | No reliable published figure was found. | in place of any figure that has a value with no source, and of the payback line when the cases are out of order | Swahili needed | |
-| E8 | per month from about month X, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about N months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away | the profit label of layers and kienyeji (X is the month the first sales fall in: layers 5, kienyeji 6; ready-to-lay birds 1) | Swahili needed | |
-| E9 | per month from about week X, the first sale: the average over a year of batches, empty weeks included; income less running costs; the setup cost is not taken away | the profit label of broilers (week 6) | Swahili needed | |
-| E10 | Whole plan, per month from about month X, when the layers start laying (or: the kienyeji start laying; the broilers are first sold): the average over each type's cycle | the profit label of the whole plan in a mix | Swahili needed | |
-| E11 | first year: income less running costs and less the setup cost | the first-year label | Swahili needed | |
-| E12 | (before shared costs) | added to a type's label when a cost is held only for the whole farm | Swahili needed | |
-| E13 | the money from selling your old hens is not taken off | the note on every restock line | Swahili needed | |
-| E14 | this includes months after the 3 years shown above | the note on a restock line that reaches past month 36 | Swahili needed | |
-| E15 | up to about KES N more / about KES A to B more | the budget check's "about X more" | Swahili drafted in the table above (`money_more_up_to`, `money_more_range`) | |
+| E10 | You could lose money: in a bad case this farm costs more than it earns. | requirements | Swahili needed | |
+| E11 | You could lose money: your setup money may not come back within 3 years. | requirements | Swahili needed | |
+| E12 | You could lose money: on these figures your setup money does not come back within 3 years, even in a good case. | implementer's (the requirements give the "may not come back" form) | Swahili needed | |
+| E13 | Below zero because your setup money has not yet come back in the first year. See when it comes back below. | requirements | Swahili needed | |
+| E14 | Below zero because your setup money came back but dropped again while you raise new birds. See when it is back to stay below. | requirements | Swahili needed | |
+| E15 | No reliable published figure was found. | implementer's (FR-020 gives the sense) | Swahili needed | |
+| E16 | No published figure for how long improved kienyeji lay was found. These figures are borrowed from layers and may be wrong for your birds. | requirements | Swahili needed | |
+| E17 | By about month X (counted from when your first birds arrive) you will need about KES A to B for new chicks and feed. | requirements | Swahili needed | |
+| E18 | the money from selling your old hens is not taken off | implementer's note | Swahili needed | |
+| E19 | this includes months after the 3 years shown above | implementer's note | Swahili needed | |
 
-Lines the requirements word themselves (pinned word for word by TASK-018's tests and by this task's tests); English only on a Swahili page, **Swahili needed**:
+Labels:
 
-| # | English line |
-| --- | --- |
-| R1 | Your setup money is back to stay in about N to M months. (and the forms ", or not within 3 years in a bad case.") |
-| R2 | In a good case, it may come back around month R but drop below again while you raise new birds. (also "In a typical case", "In a bad case", and "It may come back around month R but drop below again while you raise new birds." naming no case) |
-| R3 | You could lose money: in a bad case this farm costs more than it earns. |
-| R4 | You could lose money: your setup money may not come back within 3 years. |
-| R5 | You could lose money: on these figures your setup money does not come back within 3 years, even in a good case. |
-| R6 | Below zero because your setup money has not yet come back in the first year. See when it comes back below. |
-| R7 | Below zero because your setup money came back but dropped again while you raise new birds. See when it is back to stay below. |
-| R8 | No published figure for how long improved kienyeji lay was found. These figures are borrowed from layers and may be wrong for your birds. |
-| R9 | By about month X (counted from when your first birds arrive) you will need about KES A to B for new chicks and feed. |
+| # | English line | Source | Swahili | Read by komy (to fill) |
+| --- | --- | --- | --- | --- |
+| E20 | per month from about month X, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about N months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away | implementer's (X is the month the first sales fall in: layers 5, kienyeji 6, ready-to-lay birds 1) | Swahili needed | |
+| E21 | per month from about week X, the first sale: the average over a year of batches, empty weeks included; income less running costs; the setup cost is not taken away | implementer's (week 6) | Swahili needed | |
+| E22 | Whole plan, per month from about month X, when the layers start laying (or: the kienyeji start laying; the broilers are first sold): the average over each type's cycle | implementer's | Swahili needed | |
+| E23 | first year: income less running costs and less the setup cost | implementer's | Swahili needed | |
+| E24 | (before shared costs) | implementer's suffix | Swahili needed | |
+| E25 | up to about KES N more / about KES A to B more | requirements FR-002 examples; Swahili drafted in the table above (`money_more_up_to`, `money_more_range`) | drafted | |
+
+## Entries kept in the wording list but retired (F7)
+
+The pass 1 review noted entries the new form and step 1 no longer use. They stay (the old modules that read them go in TASK-023; the wording list's own clean-up is TASK-021): `layers_only` ("This planner covers layers only ..."), `field_budget_band`, `choice_k200k_to_500k`, `choice_over_500k`, `reason_budget`, and the old plan page's entries (`plan_house_heading`, `plan_sketch_heading`, `plan_feed_water_heading`, `plan_steps_heading`, `plan_notes_heading`, `plan_data_heading`, `county_note`, `element_*`, `place_*`, `step_*`, `label_*`, `choice_method_*`, `brooding_line`, `vent_line`, `water_storage_line`, `message_*` for the old plan, `standin_house`, `standin_feed_water`, `land_line`). None is shown on the form or step 1 (a test asserts the form shows no band entry). They are not in the reading table: they are not new and not shown. Carried to TASK-021 and TASK-023.
+
+## Where the new answer shape, the outputs and the table versions are stored (F9)
+
+No column was added. The existing plan columns (`apps/planner/models.py`, planner database, PostgreSQL) hold them:
+
+| Column | Django type | PostgreSQL type | Holds |
+| --- | --- | --- | --- |
+| `inputs` | `JSONField` | `jsonb` | the new answer shape: the form's own fields as typed (strings), only those of the chosen bird types |
+| `outputs` | `JSONField` | `jsonb` | step 1's result: the fit (case, birds asked and planned, land "about more"), the money fit and "about X more", the rows, the payback line, restock lines, labels, borrowed line, oldest month; about 6 KB for a three-type plan |
+| `tables_used` | `JSONField` | `jsonb` | the table, version, fingerprint and checked flag of every fit and money table used (about 2 KB) |
+| `result` | `TextField` | `text` | Claude's checked text, `[space]` and `[money]` sections |
+
+A `jsonb` value holds up to 255 MB, so nothing here is near a limit. Migration 0007 only deletes the old-shape rows (data only, forward only); the migration removes every row of the old shape, so none is left to be read as the new one.
 
 ## Sample step 1 pages (made-up fixtures)
 
-The text of each page in page order, in English unless said. The last page is Kiswahili. The money tables of each fixture are written in the same file format as the committed made-up tables (`tests/planner_money_fixtures.py`); the dated figures and the money warning's month are as at the fixed test date 2027-01-11.
+The whole page's text in page order: the language link, the headings and lines, Claude's two sections (the stand-in's slot-only text, filled), the rows, the notes, the private-link line and its address (the token is a fixed made-up one). English unless said; the last pages are Kiswahili. The money tables of each fixture are written in the same file format as the committed made-up tables (`tests/planner_money_fixtures.py`); the figures are as at the fixed test date 2027-01-11. A test proves every line is on the real page.
 
 <!-- BEGIN GENERATED step1-samples -->
 #### Fits: land and money hold all 300 layers (committed made-up tables)
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 300 birds you asked for.
+  This is a rough check of whether your land holds 300 birds and the other places they need.
 
 Budget check
   Your budget of KES 2,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 2000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -295,13 +338,17 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Land holds only part: 300 layers asked on a 20 m by 10 m piece of land
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
@@ -310,9 +357,11 @@ Space check
   To hold the 300 birds you asked for, your land would need to be about 5 m longer (about 50 m² more).
   The figures below are for 240 of the 300 birds you asked for, the most that your land and your budget hold.
   - Layers: 240 of 300 birds
+  This is a rough check of whether your land holds 240 birds and the other places they need.
 
 Budget check
   Your budget of KES 2,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 2000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -343,13 +392,17 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Nothing holds: 300 layers asked on a 12 m by 8 m piece of land
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
@@ -357,9 +410,11 @@ Space check
   Your land does not hold the houses and the other places for the 300 birds you asked for.
   To hold the 300 birds you asked for, your land would need to be about 13 m longer (about 104 m² more).
   Your land or your budget does not hold even the smallest plan, so the figures below are for the 300 birds you asked for.
+  This is a rough check of whether your land holds 300 birds and the other places they need.
 
 Budget check
   Your budget of KES 2,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 2000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -390,13 +445,17 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Money cuts the birds: 200 layers, KES 15,000 (money fixture, linear)
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
@@ -404,9 +463,11 @@ Space check
   Your land holds the houses and the other places for the 200 birds you asked for.
   The figures below are for 125 of the 200 birds you asked for, the most that your land and your budget hold.
   - Layers: 125 of 200 birds
+  This is a rough check of whether your land holds 125 birds and the other places they need.
 
 Budget check
   Your budget of KES 15,000 does not cover the money needed at its high end. For the 200 birds you asked for you would need about KES 5,000 to 9,000 more.
+  This is a rough check of whether your budget of KES 15000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -437,13 +498,17 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Budget between the low and high ends: 200 layers, KES 22,000 (linear)
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
@@ -451,9 +516,11 @@ Space check
   Your land holds the houses and the other places for the 200 birds you asked for.
   The figures below are for 183 of the 200 birds you asked for, the most that your land and your budget hold.
   - Layers: 183 of 200 birds
+  This is a rough check of whether your land holds 183 birds and the other places they need.
 
 Budget check
   Your budget of KES 22,000 does not cover the money needed at its high end. For the 200 birds you asked for you would need up to about KES 2,000 more.
+  This is a rough check of whether your budget of KES 22000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -484,21 +551,27 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Budget at the high end: 200 layers, KES 24,000 (linear)
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 200 birds you asked for.
+  This is a rough check of whether your land holds 200 birds and the other places they need.
 
 Budget check
   Your budget of KES 24,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 24000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -529,21 +602,27 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Dip fixture (i): layers from day-old chicks
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
 
 Budget check
   Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -574,21 +653,27 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Ready-to-lay gap fixture (ii): layers bought ready to lay
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
 
 Budget check
   Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -620,21 +705,27 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Two-dip variant (iv)
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
 
 Budget check
   Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -665,21 +756,27 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Broiler setup-dipped check (iii)
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
 
 Budget check
   Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -706,21 +803,27 @@ When your setup money comes back
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Setup fixture: profit above zero, first year below zero
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
 
 Budget check
   Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -751,21 +854,27 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### No-payback fixture
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
 
 Budget check
   Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -797,21 +906,27 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Late-payback fixture
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
 
 Budget check
   Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -843,21 +958,27 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Loss fixture: broilers with a bad batch
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
 
 Budget check
   Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -885,21 +1006,27 @@ When your setup money comes back
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Mixed fixture: layers and broilers
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 2000 birds you asked for.
+  This is a rough check of whether your land holds 2000 birds and the other places they need.
 
 Budget check
   Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -941,21 +1068,27 @@ Buying new birds later
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### Kienyeji fixture: improved kienyeji from day-old chicks
 
 ```
+Kiswahili
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
 
 Space check
   Your land holds the houses and the other places for the 1000 birds you asked for.
+  This is a rough check of whether your land holds 1000 birds and the other places they need.
 
 Budget check
   Your budget of KES 50,000,000 covers the money needed, even at its high end.
+  This is a rough check of whether your budget of KES 50000000 covers the building, the equipment and the running costs until the birds start to earn.
 
 Rough money figures
   Setup cost (KES)
@@ -989,21 +1122,27 @@ No published figure for how long improved kienyeji lay was found. These figures 
 
 Before you build
   All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
-  These numbers are estimates from published sources that a vet and a fundi have not yet checked.
+  Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
   The structure must be designed and checked by a qualified builder or engineer.
+
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 
 #### A Kiswahili page (the fits case); the count's own lines stay English
 
 ```
+English
 Mpango wako wa awali (rasimu)
 Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
 
 Ukaguzi wa nafasi
   Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 300 uliowaomba.
+  Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege 300 na sehemu nyingine wanazohitaji.
 
 Ukaguzi wa bajeti
   Bajeti yako ya KES 2,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+  Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 2000000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
 
 Makadirio ya fedha
   Gharama ya kuanzisha (KES)
@@ -1034,7 +1173,168 @@ Kununua ndege wapya baadaye
 
 Kabla ya kujenga
   Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
-  Namba hizi ni makadirio kutoka vyanzo vilivyochapishwa ambavyo daktari wa mifugo na fundi bado hawajavikagua.
+  Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
   Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
+#### A Kiswahili page: land holds only part (20 m by 10 m)
+
+```
+English
+Mpango wako wa awali (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+
+Ukaguzi wa nafasi
+  Eneo lako halitoshi mabanda na sehemu nyingine kwa ndege 300 uliowaomba.
+  Ili kutosha ndege 300 uliowaomba, eneo lako lingehitaji kuwa na urefu zaidi wa takriban 5 m (takriban 50 m² zaidi).
+  Takwimu zilizo hapa chini ni za ndege 240 kati ya 300 uliowaomba, wengi zaidi ambao eneo lako na bajeti yako vinatosha.
+  - Tabaka: ndege 240 kati ya 300
+  Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege 240 na sehemu nyingine wanazohitaji.
+
+Ukaguzi wa bajeti
+  Bajeti yako ya KES 2,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+  Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 2000000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+
+Makadirio ya fedha
+  Gharama ya kuanzisha (KES)
+    Hali mbaya: KES 271,200
+    Hali ya kawaida: KES 262,200
+    Hali nzuri: KES 253,200
+  Gharama ya uendeshaji kwa mwezi (KES)
+    Hali mbaya: KES 47,700
+    Hali ya kawaida: KES 47,700
+    Hali nzuri: KES 47,600
+  Faida kwa mwezi ndege wakianza kuzalisha (KES)
+    Hali mbaya: KES 15,300
+    Hali ya kawaida: KES 21,400
+    Hali nzuri: KES 25,800
+    (per month from about month 1, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away)
+  Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+    Hali mbaya: -KES 47,300  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Hali ya kawaida: KES 31,900
+    Hali nzuri: KES 81,900
+    (first year: income less running costs and less the setup cost)
+
+Pesa yako ya kuanzisha inarudi lini
+  Your setup money is back to stay in about 11 to 24 months. It may come back around month 12 but drop below again while you raise new birds.
+
+Kununua ndege wapya baadaye
+  By about month 12 (counted from when your first birds arrive) you will need about KES 210,100 to 234,900 for new chicks and feed. (the money from selling your old hens is not taken off)
+  By about month 29 (counted from when your first birds arrive) you will need about KES 210,100 to 234,900 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+
+Kabla ya kujenga
+  Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+  Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+  Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
+#### A Kiswahili page: money cuts the birds (linear fixture, KES 15,000)
+
+```
+English
+Mpango wako wa awali (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+
+Ukaguzi wa nafasi
+  Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 200 uliowaomba.
+  Takwimu zilizo hapa chini ni za ndege 125 kati ya 200 uliowaomba, wengi zaidi ambao eneo lako na bajeti yako vinatosha.
+  - Tabaka: ndege 125 kati ya 200
+  Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege 125 na sehemu nyingine wanazohitaji.
+
+Ukaguzi wa bajeti
+  Bajeti yako ya KES 15,000 haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege 200 uliowaomba ungehitaji takriban KES 5,000 hadi 9,000 zaidi.
+  Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 15000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+
+Makadirio ya fedha
+  Gharama ya kuanzisha (KES)
+    Hali mbaya: KES 3,800
+    Hali ya kawaida: KES 3,100
+    Hali nzuri: KES 2,500
+  Gharama ya uendeshaji kwa mwezi (KES)
+    Hali mbaya: KES 25,500
+    Hali ya kawaida: KES 24,700
+    Hali nzuri: KES 23,800
+  Faida kwa mwezi ndege wakianza kuzalisha (KES)
+    Hali mbaya: KES 7,400
+    Hali ya kawaida: KES 9,500
+    Hali nzuri: KES 12,000
+    (per month from about month 1, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away)
+  Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+    Hali mbaya: KES 172,500
+    Hali ya kawaida: KES 188,800
+    Hali nzuri: KES 212,500
+    (first year: income less running costs and less the setup cost)
+
+Pesa yako ya kuanzisha inarudi lini
+  Your setup money comes back in about 1 months.
+
+Kununua ndege wapya baadaye
+  By about month 12 (counted from when your first birds arrive) you will need about KES 87,800 to 104,100 for new chicks and feed. (the money from selling your old hens is not taken off)
+  By about month 29 (counted from when your first birds arrive) you will need about KES 87,800 to 104,100 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+
+Kabla ya kujenga
+  Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+  Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+  Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
+```
+
+#### A Kiswahili page: the dip fixture
+
+```
+English
+Mpango wako wa awali (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+
+Ukaguzi wa nafasi
+  Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+  Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege 1000 na sehemu nyingine wanazohitaji.
+
+Ukaguzi wa bajeti
+  Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+  Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 50000000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+
+Makadirio ya fedha
+  Gharama ya kuanzisha (KES)
+    Hali mbaya: KES 1,400,000
+    Hali ya kawaida: KES 1,350,000
+    Hali nzuri: KES 1,250,000
+  Gharama ya uendeshaji kwa mwezi (KES)
+    Hali mbaya: KES 202,900
+    Hali ya kawaida: KES 200,100
+    Hali nzuri: KES 192,900
+  Faida kwa mwezi ndege wakianza kuzalisha (KES)
+    Hali mbaya: KES 59,100
+    Hali ya kawaida: KES 73,500
+    Hali nzuri: KES 94,800
+    (per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away)
+  Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+    Hali mbaya: -KES 1,320,800  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Hali ya kawaida: -KES 1,131,800  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    Hali nzuri: -KES 814,200  Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+    (first year: income less running costs and less the setup cost)
+
+Pesa yako ya kuanzisha inarudi lini
+  Your setup money is back to stay in about 25 to 32 months. In a good case, it may come back around month 18 but drop below again while you raise new birds.
+
+Kununua ndege wapya baadaye
+  By about month 17 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+  By about month 34 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+
+Kabla ya kujenga
+  Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+  Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+  Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/
 ```
 <!-- END GENERATED step1-samples -->
