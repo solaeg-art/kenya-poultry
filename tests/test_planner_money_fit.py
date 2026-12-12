@@ -7,6 +7,7 @@ from math import floor
 import pytest
 
 from apps.planner import fit_engine, money_count as mc, money_fit as mf, money_lines as lines
+from apps.planner.fit_tables import TableSet
 from tests import planner_money_fixtures as fx
 from tests.planner_fit_fixtures import BASE
 
@@ -130,7 +131,8 @@ def largest_share_fitting_both(land, asked, budget, minimums=None):
     shares = sorted({Fraction(k, n) for n in asked.values() for k in range(1, n + 1)}, reverse=True)
     for share in shares:
         cut = {k: floor(share * n) for k, n in asked.items()}
-        if any(cut[k] < 20 for k in cut):
+        floors = {k: fit_engine.smallest_birds(TableSet(), k) for k in cut}
+        if any(cut[k] < floors[k] for k in cut):   # 20 birds and the smallest house (broilers: 64)
             return None
         land_ok = fit_engine.plan("metres", land[0], land[1], cut,
                                   **dict(BASE, flock_start="ready_to_lay"))["case"] == 1
@@ -243,3 +245,22 @@ def test_ac5_a_value_with_no_source_gives_no_money_fit_figure(tmp_path):
     assert result["money"]["needed_asked"] is None and result["money"]["about_more"] is None
     # money cannot decide the cut, so only the land does: all 200 fit this land
     assert result["case"] == 1 and result["birds"] == {"layers": 200}
+
+
+def test_ac5_a_broiler_mix_cut_under_the_smallest_house_is_case_3_and_the_scan_agrees(linear):
+    """200 layers and 100 broilers: the largest share the money covers (18,000 at the high end) is
+    56 / 100 for the broilers, over the 20-bird floor but under the 64 the smallest broiler house
+    holds, so the plan is for the birds asked (case 3). A scan that only applied the 20-bird floor
+    would call it case 2; the scan here uses the smallest house too."""
+    asked = {"layers": 200, "broilers": 100}
+    assert fit_engine.smallest_birds(TableSet(), "broilers") == 64
+    assert 20 <= 56 < 64  # the two floors differ here
+    assert largest_share_fitting_both(BIG, asked, 18000) is None
+    result = run(linear, BIG, asked, 18000)
+    assert result["case"] == 3 and result["birds"] == asked
+    assert result["money"]["about_more"]["text"] == "about KES 8,000 to 14,000 more"
+    # with 20,000 the share 5/8 gives 125 layers and 62 broilers: still under 64; with 21,000, 131 and 65
+    assert run(linear, BIG, asked, 20000)["case"] == 3
+    ok = run(linear, BIG, asked, 21000)
+    assert ok["case"] == 2 and ok["birds"] == largest_share_fitting_both(BIG, asked, 21000)
+    assert ok["birds"]["broilers"] >= 64

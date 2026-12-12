@@ -42,6 +42,10 @@ FAR = 12 * HORIZON  # flows are laid out far past the 36 months; windows pick mo
 CASES = mt.CASES
 TYPE_ORDER = ("layers", "broilers", "kienyeji")
 START_KEYS = ("day_old_chicks", "young_birds", "ready_to_lay", "not_sure")
+# the phases a figure uses: money needed runs to the first sales (rearing, or a
+# broiler's growing and standing days); a restock covers the rearing only
+NEED_PHASES = ("-", "rearing", "growing", "standing", "young_birds", "ready_to_lay")
+RESTOCK_PHASES = ("-", "rearing")
 FEED_ITEMS = ("feed", "labour", "health", "water_power")
 
 
@@ -51,9 +55,10 @@ def month_of(day):
 
 
 def start_month(day):
-    """The typical time to first sales rounded to whole months, at least 1
-    (ADR-017 (13)): the start month a label names."""
-    return max(1, floor(Fraction(day) / M + Fraction(1, 2)))
+    """The month the first sales fall in (ADR-017 (2)): the start month a
+    label names, so a label never names a start earlier than the first
+    sales (komy's ruling, 2026-12-12)."""
+    return month_of(day)
 
 
 def norm_start(kind, start):
@@ -107,6 +112,7 @@ class Reader:
         raw = self.tables.raw(item, kind, detail, self.case)
         vid = mt.value_id(item, kind, detail)
         self.reads.setdefault((kind, item), set()).add(vid)
+        self.reads.setdefault((kind, item, detail), set()).add(vid)
         if raw == mt.NO_SOURCE or self.tables.no_source(item, kind, detail):
             self.missing.add(vid)
             return Fraction(0)
@@ -479,11 +485,18 @@ class MoneyPlan:
         self._lines()
 
     # which value ids a figure uses
-    def _ids(self, kinds, items):
+    def _ids(self, kinds, items, details=None):
+        """The ids read for these types and kinds of value; with `details`,
+        only those phases (a value read for another phase is not used)."""
         out = set()
-        for kind in kinds:
-            for item in items:
-                out |= self.reads.get((kind, item), set())
+        for key, ids in self.reads.items():
+            if key[0] not in kinds or key[1] not in items:
+                continue
+            if details is None:
+                if len(key) == 2:
+                    out |= ids
+            elif len(key) == 3 and key[2] in details:
+                out |= ids
         return out
 
     def _figure(self, name, values, ids):
@@ -542,14 +555,14 @@ class MoneyPlan:
         self._figure("payback", self._per_case(lambda c: c.payback), whole_ids)
         self._figure("first_reach", self._per_case(lambda c: c.first_reach), whole_ids)
         # money needed (ADR-017 (14))
-        need_ids = self._ids(every, mt.SETUP + mt.BUY + mt.RUN + mt.TIME + mt.DEATHS)
+        need_ids = self._ids(every, mt.SETUP + mt.BUY + mt.RUN + mt.TIME + mt.DEATHS, details=NEED_PHASES)
         self._figure("money_needed", self._per_case(lambda c: c.need["total"]), need_ids)
         # restock lines (ADR-017 (9))
         self.restocks = []
         for kind in kinds:
             if kind == "broilers":
                 continue
-            ids = self._ids([kind], mt.BUY + mt.RUN + mt.TIME + mt.DEATHS)
+            ids = self._ids([kind], mt.BUY + mt.RUN + mt.TIME + mt.DEATHS, details=RESTOCK_PHASES)
             n = 1
             while True:
                 arrivals = {c: self._flock(c, kind, n)["arrival"] for c in CASES if self._flock(c, kind, n)}

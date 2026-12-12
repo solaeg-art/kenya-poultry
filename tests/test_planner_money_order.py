@@ -169,3 +169,23 @@ def test_a_gap_is_never_guessed(tmp_path):
     money = fx.tables(tmp_path, rows)
     with pytest.raises(KeyError):
         money.raw("spent_hen_price", "layers", "-", "typical")
+
+
+@pytest.mark.parametrize("item,kind,detail", [
+    ("batches_year", "broilers", "-"), ("feed_bag_kg", "layers", "rearing"),
+    ("first_egg_weeks", "layers", "-"), ("spent_weeks", "layers", "-"), ("market_weeks", "broilers", "-")])
+def test_a_zero_time_size_or_count_makes_the_version_malformed(tmp_path, item, kind, detail):
+    """No silent 0 and no crash: such a version is refused before it is read."""
+    rows = pmt.base_rows()
+    rows = {name: [(r[0], r[1], r[2], "0", r[4], r[5]) if (r[0], r[1], r[2]) == (item, kind, detail) else r
+                   for r in items] for name, items in rows.items()}
+    pmt.write_set(tmp_path, rows)
+    assert any("must be above zero" in p for p in mt.problems(tmp_path))
+
+
+def test_a_negative_value_makes_the_version_malformed(tmp_path):
+    rows = pmt.base_rows()
+    rows["money_prices"] = [(r[0], r[1], r[2], "-1", r[4], r[5]) if r[:3] == ("chick_price", "layers", "-") else r
+                            for r in rows["money_prices"]]
+    pmt.write_set(tmp_path, rows)
+    assert any("negative" in p for p in mt.problems(tmp_path))

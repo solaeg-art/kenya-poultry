@@ -176,3 +176,26 @@ def test_ac6_the_rounding_is_one_rule_for_every_case_shown(dated):
     shown = plan.display("running:total")
     for case, value in plan.figures["running:total"].values.items():
         assert shown[case] == lines.half_up_100(value) and shown[case] % 100 == 0
+
+
+def test_ac6_a_value_of_a_phase_the_figure_does_not_use_does_not_date_it(tmp_path):
+    """The laying feed price is older than everything else; a restock covers the rearing only, and
+    the money needed runs to the first egg, so neither is dated by it. The running feed cost, which
+    averages the whole cycle, is."""
+    money = fx.tables(tmp_path, fx.dip_rows(), month="2026-11",
+                      months={"feed_bag_price|layers|laying": "2026-01"})
+    plan = plan_at(money, date(2026, 12, 12))
+    assert plan.figures["restock:layers:1"].oldest_month == "2026-11"
+    assert not plan.figures["restock:layers:1"].flagged
+    assert plan.figures["money_needed"].oldest_month == "2026-11"
+    assert plan.figures["running:layers:feed"].oldest_month == "2026-01"
+    assert plan.figures["running:layers:feed"].flagged
+    assert plan.figures["first_year"].oldest_month == "2026-01"
+    assert plan.oldest_month == "2026-01"
+
+
+def test_ac6_a_no_source_value_of_an_unused_phase_does_not_block_the_figure(tmp_path):
+    money = fx.tables(tmp_path, fx.dip_rows(), no_source={"feed_bag_price|layers|laying"})
+    plan = plan_at(money, date(2026, 12, 12))
+    assert not plan.figures["restock:layers:1"].no_figure and not plan.figures["money_needed"].no_figure
+    assert plan.figures["running:layers:feed"].no_figure and plan.figures["first_year"].no_figure

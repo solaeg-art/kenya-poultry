@@ -374,10 +374,10 @@ def test_ac2_mixed_fixture_bad_broiler_loss_but_the_whole_plan_total_above_zero(
 
 def test_ac2_mix_total_label_names_the_month_from_which_every_type_sells(plans):
     labels = plans["mixed"].labels
-    assert labels["total"] == ("Whole plan, per month from about month 4, when the layers start laying: "
+    assert labels["total"] == ("Whole plan, per month from about month 5, when the layers start laying: "
                                "the average over each type's cycle")
-    assert labels["total_start_month"] == 4
-    assert labels["layers"].startswith("per month from about month 4, when the hens start laying: the "
+    assert labels["total_start_month"] == 5
+    assert labels["layers"].startswith("per month from about month 5, when the hens start laying: the "
                                        "average over a whole flock cycle (")
     assert labels["layers"].endswith("income less running costs; the setup cost is not taken away")
     assert labels["broilers"].startswith("per month from about week 6, the first sale: the average over a "
@@ -402,7 +402,7 @@ def test_ac2_kienyeji_one_first_egg_time_everywhere_old_hens_at_the_mature_bird_
         flocks = plan.cases[case].types["kienyeji"].flocks
         first_egg_days = {f["first_egg"] - f["arrival"] for f in flocks}
         assert first_egg_days == {22 * 7}  # about 22 weeks in every case, for every flock
-    assert plan.labels["kienyeji"].startswith("per month from about month 5, when the hens start laying")
+    assert plan.labels["kienyeji"].startswith("per month from about month 6, when the hens start laying")
     # the budget check runs its rearing costs to the same 22 weeks: 154 days of rearing
     need = plan.cases["typical"].need["types"]["kienyeji"]
     assert need == 150 * 1000 + 155 * 1000 * Fraction(154) / M
@@ -418,3 +418,18 @@ def test_ac2_every_money_figure_names_its_oldest_month_and_every_feed_price_its_
     assert plan.oldest_month == "2026-12"
     assert {p["label"] for p in plan.feed_prices} == {"per 50 kg bag"}
     assert [p["phase"] for p in plan.feed_prices] == ["rearing", "laying"]
+
+
+def test_a_label_never_names_a_start_earlier_than_the_first_sales(plans):
+    """Komy's ruling (2026-12-12): the label's start month is the month the
+    first sales fall in (ADR-017 (2)), in every case and for every type."""
+    for name, kind in (("dip", "layers"), ("ready", "layers"), ("kienyeji", "kienyeji")):
+        plan = plans[name]
+        first_sales = [mc.month_of(plan.cases[c].types[kind].first_sale_day) for c in CASES]
+        start = int(plan.labels[kind].split("about month ")[1].split(",")[0])
+        assert start == mc.month_of(plan.cases["typical"].types[kind].first_sale_day)
+        assert start >= min(first_sales) or start == 1
+    assert plans["dip"].labels["layers"].startswith("per month from about month 5,")   # 18, 19, 20 weeks: month 5
+    assert plans["ready"].labels["layers"].startswith("per month from about month 1,")  # laying from arrival
+    assert plans["kienyeji"].labels["kienyeji"].startswith("per month from about month 6,")  # 22 weeks = day 154
+    assert plans["broiler"].labels["broilers"].startswith("per month from about week 6,")

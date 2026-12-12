@@ -38,7 +38,9 @@ def needs(plan_input, money):
     used = set()
     for kind in kinds:
         for item in mt.SETUP + mt.BUY + mt.RUN + mt.TIME + mt.DEATHS:
-            used |= reads.get((kind, item), set())
+            for key, ids in reads.items():
+                if key[:2] == (kind, item) and (len(key) == 3 and key[2] in mc.NEED_PHASES):
+                    used |= ids
     return out, bool(used & missing)
 
 

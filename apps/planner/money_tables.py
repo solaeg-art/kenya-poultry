@@ -52,6 +52,8 @@ RUN = ("feed_bag_price", "feed_bag_kg", "feed_kg_month", "labour_month", "health
        "power_water_month", "shared_run_month")
 TIME = ("first_egg_weeks", "arrival_weeks", "ready_lag_weeks", "spent_weeks", "empty_days",
         "market_weeks", "batches_year")
+# kinds of value that must be above zero (a time, a size or a count a division uses)
+POSITIVE = ("first_egg_weeks", "spent_weeks", "market_weeks", "batches_year", "feed_bag_kg")
 DEATHS = ("rearing_death_pct", "laying_death_pct", "batch_death_pct")
 
 
@@ -171,6 +173,10 @@ def problems(directory=None):
                 continue
             if not low <= typical <= high:
                 out.append(f"{vid}: ends out of order")
+            if low < 0:
+                out.append(f"{vid}: a negative value")
+            if row["item"] in POSITIVE and low <= 0:
+                out.append(f"{vid}: must be above zero")
             if src["borrowed"] == "yes" and src["confidence"] != "low":
                 out.append(f"{vid}: borrowed but not marked low")
             if row["item"] == "feed_bag_price" and not src.get("bag_kg"):

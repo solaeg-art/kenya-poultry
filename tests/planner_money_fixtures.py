@@ -301,7 +301,7 @@ def tables(directory, rows, **kw):
 # setup is the equipment per bird, and the birds are bought ready to lay (laying
 # from arrival), so the money needed per bird is the equipment plus the price.
 # Per bird, good / typical / bad:   layers 100 / 110 / 120,  kienyeji 120 / 130 / 140.
-LINEAR_NEED = {"layers": (100, 110, 120), "kienyeji": (120, 130, 140)}
+LINEAR_NEED = {"layers": (100, 110, 120), "kienyeji": (120, 130, 140), "broilers": (60, 70, 80)}
 _LINEAR_COMMON = dict(chick=(40, 45, 50), rearing_cost=(160, 165, 170), laying_net=(150, 135, 125),
                       laying_cost=(200, 210, 220), spent_price=(370, 350, 334), first_egg=(18, 19, 20),
                       spent_weeks=(80, 76, 72), empty=(7, 10, 14))
@@ -314,5 +314,11 @@ def linear_rows():
                             pmt.row("house_cost_m2", "kienyeji", "-", 0),
                             pmt.row("place_cost_m2", "all", "-", 0),
                             pmt.row("equipment_bird", "layers", "-", (20, 25, 30)),
-                            pmt.row("equipment_bird", "kienyeji", "-", (30, 35, 40))]}
-    return pmt.merge(free, pmt.layer_rows("layers", layers), pmt.layer_rows("kienyeji", kienyeji))
+                            pmt.row("equipment_bird", "kienyeji", "-", (30, 35, 40)),
+                            pmt.row("house_cost_m2", "broilers", "-", 0),
+                            pmt.row("equipment_bird", "broilers", "-", (30, 35, 40))]}
+    # broilers: a chick at 30 / 35 / 40 and no running cost, so also linear (60 / 70 / 80 a bird)
+    broilers = dict(chick=(30, 35, 40), market_price=(600, 560, 520), growing_cost=0, standing_cost=0,
+                    market_weeks=5, batches=5)
+    return pmt.merge(free, pmt.layer_rows("layers", layers), pmt.layer_rows("kienyeji", kienyeji),
+                     pmt.broiler_rows(broilers))
