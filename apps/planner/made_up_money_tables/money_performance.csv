@@ -1,0 +1,52 @@
+# Made-up money_performance table (CON-004: made-up values only). UNCHECKED: not for production use.
+# Running costs per bird-month, egg numbers, ages, empty days and deaths.
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends.
+# The money count reads the end each case needs (money_tables.BAD_END). Source records: money_performance.sources.csv; approval: money_performance.approval.csv.
+table,version,checked
+money_performance,1,no
+item,type,detail,low,typical,high,use
+arrival_weeks,layers,young_birds,8,8,8,typical
+arrival_weeks,layers,ready_to_lay,18,18,18,typical
+ready_lag_weeks,layers,-,0,0,0,typical
+eggs_month,layers,-,21.5,22,22.5,typical
+feed_kg_month,layers,rearing,4,4,4,typical
+labour_month,layers,rearing,28.2,28.5,28.8,typical
+health_month,layers,rearing,9.4,9.5,9.6,typical
+power_water_month,layers,rearing,18.8,19,19.2,typical
+feed_kg_month,layers,laying,5,5,5,typical
+labour_month,layers,laying,31.05,31.5,31.95,typical
+health_month,layers,laying,10.35,10.5,10.65,typical
+power_water_month,layers,laying,20.7,21,21.3,typical
+first_egg_weeks,layers,-,18,19,20,typical
+spent_weeks,layers,-,72,76,80,typical
+empty_days,layers,-,7,10,14,typical
+rearing_death_pct,layers,-,6,7,8,typical
+laying_death_pct,layers,-,9,10,11,typical
+feed_kg_month,broilers,growing,5,5,5,typical
+labour_month,broilers,growing,29.7,30,30.3,typical
+health_month,broilers,growing,9.9,10,10.1,typical
+power_water_month,broilers,growing,19.8,20,20.2,typical
+feed_kg_month,broilers,standing,1,1,1,typical
+labour_month,broilers,standing,1.35,1.5,1.65,typical
+health_month,broilers,standing,0.45,0.5,0.55,typical
+power_water_month,broilers,standing,0.9,1,1.1,typical
+market_weeks,broilers,-,5,5.5,6,typical
+batches_year,broilers,-,4.8,5,5.2,typical
+batch_death_pct,broilers,-,4,5,6,typical
+arrival_weeks,kienyeji,young_birds,8,8,8,typical
+arrival_weeks,kienyeji,ready_to_lay,22,22,22,typical
+ready_lag_weeks,kienyeji,-,0,0,0,typical
+eggs_month,kienyeji,-,11,11.5,12,typical
+feed_kg_month,kienyeji,rearing,4,4,4,typical
+labour_month,kienyeji,rearing,23.7,24,24.3,typical
+health_month,kienyeji,rearing,7.9,8,8.1,typical
+power_water_month,kienyeji,rearing,15.8,16,16.2,typical
+feed_kg_month,kienyeji,laying,5,5,5,typical
+labour_month,kienyeji,laying,20.7,21,21.3,typical
+health_month,kienyeji,laying,6.9,7,7.1,typical
+power_water_month,kienyeji,laying,13.8,14,14.2,typical
+first_egg_weeks,kienyeji,-,22,22,22,typical
+spent_weeks,kienyeji,-,72,76,80,typical
+empty_days,kienyeji,-,7,10,14,typical
+rearing_death_pct,kienyeji,-,6,7,8,typical
+laying_death_pct,kienyeji,-,9,10,11,typical

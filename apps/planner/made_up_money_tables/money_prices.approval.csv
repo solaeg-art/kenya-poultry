@@ -1,0 +1,3 @@
+# Made-up approval for the money_prices table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+money_prices,1,2ff3d943c4bd732f3197cb59b9c68c73dc2ae7874495c924a180d223323f0dab,made-up approver,2026-12-12,made up and unchecked

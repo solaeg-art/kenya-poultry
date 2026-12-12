@@ -1,0 +1,31 @@
+# Made-up money_prices table (CON-004: made-up values only). UNCHECKED: not for production use.
+# Prices of birds, eggs, spent hens, market birds and feed (feed with its bag size).
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends.
+# The money count reads the end each case needs (money_tables.BAD_END). Source records: money_prices.sources.csv; approval: money_prices.approval.csv.
+table,version,checked
+money_prices,1,no
+item,type,detail,low,typical,high,use
+chick_price,layers,-,120,125,130,typical
+young_bird_price,layers,-,455,470,485,typical
+ready_bird_price,layers,-,760,780,800,typical
+egg_price,layers,-,17,17.5,17.5,typical
+spent_hen_price,layers,-,340,355,370,typical
+feed_bag_price,layers,rearing,1645,1662.5,1680,typical
+feed_bag_kg,layers,rearing,50,50,50,typical
+feed_bag_price,layers,laying,1449,1470,1491,typical
+feed_bag_kg,layers,laying,50,50,50,typical
+chick_price,broilers,-,100,105,110,typical
+market_bird_price,broilers,-,540,560,580,typical
+feed_bag_price,broilers,growing,1386,1400,1414,typical
+feed_bag_kg,broilers,growing,50,50,50,typical
+feed_bag_price,broilers,standing,315,350,385,typical
+feed_bag_kg,broilers,standing,50,50,50,typical
+chick_price,kienyeji,-,145,150,155,typical
+young_bird_price,kienyeji,-,490,500,510,typical
+ready_bird_price,kienyeji,-,860,880,900,typical
+egg_price,kienyeji,-,20,20.5,21,typical
+spent_hen_price,kienyeji,-,890,920,950,typical
+feed_bag_price,kienyeji,rearing,1382.5,1400,1417.5,typical
+feed_bag_kg,kienyeji,rearing,50,50,50,typical
+feed_bag_price,kienyeji,laying,966,980,994,typical
+feed_bag_kg,kienyeji,laying,50,50,50,typical

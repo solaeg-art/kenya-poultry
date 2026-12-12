@@ -1,0 +1,26 @@
+# Made-up source record for the money_prices table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed,bag_kg
+chick_price|layers|-,made-up-T037,low,excerpt,no,2026-12,no,
+young_bird_price|layers|-,made-up-T037,low,excerpt,no,2026-12,no,
+ready_bird_price|layers|-,made-up-T037,low,excerpt,no,2026-12,no,
+egg_price|layers|-,made-up-T037,low,excerpt,no,2026-12,no,
+spent_hen_price|layers|-,made-up-T037,low,excerpt,no,2026-12,no,
+feed_bag_price|layers|rearing,made-up-T037,low,excerpt,no,2026-12,no,50
+feed_bag_kg|layers|rearing,made-up-T037,low,excerpt,no,2026-12,no,
+feed_bag_price|layers|laying,made-up-T037,low,excerpt,no,2026-12,no,50
+feed_bag_kg|layers|laying,made-up-T037,low,excerpt,no,2026-12,no,
+chick_price|broilers|-,made-up-T037,low,excerpt,no,2026-12,no,
+market_bird_price|broilers|-,made-up-T037,low,excerpt,no,2026-12,no,
+feed_bag_price|broilers|growing,made-up-T037,low,excerpt,no,2026-12,no,50
+feed_bag_kg|broilers|growing,made-up-T037,low,excerpt,no,2026-12,no,
+feed_bag_price|broilers|standing,made-up-T037,low,excerpt,no,2026-12,no,50
+feed_bag_kg|broilers|standing,made-up-T037,low,excerpt,no,2026-12,no,
+chick_price|kienyeji|-,made-up-T037,low,excerpt,no,2026-12,no,
+young_bird_price|kienyeji|-,made-up-T037,low,excerpt,no,2026-12,no,
+ready_bird_price|kienyeji|-,made-up-T037,low,excerpt,no,2026-12,no,
+egg_price|kienyeji|-,made-up-T037,low,excerpt,no,2026-12,no,
+spent_hen_price|kienyeji|-,made-up-T037,low,excerpt,no,2026-12,no,
+feed_bag_price|kienyeji|rearing,made-up-T037,low,excerpt,no,2026-12,no,50
+feed_bag_kg|kienyeji|rearing,made-up-T037,low,excerpt,no,2026-12,no,
+feed_bag_price|kienyeji|laying,made-up-T037,low,excerpt,no,2026-12,no,50
+feed_bag_kg|kienyeji|laying,made-up-T037,low,excerpt,no,2026-12,no,
