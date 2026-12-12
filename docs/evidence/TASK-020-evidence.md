@@ -3214,3 +3214,21 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest tests -q --create-db` at the working tree of this pass (base 32d530e plus this task's changes, nothing committed). Result (pass 3): 1648 tests, 0 failures, 0 errors, 4 skipped (no skip added by this task). The new file adds the AC1 to AC3 tests; no kept test file is changed (`git status` lists only the files named above).
 
+## Test run (tester)
+
+- Date: 2026-12-12. Head: 1c97b1434a4fcacfcda5ca74ee09366201d94289 (tree clean at the start).
+- Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest tests -q -rs --create-db`.
+- Full suite: 1648 collected, 1644 passed, 0 failed, 0 errors, 4 skipped (the four pre-existing opt-ins; no skip added by this task).
+- Step 1 tests by name (`-k "planner_step1"`): 239 passed, 1409 deselected, 0 failed/skipped.
+- CI: run 48948384713 on head 1c97b14, completed/success: 1643 passed, 5 skipped. Base main at 32d530e run 48939598333: 1477 passed, 5 skipped. Skips unchanged (5 at base, 5 at head); the fifth CI skip is the root-only logrotate test (`test_log_limits_deploy.py`), which runs locally as root (hence 4 local skips). Local and CI totals both 1648.
+- Scope (AC5): `git diff --name-status 32d530e 1c97b14` lists exactly the 8 in-scope files (`apps/planner/step1.py`, `views.py`, `wording.json`, `templates/planner/plan.html`, `tests/planner_step1_evidence.py`, `tests/test_planner_step1_evidence.py`, `tests/test_planner_step1_lines.py`, `docs/evidence/TASK-020-evidence.md`); the frozen-path diff is empty (kept tests, partials, migrations, fit_*, money_*, templates/web, shared styles).
+
+| AC | Covering test (tests/test_planner_step1_lines.py::...) | Result |
+| --- | --- | --- |
+| AC1 | test_ac1_a_far_too_small_plan_opens_with_the_top_line_and_its_fixed_lines; test_ac1_no_top_line_or_fixed_line_when_the_plan_is_not_case_3; test_ac1_the_print_rules_show_the_top_block_and_hide_nothing_the_farmer_must_read; test_the_top_line_says_which_is_short_land_money_or_both | PASS |
+| AC2 | test_ac2_every_step_1_shows_the_county_note_word_for_word_and_no_siting_distance; test_ac2_the_county_note_is_the_requirements_proposed_wording_and_the_printed_form_keeps_it | PASS |
+| AC3 | test_ac3_every_range_shows_its_month_and_exactly_the_old_ranges_are_flagged; test_ac3_the_boundary_is_more_than_6_whole_months; test_ac3_the_money_warning_names_the_plans_oldest_month_and_follows_the_clock_free_tables; test_ac3_the_warning_month_moves_with_the_tables_it_used; test_ac3_a_figure_needing_a_no_source_value_shows_the_no_figure_line_and_no_number; test_ac3_a_no_source_value_in_the_money_needed_shows_the_no_figure_line_in_the_budget_check; test_ac3_a_plan_stored_before_the_dates_existed_still_opens; test_ac3_the_budget_checks_about_a_to_b_more_range_carries_its_month_and_flag; test_ac3_up_to_about_n_more_and_the_typed_budget_carry_no_month; test_ac3_each_no_source_figure_shows_the_no_figure_line_exactly_once; test_ac3_a_new_plan_reopened_later_shows_its_months_and_the_flags_of_that_day; test_the_budget_ranges_month_is_the_asked_birds_own_oldest_month_when_the_plan_is_cut | PASS |
+| AC5 | Full suite at head (1648 collected, 1644 passed, 0 failed, 4 skipped; CI 1643 passed, 5 skipped) + the scope diff above | PASS |
+
+Tester finding (test class, not a product failure): the case-2 test `test_the_budget_ranges_month_is_the_asked_birds_own_oldest_month_when_the_plan_is_cut` passes but does not pin the fix -- on its fixture the asked and placed money-needed months are both 2026-04 (`market_bird_price` 2026-01 and `egg_price` 2026-08 are income values, not money-needed), and the test has no `assert asked_month != placed_month`. Reviewer pass 3 finding 4's required check therefore fails; the fix belongs to the implementer/lead (test file is allowed to change). The printed half of AC1/AC2 is proved at page-text + CSS level; the real browser print check remains the lead's at test time.
+
