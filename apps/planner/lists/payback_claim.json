@@ -1,0 +1,53 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007."
+  },
+  "en": [
+    "pay back",
+    "pays back",
+    "paid back",
+    "payback",
+    "pay for itself",
+    "pays for itself",
+    "comes back",
+    "come back",
+    "came back",
+    "coming back",
+    "get your money back",
+    "your money back",
+    "money back",
+    "back to stay",
+    "break even",
+    "breaks even",
+    "recover your money",
+    "recover the setup",
+    "recoup",
+    "earn it back",
+    "earn back",
+    "money is back",
+    "is back to stay",
+    "your setup money is back",
+    "setup money is back"
+  ],
+  "sw": [
+    "kurudi",
+    "inarudi",
+    "itarudi",
+    "zinarudi",
+    "zitarudi",
+    "umerudi",
+    "rudisha",
+    "kurejesha",
+    "utarejesha",
+    "itajilipa",
+    "kujilipa",
+    "mtaji utarudi",
+    "pesa zako zitarudi",
+    "utajilipa",
+    "zitajilipa",
+    "unajilipa",
+    "zimerudi",
+    "umerudi tena"
+  ]
+}

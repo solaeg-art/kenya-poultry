@@ -1,15 +1,24 @@
-"""The check on the AI's text (ADR-004, TASK-007).
+"""The check on the AI's text (ADR-004, TASK-007, TASK-021).
 
 The AI answers in a fixed layout: two named sections (step 1: what the
 space check and the money check mean), each opened by a
 marker line, whose numbers are named slots ("{birds}") the platform fills
-from the rule outputs. This module parses the layout, fills the slots,
-and withholds the text unless every number the reader finds is a rule
-output, a step number or one of the farmer's own answers, and no word
-from the made-up lists (medicine, vaccine product, dose, diagnosis,
-structure, siting distance, a warming way the rules do not name) and no
-banned payment or messaging-app word appears. It reads only the AI's
-text, never the page.
+from the rule outputs. This module parses the layout, checks the text
+while its slots are still unfilled, and only then fills them (ADR-004
+(1) to (6)). The text is withheld when the reader finds any number outside
+a slot (figures, English or Swahili words, mixed forms, amount words; the
+layout writes no step number of its own, so none is excepted), when two
+slots touch, or when a word or phrase from the made-up lists appears:
+medicine, vaccine product, dose and schedule, diagnosis, structure, siting
+distance, a warming way the rules do not name, a promise of profit,
+income or price, a payback or "comes back" statement, a statement that the
+budget covers new chicks or the restock, an "every month" or "for the 3
+years" statement, a profit presented as earlier than its label's start,
+and any banned payment or messaging-app word. It reads only the AI's
+text, never the page. Because the check reads the text before the slots
+are filled, a slot's filled value (the planner's own, in the forms
+ADR-023 lays out) is never read, so one amount can never be read in two
+spellings.
 
 The word lists are data files (apps/planner/lists/*.json), made up and
 unchecked (sign-off is SLICE-007), so no code file spells a banned word
@@ -17,8 +26,6 @@ unchecked (sign-off is SLICE-007), so no code file spells a banned word
 """
 import json
 import re
-from decimal import Decimal
-from fractions import Fraction
 from html import escape as _html_escape
 from pathlib import Path
 from string import Formatter
@@ -35,7 +42,17 @@ _MARKER = re.compile(r"^\[(\w+)\]$")
 
 # The words that make a text fail, by the list they come from.
 _PLAIN_LISTS = ("medicine", "vaccine_product", "dose", "diagnosis",
-                "structural", "siting_distance")
+                "structural", "siting_distance",
+                # TASK-021: the phrase lists of ADR-004 (4)
+                "profit_promise", "payback_claim", "budget_covers",
+                "every_month", "early_start")
+
+# Two slots with nothing between them would join two planner numbers into
+# one the planner never laid out.
+_JOINED_SLOTS = re.compile(r"\}\s*\{")
+# A slot is a name in braces; for the word and phrase lists it counts as a
+# gap, so "mita {birds} kutoka mto" still reads as "mita kutoka mto".
+_SLOT = re.compile(r"\{[^{}]*\}")
 
 
 def _load(name):
@@ -145,61 +162,27 @@ def stored_sections(result):
         return None
 
 
-def _as_number(value):
-    try:
-        return Fraction(str(value))
-    except (ValueError, ZeroDivisionError):
-        return None
-
-
-def allowed_numbers(inputs, outputs):
-    """Every number the AI's text may carry: the rule outputs (including
-    the step numbers and days and the sketch sizes) and the farmer's own
-    numeric answers."""
-    found = set()
-
-    def walk(value):
-        if isinstance(value, bool) or value is None:
-            return
-        if isinstance(value, dict):
-            for item in value.values():
-                walk(item)
-        elif isinstance(value, (list, tuple)):
-            for item in value:
-                walk(item)
-        elif isinstance(value, (int, Decimal)) or (
-                isinstance(value, str) and re.fullmatch(r"\d+(\.\d+)?", value)):
-            number = _as_number(value)
-            if number is not None:
-                found.add(number)
-
-    walk({key: value for key, value in outputs.items() if key != "tables_used"})
-    for value in inputs.values():
-        walk(value)
-    return found
-
-
 def violations(text, inputs, outputs):
-    """Why this (filled) text must be withheld: a list of short reasons,
-    empty when the text may be shown."""
+    """Why this text must be withheld: a list of short reasons, empty when
+    the text may be shown. The text is the AI's own, slots still unfilled:
+    every number the reader finds is outside a slot and so is refused
+    (ADR-004 (3)). `inputs` is kept for the callers' signature; the check
+    needs none of the farmer's answers, as no number may be typed in."""
     reasons = []
-    allowed = allowed_numbers(inputs, outputs)
-    for item in read_numbers(text):
-        number = _as_number(item["value"])
-        if number is None or number not in allowed:
-            reasons.append("number")
-            break
+    if read_numbers(text) or _JOINED_SLOTS.search(text):
+        reasons.append("number")
+    words = _SLOT.sub(" ", text)
     for name, pattern in _PLAIN.items():
-        if pattern.search(text):
+        if pattern.search(words):
             reasons.append(name)
-    if MONEY_PATH_RE.search(text):
+    if MONEY_PATH_RE.search(words):
         reasons.append("banned_term")
-    if _WARMTH_OTHER.search(text):
+    if _WARMTH_OTHER.search(words):
         reasons.append("warmth_method")
     else:
         named = outputs.get("warmth_method")
         for key, pattern in _WARMTH_NAMED.items():
-            if key != named and pattern.search(text):
+            if key != named and pattern.search(words):
                 reasons.append("warmth_method")
                 break
     return reasons
@@ -207,13 +190,15 @@ def violations(text, inputs, outputs):
 
 def check_reply(reply, inputs, outputs, lang):
     """The whole check on one reply: returns the filled sections when the
-    text may be shown, or raises Unparsed (layout) or Withheld (content)."""
-    filled = fill_sections(parse(reply), outputs, lang)
-    for text in filled.values():
+    text may be shown, or raises Unparsed (layout) or Withheld (content).
+    The checks run on the unfilled text; the slots are filled only after
+    they pass (ADR-004 (5))."""
+    sections = parse(reply)
+    for text in sections.values():
         reasons = violations(text, inputs, outputs)
         if reasons:
             raise Withheld(reasons)
-    return filled
+    return fill_sections(sections, outputs, lang)
 
 
 class Withheld(Exception):

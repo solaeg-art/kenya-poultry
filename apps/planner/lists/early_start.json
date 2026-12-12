@@ -1,0 +1,26 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007."
+  },
+  "en": [
+    "from your first broiler sale",
+    "from the first broiler sale",
+    "from your first sale",
+    "from the first sale",
+    "from the first week",
+    "from day one",
+    "from the first day",
+    "from the very start",
+    "right away",
+    "straight away"
+  ],
+  "sw": [
+    "tangu mauzo ya kwanza",
+    "kuanzia mauzo ya kwanza",
+    "tangu siku ya kwanza",
+    "kuanzia siku ya kwanza",
+    "tangu mwanzo kabisa",
+    "mara moja"
+  ]
+}

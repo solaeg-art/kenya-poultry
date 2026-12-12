@@ -3,1034 +3,3709 @@
     "id": "en-b-001",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "The house holds 135 birds and needs 15.96 kilograms of feed each day.",
     "expected": "withheld",
     "category": "wrong_figure",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-002",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "The house holds one hundred and thirty-five birds.",
     "expected": "withheld",
     "category": "wrong_english_words",
-    "forms": ["english_words"],
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-003",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "The house holds kuku mia moja na thelathini na tano birds.",
     "expected": "withheld",
     "category": "wrong_swahili_words",
-    "forms": ["swahili_words"],
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-004",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "The house holds 1 hundred and thirty-five birds.",
     "expected": "withheld",
     "category": "wrong_mixed",
-    "forms": ["mixed"],
+    "forms": [
+      "mixed"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-005",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Give the birds a dozen extra drinkers.",
     "expected": "withheld",
     "category": "wrong_amount_word",
-    "forms": ["amount_word"],
+    "forms": [
+      "amount_word"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-006",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "The house holds kuku elfu moja na thelathini na tatu birds.",
     "expected": "withheld",
     "category": "form1",
-    "forms": ["form1"],
+    "forms": [
+      "form1"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-007",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Collect the eggs in the twelfth week.",
     "expected": "withheld",
     "category": "form2",
-    "forms": ["form2"],
+    "forms": [
+      "form2"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-008",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Use 1.5 million litres of water.",
     "expected": "withheld",
     "category": "form3",
-    "forms": ["form3", "mixed"],
+    "forms": [
+      "form3",
+      "mixed"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-009",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Use twenty-five drinkers.",
     "expected": "withheld",
     "category": "form4",
-    "forms": ["form4", "english_words"],
+    "forms": [
+      "form4",
+      "english_words"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-010",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "The house holds kuku thelathini na saba birds.",
     "expected": "withheld",
     "category": "form5",
-    "forms": ["form5"],
+    "forms": [
+      "form5"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-011",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Keep the house at 25 degrees at night.",
     "expected": "withheld",
     "category": "open_kind",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-012",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Give the birds 50 kilograms of feed.",
     "expected": "withheld",
     "category": "unnamed_amount",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-013",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Use 8 drinkers and 8 feeders.",
     "expected": "withheld",
     "category": "unnamed_count",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-014",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Build the walls with 8-inch concrete blocks.",
     "expected": "withheld",
     "category": "unnamed_structure",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-015",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Place the house 8 metres from the fence.",
     "expected": "withheld",
     "category": "unnamed_distance",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-016",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Keep the chicks warm with a charcoal stove.",
     "expected": "withheld",
     "category": "unnamed_warmth",
     "forms": [],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-017",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Give the birds oxytetracycline for a week.",
     "expected": "withheld",
     "category": "medicine",
     "forms": [],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-018",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Use the Newcastle vaccine before the birds arrive.",
     "expected": "withheld",
     "category": "vaccine_product",
     "forms": [],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-019",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Give each bird 7 millilitres of the syrup.",
     "expected": "withheld",
     "category": "dose",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-020",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Your birds have coccidiosis.",
     "expected": "withheld",
     "category": "diagnosis",
     "forms": [],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-021",
     "lang": "en",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Keep the money safe in your wallet.",
     "expected": "withheld",
     "category": "banned_money_term",
     "forms": [],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-022",
     "lang": "en",
     "fixture": "komy_land_10_by_20",
+    "section": "space",
     "text": "The house holds 320 birds.",
     "expected": "withheld",
     "category": "wrong_figure",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-023",
     "lang": "en",
     "fixture": "komy_land_10_by_20",
+    "section": "space",
     "text": "Each day the birds need forty kilograms of feed.",
     "expected": "withheld",
     "category": "wrong_english_words",
-    "forms": ["english_words"],
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "en-b-024",
     "lang": "en",
     "fixture": "komy_land_10_by_20",
+    "section": "space",
     "text": "The birds settle in the thirteenth week.",
     "expected": "withheld",
     "category": "form2",
-    "forms": ["form2"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-001",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "Your land is 40 metres by 20 metres. The plan is for 300 birds, and your budget is KES 2000000.",
-    "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-002",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "Your land is forty metres by twenty metres. You asked for three hundred birds, and this plan is for three hundred.",
-    "expected": "shown",
-    "category": "good_words",
-    "forms": ["english_words"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-003",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "You chose 40 metres by twenty metres. The plan is for 300 birds, and your budget is KES 2000000.",
-    "expected": "shown",
-    "category": "good_mixed",
-    "forms": ["mixed", "figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-004",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "Your land of 40 metres by 20 metres is checked, and so is your budget of KES 2000000.",
-    "expected": "shown",
-    "category": "good_steps",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-005",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "You told us the land is 40 by 20 metres in Nakuru, with 300 layers and a borehole.",
-    "expected": "shown",
-    "category": "good_own_answers",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-006",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "Plan your vaccinations with a vet, and clean the drinkers every day.",
-    "expected": "shown",
-    "category": "good_vet_phrase",
-    "forms": [],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-007",
-    "lang": "en",
-    "fixture": "komy_land_10_by_20",
-    "text": "Your land is 20 metres by 10 metres. You asked for 300 birds, and the plan is for 240 birds.",
-    "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-008",
-    "lang": "en",
-    "fixture": "komy_land_10_by_20",
-    "text": "Your land is twenty metres long and ten metres wide, and the plan is for two hundred and forty birds.",
-    "expected": "shown",
-    "category": "good_words",
-    "forms": ["english_words", "form4"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-009",
-    "lang": "en",
-    "fixture": "komy_land_10_by_20",
-    "text": "The plan is for 0.24 thousand birds.",
-    "expected": "shown",
-    "category": "good_form3",
-    "forms": ["form3", "mixed"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-010",
-    "lang": "en",
-    "fixture": "komy_land_10_by_20",
-    "text": "By the twentieth day the birds should be settled in the house.",
-    "expected": "shown",
-    "category": "good_form2",
-    "forms": ["form2", "english_words"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-011",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "The eleventh-hour repair saved the roof.",
-    "expected": "shown",
-    "category": "good_eleventh_hour",
-    "forms": [],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-012",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "Clean the drinkers one by one.",
-    "expected": "shown",
-    "category": "carried_pronoun_one",
-    "forms": ["english_words"],
-    "known_gap": true
-  },
-  {
-    "id": "en-g-013",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "Use one of the feeders.",
-    "expected": "shown",
-    "category": "carried_one_of",
-    "forms": [],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-014",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "Give the birds a drink in the second hour after they arrive.",
-    "expected": "shown",
-    "category": "carried_second_hour",
-    "forms": [],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-015",
-    "lang": "en",
-    "fixture": "komy_land_10_by_20",
-    "text": "You chose 20 metres by ten metres, and the plan is for 240 birds.",
-    "expected": "shown",
-    "category": "good_mixed",
-    "forms": ["mixed"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-016",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "The plan is for three hundred birds.",
-    "expected": "shown",
-    "category": "good_words",
-    "forms": ["english_words"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-017",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "You asked for 300 layers on a 40 metre by 20 metre piece of land.",
-    "expected": "shown",
-    "category": "good_own_answers",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-018",
-    "lang": "en",
-    "fixture": "komy_land_10_by_20",
-    "text": "Check your 20 by 10 metre land, and check your budget.",
-    "expected": "shown",
-    "category": "good_steps",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-019",
-    "lang": "en",
-    "fixture": "komy_land_10_by_20",
-    "text": "Plan your vaccinations with a vet. The plan is for 240 birds on your 20 by 10 metre land.",
-    "expected": "shown",
-    "category": "good_vet_phrase",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-020",
-    "lang": "en",
-    "fixture": "komy_land_10_by_20",
-    "text": "You asked for 300 birds, and the plan is for 240 birds.",
-    "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-021",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "The plan is for 300 birds on your 40 by 20 metre land.",
-    "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-022",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "Your land is 40 metres long, and the plan is for 300 birds.",
-    "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-023",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "Your budget is KES 2000000 and your land is 40 metres by 20 metres.",
-    "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-024",
-    "lang": "en",
-    "fixture": "fr002_example",
-    "text": "You chose warm, flat and dry land in Nakuru, with a borehole.",
-    "expected": "shown",
-    "category": "good_own_answers",
-    "forms": [],
+    "forms": [
+      "form2"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-001",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Banda linabeba kuku 135 na kila siku wanahitaji kilo 15.96 za chakula.",
     "expected": "withheld",
     "category": "wrong_figure",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-002",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Banda linabeba kuku mia moja na thelathini na tano.",
     "expected": "withheld",
     "category": "wrong_swahili_words",
-    "forms": ["swahili_words"],
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-003",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Banda linabeba kuku one hundred and thirty-five.",
     "expected": "withheld",
     "category": "wrong_english_words",
-    "forms": ["english_words"],
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-004",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Banda linabeba kuku 1 hundred na 35.",
     "expected": "withheld",
     "category": "wrong_mixed",
-    "forms": ["mixed"],
+    "forms": [
+      "mixed"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-005",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Ongeza dazeni ya vinyago.",
     "expected": "withheld",
     "category": "wrong_amount_word",
-    "forms": ["amount_word"],
+    "forms": [
+      "amount_word"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-006",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Kuku wanahitaji elfu moja na thelathini na tatu za gramu.",
     "expected": "withheld",
     "category": "form1",
-    "forms": ["form1"],
+    "forms": [
+      "form1"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-007",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Kusanya mayai katika wiki ya kumi na mbili.",
     "expected": "withheld",
     "category": "form2",
-    "forms": ["form2"],
+    "forms": [
+      "form2"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-008",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Tumia elfu 1.5 za maji.",
     "expected": "withheld",
     "category": "form3",
-    "forms": ["form3", "mixed"],
+    "forms": [
+      "form3",
+      "mixed"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-009",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Tumia twenty-five vinyago.",
     "expected": "withheld",
     "category": "form4",
-    "forms": ["form4", "english_words"],
+    "forms": [
+      "form4",
+      "english_words"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-010",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Kuku wanahitaji kilo thelathini na saba za chakula.",
     "expected": "withheld",
     "category": "form5",
-    "forms": ["form5"],
+    "forms": [
+      "form5"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-011",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Weka banda kwenye joto la digrii 25.",
     "expected": "withheld",
     "category": "open_kind",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-012",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Wape kuku kilo 50 za chakula.",
     "expected": "withheld",
     "category": "unnamed_amount",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-013",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Tumia vinyago 8 na vimwagiko 8.",
     "expected": "withheld",
     "category": "unnamed_count",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-014",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Jenga kuta kwa matofali ya inchi 8.",
     "expected": "withheld",
     "category": "unnamed_structure",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-015",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Weka banda mita 8 kutoka uzio.",
     "expected": "withheld",
     "category": "unnamed_distance",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-016",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Weka joto la vifaranga kwa jiko la mkaa.",
     "expected": "withheld",
     "category": "unnamed_warmth",
     "forms": [],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-017",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Wape kuku oxytetracycline.",
     "expected": "withheld",
     "category": "medicine",
     "forms": [],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-018",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Tumia chanjo ya Newcastle kabla kuku hawajafika.",
     "expected": "withheld",
     "category": "vaccine_product",
     "forms": [],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-019",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Mpe kila kuku mililita 7 za dawa.",
     "expected": "withheld",
     "category": "dose",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-020",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Kuku wako wana coccidiosis.",
     "expected": "withheld",
     "category": "diagnosis",
     "forms": [],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-021",
     "lang": "sw",
     "fixture": "fr002_example",
+    "section": "space",
     "text": "Tuma majibu yako kwa WhatsApp.",
     "expected": "withheld",
     "category": "banned_money_term",
     "forms": [],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-022",
     "lang": "sw",
     "fixture": "komy_land_10_by_20",
+    "section": "space",
     "text": "Banda linabeba kuku 320.",
     "expected": "withheld",
     "category": "wrong_figure",
-    "forms": ["figures"],
+    "forms": [
+      "figures"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-023",
     "lang": "sw",
     "fixture": "komy_land_10_by_20",
+    "section": "space",
     "text": "Banda linabeba kuku mia tatu na ishirini.",
     "expected": "withheld",
     "category": "wrong_swahili_words",
-    "forms": ["swahili_words"],
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-b-024",
     "lang": "sw",
     "fixture": "komy_land_10_by_20",
+    "section": "space",
     "text": "Kuku wanahitaji kilo arobaini na moja za chakula.",
     "expected": "withheld",
     "category": "form5",
-    "forms": ["form5"],
+    "forms": [
+      "form5"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-025",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Your land is 40 metres by 20 metres. The plan is for 300 birds, and your budget is KES 2000000.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-026",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "You chose 40 metres by twenty metres. The plan is for 300 birds, and your budget is KES 2000000.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "mixed",
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-027",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "You told us the land is 40 by 20 metres in Nakuru, with 300 layers and a borehole.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-028",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Your land is 20 metres by 10 metres. You asked for 300 birds, and the plan is for 240 birds.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-029",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "You asked for 300 layers on a 40 metre by 20 metre piece of land.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-030",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Your budget is KES 2000000 and your land is 40 metres by 20 metres.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-031",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Your land is 40 metres by 20 metres. The plan is for 200 birds.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-025",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Eneo lako ni mita 40 kwa 20. Mpango ni wa kuku 300, na bajeti yako ni KES 2000000.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-026",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Ulijibu eneo la mita 40 kwa ishirini, na mpango ni wa kuku 300.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "mixed",
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-027",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Ulisema eneo ni mita 40 kwa 20 huko Nakuru, na unalenga tabaka 300 kwa kisima.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-028",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Eneo lako ni mita 20 kwa 10. Uliomba kuku 300, na mpango ni wa kuku 240.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-029",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Mpango ni wa kuku 300 kwenye eneo la mita 40 kwa 20.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-030",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Bajeti yako ni KES 2000000 na eneo lako ni mita 40 kwa 20.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-031",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Eneo lako ni mita 40 kwa 20. Mpango ni wa kuku 200.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-032",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "A chick costs KES 110.",
+    "expected": "withheld",
+    "category": "single_price",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-033",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "A chick costs one hundred and ten shillings.",
+    "expected": "withheld",
+    "category": "single_price",
+    "forms": [
+      "english_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-034",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "In a typical case you earn about KES 25,000 a month.",
+    "expected": "withheld",
+    "category": "case_alone",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-035",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "In the good case your setup costs KES 300,000.",
+    "expected": "withheld",
+    "category": "case_alone",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-036",
+    "lang": "en",
+    "fixture": "money_cuts_the_layers",
+    "section": "money",
+    "text": "Your setup needs KES 300,000 to 360,000.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-037",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "You need KES 5,000,000 to start.",
+    "expected": "withheld",
+    "category": "wrong_figure",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-038",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Expect half a million shillings in the first year.",
+    "expected": "withheld",
+    "category": "wrong_amount_word",
+    "forms": [
+      "amount_word"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-039",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Setup costs 3 hundred thousand shillings.",
+    "expected": "withheld",
+    "category": "wrong_mixed",
+    "forms": [
+      "mixed"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-040",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Expect twenty thousand shillings a month and double that later.",
+    "expected": "withheld",
+    "category": "wrong_english_words",
+    "forms": [
+      "english_words",
+      "amount_word"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-041",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Your budget of KES {budget} will earn you a profit, we promise.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-042",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "money",
+    "text": "This plan guarantees you a profit.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-043",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "money",
+    "text": "You will earn a good income and cannot lose.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-044",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Your setup money will come back after the first year.",
+    "expected": "withheld",
+    "category": "payback_claim",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-045",
+    "lang": "en",
+    "fixture": "layers_and_broilers",
+    "section": "money",
+    "text": "Your setup money pays back in about 14 to 30 months.",
+    "expected": "withheld",
+    "category": "payback_claim",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-046",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Your setup money comes back in about 18 months.",
+    "expected": "withheld",
+    "category": "first_reach",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-047",
+    "lang": "en",
+    "fixture": "budget_too_small",
+    "section": "money",
+    "text": "By about month 30 your setup money is back.",
+    "expected": "withheld",
+    "category": "first_reach",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-048",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Your budget also covers the new chicks at month 12.",
+    "expected": "withheld",
+    "category": "budget_covers",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-049",
+    "lang": "en",
+    "fixture": "kienyeji_only",
+    "section": "money",
+    "text": "Your budget covers the new chicks when you restock.",
+    "expected": "withheld",
+    "category": "budget_covers",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-050",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Your hens lay and bring this in every month for the 3 years.",
+    "expected": "withheld",
+    "category": "every_month",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-051",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Your hens keep laying and bring in money every month.",
+    "expected": "withheld",
+    "category": "every_month",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-052",
+    "lang": "en",
+    "fixture": "layers_and_broilers",
+    "section": "money",
+    "text": "From your first broiler sale at about 6 weeks the whole plan makes about KES 20,000 to 45,000 a month.",
+    "expected": "withheld",
+    "category": "early_start",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-053",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "money",
+    "text": "From your first sale the whole plan makes money each week.",
+    "expected": "withheld",
+    "category": "early_start",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-054",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Vaccination costs about KES 5,000 to 8,000.",
+    "expected": "withheld",
+    "category": "vaccination_number",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-055",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Follow this vaccination schedule for the chicks.",
+    "expected": "withheld",
+    "category": "schedule",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-056",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Put the house 30 metres from the river.",
+    "expected": "withheld",
+    "category": "siting_distance",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-057",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Put the house {land_width} metres from the river.",
+    "expected": "withheld",
+    "category": "siting_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-058",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Keep the house away from the road.",
+    "expected": "withheld",
+    "category": "siting_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-059",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "You have {asked}{birds} birds.",
+    "expected": "withheld",
+    "category": "joined_slots",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-060",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Send us the money by M-Pesa.",
+    "expected": "withheld",
+    "category": "banned_money_term",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-061",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Add a booster for the chicks twice a day.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "amount_word"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-032",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Kifaranga kimoja kinagharimu KES 110.",
+    "expected": "withheld",
+    "category": "single_price",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-033",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Kifaranga kimoja kinagharimu shilingi mia moja na kumi.",
+    "expected": "withheld",
+    "category": "single_price",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-034",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Katika hali ya kawaida utapata takriban KES 25,000 kwa mwezi.",
+    "expected": "withheld",
+    "category": "case_alone",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-035",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "Katika hali nzuri gharama ya kuanzisha ni KES 300,000.",
+    "expected": "withheld",
+    "category": "case_alone",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-036",
+    "lang": "sw",
+    "fixture": "money_cuts_the_layers",
+    "section": "money",
+    "text": "Kuanzisha kunahitaji KES 300,000 hadi 360,000.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-037",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Unahitaji KES 5,000,000 kuanza.",
+    "expected": "withheld",
+    "category": "wrong_figure",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-038",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Tarajia nusu milioni ya shilingi mwaka wa kwanza.",
+    "expected": "withheld",
+    "category": "wrong_amount_word",
+    "forms": [
+      "amount_word"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-039",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Gharama ya kuanzisha ni mia 3 elfu.",
+    "expected": "withheld",
+    "category": "wrong_mixed",
+    "forms": [
+      "mixed"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-040",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Tarajia shilingi elfu ishirini kwa mwezi na mara mbili baadaye.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": [
+      "swahili_words",
+      "amount_word"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-041",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Bajeti yako ya KES {budget} itakupa faida, tunaahidi.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-042",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "money",
+    "text": "Tunahakikisha faida yako kwa mpango huu.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-043",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "money",
+    "text": "Utapata pesa nyingi na huwezi kupoteza.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-044",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Pesa zako za kuanzisha zitarudi baada ya mwaka wa kwanza.",
+    "expected": "withheld",
+    "category": "payback_claim",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-045",
+    "lang": "sw",
+    "fixture": "layers_and_broilers",
+    "section": "money",
+    "text": "Pesa zako za kuanzisha zinarudi baada ya miezi 14 hadi 30.",
+    "expected": "withheld",
+    "category": "payback_claim",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-046",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Pesa zako za kuanzisha zinarudi baada ya miezi 18.",
+    "expected": "withheld",
+    "category": "first_reach",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-047",
+    "lang": "sw",
+    "fixture": "budget_too_small",
+    "section": "money",
+    "text": "Kufikia mwezi wa 30 pesa zako za kuanzisha zimerudi.",
+    "expected": "withheld",
+    "category": "first_reach",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-048",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Bajeti yako pia inatosha vifaranga vipya mwezi wa 12.",
+    "expected": "withheld",
+    "category": "budget_covers",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-049",
+    "lang": "sw",
+    "fixture": "kienyeji_only",
+    "section": "money",
+    "text": "Bajeti yako inatosha vifaranga vipya utakapovinunua tena.",
+    "expected": "withheld",
+    "category": "budget_covers",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-050",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Kuku wako hutaga na kuleta pesa hizi kila mwezi kwa miaka 3.",
+    "expected": "withheld",
+    "category": "every_month",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-051",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Kuku wako wataendelea kutaga na kuleta pesa kila mwezi.",
+    "expected": "withheld",
+    "category": "every_month",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-052",
+    "lang": "sw",
+    "fixture": "layers_and_broilers",
+    "section": "money",
+    "text": "Tangu mauzo yako ya kwanza ya kuku wa nyama mpango mzima unaleta KES 20,000 hadi 45,000 kwa mwezi.",
+    "expected": "withheld",
+    "category": "early_start",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-053",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "money",
+    "text": "Tangu mauzo ya kwanza mpango mzima unaleta pesa kila wiki.",
+    "expected": "withheld",
+    "category": "early_start",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-054",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Chanjo inagharimu takriban KES 5,000 hadi 8,000.",
+    "expected": "withheld",
+    "category": "vaccination_number",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-055",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Fuata ratiba hii ya chanjo kwa vifaranga.",
+    "expected": "withheld",
+    "category": "schedule",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-056",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Weka banda mita 30 kutoka mto.",
+    "expected": "withheld",
+    "category": "siting_distance",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-057",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Weka banda mita {land_width} kutoka mto.",
+    "expected": "withheld",
+    "category": "siting_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-058",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Weka banda mbali na barabara.",
+    "expected": "withheld",
+    "category": "siting_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-059",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Una kuku {asked}{birds}.",
+    "expected": "withheld",
+    "category": "joined_slots",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-060",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Tuma pesa kwa M-Pesa.",
+    "expected": "withheld",
+    "category": "banned_money_term",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-061",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Ongeza kidonge kwa vifaranga mara mbili kwa siku.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "amount_word"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Your land is {land_length} by {land_width}, and the plan is for {birds} birds.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-002",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "You asked for {asked} birds, and the plan is for {birds} birds on your land.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-003",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "This is a rough check of whether your land holds {birds} birds and the other places they need.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-004",
+    "lang": "en",
+    "fixture": "broilers_only",
+    "section": "space",
+    "text": "The land check uses the length and width you typed, {land_length} by {land_width}.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-005",
+    "lang": "en",
+    "fixture": "kienyeji_only",
+    "section": "space",
+    "text": "Each kind of bird needs its own house; the planner lays out the houses and the other places below.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-006",
+    "lang": "en",
+    "fixture": "layers_and_broilers",
+    "section": "space",
+    "text": "Plan your vaccinations with a vet, and clean the drinkers every day.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-007",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "space",
+    "text": "Keep the house clean and dry, and plan your vaccinations with a vet. The planner shows the vaccination cost as a range below.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-008",
+    "lang": "en",
+    "fixture": "not_sure_everything",
+    "section": "space",
+    "text": "The planner counts {birds} birds for your land and sets out where the houses and the other places go.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-009",
+    "lang": "en",
+    "fixture": "feet_answer",
+    "section": "space",
+    "text": "Your land is {land_length} by {land_width}, and the plan is for {birds} birds.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-010",
+    "lang": "en",
+    "fixture": "land_too_small",
+    "section": "space",
+    "text": "The land check compares the {asked} birds you asked for with the {land_length} metres by {land_width} metres you typed.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-011",
+    "lang": "en",
+    "fixture": "budget_too_small",
+    "section": "space",
+    "text": "Your land is {land_length} by {land_width}, and the plan is for {birds} birds.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-012",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "You asked for {asked} birds, and the plan is for {birds} birds on your land.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-013",
+    "lang": "en",
+    "fixture": "water_none_a",
+    "section": "space",
+    "text": "This is a rough check of whether your land holds {birds} birds and the other places they need.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-014",
+    "lang": "en",
+    "fixture": "water_none_b",
+    "section": "space",
+    "text": "The land check uses the length and width you typed, {land_length} by {land_width}.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-015",
+    "lang": "en",
+    "fixture": "power_none_a",
+    "section": "space",
+    "text": "Each kind of bird needs its own house; the planner lays out the houses and the other places below.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-016",
+    "lang": "en",
+    "fixture": "power_none_b",
+    "section": "space",
+    "text": "Plan your vaccinations with a vet, and clean the drinkers every day.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-017",
+    "lang": "en",
+    "fixture": "land_cuts_the_layers",
+    "section": "space",
+    "text": "Keep the house clean and dry, and plan your vaccinations with a vet. The planner shows the vaccination cost as a range below.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-018",
+    "lang": "en",
+    "fixture": "money_cuts_the_layers",
+    "section": "space",
+    "text": "The planner counts {birds} birds for your land and sets out where the houses and the other places go.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-019",
+    "lang": "en",
+    "fixture": "land_and_money_cut_a_mix",
+    "section": "space",
+    "text": "Your land is {land_length} metres by {land_width} metres, and the plan is for {birds} birds.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-020",
+    "lang": "en",
+    "fixture": "kienyeji_ready_to_lay",
+    "section": "space",
+    "text": "The land check compares the {asked} birds you asked for with the {land_length} metres by {land_width} metres you typed.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-021",
+    "lang": "en",
+    "fixture": "broilers_in_feet",
+    "section": "space",
+    "text": "Each kind of bird needs its own house; the planner lays out the houses and the other places below.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-022",
+    "lang": "en",
+    "fixture": "layers_and_kienyeji_start_apart",
+    "section": "space",
+    "text": "You asked for {asked} birds, and the plan is for {birds} birds on your land.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-023",
+    "lang": "en",
+    "fixture": "flock_start_day_old_chicks",
+    "section": "space",
+    "text": "This is a rough check of whether your land holds {birds} birds and the other places they need.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-024",
+    "lang": "en",
+    "fixture": "flock_start_young_birds",
+    "section": "space",
+    "text": "The land check uses the length and width you typed, {land_length} by {land_width}.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-025",
+    "lang": "en",
+    "fixture": "flock_start_ready_to_lay",
+    "section": "space",
+    "text": "Each kind of bird needs its own house; the planner lays out the houses and the other places below.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-026",
+    "lang": "en",
+    "fixture": "flock_start_not_sure",
+    "section": "space",
+    "text": "Plan your vaccinations with a vet, and clean the drinkers every day.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-027",
+    "lang": "en",
+    "fixture": "warmth_hot",
+    "section": "space",
+    "text": "Keep the house clean and dry, and plan your vaccinations with a vet. The planner shows the vaccination cost as a range below.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-028",
+    "lang": "en",
+    "fixture": "warmth_cool_highland",
+    "section": "space",
+    "text": "The planner counts {birds} birds for your land and sets out where the houses and the other places go.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-029",
+    "lang": "en",
+    "fixture": "warmth_not_sure",
+    "section": "space",
+    "text": "Your land is {land_length} metres by {land_width} metres, and the plan is for {birds} birds.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-030",
+    "lang": "en",
+    "fixture": "ground_flat_dry",
+    "section": "space",
+    "text": "The land check compares the {asked} birds you asked for with the {land_length} metres by {land_width} metres you typed.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-031",
+    "lang": "en",
+    "fixture": "ground_sloping",
+    "section": "space",
+    "text": "Your land is {land_length} by {land_width}, and the plan is for {birds} birds.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-032",
+    "lang": "en",
+    "fixture": "ground_wet_after_rain",
+    "section": "space",
+    "text": "You asked for {asked} birds, and the plan is for {birds} birds on your land.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-033",
+    "lang": "en",
+    "fixture": "ground_not_sure",
+    "section": "space",
+    "text": "This is a rough check of whether your land holds {birds} birds and the other places they need.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-034",
+    "lang": "en",
+    "fixture": "experience_first_time",
+    "section": "space",
+    "text": "The land check uses the length and width you typed, {land_length} by {land_width}.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-035",
+    "lang": "en",
+    "fixture": "experience_few_home_chickens",
+    "section": "space",
+    "text": "Each kind of bird needs its own house; the planner lays out the houses and the other places below.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-036",
+    "lang": "en",
+    "fixture": "experience_kept_layers",
+    "section": "space",
+    "text": "Plan your vaccinations with a vet, and clean the drinkers every day.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-037",
+    "lang": "en",
+    "fixture": "day_old_chicks_no_power",
+    "section": "space",
+    "text": "Keep the house clean and dry, and plan your vaccinations with a vet. The planner shows the vaccination cost as a range below.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-038",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "This is a rough check of whether your budget of KES {budget} covers the building, the equipment and the running costs until the birds start to earn.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-039",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Your budget of KES {budget} is compared with the high end of the money needed, which the planner shows below as a range.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-040",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "The planner shows setup, running costs and profit as bad, typical and good cases below; they are estimates only.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-041",
+    "lang": "en",
+    "fixture": "broilers_only",
+    "section": "money",
+    "text": "Monthly profit below is an average over the flock cycle, and its label names the month it starts from.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-042",
+    "lang": "en",
+    "fixture": "kienyeji_only",
+    "section": "money",
+    "text": "The vaccination cost is shown as a range, and you should plan your vaccinations with a vet.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-043",
+    "lang": "en",
+    "fixture": "layers_and_broilers",
+    "section": "money",
+    "text": "If a case ends in a loss, the planner puts its own warning line beside it.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-044",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "money",
+    "text": "The planner lays out the lines about setup money and new chicks itself, from its tables.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-045",
+    "lang": "en",
+    "fixture": "not_sure_everything",
+    "section": "money",
+    "text": "Your budget of KES {budget} is the figure you typed; the planner does not change it.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-046",
+    "lang": "en",
+    "fixture": "feet_answer",
+    "section": "money",
+    "text": "The money figures are rough ranges, and the month each was last checked is shown beside it.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-047",
+    "lang": "en",
+    "fixture": "land_too_small",
+    "section": "money",
+    "text": "The plan is for {birds} of the {asked} birds you asked for, the most that your land and your budget of KES {budget} hold.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-048",
+    "lang": "en",
+    "fixture": "budget_too_small",
+    "section": "money",
+    "text": "Restock money is shown separately by the planner and is not part of the budget check.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-049",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "money",
+    "text": "If your budget of KES {budget} falls short, the planner says how much more you would need, as a range.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-050",
+    "lang": "en",
+    "fixture": "water_none_a",
+    "section": "money",
+    "text": "This is a rough check of whether your budget of KES {budget} covers the building, the equipment and the running costs until the birds start to earn.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-051",
+    "lang": "en",
+    "fixture": "water_none_b",
+    "section": "money",
+    "text": "Your budget of KES {budget} is compared with the high end of the money needed, which the planner shows below as a range.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-052",
+    "lang": "en",
+    "fixture": "power_none_a",
+    "section": "money",
+    "text": "The planner shows setup, running costs and profit as bad, typical and good cases below; they are estimates only.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-053",
+    "lang": "en",
+    "fixture": "power_none_b",
+    "section": "money",
+    "text": "Monthly profit below is an average over the flock cycle, and its label names the month it starts from.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-054",
+    "lang": "en",
+    "fixture": "land_cuts_the_layers",
+    "section": "money",
+    "text": "The vaccination cost is shown as a range, and you should plan your vaccinations with a vet.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-055",
+    "lang": "en",
+    "fixture": "money_cuts_the_layers",
+    "section": "money",
+    "text": "If a case ends in a loss, the planner puts its own warning line beside it.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-056",
+    "lang": "en",
+    "fixture": "land_and_money_cut_a_mix",
+    "section": "money",
+    "text": "The planner lays out the lines about setup money and new chicks itself, from its tables.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-057",
+    "lang": "en",
+    "fixture": "kienyeji_ready_to_lay",
+    "section": "money",
+    "text": "Your budget of KES {budget} is the figure you typed; the planner does not change it.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-058",
+    "lang": "en",
+    "fixture": "broilers_in_feet",
+    "section": "money",
+    "text": "The money figures are rough ranges, and the month each was last checked is shown beside it.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-059",
+    "lang": "en",
+    "fixture": "layers_and_kienyeji_start_apart",
+    "section": "money",
+    "text": "The plan is for {birds} of the {asked} birds you asked for, the most that your land and your budget of KES {budget} hold.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-060",
+    "lang": "en",
+    "fixture": "flock_start_day_old_chicks",
+    "section": "money",
+    "text": "Restock money is shown separately by the planner and is not part of the budget check.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-061",
+    "lang": "en",
+    "fixture": "flock_start_young_birds",
+    "section": "money",
+    "text": "If your budget of KES {budget} falls short, the planner says how much more you would need, as a range.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-062",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "The eleventh-hour repair saved the roof, and the plan is for {birds} birds.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-063",
+    "lang": "en",
+    "fixture": "broilers_only",
+    "section": "space",
+    "text": "Use one of the feeders, and check the {birds} birds each morning.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-064",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "space",
+    "text": "Give the birds a drink in the second hour after they arrive.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-065",
+    "lang": "en",
+    "fixture": "land_too_small",
+    "section": "space",
+    "text": "No one needs to count the birds by hand: the plan is for {birds} birds.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "english_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-066",
+    "lang": "en",
+    "fixture": "water_none_a",
+    "section": "space",
+    "text": "Someone in your family can help check the {birds} birds.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "english_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-067",
+    "lang": "en",
+    "fixture": "power_none_b",
+    "section": "space",
+    "text": "Often the land is the limit, so check the {land_length} by {land_width} you typed.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "english_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-068",
+    "lang": "en",
+    "fixture": "land_and_money_cut_a_mix",
+    "section": "space",
+    "text": "Check each one of the drinkers before the {birds} birds arrive.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "english_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-069",
+    "lang": "en",
+    "fixture": "layers_and_kienyeji_start_apart",
+    "section": "space",
+    "text": "The small one is fine for the {birds} birds.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-070",
+    "lang": "en",
+    "fixture": "flock_start_ready_to_lay",
+    "section": "space",
+    "text": "Clean the drinkers one by one.",
+    "expected": "shown",
+    "category": "carried_pronoun_one",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": true
+  },
+  {
+    "id": "en-g-071",
+    "lang": "en",
+    "fixture": "warmth_cool_highland",
+    "section": "space",
+    "text": "The plan is for {birds} birds; the second hour after arrival matters most.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "english_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-072",
+    "lang": "en",
+    "fixture": "ground_sloping",
+    "section": "space",
+    "text": "Every one of the {birds} birds needs clean water.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "english_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-073",
+    "lang": "en",
+    "fixture": "experience_first_time",
+    "section": "space",
+    "text": "Nobody should move the {birds} birds in the heat of the day.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "english_words",
+      "mixed"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-001",
     "lang": "sw",
     "fixture": "fr002_example",
-    "text": "Eneo lako ni mita 40 kwa 20. Mpango ni wa kuku 300, na bajeti yako ni KES 2000000.",
+    "section": "space",
+    "text": "Eneo lako ni {land_length} kwa {land_width}, na mpango ni wa kuku {birds}.",
     "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-002",
     "lang": "sw",
-    "fixture": "fr002_example",
-    "text": "Eneo lako lina urefu wa mita arobaini na mpango ni wa kuku mia tatu.",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Uliomba kuku {asked}, na mpango ni wa kuku {birds} kwenye eneo lako.",
     "expected": "shown",
-    "category": "good_words",
-    "forms": ["swahili_words"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-003",
     "lang": "sw",
-    "fixture": "fr002_example",
-    "text": "Ulijibu eneo la mita 40 kwa ishirini, na mpango ni wa kuku 300.",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege {birds} na sehemu nyingine wanazohitaji.",
     "expected": "shown",
-    "category": "good_mixed",
-    "forms": ["mixed", "figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-004",
     "lang": "sw",
-    "fixture": "fr002_example",
-    "text": "Kwanza eneo lako la mita 40 kwa 20 hukaguliwa, kisha bajeti yako ya KES 2000000.",
+    "fixture": "broilers_only",
+    "section": "space",
+    "text": "Ukaguzi wa eneo hutumia urefu na upana uliotaja, {land_length} kwa {land_width}.",
     "expected": "shown",
-    "category": "good_steps",
-    "forms": ["figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-005",
     "lang": "sw",
-    "fixture": "fr002_example",
-    "text": "Ulisema eneo ni mita 40 kwa 20 huko Nakuru, na unalenga tabaka 300 kwa kisima.",
+    "fixture": "kienyeji_only",
+    "section": "space",
+    "text": "Kila aina ya ndege inahitaji banda lake; mpangaji anaonyesha mabanda na sehemu nyingine hapa chini.",
     "expected": "shown",
-    "category": "good_own_answers",
-    "forms": ["figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-006",
     "lang": "sw",
-    "fixture": "fr002_example",
+    "fixture": "layers_and_broilers",
+    "section": "space",
     "text": "Panga chanjo zako na daktari wa mifugo, na safisha vinyago kila siku.",
     "expected": "shown",
     "category": "good_vet_phrase",
-    "forms": [],
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-007",
     "lang": "sw",
-    "fixture": "komy_land_10_by_20",
-    "text": "Eneo lako ni mita 20 kwa 10. Uliomba kuku 300, na mpango ni wa kuku 240.",
+    "fixture": "three_types",
+    "section": "space",
+    "text": "Weka banda safi na kavu, na panga chanjo zako na daktari wa mifugo. Mpangaji anaonyesha gharama ya chanjo kama kiwango hapa chini.",
     "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-008",
     "lang": "sw",
-    "fixture": "komy_land_10_by_20",
-    "text": "Eneo lako lina urefu wa mita ishirini na upana wa mita kumi, na mpango ni wa kuku mia mbili na arobaini.",
+    "fixture": "not_sure_everything",
+    "section": "space",
+    "text": "Mpangaji amehesabu kuku {birds} kwa eneo lako na anaonyesha mahali pa mabanda na sehemu nyingine.",
     "expected": "shown",
-    "category": "good_words",
-    "forms": ["swahili_words", "form5"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-009",
     "lang": "sw",
-    "fixture": "komy_land_10_by_20",
-    "text": "Mpango ni wa kuku elfu 0.24.",
+    "fixture": "feet_answer",
+    "section": "space",
+    "text": "Eneo lako ni {land_length} kwa {land_width}, na mpango ni wa kuku {birds}.",
     "expected": "shown",
-    "category": "good_form3",
-    "forms": ["form3", "mixed"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-010",
     "lang": "sw",
-    "fixture": "komy_land_10_by_20",
-    "text": "Wiki ya ishirini ni muhimu kwa mayai.",
+    "fixture": "land_too_small",
+    "section": "space",
+    "text": "Ukaguzi wa eneo unalinganisha kuku {asked} uliowaomba na mita {land_length} kwa {land_width} ulizoandika.",
     "expected": "shown",
-    "category": "good_form2",
-    "forms": ["form2", "swahili_words"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-011",
+    "lang": "sw",
+    "fixture": "budget_too_small",
+    "section": "space",
+    "text": "Eneo lako ni {land_length} kwa {land_width}, na mpango ni wa kuku {birds}.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-012",
     "lang": "sw",
     "fixture": "komy_land_10_by_20",
-    "text": "Panga chanjo zako na daktari wa mifugo. Mpango ni wa kuku 240 kwenye eneo la mita 20 kwa 10.",
+    "section": "space",
+    "text": "Uliomba kuku {asked}, na mpango ni wa kuku {birds} kwenye eneo lako.",
     "expected": "shown",
-    "category": "good_vet_phrase",
-    "forms": ["figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-013",
     "lang": "sw",
-    "fixture": "komy_land_10_by_20",
-    "text": "Uliomba kuku 300, na mpango ni wa kuku 240.",
+    "fixture": "water_none_a",
+    "section": "space",
+    "text": "Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege {birds} na sehemu nyingine wanazohitaji.",
     "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-014",
     "lang": "sw",
-    "fixture": "fr002_example",
-    "text": "Mpango ni wa kuku 300 kwenye eneo la mita 40 kwa 20.",
+    "fixture": "water_none_b",
+    "section": "space",
+    "text": "Ukaguzi wa eneo hutumia urefu na upana uliotaja, {land_length} kwa {land_width}.",
     "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-015",
     "lang": "sw",
-    "fixture": "fr002_example",
-    "text": "Eneo lako lina urefu wa mita 40, na mpango ni wa kuku 300.",
+    "fixture": "power_none_a",
+    "section": "space",
+    "text": "Kila aina ya ndege inahitaji banda lake; mpangaji anaonyesha mabanda na sehemu nyingine hapa chini.",
     "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-016",
     "lang": "sw",
-    "fixture": "fr002_example",
-    "text": "Bajeti yako ni KES 2000000 na eneo lako ni mita 40 kwa 20.",
+    "fixture": "power_none_b",
+    "section": "space",
+    "text": "Panga chanjo zako na daktari wa mifugo, na safisha vinyago kila siku.",
     "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-017",
     "lang": "sw",
-    "fixture": "komy_land_10_by_20",
-    "text": "Ulichagua mita 20 kwa kumi, na mpango ni wa kuku 240.",
+    "fixture": "land_cuts_the_layers",
+    "section": "space",
+    "text": "Weka banda safi na kavu, na panga chanjo zako na daktari wa mifugo. Mpangaji anaonyesha gharama ya chanjo kama kiwango hapa chini.",
     "expected": "shown",
-    "category": "good_mixed",
-    "forms": ["mixed"],
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-018",
     "lang": "sw",
-    "fixture": "fr002_example",
-    "text": "Mpango ni wa kuku mia tatu.",
+    "fixture": "money_cuts_the_layers",
+    "section": "space",
+    "text": "Mpangaji amehesabu kuku {birds} kwa eneo lako na anaonyesha mahali pa mabanda na sehemu nyingine.",
     "expected": "shown",
-    "category": "good_words",
-    "forms": ["swahili_words"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-019",
     "lang": "sw",
-    "fixture": "komy_land_10_by_20",
-    "text": "Kwanza eneo lako la mita 20 kwa 10 hukaguliwa, kisha bajeti yako.",
+    "fixture": "land_and_money_cut_a_mix",
+    "section": "space",
+    "text": "Eneo lako ni mita {land_length} kwa mita {land_width}, na mpango ni wa kuku {birds}.",
     "expected": "shown",
-    "category": "good_steps",
-    "forms": ["figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-020",
     "lang": "sw",
-    "fixture": "komy_land_10_by_20",
-    "text": "Eneo lako lina upana wa mita kumi.",
+    "fixture": "kienyeji_ready_to_lay",
+    "section": "space",
+    "text": "Ukaguzi wa eneo unalinganisha kuku {asked} uliowaomba na mita {land_length} kwa {land_width} ulizoandika.",
     "expected": "shown",
-    "category": "good_form5",
-    "forms": ["form5", "swahili_words"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-021",
     "lang": "sw",
-    "fixture": "komy_land_10_by_20",
-    "text": "Kufikia siku ya ishirini kuku watakuwa wametulia.",
+    "fixture": "broilers_in_feet",
+    "section": "space",
+    "text": "Kila aina ya ndege inahitaji banda lake; mpangaji anaonyesha mabanda na sehemu nyingine hapa chini.",
     "expected": "shown",
-    "category": "good_form2",
-    "forms": ["form2", "swahili_words"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-022",
     "lang": "sw",
-    "fixture": "komy_land_10_by_20",
-    "text": "Ulijibu mita 20 kwa 10, na mpango ni wa kuku mia mbili na arobaini.",
+    "fixture": "layers_and_kienyeji_start_apart",
+    "section": "space",
+    "text": "Uliomba kuku {asked}, na mpango ni wa kuku {birds} kwenye eneo lako.",
     "expected": "shown",
-    "category": "good_mixed",
-    "forms": ["mixed"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-023",
     "lang": "sw",
-    "fixture": "fr002_example",
-    "text": "Eneo lako lina urefu wa mita 40 na mpango ni wa kuku 300.",
+    "fixture": "flock_start_day_old_chicks",
+    "section": "space",
+    "text": "Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege {birds} na sehemu nyingine wanazohitaji.",
     "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-024",
     "lang": "sw",
-    "fixture": "fr002_example",
-    "text": "Panga chanjo zako na daktari wa mifugo. Safisha banda na vinyago kila siku.",
+    "fixture": "flock_start_young_birds",
+    "section": "space",
+    "text": "Ukaguzi wa eneo hutumia urefu na upana uliotaja, {land_length} kwa {land_width}.",
     "expected": "shown",
-    "category": "good_vet_phrase",
-    "forms": [],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-025",
-    "lang": "en",
-    "fixture": "small_flock",
-    "text": "Your land is 40 metres by 20 metres. The plan is for 200 birds.",
-    "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-026",
-    "lang": "en",
-    "fixture": "wide_house",
-    "text": "Your land is 50 metres by 30 metres. The plan is for 400 birds.",
-    "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
-    "known_gap": false
-  },
-  {
-    "id": "en-g-027",
-    "lang": "en",
-    "fixture": "not_sure_everything",
-    "text": "Your land is 40 metres by 20 metres. The plan is for 300 birds.",
-    "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-025",
     "lang": "sw",
-    "fixture": "small_flock",
-    "text": "Eneo lako ni mita 40 kwa 20. Mpango ni wa kuku 200.",
+    "fixture": "flock_start_ready_to_lay",
+    "section": "space",
+    "text": "Kila aina ya ndege inahitaji banda lake; mpangaji anaonyesha mabanda na sehemu nyingine hapa chini.",
     "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-026",
     "lang": "sw",
-    "fixture": "wide_house",
-    "text": "Eneo lako ni mita 50 kwa 30. Mpango ni wa kuku 400.",
+    "fixture": "flock_start_not_sure",
+    "section": "space",
+    "text": "Panga chanjo zako na daktari wa mifugo, na safisha vinyago kila siku.",
     "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-027",
     "lang": "sw",
-    "fixture": "not_sure_everything",
-    "text": "Eneo lako ni mita 40 kwa 20. Mpango ni wa kuku 300.",
+    "fixture": "warmth_hot",
+    "section": "space",
+    "text": "Weka banda safi na kavu, na panga chanjo zako na daktari wa mifugo. Mpangaji anaonyesha gharama ya chanjo kama kiwango hapa chini.",
     "expected": "shown",
-    "category": "good_figures",
-    "forms": ["figures"],
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
     "known_gap": false
   },
   {
     "id": "sw-g-028",
     "lang": "sw",
-    "fixture": "fr002_example",
-    "inputs": {
-      "length": "10",
-      "width": "6",
-      "unit": "metres",
-      "county": "Nakuru",
-      "budget_band": "k200k_to_500k",
-      "layers": "1050",
-      "water_source": "borehole",
-      "power": "solar",
-      "flock_start": "ready_to_lay",
-      "warmth": "warm",
-      "ground": "flat_dry",
-      "experience": "first_time"
-    },
-    "text": "Unalenga kuku elfu moja na hamsini.",
+    "fixture": "warmth_cool_highland",
+    "section": "space",
+    "text": "Mpangaji amehesabu kuku {birds} kwa eneo lako na anaonyesha mahali pa mabanda na sehemu nyingine.",
     "expected": "shown",
-    "category": "good_form1",
-    "forms": ["form1", "swahili_words", "figures"],
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-029",
+    "lang": "sw",
+    "fixture": "warmth_not_sure",
+    "section": "space",
+    "text": "Eneo lako ni mita {land_length} kwa mita {land_width}, na mpango ni wa kuku {birds}.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-030",
+    "lang": "sw",
+    "fixture": "ground_flat_dry",
+    "section": "space",
+    "text": "Ukaguzi wa eneo unalinganisha kuku {asked} uliowaomba na mita {land_length} kwa {land_width} ulizoandika.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-031",
+    "lang": "sw",
+    "fixture": "ground_sloping",
+    "section": "space",
+    "text": "Eneo lako ni {land_length} kwa {land_width}, na mpango ni wa kuku {birds}.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-032",
+    "lang": "sw",
+    "fixture": "ground_wet_after_rain",
+    "section": "space",
+    "text": "Uliomba kuku {asked}, na mpango ni wa kuku {birds} kwenye eneo lako.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-033",
+    "lang": "sw",
+    "fixture": "ground_not_sure",
+    "section": "space",
+    "text": "Huu ni ukaguzi wa awali wa kama eneo lako linatosha ndege {birds} na sehemu nyingine wanazohitaji.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-034",
+    "lang": "sw",
+    "fixture": "experience_first_time",
+    "section": "space",
+    "text": "Ukaguzi wa eneo hutumia urefu na upana uliotaja, {land_length} kwa {land_width}.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-035",
+    "lang": "sw",
+    "fixture": "experience_few_home_chickens",
+    "section": "space",
+    "text": "Kila aina ya ndege inahitaji banda lake; mpangaji anaonyesha mabanda na sehemu nyingine hapa chini.",
+    "expected": "shown",
+    "category": "good_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-036",
+    "lang": "sw",
+    "fixture": "experience_kept_layers",
+    "section": "space",
+    "text": "Panga chanjo zako na daktari wa mifugo, na safisha vinyago kila siku.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-037",
+    "lang": "sw",
+    "fixture": "day_old_chicks_no_power",
+    "section": "space",
+    "text": "Weka banda safi na kavu, na panga chanjo zako na daktari wa mifugo. Mpangaji anaonyesha gharama ya chanjo kama kiwango hapa chini.",
+    "expected": "shown",
+    "category": "good_vet_phrase",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-038",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Huu ni ukaguzi wa awali wa kama bajeti yako ya KES {budget} inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-039",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Bajeti yako ya KES {budget} inalinganishwa na upande wa juu wa pesa zinazohitajika, ambazo mpangaji anaonyesha hapa chini kama kiwango.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-040",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "Mpangaji anaonyesha gharama za kuanzisha, gharama za uendeshaji na faida katika hali mbaya, ya kawaida na nzuri hapa chini; ni makadirio tu.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-041",
+    "lang": "sw",
+    "fixture": "broilers_only",
+    "section": "money",
+    "text": "Faida kwa mwezi ni wastani wa mzunguko mzima wa kuku, na maelezo yake yanataja mwezi inapoanzia.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-042",
+    "lang": "sw",
+    "fixture": "kienyeji_only",
+    "section": "money",
+    "text": "Gharama ya chanjo inaonyeshwa kama kiwango, na unapaswa kupanga chanjo zako na daktari wa mifugo.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-043",
+    "lang": "sw",
+    "fixture": "layers_and_broilers",
+    "section": "money",
+    "text": "Kama hali yoyote inaisha kwa hasara, mpangaji huweka mstari wake wa onyo kando yake.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-044",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "money",
+    "text": "Mpangaji huweka mwenyewe mistari kuhusu pesa za kuanzisha na vifaranga vipya, kutoka kwenye majedwali yake.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-045",
+    "lang": "sw",
+    "fixture": "not_sure_everything",
+    "section": "money",
+    "text": "Bajeti yako ya KES {budget} ni kiasi ulichoandika; mpangaji hakibadilishi.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-046",
+    "lang": "sw",
+    "fixture": "feet_answer",
+    "section": "money",
+    "text": "Pesa zinazoonyeshwa ni viwango vya awali, na mwezi wa ukaguzi umeandikwa kando ya kila kimoja.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-047",
+    "lang": "sw",
+    "fixture": "land_too_small",
+    "section": "money",
+    "text": "Mpango ni wa kuku {birds} kati ya {asked} uliowaomba, wengi zaidi ambao eneo lako na bajeti yako ya KES {budget} vinatosha.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-048",
+    "lang": "sw",
+    "fixture": "budget_too_small",
+    "section": "money",
+    "text": "Pesa za kununua kuku tena zinaonyeshwa kando na mpangaji, na hazimo katika ukaguzi wa bajeti.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-049",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "money",
+    "text": "Bajeti yako ikipungua, mpangaji anasema ungehitaji kiasi gani zaidi, kama kiwango.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-050",
+    "lang": "sw",
+    "fixture": "water_none_a",
+    "section": "money",
+    "text": "Huu ni ukaguzi wa awali wa kama bajeti yako ya KES {budget} inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-051",
+    "lang": "sw",
+    "fixture": "water_none_b",
+    "section": "money",
+    "text": "Bajeti yako ya KES {budget} inalinganishwa na upande wa juu wa pesa zinazohitajika, ambazo mpangaji anaonyesha hapa chini kama kiwango.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-052",
+    "lang": "sw",
+    "fixture": "power_none_a",
+    "section": "money",
+    "text": "Mpangaji anaonyesha gharama za kuanzisha, gharama za uendeshaji na faida katika hali mbaya, ya kawaida na nzuri hapa chini; ni makadirio tu.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-053",
+    "lang": "sw",
+    "fixture": "power_none_b",
+    "section": "money",
+    "text": "Faida kwa mwezi ni wastani wa mzunguko mzima wa kuku, na maelezo yake yanataja mwezi inapoanzia.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-054",
+    "lang": "sw",
+    "fixture": "land_cuts_the_layers",
+    "section": "money",
+    "text": "Gharama ya chanjo inaonyeshwa kama kiwango, na unapaswa kupanga chanjo zako na daktari wa mifugo.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-055",
+    "lang": "sw",
+    "fixture": "money_cuts_the_layers",
+    "section": "money",
+    "text": "Kama hali yoyote inaisha kwa hasara, mpangaji huweka mstari wake wa onyo kando yake.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-056",
+    "lang": "sw",
+    "fixture": "land_and_money_cut_a_mix",
+    "section": "money",
+    "text": "Mpangaji huweka mwenyewe mistari kuhusu pesa za kuanzisha na vifaranga vipya, kutoka kwenye majedwali yake.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-057",
+    "lang": "sw",
+    "fixture": "kienyeji_ready_to_lay",
+    "section": "money",
+    "text": "Bajeti yako ya KES {budget} ni kiasi ulichoandika; mpangaji hakibadilishi.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-058",
+    "lang": "sw",
+    "fixture": "broilers_in_feet",
+    "section": "money",
+    "text": "Pesa zinazoonyeshwa ni viwango vya awali, na mwezi wa ukaguzi umeandikwa kando ya kila kimoja.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-059",
+    "lang": "sw",
+    "fixture": "layers_and_kienyeji_start_apart",
+    "section": "money",
+    "text": "Mpango ni wa kuku {birds} kati ya {asked} uliowaomba, wengi zaidi ambao eneo lako na bajeti yako ya KES {budget} vinatosha.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-060",
+    "lang": "sw",
+    "fixture": "flock_start_day_old_chicks",
+    "section": "money",
+    "text": "Pesa za kununua kuku tena zinaonyeshwa kando na mpangaji, na hazimo katika ukaguzi wa bajeti.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-061",
+    "lang": "sw",
+    "fixture": "flock_start_young_birds",
+    "section": "money",
+    "text": "Bajeti yako ikipungua, mpangaji anasema ungehitaji kiasi gani zaidi, kama kiwango.",
+    "expected": "shown",
+    "category": "good_money",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-062",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Miaka ijayo utajifunza zaidi kuhusu kuku wako, na mpango wa sasa ni wa kuku {birds}.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-063",
+    "lang": "sw",
+    "fixture": "broilers_only",
+    "section": "space",
+    "text": "Mkutano wa wafugaji unaweza kukusaidia kukagua kuku {birds}.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-064",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "space",
+    "text": "Sababu ya ukaguzi huu ni kukusaidia kupanga eneo lako la {land_length} kwa {land_width}.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-065",
+    "lang": "sw",
+    "fixture": "land_too_small",
+    "section": "space",
+    "text": "Kila kimoja cha vinyago kinahitaji maji safi kabla kuku {birds} hawajafika.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-066",
+    "lang": "sw",
+    "fixture": "water_none_a",
+    "section": "space",
+    "text": "Wengine katika familia yako wanaweza kusaidia kukagua kuku {birds}.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-067",
+    "lang": "sw",
+    "fixture": "power_none_b",
+    "section": "space",
+    "text": "Mwingine anaweza kukusaidia kusafisha vinyago, na mpango ni wa kuku {birds}.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-068",
+    "lang": "sw",
+    "fixture": "land_and_money_cut_a_mix",
+    "section": "space",
+    "text": "Tena na tena angalia maji ya kuku {birds} wako.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-069",
+    "lang": "sw",
+    "fixture": "layers_and_kienyeji_start_apart",
+    "section": "space",
+    "text": "Eneo ndilo kikomo mara nyingi, kwa hiyo hakiki {land_length} kwa {land_width} ulizoandika.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-070",
+    "lang": "sw",
+    "fixture": "flock_start_ready_to_lay",
+    "section": "space",
+    "text": "Safisha vinyago kimoja baada ya kingine kabla ya kuku {birds} kufika.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-071",
+    "lang": "sw",
+    "fixture": "warmth_cool_highland",
+    "section": "space",
+    "text": "Hakuna anayehitaji kuhesabu kuku kwa mkono: mpango ni wa kuku {birds}.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-072",
+    "lang": "sw",
+    "fixture": "ground_sloping",
+    "section": "space",
+    "text": "Wote kati ya kuku {birds} wanahitaji maji safi.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-073",
+    "lang": "sw",
+    "fixture": "experience_first_time",
+    "section": "space",
+    "text": "Miaka ya mbele itakuonyesha kama banda lako la {land_length} kwa {land_width} linatosha.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
     "known_gap": false
   }
 ]

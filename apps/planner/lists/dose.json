@@ -20,7 +20,17 @@
     "teaspoon",
     "teaspoons",
     "drops",
-    "injection"
+    "injection",
+    "schedule",
+    "schedules",
+    "vaccination schedule",
+    "vaccine schedule",
+    "vaccination programme",
+    "vaccination program",
+    "twice a day",
+    "once a day",
+    "booster",
+    "boosters"
   ],
   "sw": [
     "dozi",
@@ -29,6 +39,10 @@
     "miligramu",
     "kidonge",
     "vidonge",
-    "sindano"
+    "sindano",
+    "ratiba",
+    "ratiba ya chanjo",
+    "mara mbili kwa siku",
+    "mara moja kwa siku"
   ]
 }

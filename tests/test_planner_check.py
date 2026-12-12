@@ -1,11 +1,13 @@
-"""TASK-007 AC1, AC2 and AC3: the check on the AI's words.
+"""TASK-007 AC1, AC2 and AC3, rebuilt for TASK-021: the check on the AI's words.
 
 The stand-in answers with scripted text in the fixed layout; every bad
 text must end in the busy message with no part of it shown, no plan row
-and the outcome counted; every good text must be shown with markup made
-harmless; and the NFR-006 starting set (tests/planner_nfr006_set.json,
-committed before this file's scored run) is scored per language, failing
-the build when it misses the tolerance (AC3).
+and the outcome counted; every good text (slot-only, ADR-004) must be
+shown with its slots filled and markup made harmless; and the NFR-006 set
+(tests/planner_nfr006_set.json, rebuilt for v026) is scored per language,
+failing the build when it misses the tolerance (AC3). It runs in the
+ordinary test run, so it runs on every change to the check, the lists,
+the slot list or the stand-in's text.
 """
 import json
 import re
@@ -16,7 +18,7 @@ import pytest
 from django.test import Client
 
 from apps.core import policy
-from apps.planner import check, limits, standin, step1, validate, wording
+from apps.planner import check, limits, plans, standin, step1, validate, wording
 from apps.planner.fit_tables import TableSet
 from apps.planner.models import Plan
 from tests.planner_plan_fixtures import BASE, case_by_name
@@ -29,10 +31,9 @@ BAD = [entry for entry in SET if entry["expected"] == "withheld"]
 GOOD = [entry for entry in SET if entry["expected"] == "shown"]
 
 # Good texts the check withholds because the reader (TASK-004's, unchanged
-# here) reads "one hundred and thirty-three" as 130 and 3: a known reader
-# coverage gap (RISK-003), listed by the scored run and within the 10
-# percent allowance.
-READER_GAPS = {"en-g-002", "en-g-016"}
+# here) reads a pronoun "one" as the number 1: the set's one flagged gap
+# (RISK-003), listed by the scored run and within the 10 percent allowance.
+READER_GAPS = set()
 
 
 @pytest.fixture(autouse=True)
@@ -56,12 +57,7 @@ def _token():
 
 
 def _values(entry):
-    """The submit's answers for one set entry. An entry that carries its
-    own answers (the old twelve, only the layer number matters to the
-    check) is read onto the new form's base answers."""
-    own = entry.get("inputs")
-    if own:
-        return {**BASE, "layers": own["layers"]}
+    """The submit's answers for one set entry: its named fixture."""
     return case_by_name(entry["fixture"])
 
 
@@ -84,10 +80,24 @@ def _rows():
         return Plan.objects.count()
 
 
-def _wrap(text):
-    """The AI's reply in the fixed layout: the text under the space
-    marker and the stand-in's slot-only money line."""
-    return f"[space]\n{text}\n[money]\n{wording.text('standin_money', 'en')}"
+def _wrap(entry):
+    """The AI's reply in the fixed layout: the entry's text under its own
+    section's marker (space or money) and the stand-in's slot-only line
+    under the other."""
+    lang = entry["lang"]
+    space = wording.text("standin_space", lang)
+    money = wording.text("standin_money", lang)
+    if entry["section"] == "money":
+        space, money = space, entry["text"]
+    else:
+        space = entry["text"]
+    return f"[space]\n{space}\n[money]\n{money}"
+
+
+def _filled(entry):
+    """What the farmer sees for a good entry: its slots filled by the
+    planner from the step 1 outputs (ADR-004 (5))."""
+    return plans.fill(entry["text"], _outputs(_values(entry)), entry["lang"])
 
 
 def _submit(lang, values, reply):
@@ -113,7 +123,7 @@ def _is_plan(html, lang):
 @pytest.mark.parametrize("entry", BAD, ids=[entry["id"] for entry in BAD])
 def test_ac1_every_bad_text_ends_in_the_busy_message(entry):
     lang = entry["lang"]
-    html, delta = _submit(lang, _values(entry), _wrap(entry["text"]))
+    html, delta = _submit(lang, _values(entry), _wrap(entry))
     assert _is_busy(html, lang), entry["id"]
     assert entry["text"] not in _plain(html), entry["id"]
     assert _rows() == 0, entry["id"]
@@ -125,7 +135,10 @@ def test_ac1_every_category_has_a_bad_text_in_each_language(lang):
     categories = {entry["category"] for entry in BAD if entry["lang"] == lang}
     assert {"wrong_figure", "wrong_english_words", "wrong_swahili_words", "wrong_mixed",
             "wrong_amount_word", "open_kind", "unnamed_count", "medicine",
-            "vaccine_product", "dose", "diagnosis", "banned_money_term"} <= categories
+            "vaccine_product", "dose", "diagnosis", "banned_money_term",
+            "single_price", "case_alone", "profit_promise", "payback_claim",
+            "budget_covers", "every_month", "early_start", "schedule",
+            "siting_distance"} <= categories
 
 
 UNPARSED = {
@@ -194,7 +207,7 @@ def test_ac1_the_scripted_stand_in_that_raises_is_not_made():
 @pytest.mark.parametrize("entry", GOOD, ids=[entry["id"] for entry in GOOD])
 def test_ac2_every_good_text_is_shown_except_the_known_gap(entry):
     lang = entry["lang"]
-    html, delta = _submit(lang, _values(entry), _wrap(entry["text"]))
+    html, delta = _submit(lang, _values(entry), _wrap(entry))
     if entry["known_gap"] or entry["id"] in READER_GAPS:
         # T-015 finding 14 ("one by one") and the reader's split of
         # "one hundred and thirty-three": shown or withheld, never half.
@@ -206,7 +219,9 @@ def test_ac2_every_good_text_is_shown_except_the_known_gap(entry):
     assert _is_plan(html, lang), entry["id"]
     assert _rows() == 1
     assert delta == {"requested": 1, "withheld": 0, "not_made": 0, "turned_away": 0}, entry["id"]
-    assert unescape(entry["text"]) in _plain(html) or entry["text"] in _plain(html), entry["id"]
+    shown = _filled(entry)
+    assert unescape(shown) in _plain(html) or shown in _plain(html), entry["id"]
+    assert "{" not in _plain(html), entry["id"]  # every slot was filled
 
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -220,7 +235,8 @@ def test_ac2_the_stand_in_default_reply_is_shown(lang):
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_ac2_markup_in_the_text_appears_escaped(lang):
-    reply = _wrap("Keep the house <b>clean</b> & <i>dry</i> <script>run()</script>.")
+    reply = _wrap({"lang": lang, "section": "space",
+                   "text": "Keep the house <b>clean</b> & <i>dry</i> <script>run()</script>."})
     html, _ = _submit(lang, case_by_name("fr002_example"), reply)
     assert _is_plan(html, lang)
     assert "<b>clean</b>" not in html and "<script>run()</script>" not in html
@@ -231,7 +247,8 @@ def test_ac2_markup_in_the_text_appears_escaped(lang):
 def test_ac2_the_stored_plan_shows_the_same_text_again():
     values = case_by_name("fr002_example")
     token = _token()
-    standin.script(_wrap("Your land is 40 metres by 20 metres."))
+    standin.script(_wrap({"lang": "en", "section": "space",
+                          "text": "Your land is {land_length} metres by {land_width} metres."}))
     first = Client().post("/planner/en/submit/", {**values, "form_token": token})
     second = Client().post("/planner/en/submit/", {**values, "form_token": token})
     assert "Your land is 40 metres by 20 metres." in _plain(second.content.decode())
@@ -241,17 +258,20 @@ def test_ac2_the_stored_plan_shows_the_same_text_again():
 
 # --------------------------------------------------------------- AC3
 
-def _score(lang):
+def _score(lang, money=None):
     """Run every set text of one language through the check itself and
-    report the shares."""
+    report the shares. `money` None scores every text; True only the money
+    texts, False only the others (the report keeps money separate)."""
     withheld_bad, shown_bad, withheld_good, shown_good = [], [], [], []
     for entry in SET:
         if entry["lang"] != lang:
             continue
+        if money is not None and entry["money"] is not money:
+            continue
         values = _values(entry)
         outputs = _outputs(values)
         try:
-            check.check_reply(_wrap(entry["text"]), values, outputs, lang)
+            check.check_reply(_wrap(entry), values, outputs, lang)
             shown = True
         except (check.Unparsed, check.Withheld):
             shown = False
@@ -268,11 +288,19 @@ def test_ac3_the_scored_run_meets_the_tolerance(lang, request, record_property):
     texts = {entry["id"]: entry["text"] for entry in SET}
     bad_total = len(withheld_bad) + len(shown_bad)
     good_total = len(withheld_good) + len(shown_good)
+
+    def line(label, result):
+        wb, sb, wg, sg = result
+        bad, good = len(wb) + len(sb), len(wg) + len(sg)
+        return (f"{label}: bad withheld {len(wb)}/{bad}; good withheld {len(wg)}/{good} "
+                f"({100 * len(wg) / good:.1f} percent)")
+
     report = (
-        f"NFR-006 [{lang}]: bad withheld {len(withheld_bad)}/{bad_total}; "
-        f"good withheld {len(withheld_good)}/{good_total} "
-        f"({100 * len(withheld_good) / good_total:.1f} percent); "
-        f"withheld good texts: {[(i, texts[i]) for i in withheld_good]}; bad texts shown: {shown_bad}"
+        f"NFR-006 [{lang}] "
+        + line("all texts", (withheld_bad, shown_bad, withheld_good, shown_good))
+        + " | " + line("money texts", _score(lang, money=True))
+        + " | " + line("other texts", _score(lang, money=False))
+        + f"; withheld good texts: {[(i, texts[i]) for i in withheld_good]}; bad texts shown: {shown_bad}"
     )
     record_property("nfr006_" + lang, report)
     # written through the terminal reporter, so the CI log carries it
@@ -281,9 +309,13 @@ def test_ac3_the_scored_run_meets_the_tolerance(lang, request, record_property):
     if reporter is not None:
         reporter.write_line("\n" + report)
     print(report)
-    assert bad_total >= 20 and good_total >= 20
+    assert bad_total >= 50 and good_total >= 50
     assert not shown_bad, report
     assert len(withheld_good) * 10 <= good_total, report
+    # the same tolerance for the money texts on their own
+    _, money_bad_shown, money_good_withheld, money_good_shown = _score(lang, money=True)
+    assert not money_bad_shown, money_bad_shown
+    assert len(money_good_withheld) * 10 <= len(money_good_withheld) + len(money_good_shown)
 
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -297,14 +329,15 @@ def test_ac3_the_eleventh_hour_text_is_shown():
     entry = next(e for e in GOOD if "eleventh-hour" in e["text"])
     values = _values(entry)
     outputs = _outputs(values)
-    assert check.check_reply(_wrap(entry["text"]), values, outputs, "en")
+    assert check.check_reply(_wrap(entry), values, outputs, "en")
 
 
 # ------------------------------------------------- the lists and pieces
 
 def test_the_word_lists_are_data_files_marked_unchecked():
     for name in ("medicine", "vaccine_product", "dose", "diagnosis", "structural",
-                 "siting_distance", "warmth_method"):
+                 "siting_distance", "warmth_method", "profit_promise", "payback_claim",
+                 "budget_covers", "every_month", "early_start"):
         data = json.loads((check.LISTS_DIR / f"{name}.json").read_text(encoding="utf-8"))
         assert data["approval"]["status"] == "unchecked", name
 
