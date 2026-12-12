@@ -12,10 +12,6 @@
       "en": "Plan your poultry farm",
       "sw": "Panga shamba lako la kuku"
     },
-    "layers_only": {
-      "en": "This planner covers layers only. Broilers and kienyeji may be added later.",
-      "sw": "Mpangaji huu ni wa tabaka pekee. Broileri na kienyeji zinaweza kuongezwa baadaye."
-    },
     "link_to_en": {
       "en": "English",
       "sw": "English"
@@ -39,10 +35,6 @@
     "field_county": {
       "en": "County",
       "sw": "Kaunti"
-    },
-    "field_budget_band": {
-      "en": "Budget band",
-      "sw": "Kundi la bajeti"
     },
     "field_layers": {
       "en": "Target number of layers",
@@ -79,14 +71,6 @@
     "choice_feet": {
       "en": "Feet",
       "sw": "Futi"
-    },
-    "choice_k200k_to_500k": {
-      "en": "KES 200,000 to 500,000",
-      "sw": "KES 200,000 hadi 500,000"
-    },
-    "choice_over_500k": {
-      "en": "Over KES 500,000",
-      "sw": "Zaidi ya KES 500,000"
     },
     "choice_piped": {
       "en": "Piped water",
@@ -228,30 +212,6 @@
       "en": "Open the planner form to get a plan.",
       "sw": "Fungua fomu ya mpangaji kupata mpango."
     },
-    "plan_house_heading": {
-      "en": "One deep-litter house",
-      "sw": "Banda moja la taka nzito"
-    },
-    "plan_sketch_heading": {
-      "en": "Where things go",
-      "sw": "Mahali pa vitu"
-    },
-    "plan_feed_water_heading": {
-      "en": "Feed and water each day",
-      "sw": "Chakula na maji kila siku"
-    },
-    "plan_steps_heading": {
-      "en": "The steps",
-      "sw": "Hatua"
-    },
-    "plan_notes_heading": {
-      "en": "Before you build",
-      "sw": "Kabla ya kujenga"
-    },
-    "plan_data_heading": {
-      "en": "About these numbers",
-      "sw": "Kuhusu namba hizi"
-    },
     "structure_note": {
       "en": "The structure must be designed and checked by a qualified builder or engineer.",
       "sw": "Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa."
@@ -280,45 +240,9 @@
       "en": "Clean entry",
       "sw": "Kuingia safi"
     },
-    "choice_method_lamp": {
-      "en": "a warm lamp over the brooding corner",
-      "sw": "taa ya joto juu ya kona ya vifaranga"
-    },
-    "choice_method_deep_bedding": {
-      "en": "thick dry litter turned every day",
-      "sw": "taka kavu nzito inayoparuswa kila siku"
-    },
-    "brooding_line": {
-      "en": "A brooding corner of {brooder_m2} square metres keeps the young birds warm for {warmth_weeks} weeks with {warmth_method}, and each bird gets {young_feed_g} grams of starter feed each day.",
-      "sw": "Kona ya vifaranga ya mita ya mraba {brooder_m2} inawapa ndotu joto kwa wiki {warmth_weeks} kwa {warmth_method}, na kila kuku hupata gramu {young_feed_g} za chakula cha kuanzia kila siku."
-    },
-    "vent_line": {
-      "en": "Give the house a ventilation opening of {vent_opening_m} metres.",
-      "sw": "Toa banda uwanja wa kupumua wa mita {vent_opening_m}."
-    },
-    "message_too_many_layers": {
-      "en": "You asked for {target} birds, but the rules allow at most {birds} here because {reason}, so this plan is for {birds} birds.",
-      "sw": "Uliomba tabaka {target}, lakini sheria zinaruhusu hadi {birds} hapa kwa sababu {reason}, hivyo mpango huu ni wa tabaka {birds}."
-    },
-    "reason_land": {
-      "en": "your land sets how many birds fit",
-      "sw": "eneo lako linapima idadi ya kuku inayofaa"
-    },
-    "reason_budget": {
-      "en": "your budget band sets how many birds fit",
-      "sw": "kundi lako la bajeti linapima idadi ya kuku inayofaa"
-    },
     "message_not_planned": {
       "en": "The planner could not prepare a plan for these answers just now. Please try again later.",
       "sw": "Mpangaji hakuweza kuandaa mpango kwa majibu haya kwa sasa. Tafadhali jaribu tena baadaye."
-    },
-    "land_line": {
-      "en": "Your land: {land_length} by {land_width} metres.",
-      "sw": "Eneo lako: urefu {land_length} na upana {land_width} mita."
-    },
-    "plan_vent_heading": {
-      "en": "Air for the birds",
-      "sw": "Hewa ya kuku"
     },
     "place_beside": {
       "en": "Beside the house",
@@ -339,102 +263,6 @@
     "place_downslope": {
       "en": "Downslope of the house",
       "sw": "Chini kwa mtelemko kutoka banda"
-    },
-    "message_water_first": {
-      "en": "Water must be ready and in place before the birds arrive.",
-      "sw": "Maji lazima yawe tayari na yakiwa yamewekwa kabla kuku hawajafika."
-    },
-    "water_storage_line": {
-      "en": "Store at least {storage_l} litres of water for the days the supply fails.",
-      "sw": "Hifadhi angalau lita {storage_l} za maji kwa siku ambapo maji hukosekana."
-    },
-    "message_no_power": {
-      "en": "Nothing in this plan needs mains power; the young birds stay warm with {warmth_method}.",
-      "sw": "Hakuna kitu katika mpango huu kinachohitaji umeme wa gridi; ndotu hupata joto kwa {warmth_method}."
-    },
-    "note_drainage_sloping": {
-      "en": "The ground slopes, so check how water runs off before you build.",
-      "sw": "Eneo lina mtelemko, hivyo kagua jinsi maji yanavyotiririka kabla ya kujenga."
-    },
-    "note_drainage_wet_after_rain": {
-      "en": "The ground gets wet after rain, so check drainage before you build.",
-      "sw": "Eneo hupata maji baada ya mvua, hivyo kagua mifereji kabla ya kujenga."
-    },
-    "step_line": {
-      "en": "Day {day}: {action}",
-      "sw": "Siku {day}: {action}"
-    },
-    "step_prepare_house": {
-      "en": "Clean the house, lay dry litter and set up the feeders and drinkers",
-      "sw": "Safisha banda, weka taka kavu na andaa vinyago na vimwagiko"
-    },
-    "step_receive_birds": {
-      "en": "Receive the birds into the house",
-      "sw": "Pokea kuku kwenye banda"
-    },
-    "step_daily_care": {
-      "en": "Feed and water the birds and turn the litter every day",
-      "sw": "Lisha na wapa maji kuku na parua taka kila siku"
-    },
-    "step_collect_eggs": {
-      "en": "Collect the eggs every day",
-      "sw": "Kusanya mayai kila siku"
-    },
-    "standin_house": {
-      "en": "The house is {house_length} by {house_width} metres and holds {birds} birds.",
-      "sw": "Nyumba ina urefu wa {house_length} na upana wa {house_width} mita na inabeba tabaka {birds}."
-    },
-    "standin_feed_water": {
-      "en": "Each day the birds need {feed_kg} kilograms of feed and {water_l} litres of water.",
-      "sw": "Kila siku kuku wanahitaji kilo {feed_kg} za chakula na lita {water_l} za maji."
-    },
-    "label_house_ranges": {
-      "en": "approximate; the ranges are made up and not checked",
-      "sw": "takribani; mipangilio imeigwa na haijakaguliwa"
-    },
-    "label_house": {
-      "en": "approximate; the house size is made up and not checked",
-      "sw": "takribani; kipimo cha banda kimeigwa na hakijakaguliwa"
-    },
-    "label_bird_density": {
-      "en": "approximate; the bird density is made up and not checked",
-      "sw": "takribani; msongamano wa kuku umeigwa na haujakaguliwa"
-    },
-    "label_budget_birds": {
-      "en": "approximate; check costs locally",
-      "sw": "takribani; angalia gharama hapa eneo lako"
-    },
-    "label_feed_water": {
-      "en": "approximate; the feed and water amounts are made up and not checked",
-      "sw": "takribani; vipimo vya chakula na maji vimeigwa na havijakaguliwa"
-    },
-    "label_water_storage": {
-      "en": "approximate; the water storage amount is made up and not checked",
-      "sw": "takribani; kiasi cha hifadhi ya maji kimeigwa na hakijakaguliwa"
-    },
-    "label_sketch_sizes": {
-      "en": "approximate; the sketch sizes are made up and not checked",
-      "sw": "takribani; vipimo vya mchoro vimeigwa na havijakaguliwa"
-    },
-    "label_placement": {
-      "en": "approximate; the placement is made up and not checked",
-      "sw": "takribani; mpangilio umeigwa na haujakaguliwa"
-    },
-    "label_ventilation": {
-      "en": "approximate; the ventilation size is made up and not checked",
-      "sw": "takribani; kipimo cha uwanja wa kupumua kimeigwa na hakijakaguliwa"
-    },
-    "label_steps": {
-      "en": "approximate; the step timings are made up and not checked",
-      "sw": "takribani; muda wa hatua umeigwa na haujakaguliwa"
-    },
-    "label_brooding": {
-      "en": "approximate; the brooding numbers are made up and not checked",
-      "sw": "takribani; namba za vifaranga zimeigwa na hazijakaguliwa"
-    },
-    "label_warmth_method": {
-      "en": "approximate; the warmth method is made up and not checked",
-      "sw": "takribani; njia ya joto imeigwa na haijakaguliwa"
     },
     "not_available_title": {
       "en": "The planner is not available now",

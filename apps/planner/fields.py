@@ -14,6 +14,8 @@ UNIT = "unit"
 LENGTH = "length"
 WIDTH = "width"
 COUNTY = "county"
+# Not a field of the form: only the name of an old form's posted band, which
+# FR-009 (d) names back as a choice not on this form (validate.py).
 BUDGET_BAND = "budget_band"
 LAYERS = "layers"
 WATER_SOURCE = "water_source"
@@ -35,17 +37,6 @@ COUNTIES = [
     "Bomet", "Kakamega", "Vihiga", "Bungoma", "Busia", "Siaya", "Kisumu",
     "Homa Bay", "Migori", "Kisii", "Nyamira", "Nairobi",
 ]
-
-# The old form's budget bands (retired with the form, TASK-019; the old
-# engine and validator modules still read these names until TASK-023). The
-# new form has no band. The bands, lowest first, so a band index can be compared with the
-# ranges table's lowest band that fits the smallest house.
-BUDGET_BANDS = ["under_200k", "k200k_to_500k", "over_500k"]
-
-# The budget choices the form offers (FR-001 v014): "under KES 200,000" is
-# off the form. The engine keeps its three-band order list above, byte for
-# byte; this separate list is only what a farmer can pick (ADR-016 (1)).
-OFFERED_BUDGET_BANDS = ["k200k_to_500k", "over_500k"]
 
 # FR-001 v026 (TASK-019): the form's fields. `length`, `width` and `budget`
 # are typed numbers (no band, no upper or lower limit); each bird type is a

@@ -281,9 +281,10 @@ def test_ac1_form_fields_are_exactly_fr001s(client, lang):
     for key in [k for k in wording.ENTRIES if k.startswith(("field_", "type_"))]:
         label = wording.text(key, lang).lower()
         for marker in ("phone", "band", "exact location"):
-            if key not in ("field_budget_band",):
-                assert marker not in label, (lang, key, marker)
-    assert "budget_band" not in page and wording.text("field_budget_band", lang) not in text
+            assert marker not in label, (lang, key, marker)
+    # the retired band's label (TASK-023 removed its wording key) is not on the page
+    assert "budget_band" not in page
+    assert {"en": "Budget band", "sw": "Kundi la bajeti"}[lang] not in text
 
 
 @pytest.mark.parametrize("lang", LANGS)

@@ -1,9 +1,0 @@
-# The planner's made-up water storage table (CON-004: made-up data
-# only). UNCHECKED: the values are made up for test copies, are not for
-# production use and carry no real rule value. One table per kind of
-# number (ADR-003), comma-separated, with the table's version and checked
-# flag first. Read only for water source "none" (FR-015).
-table,version,checked
-water_storage,1,no
-water_source,storage_days
-none,3
