@@ -369,16 +369,16 @@ def _top_lines(lang, outputs):
              and outputs["money_more"] is not None)
     if not land and not money:
         return []
-    parts = []
-    if land:
-        parts.append(_land_x(outputs, lang))
-    if money:
-        parts.append(_money_more_text(outputs, lang))
-    # the entries take the slots the wording list already has: the land part
-    # fills `area` and the money part (or the whole X) fills `more`
-    x = parts[0] if len(parts) == 1 else wording.text("top_line_both", lang).format(
-        area=parts[0], more=parts[1])
-    out = [wording.text("top_line", lang).format(more=x)]
+    # the line says which is short; its entries take the slots the wording list
+    # already has: the land part fills `area` and the money part fills `more`
+    if land and money:
+        top = wording.text("top_line_both", lang).format(
+            area=_land_x(outputs, lang), more=_money_more_text(outputs, lang))
+    elif land:
+        top = wording.text("top_line_land", lang).format(more=_land_x(outputs, lang))
+    else:
+        top = wording.text("top_line_money", lang).format(more=_money_more_text(outputs, lang))
+    out = [top]
     # the drawing's own fixed line belongs with the drawing (SLICE-010; owner
     # ruling 2026-12-12), so step 1 carries only the money line
     if money:

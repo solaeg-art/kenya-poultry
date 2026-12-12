@@ -154,8 +154,12 @@ def render(outputs, lang, printed=False):
     out += [f"  - {line}" for line in sections["type_lines"]]
     out += [f"  {plans.fill(t('standin_space'), slots, lang)}"]
     out += ["", t("step1_budget_heading"), f"  {sections['budget']['text']}",
-            f"  {plans.fill(t('standin_money'), slots, lang)}", "",
-            t("step1_money_heading")]
+            f"  {plans.fill(t('standin_money'), slots, lang)}"]
+    if sections["budget"].get("checked"):
+        out.append(f"  {sections['budget']['checked']}")
+    if sections["budget"].get("old"):
+        out.append(f"  [flag] {sections['budget']['old']}")
+    out += ["", t("step1_money_heading")]
     for row in sections["rows"]:
         out.append(f"  {row['label']}")
         if row["no_figure"]:
@@ -246,8 +250,10 @@ def document(today):
 REQUIREMENTS_WORDING = {
     "county_note": "BR-008, proposed wording: \"Check with your county about building approval and "
                    "distances from neighbours, boundaries and water sources before building.\"",
-    "top_line": "FR-019: \"Your land or money is not enough; you would need about X more\"",
-    "top_line_both": "- (FR-019: X is the land, or the money, \"or both\"; no words given)",
+    "top_line_land": "FR-019/Q-138: \"Your land or money is not enough; you would need about X more\" (owner "
+                     "ruling 2026-12-12: say which is short)",
+    "top_line_money": "same base line; money only",
+    "top_line_both": "same base line; land and money both short (FR-019: X is the land, the money \"or both\")",
     "top_land_area": "FR-019/\"How much fits\": \"about X more\", the land as an area in the farmer's unit",
     "top_land_longer": "\"How much fits\": \"about N m longer\" (or feet), \"with the area after it\"; same words as the space check",
     "top_land_wider": "\"How much fits\": \"about N m wider\" (or feet), \"with the area after it\"; same words as the space check",

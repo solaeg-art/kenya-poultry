@@ -35,9 +35,14 @@ COUNTY_NOTE = {
     "sw": ("Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, "
            "mipaka na vyanzo vya maji kabla ya kujenga."),
 }
-TOP = {"en": "Your land or money is not enough; you would need {x}.",
-       "sw": "Eneo lako au pesa zako hazitoshi; ungehitaji {x}."}
-BOTH = {"en": "{land} and {money}", "sw": "{land} na {money}"}
+TOP = {
+    "land": {"en": "Your land is not enough; you would need {x}.",
+             "sw": "Eneo lako halitoshi; ungehitaji {x}."},
+    "money": {"en": "Your money is not enough; you would need {x}.",
+              "sw": "Pesa zako hazitoshi; ungehitaji {x}."},
+    "both": {"en": "Your land and money are not enough; you would need {land} and {money}.",
+             "sw": "Eneo lako na pesa zako havitoshi; ungehitaji {land} na {money}."},
+}
 FIXED_MONEY = {"en": "These costs are for the birds you asked for. Your money does not cover them.",
                "sw": "Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia."}
 MONTH_NAMES = {
@@ -157,13 +162,12 @@ def _expected_top(result, lang):
     land = result["land_about_more"]
     money = result["money"]["about_more"]
     money_short = money is not None and result["money"]["fits_asked"] is False
-    parts = []
-    if land is not None:
-        parts.append(_land_x(land, lang))
-    if money_short:
-        parts.append(_money_x(money, lang))
-    x = parts[0] if len(parts) == 1 else BOTH[lang].format(land=parts[0], money=parts[1])
-    out = [TOP[lang].format(x=x)]
+    if land is not None and money_short:
+        out = [TOP["both"][lang].format(land=_land_x(land, lang), money=_money_x(money, lang))]
+    elif land is not None:
+        out = [TOP["land"][lang].format(x=_land_x(land, lang))]
+    else:
+        out = [TOP["money"][lang].format(x=_money_x(money, lang))]
     if money_short:
         out.append(FIXED_MONEY[lang])
     return out
@@ -207,7 +211,8 @@ def test_ac1_no_top_line_or_fixed_line_when_the_plan_is_not_case_3(lang):
         page = _submit(lang, values)
         assert 'class="top"' not in page
         text = _plain(page)
-        for line in (FIXED_MONEY[lang], "This drawing is for the birds", "Mchoro huu", TOP[lang].split("{x}")[0]):
+        for line in (FIXED_MONEY[lang], "This drawing is for the birds", "Mchoro huu", "is not enough;",
+                     "; ungehitaji", "; you would need"):
             assert line not in text
 
 
@@ -527,3 +532,52 @@ def test_ac3_a_new_plan_reopened_later_shows_its_months_and_the_flags_of_that_da
 def test_nfr001_a_case_3_step_1_with_every_new_line_stays_within_100_kb():
     page = _submit("sw", {**TYPES["mix"], **BOTH_SHORT["feet"]})
     assert len(page.encode()) <= 100 * 1024
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_top_line_says_which_is_short_land_money_or_both(lang):
+    for shortage, first in (("land", {"en": "Your land is not enough;", "sw": "Eneo lako halitoshi;"}),
+                            ("money", {"en": "Your money is not enough;", "sw": "Pesa zako hazitoshi;"}),
+                            ("both", {"en": "Your land and money are not enough;",
+                                      "sw": "Eneo lako na pesa zako havitoshi;"})):
+        page = _submit(lang, {**TYPES["layers"], **SHORTAGES[shortage]["metres"]})
+        assert _body(page).startswith(first[lang]), shortage
+        assert "Your land or money" not in page and "Eneo lako au pesa" not in page
+
+
+@pytest.fixture
+def mixed_months(tmp_path):
+    months = {"market_bird_price": "2026-01", "egg_price": "2026-08", "house_cost_m2": "2026-04",
+              "equipment_bird": "2026-04"}
+    return fx.tables(tmp_path, fx.mixed_rows(), month="2026-10", months=months)
+
+
+def test_the_budget_ranges_month_is_the_asked_birds_own_oldest_month_when_the_plan_is_cut(
+        mixed_months, use):
+    """Case 2: the plan is for fewer birds than asked; the range "about KES A
+    to B more" is the asked birds' money needed, and shows that figure's month."""
+    from apps.planner import money_count as mc
+    use(mixed_months)
+    clock.set(clock.eat(2026, 12, 12, 10))
+    answers = {**BIG_M, "layers": "1000", "type_broilers": "on", "broilers": "1000",
+               "flock_start_layers": "day_old_chicks"}
+    cut = None
+    for budget in ("2000000", "1500000", "1000000", "700000", "500000"):
+        outputs = step1.build(_answers(**{**answers, "budget": budget}))
+        if outputs["case"] == 2 and outputs["money_more"] and not outputs["money_more"]["up_to"]:
+            cut = (budget, outputs)
+            break
+    assert cut, "no case 2 budget found for the fixture"
+    budget, outputs = cut
+    assert outputs["birds_total"] < outputs["asked_total"]
+    from apps.planner import fit_engine
+    from apps.planner.fit_tables import TableSet
+    asked = {k: int(answers[k]) for k in ("layers", "broilers")}
+    laid = fit_engine._layout(TableSet(), asked, dict(
+        water_source="borehole", power="solar", flock_start="day_old_chicks", warmth="warm",
+        ground="flat_dry", experience="first_time"))
+    asked_month = mc.count(mc.inputs_from_engine(laid), mixed_months, clock.today_eat()
+                           ).figures["money_needed"].oldest_month
+    assert outputs["money_more"]["month"] == asked_month
+    page = _submit("en", {**answers, "budget": budget})
+    assert CHECKED["en"].format(month=_month_text(asked_month, "en")) in html.unescape(_budget_part(page))

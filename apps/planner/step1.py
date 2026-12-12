@@ -145,7 +145,17 @@ def plan(answers, tables=None, money=None, today=None):
         "land_about_more": fit_engine._about_more(unit, footprint_asked, land),
         "experience_roadmap_key": tables.text("experience", base[fields.EXPERIENCE], "roadmap_key"),
     })
+    # the month of the asked birds' money needed (the figure the budget check's
+    # "about KES A to B more" is): the count of the asked plan, not the placed one
+    if asked_missing:
+        needed_month = None
+    elif placed == asked:
+        needed_month = None  # filled from the placed count below
+    else:
+        needed_month = mc.count(mc.inputs_from_engine(asked_laid), money, today).figures[
+            "money_needed"].oldest_month
     result["money"] = {
+        "needed_month": needed_month,
         "budget": budget,
         "needed_asked": None if asked_missing else asked_need,
         "fits_asked": None if asked_missing else money_fit.money_fits(asked_need, budget),
@@ -174,7 +184,7 @@ def build(answers, today=None):
         money_more = {"low": low, "high": high,
                       "up_to": bool(Fraction(more["good"]) <= 0 or low == 0),
                       "text": more["text"],
-                      "month": mp.figures["money_needed"].oldest_month}
+                      "month": money["needed_month"] or mp.figures["money_needed"].oldest_month}
     kinds = list(mp.kinds)
 
     def figure(name):

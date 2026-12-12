@@ -708,13 +708,17 @@
       "en": "Your land or your budget does not hold even the smallest plan, so the figures below are for the {asked} birds you asked for.",
       "sw": "Eneo lako au bajeti yako haitoshi hata mpango mdogo zaidi, hivyo takwimu zilizo hapa chini ni za ndege {asked} uliowaomba."
     },
-    "top_line": {
-      "en": "Your land or money is not enough; you would need {more}.",
-      "sw": "Eneo lako au pesa zako hazitoshi; ungehitaji {more}."
+    "top_line_land": {
+      "en": "Your land is not enough; you would need {more}.",
+      "sw": "Eneo lako halitoshi; ungehitaji {more}."
+    },
+    "top_line_money": {
+      "en": "Your money is not enough; you would need {more}.",
+      "sw": "Pesa zako hazitoshi; ungehitaji {more}."
     },
     "top_line_both": {
-      "en": "{area} and {more}",
-      "sw": "{area} na {more}"
+      "en": "Your land and money are not enough; you would need {area} and {more}.",
+      "sw": "Eneo lako na pesa zako havitoshi; ungehitaji {area} na {more}."
     },
     "top_land_area": {
       "en": "about {area} {area_unit} more",

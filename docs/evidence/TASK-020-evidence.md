@@ -1,6 +1,6 @@
 # TASK-020 (T-039) evidence: step 1 carries the top line, the county note, a month on every money figure, the old-range flag and the no-figure line, on screen and printed
 
-- Task: T-039 / I-002 TASK-020 (SLICE-009), branch `t-039-task020`, base `32d530e9130c7ff8c897bae2b140d93938eb3e41` (TASK-017 to TASK-019 merged). Implementer: Claude senior-dev, pass 1.
+- Task: T-039 / I-002 TASK-020 (SLICE-009), branch `t-039-task020`, base `32d530e9130c7ff8c897bae2b140d93938eb3e41` (TASK-017 to TASK-019 merged). Implementer: Claude senior-dev, pass 1; pass 2 (review 1 fixes: no drawing line on step 1, month and flag on the budget range, pinned land wording, printed samples, exact no-figure counts); pass 3 (review 2 fixes and two owner rulings, below).
 - Data: made-up tables, fixtures and text only (CON-004). Every amount, month and name below is made up.
 - Nothing reaches the hosted test copy (S4, S11): no deploy file, setting, dependency or migration changed. Production unchanged (the planner switch stays off by default).
 - Unchanged and byte-identical: the three shared partials, every existing migration, `fit_engine.py`, `fit_tables.py`, `money_*.py` and every kept test (including `tests/test_planner_link.py`).
@@ -16,8 +16,8 @@
 ## Decisions and differences the reviewer should know
 
 1. **The fixed lines on step 1 (pass 2, owner ruling of komy, 2026-12-12).** The drawing's fixed line ("This drawing is for the birds you asked for...") is not shown on step 1; it belongs with the drawing (SLICE-010). On step 1 the top line is followed only by the money fixed line ("These costs are for the birds you asked for. Your money does not cover them."), when the money is short, so a land-short plan has the top line alone. This amends AC1 for step 1. The unused `fixed_line_land` entry was removed.
-2. **X in the top line.** The top line is one entry with a slot: "Your land or money is not enough; you would need {X}." X is the land part (an area in the farmer's unit, or "about N m wider" / "about N m longer" with the area after it, word for word the space check's own form, pass 2), the money part (the budget check's own range, rounded outward, "up to about KES N more" when the good end is zero) or both joined by "and". No new number is computed.
-3. **The month on each figure.** The requirements' form is "last checked in March 2026" (FR-020, Q-128). It is shown once under each three-case row (the row is one figure: bad, typical and good), as "Last checked in March 2026.", and under each restock line. The month is the oldest of the values the figure draws on, as the count gives it. The budget check's "about KES A to B more" range carries the money-needed figure's oldest month and the old-range flag (pass 2, same two entries); the payback line counts months, not money, and carries none; the typed budget and "up to about KES N more" carry none (FR-003).
+2. **The top line says which is short (pass 3, owner ruling of komy, 2026-12-12).** Three entries on the requirements' base line "Your land or money is not enough; you would need about X more": land only ("Your land is not enough; you would need {X}."), money only ("Your money is not enough; ...") or both ("Your land and money are not enough; you would need {land X} and {money X}."). X is the land part (an area in the farmer's unit, or "about N m wider" / "about N m longer" with the area after it, the space check's own form) or the money part (the budget check's own range, rounded outward, "up to about KES N more" when the good end is zero). No new number is computed. All three forms, with Swahili drafts, are in the reading table.
+3. **The month on each figure.** The requirements' form is "last checked in March 2026" (FR-020, Q-128). It is shown once under each three-case row (the row is one figure: bad, typical and good), as "Last checked in March 2026.", and under each restock line. The month is the oldest of the values the figure draws on, as the count gives it. The budget check's "about KES A to B more" range carries the money-needed figure's oldest month and the old-range flag (pass 2, same two entries). That month is the asked birds' own money-needed month (pass 3: the count of the asked plan is made when the plan is cut, so a cut plan does not borrow the placed plan's month; a test with a cut plan and values of different months pins it). The sample writer prints the budget check's month and flag as it does for rows and restocks (pass 3, document regenerated); the payback line counts months, not money, and carries none; the typed budget and "up to about KES N more" carry none (FR-003).
 4. **The old-range flag.** A fixed line under the month, "This range may be out of date.", on exactly the figures whose month is more than 6 whole months before the current month in Kenya time (the count's own `is_old`). It is worked out when the page is drawn, from the stored month, so a plan opened later is judged by the day it is opened. A plan stored by TASK-019 holds no month and shows neither line.
 5. **The no-figure line.** TASK-019 already showed the line (English, marked `lang="en"` on a Swahili page). It is now one wording entry, `no_figure`, English identical to `money_lines.NO_FIGURE`, with a Swahili draft; the budget check, the money rows, the payback line and the restock lines show that same entry in the page's language. It is not shown twice and no third spelling of the budget is added (the "KES 2,000,000" and "KES 2000000" forms stay as TASK-019 left them, for TASK-021).
 6. **The money warning.** It already names the plan's oldest month (TASK-019, from the count's `oldest_month`). Unchanged; tests now prove it moves with the tables (AC3).
@@ -25,6 +25,10 @@
 8. **Print layout.** Inside `plan.html`: on paper the top block becomes a table header group, which browsers repeat at the head of every printed sheet (ADR-023 (5)); the language link is hidden; list items, flags and notes do not split across sheets. **Not checked in a browser:** the print model here is page text plus CSS; the printed-form samples below are a model (the page text without the other-language link, top block marked), not a print rendering. The lead does a real browser print check at test time.
 9. **Retired and untouched.** `layers_only`, `field_budget_band` and the old `county_note` text are not used by any page; the first two are left for TASK-021/023.
 10. **Money-count English lines on a Swahili page** (the labels, the payback and restock lines, the lines beside cases) stay English and marked `lang="en"` as in TASK-019; only the no-figure line gained a Swahili form.
+
+## Owner ruling (a), pass 3: the setup-loss warning shown once - NOT DONE, needs the lead
+
+"You could lose money: your setup money may not come back within 3 years." appears beside a first-year case and, as the payback box, under the payback line. The requirements require both places: FR-020 says the setup-loss line sits "beside a payback line that says 'not within 3 years' and beside a first-year case ... that is not a running loss but whose setup money does not come back within 36 months", and VER-032 pins the no-payback fixture: "the setup-loss line appears beside the bad-case first-year figure and beside the payback line". Showing it once would break that pinned placement (and TASK-018's pinned lines), so nothing was changed. The lead and komy need to decide whether to amend the requirement.
 
 ## Changed and new tests, and why
 
@@ -53,8 +57,9 @@ Drafts: the English of every entry except the county note, the money fixed line 
 | Entry | New or changed | English draft | Swahili draft | Requirements' wording |
 | --- | --- | --- | --- | --- |
 | `county_note` | changed (replaces the unused shorter entry) | Check with your county about building approval and distances from neighbours, boundaries and water sources before building. | Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga. | BR-008, proposed wording: "Check with your county about building approval and distances from neighbours, boundaries and water sources before building." |
-| `top_line` | new | Your land or money is not enough; you would need {more}. | Eneo lako au pesa zako hazitoshi; ungehitaji {more}. | FR-019: "Your land or money is not enough; you would need about X more" |
-| `top_line_both` | new | {area} and {more} | {area} na {more} | - (FR-019: X is the land, or the money, "or both"; no words given) |
+| `top_line_land` | new | Your land is not enough; you would need {more}. | Eneo lako halitoshi; ungehitaji {more}. | FR-019/Q-138: "Your land or money is not enough; you would need about X more" (owner ruling 2026-12-12: say which is short) |
+| `top_line_money` | new | Your money is not enough; you would need {more}. | Pesa zako hazitoshi; ungehitaji {more}. | same base line; money only |
+| `top_line_both` | new | Your land and money are not enough; you would need {area} and {more}. | Eneo lako na pesa zako havitoshi; ungehitaji {area} na {more}. | same base line; land and money both short (FR-019: X is the land, the money "or both") |
 | `top_land_area` | new | about {area} {area_unit} more | takriban {area} {area_unit} zaidi | FR-019/"How much fits": "about X more", the land as an area in the farmer's unit |
 | `top_land_longer` | new | about {amount} {unit} longer (about {area} {area_unit} more) | urefu zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi) | "How much fits": "about N m longer" (or feet), "with the area after it"; same words as the space check |
 | `top_land_wider` | new | about {amount} {unit} wider (about {area} {area_unit} more) | upana zaidi wa takriban {amount} {unit} (takriban {area} {area_unit} zaidi) | "How much fits": "about N m wider" (or feet), "with the area after it"; same words as the space check |
@@ -77,7 +82,7 @@ Drafts: the English of every entry except the county note, the money fixed line 
 | `old_range_flag` | |
 | `no_figure` | |
 
-Points for komy: (a) the side forms now read "about N m longer / wider (about A m² more)", the requirements' and the space check's own words. (b) The old-range flag and the month form have no exact words in the requirements; the English is a draft. (c) The Swahili of `no_figure` is new: until now a Swahili page showed the English line.
+Pass 3 adds the three top-line forms (`top_line_land`, `top_line_money`, `top_line_both`) in place of the one `top_line` entry. Points for komy: (a) the side forms now read "about N m longer / wider (about A m² more)", the requirements' and the space check's own words. (b) The old-range flag and the month form have no exact words in the requirements; the English is a draft. (c) The Swahili of `no_figure` is new: until now a Swahili page showed the English line.
 
 ## Sample step 1 pages (screen text; the printed form for the case 3 pages)
 
@@ -206,7 +211,7 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 #### Nothing holds: 300 layers asked on a 12 m by 8 m piece of land
 
 ```
-Your land or money is not enough; you would need about 13 m longer (about 104 m² more).
+Your land is not enough; you would need about 13 m longer (about 104 m² more).
 
 Kiswahili
 Your preliminary plan (draft)
@@ -281,6 +286,7 @@ Space check
 Budget check
   Your budget of KES 15,000 does not cover the money needed at its high end. For the 200 birds you asked for you would need about KES 5,000 to 9,000 more.
   This is a rough check of whether your budget of KES 15000 covers the building, the equipment and the running costs until the birds start to earn.
+  Last checked in December 2026.
 
 Rough money figures
   Setup cost (KES)
@@ -1166,6 +1172,7 @@ Ukaguzi wa nafasi
 Ukaguzi wa bajeti
   Bajeti yako ya KES 15,000 haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege 200 uliowaomba ungehitaji takriban KES 5,000 hadi 9,000 zaidi.
   Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 15000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+  Ilikaguliwa mwisho mwezi Desemba 2026.
 
 Makadirio ya fedha
   Gharama ya kuanzisha (KES)
@@ -1273,7 +1280,7 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 #### Case 3, land short: 300 layers asked on a 6 m by 4 m piece of land (English, on screen)
 
 ```
-Your land or money is not enough; you would need about 151 m² more.
+Your land is not enough; you would need about 151 m² more.
 
 Kiswahili
 Your preliminary plan (draft)
@@ -1336,7 +1343,7 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 [head of every printed sheet]
-Your land or money is not enough; you would need about 151 m² more.
+Your land is not enough; you would need about 151 m² more.
 
 Your preliminary plan (draft)
 This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
@@ -1397,7 +1404,7 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 #### Case 3, land short: 300 layers asked on a 6 m by 4 m piece of land (Kiswahili, on screen)
 
 ```
-Eneo lako au pesa zako hazitoshi; ungehitaji takriban 151 m² zaidi.
+Eneo lako halitoshi; ungehitaji takriban 151 m² zaidi.
 
 English
 Mpango wako wa awali (rasimu)
@@ -1460,7 +1467,7 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 [head of every printed sheet]
-Eneo lako au pesa zako hazitoshi; ungehitaji takriban 151 m² zaidi.
+Eneo lako halitoshi; ungehitaji takriban 151 m² zaidi.
 
 Mpango wako wa awali (rasimu)
 Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
@@ -1521,7 +1528,7 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 #### Case 3, money short: 300 layers asked, a budget of KES 5,000 (English, on screen)
 
 ```
-Your land or money is not enough; you would need about KES 524,600 to 557,400 more.
+Your money is not enough; you would need about KES 524,600 to 557,400 more.
 These costs are for the birds you asked for. Your money does not cover them.
 
 Kiswahili
@@ -1536,6 +1543,7 @@ Space check
 Budget check
   Your budget of KES 5,000 does not cover the money needed at its high end. For the 300 birds you asked for you would need about KES 524,600 to 557,400 more.
   This is a rough check of whether your budget of KES 5000 covers the building, the equipment and the running costs until the birds start to earn.
+  Last checked in December 2026.
 
 Rough money figures
   Setup cost (KES)
@@ -1584,7 +1592,7 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 [head of every printed sheet]
-Your land or money is not enough; you would need about KES 524,600 to 557,400 more.
+Your money is not enough; you would need about KES 524,600 to 557,400 more.
 These costs are for the birds you asked for. Your money does not cover them.
 
 Your preliminary plan (draft)
@@ -1598,6 +1606,7 @@ Space check
 Budget check
   Your budget of KES 5,000 does not cover the money needed at its high end. For the 300 birds you asked for you would need about KES 524,600 to 557,400 more.
   This is a rough check of whether your budget of KES 5000 covers the building, the equipment and the running costs until the birds start to earn.
+  Last checked in December 2026.
 
 Rough money figures
   Setup cost (KES)
@@ -1645,7 +1654,7 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 #### Case 3, money short: 300 layers asked, a budget of KES 5,000 (Kiswahili, on screen)
 
 ```
-Eneo lako au pesa zako hazitoshi; ungehitaji takriban KES 524,600 hadi 557,400 zaidi.
+Pesa zako hazitoshi; ungehitaji takriban KES 524,600 hadi 557,400 zaidi.
 Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia.
 
 English
@@ -1660,6 +1669,7 @@ Ukaguzi wa nafasi
 Ukaguzi wa bajeti
   Bajeti yako ya KES 5,000 haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege 300 uliowaomba ungehitaji takriban KES 524,600 hadi 557,400 zaidi.
   Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 5000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+  Ilikaguliwa mwisho mwezi Desemba 2026.
 
 Makadirio ya fedha
   Gharama ya kuanzisha (KES)
@@ -1708,7 +1718,7 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 [head of every printed sheet]
-Eneo lako au pesa zako hazitoshi; ungehitaji takriban KES 524,600 hadi 557,400 zaidi.
+Pesa zako hazitoshi; ungehitaji takriban KES 524,600 hadi 557,400 zaidi.
 Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia.
 
 Mpango wako wa awali (rasimu)
@@ -1722,6 +1732,7 @@ Ukaguzi wa nafasi
 Ukaguzi wa bajeti
   Bajeti yako ya KES 5,000 haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege 300 uliowaomba ungehitaji takriban KES 524,600 hadi 557,400 zaidi.
   Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 5000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+  Ilikaguliwa mwisho mwezi Desemba 2026.
 
 Makadirio ya fedha
   Gharama ya kuanzisha (KES)
@@ -1769,7 +1780,7 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 #### Case 3, land and money short: 300 layers on 6 m by 4 m, a budget of KES 5,000 (English, on screen)
 
 ```
-Your land or money is not enough; you would need about 151 m² more and about KES 524,600 to 557,400 more.
+Your land and money are not enough; you would need about 151 m² more and about KES 524,600 to 557,400 more.
 These costs are for the birds you asked for. Your money does not cover them.
 
 Kiswahili
@@ -1785,6 +1796,7 @@ Space check
 Budget check
   Your budget of KES 5,000 does not cover the money needed at its high end. For the 300 birds you asked for you would need about KES 524,600 to 557,400 more.
   This is a rough check of whether your budget of KES 5000 covers the building, the equipment and the running costs until the birds start to earn.
+  Last checked in December 2026.
 
 Rough money figures
   Setup cost (KES)
@@ -1833,7 +1845,7 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 [head of every printed sheet]
-Your land or money is not enough; you would need about 151 m² more and about KES 524,600 to 557,400 more.
+Your land and money are not enough; you would need about 151 m² more and about KES 524,600 to 557,400 more.
 These costs are for the birds you asked for. Your money does not cover them.
 
 Your preliminary plan (draft)
@@ -1848,6 +1860,7 @@ Space check
 Budget check
   Your budget of KES 5,000 does not cover the money needed at its high end. For the 300 birds you asked for you would need about KES 524,600 to 557,400 more.
   This is a rough check of whether your budget of KES 5000 covers the building, the equipment and the running costs until the birds start to earn.
+  Last checked in December 2026.
 
 Rough money figures
   Setup cost (KES)
@@ -1895,7 +1908,7 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 #### Case 3, land and money short: 300 layers on 6 m by 4 m, a budget of KES 5,000 (Kiswahili, on screen)
 
 ```
-Eneo lako au pesa zako hazitoshi; ungehitaji takriban 151 m² zaidi na takriban KES 524,600 hadi 557,400 zaidi.
+Eneo lako na pesa zako havitoshi; ungehitaji takriban 151 m² zaidi na takriban KES 524,600 hadi 557,400 zaidi.
 Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia.
 
 English
@@ -1911,6 +1924,7 @@ Ukaguzi wa nafasi
 Ukaguzi wa bajeti
   Bajeti yako ya KES 5,000 haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege 300 uliowaomba ungehitaji takriban KES 524,600 hadi 557,400 zaidi.
   Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 5000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+  Ilikaguliwa mwisho mwezi Desemba 2026.
 
 Makadirio ya fedha
   Gharama ya kuanzisha (KES)
@@ -1959,7 +1973,7 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 [head of every printed sheet]
-Eneo lako au pesa zako hazitoshi; ungehitaji takriban 151 m² zaidi na takriban KES 524,600 hadi 557,400 zaidi.
+Eneo lako na pesa zako havitoshi; ungehitaji takriban 151 m² zaidi na takriban KES 524,600 hadi 557,400 zaidi.
 Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia.
 
 Mpango wako wa awali (rasimu)
@@ -1974,6 +1988,7 @@ Ukaguzi wa nafasi
 Ukaguzi wa bajeti
   Bajeti yako ya KES 5,000 haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege 300 uliowaomba ungehitaji takriban KES 524,600 hadi 557,400 zaidi.
   Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 5000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+  Ilikaguliwa mwisho mwezi Desemba 2026.
 
 Makadirio ya fedha
   Gharama ya kuanzisha (KES)
@@ -2021,7 +2036,7 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 #### Case 3, a mix in feet: 200 layers and 200 broilers on 20 ft by 13 ft, KES 5,000 (English, on screen)
 
 ```
-Your land or money is not enough; you would need about 1936 ft² more and about KES 509,900 to 556,300 more.
+Your land and money are not enough; you would need about 1936 ft² more and about KES 509,900 to 556,300 more.
 These costs are for the birds you asked for. Your money does not cover them.
 
 Kiswahili
@@ -2037,6 +2052,7 @@ Space check
 Budget check
   Your budget of KES 5,000 does not cover the money needed at its high end. For the 400 birds you asked for you would need about KES 509,900 to 556,300 more.
   This is a rough check of whether your budget of KES 5000 covers the building, the equipment and the running costs until the birds start to earn.
+  Last checked in December 2026.
 
 Rough money figures
   Setup cost (KES)
@@ -2097,7 +2113,7 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 [head of every printed sheet]
-Your land or money is not enough; you would need about 1936 ft² more and about KES 509,900 to 556,300 more.
+Your land and money are not enough; you would need about 1936 ft² more and about KES 509,900 to 556,300 more.
 These costs are for the birds you asked for. Your money does not cover them.
 
 Your preliminary plan (draft)
@@ -2112,6 +2128,7 @@ Space check
 Budget check
   Your budget of KES 5,000 does not cover the money needed at its high end. For the 400 birds you asked for you would need about KES 509,900 to 556,300 more.
   This is a rough check of whether your budget of KES 5000 covers the building, the equipment and the running costs until the birds start to earn.
+  Last checked in December 2026.
 
 Rough money figures
   Setup cost (KES)
@@ -2171,7 +2188,7 @@ testserver/planner/en/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 #### Case 3, a mix in feet: 200 layers and 200 broilers on 20 ft by 13 ft, KES 5,000 (Kiswahili, on screen)
 
 ```
-Eneo lako au pesa zako hazitoshi; ungehitaji takriban 1936 ft² zaidi na takriban KES 509,900 hadi 556,300 zaidi.
+Eneo lako na pesa zako havitoshi; ungehitaji takriban 1936 ft² zaidi na takriban KES 509,900 hadi 556,300 zaidi.
 Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia.
 
 English
@@ -2187,6 +2204,7 @@ Ukaguzi wa nafasi
 Ukaguzi wa bajeti
   Bajeti yako ya KES 5,000 haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege 400 uliowaomba ungehitaji takriban KES 509,900 hadi 556,300 zaidi.
   Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 5000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+  Ilikaguliwa mwisho mwezi Desemba 2026.
 
 Makadirio ya fedha
   Gharama ya kuanzisha (KES)
@@ -2247,7 +2265,7 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ```
 [head of every printed sheet]
-Eneo lako au pesa zako hazitoshi; ungehitaji takriban 1936 ft² zaidi na takriban KES 509,900 hadi 556,300 zaidi.
+Eneo lako na pesa zako havitoshi; ungehitaji takriban 1936 ft² zaidi na takriban KES 509,900 hadi 556,300 zaidi.
 Gharama hizi ni za ndege uliowaomba. Pesa zako hazitoshi kuzigharamia.
 
 Mpango wako wa awali (rasimu)
@@ -2262,6 +2280,7 @@ Ukaguzi wa nafasi
 Ukaguzi wa bajeti
   Bajeti yako ya KES 5,000 haitoshi pesa zinazohitajika kwa upande wa juu. Kwa ndege 400 uliowaomba ungehitaji takriban KES 509,900 hadi 556,300 zaidi.
   Huu ni ukaguzi wa awali wa kama bajeti yako ya KES 5000 inatosha jengo, vifaa na gharama za uendeshaji hadi kuku waanze kuingiza pesa.
+  Ilikaguliwa mwisho mwezi Desemba 2026.
 
 Makadirio ya fedha
   Gharama ya kuanzisha (KES)
@@ -3193,5 +3212,5 @@ testserver/planner/sw/p/ffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 
 ## AC5: the full run
 
-Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest tests -q --create-db` at the working tree of this pass (base 32d530e plus this task's changes, nothing committed). Result (pass 2): 1645 tests, 0 failures, 0 errors, 4 skipped (no skip added by this task). The new file adds the AC1 to AC3 tests; no kept test file is changed (`git status` lists only the files named above).
+Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest tests -q --create-db` at the working tree of this pass (base 32d530e plus this task's changes, nothing committed). Result (pass 3): 1648 tests, 0 failures, 0 errors, 4 skipped (no skip added by this task). The new file adds the AC1 to AC3 tests; no kept test file is changed (`git status` lists only the files named above).
 
