@@ -581,3 +581,36 @@ def test_the_budget_ranges_month_is_the_asked_birds_own_oldest_month_when_the_pl
     assert outputs["money_more"]["month"] == asked_month
     page = _submit("en", {**answers, "budget": budget})
     assert CHECKED["en"].format(month=_month_text(asked_month, "en")) in html.unescape(_budget_part(page))
+
+
+def test_the_budget_ranges_month_comes_from_the_asked_plans_count_not_the_placed_one(
+        mixed_months, use, monkeypatch):
+    """A wiring guard. With the approved tables' structure the asked and the
+    placed plan read the same money-needed values (the same types, the same
+    table rows; only the counts of birds and floor areas differ), so no case 2
+    fixture can give them different months (checked over 42 cut plans with a
+    different month on every value). The count is therefore made to report a
+    different month for the asked birds, and the page must show that one."""
+    from apps.planner import money_count as mc
+    use(mixed_months)
+    clock.set(clock.eat(2026, 12, 12, 10))
+    answers = {**BIG_M, "layers": "1000", "type_broilers": "on", "broilers": "1000",
+               "flock_start_layers": "day_old_chicks", "budget": "1000000"}
+    asked_total = 2000
+    real = mc.count
+
+    def count(plan_input, tables=None, today=None):
+        plan = real(plan_input, tables, today)
+        total = sum(t.birds for t in plan_input.types.values())
+        plan.figures["money_needed"].oldest_month = "2026-01" if total == asked_total else "2026-09"
+        return plan
+
+    monkeypatch.setattr(step1.mc, "count", count)
+    outputs = step1.build(_answers(**answers))
+    assert outputs["case"] == 2 and outputs["birds_total"] < asked_total
+    assert not outputs["money_more"]["up_to"]
+    assert outputs["money_more"]["month"] == "2026-01"          # the asked birds' month, not "2026-09"
+    page = _submit("en", answers)
+    part = html.unescape(_budget_part(page))
+    assert CHECKED["en"].format(month="January 2026") in part and "September 2026" not in part
+    assert FLAG["en"] in part                                    # 11 months old on 12 December 2026
