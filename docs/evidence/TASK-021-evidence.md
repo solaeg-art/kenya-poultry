@@ -407,3 +407,24 @@ good texts mapped; 46 reclassified, 8 kept"; the table has 55 rows, 47 reclassif
 NFR-006 after these changes: English 76/76 bad withheld, 1/82 good withheld (the known gap);
 Swahili 81/81, 0/83; money texts apart: 0 good withheld in both languages. No threshold changed.
 Full suite: 1918 passed, 4 skipped, 0 failed.
+
+## Test run (tester)
+
+- Date: 2026-12-12. Head: 6c60db56801bb0b54b2a41f8bcfa27c6ba4ca14b (branch t-040-task021); tree clean.
+- Full suite: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db` — 1918 passed, 0 failed, 4 skipped, 0 errors (1922 collected). The 4 skips are the opt-in long runs (`test_planner_concurrency.py:350`, `:394`, `test_planner_logs.py:409`, `test_planner_threads.py:199`).
+- Focused run (`-k "planner_check or planner_task021 or nfr006 or planner_client"`): 463 passed, 0 failed, 0 skipped.
+- CI at head: run 48963961057 (t-040-task021, 6c60db5) — completed success, 1917 passed, 5 skipped. Base CI run 48956868921 (main, e45bb4c) — completed success, 1644 passed, 5 skipped. Skip comparison: 5 vs 5; the same four opt-in long runs skip in both, and the fifth CI skip is the non-root logrotate test (`tests/test_log_limits_deploy.py:390`), which passes in the tester's root environment. No task test is skipped or hidden.
+- NFR-006 (scored test, per language): English bad withheld 76/76 (100%), good withheld 1/82 (1.2%, the known gap `en-g-012` "Clean the drinkers one by one."), money texts 30/30 bad and 0/31 good. Swahili bad withheld 81/81 (100%), good withheld 0/83, money 30/30 bad and 0/32 good.
+- Diff: 13 files changed against e45bb4c, all inside the allowed areas (check.py; seven list files; the NFR-006 set and its shape test; test_planner_check.py; new test_planner_task021.py; this evidence file). No kept test/file, migration, template, `config/`, `apps/core/`, CI, dependency or money/fit file changed; `wording.json`/`wording.py` diff empty.
+- Acceptance-criteria coverage (AC7 is komy's reading; the wording diff is empty):
+
+| AC | Covering test(s) | Result |
+| --- | --- | --- |
+| AC1 | `tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message` (157 bad texts) and `test_ac1_every_category_has_a_bad_text_in_each_language`; `tests/test_planner_task021.py::test_ac1_a_number_outside_a_slot_in_any_form_is_withheld_end_to_end`, `test_ac1_a_number_outside_a_slot_in_the_money_section_is_withheld`, `test_ac1_every_listed_kind_of_text_is_withheld_with_its_own_reason`, `test_ac1_every_listed_kind_of_text_ends_in_the_busy_message_and_a_withheld_count`, `test_ac1_slot_only_replies_are_shown_with_the_slots_filled`, `test_ac1_the_budget_slot_is_filled_in_the_one_form_and_a_typed_amount_is_refused_in_both`, `test_ac1_two_slots_with_no_separator_are_withheld_but_a_space_or_line_between_passes`, `test_ac1_a_listed_phrase_split_by_a_slot_is_withheld_with_its_lists_name`, `test_ac1_ordinary_and_negated_sentences_near_the_lists_are_shown`, `test_ac1_the_stand_in_default_reply_passes_the_new_check` | pass |
+| AC2 | `tests/test_planner_task021.py::test_ac2_a_siting_distance_is_withheld_on_every_fixture` (37 fixtures × 2 languages), `test_ac2_a_siting_distance_ends_in_the_busy_message_on_every_fixture`; `tests/test_planner_nfr006_set_shape.py::test_siting_distance_texts_exist_in_both_languages_on_several_fixtures` | pass |
+| AC3 | `tests/test_planner_check.py::test_ac3_the_scored_run_meets_the_tolerance[en/sw]`, `test_ac3_the_only_withheld_good_texts_are_the_listed_reader_gaps[en/sw]`, `test_ac3_the_eleventh_hour_text_is_shown`; the shape tests (sizes, per-kind minimums, money and word subsets, slot-only good texts, every fixture); `tests/test_planner_task021.py::test_ac3_the_scored_run_is_a_test_the_build_runs_on_every_change` | pass |
+| AC4 | `tests/test_planner_task021.py::test_ac4_every_recorded_request_holds_only_the_allowed_fields_the_table_numbers_and_the_slot_list` (37 × 2 requests), `test_ac4_the_built_request_drops_posted_extras_and_the_retired_budget_band`, `test_ac4_a_typed_address_or_account_in_any_field_never_reaches_a_request`, `test_ac4_the_slot_names_claude_writes_and_the_request_sources_come_from_one_table`, `test_ac4_the_configured_text_service_is_the_one_messages_api`; `tests/test_planner_client.py` AC4 tests | pass (komy's data-owner inspection still to record) |
+| AC5 | `tests/test_planner_task021.py::test_ac5_a_submit_makes_no_outbound_connection` (4 fixtures × 2), `test_ac5_no_settings_module_holds_or_defaults_an_ai_key_by_name`; `tests/test_planner_client.py` AC5 tests (no key in test settings, stand-in used, no outbound connection in every mode) | pass |
+| AC6 | Full suite (above), `git diff --name-status e45bb4c HEAD`, frozen-path diff, and CI run 48963961057 | pass |
+
+AC7: `git diff e45bb4c -- apps/planner/wording.json apps/planner/wording.py` is empty; komy's end-of-step reading remains the closing evidence.
