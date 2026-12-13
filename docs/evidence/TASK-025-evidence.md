@@ -35,29 +35,40 @@ recorded "no source", drawn for the smallest design in metres, English and Swahi
 
 Chromium (Playwright, no new dependency), 360 pixels wide, scale factor 2. For every text element the
 browser's bounding box is compared with every other text element's, and with the picture's edges (clipped),
-and both ends of every leader line are tested against every text box. Counts below are 0 = good.
+and both ends of every leader line are tested against every text box. Counts below are 0 = good. The largest samples have 15 text labels: the 14 plus the shortened-length note (section 3a); that note has its own plain line, not a leader of the 14.
 
 | Sample | SVG weight (limit 300 KB) | Text labels | Leader lines | Overlapping pairs | Clipped | Leader ends inside a label | Screenshot |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `smallest-en-metres` | 8808 bytes (8.6 KB) | 14 | 14 | 0 | 0 | 0 | `smallest-en-metres-360px.png` |
-| `smallest-en-feet` | 8827 bytes (8.6 KB) | 14 | 14 | 0 | 0 | 0 | `smallest-en-feet-360px.png` |
-| `smallest-sw-metres` | 9019 bytes (8.8 KB) | 14 | 14 | 0 | 0 | 0 | `smallest-sw-metres-360px.png` |
-| `smallest-sw-feet` | 9038 bytes (8.8 KB) | 14 | 14 | 0 | 0 | 0 | `smallest-sw-feet-360px.png` |
-| `largest-en-metres` | 8788 bytes (8.6 KB) | 14 | 14 | 0 | 0 | 0 | `largest-en-metres-360px.png` |
-| `largest-en-feet` | 8810 bytes (8.6 KB) | 14 | 14 | 0 | 0 | 0 | `largest-en-feet-360px.png` |
-| `largest-sw-metres` | 8999 bytes (8.8 KB) | 14 | 14 | 0 | 0 | 0 | `largest-sw-metres-360px.png` |
-| `largest-sw-feet` | 9021 bytes (8.8 KB) | 14 | 14 | 0 | 0 | 0 | `largest-sw-feet-360px.png` |
-| `fixture-i-en` | 8662 bytes (8.5 KB) | 13 | 13 | 0 | 0 | 0 | `fixture-i-en-360px.png` |
-| `fixture-i-sw` | 8951 bytes (8.7 KB) | 13 | 13 | 0 | 0 | 0 | `fixture-i-sw-360px.png` |
+| `smallest-en-metres` | 8887 bytes (8.7 KB) | 14 | 14 | 0 | 0 | 0 | `smallest-en-metres-360px.png` |
+| `smallest-en-feet` | 8906 bytes (8.7 KB) | 14 | 14 | 0 | 0 | 0 | `smallest-en-feet-360px.png` |
+| `smallest-sw-metres` | 9098 bytes (8.9 KB) | 14 | 14 | 0 | 0 | 0 | `smallest-sw-metres-360px.png` |
+| `smallest-sw-feet` | 9117 bytes (8.9 KB) | 14 | 14 | 0 | 0 | 0 | `smallest-sw-feet-360px.png` |
+| `largest-en-metres` | 9364 bytes (9.1 KB) | 15 | 14 | 0 | 0 | 0 | `largest-en-metres-360px.png` |
+| `largest-en-feet` | 9387 bytes (9.2 KB) | 15 | 14 | 0 | 0 | 0 | `largest-en-feet-360px.png` |
+| `largest-sw-metres` | 9583 bytes (9.4 KB) | 15 | 14 | 0 | 0 | 0 | `largest-sw-metres-360px.png` |
+| `largest-sw-feet` | 9606 bytes (9.4 KB) | 15 | 14 | 0 | 0 | 0 | `largest-sw-feet-360px.png` |
+| `fixture-i-en` | 8741 bytes (8.5 KB) | 13 | 13 | 0 | 0 | 0 | `fixture-i-en-360px.png` |
+| `fixture-i-sw` | 9030 bytes (8.8 KB) | 13 | 13 | 0 | 0 | 0 | `fixture-i-sw-360px.png` |
 
 Resource scan (test `test_ac2_...`): every SVG has no image, script, font file, link or outside address;
 the only address is the SVG namespace name, and the only `url(...)` is the inline mesh pattern.
 
-The checks are automated tests in `tests/test_planner_house_view.py` (the browser test is skipped where
+The checks are automated tests in `tests/test_planner_house_view.py` (the browser test is one test and skips itself, exactly one skip, where
 Node, Playwright or Chromium is missing). The test also reads every label and drawn height back from the
-SVG: each size label equals the stored value in the unit (feet with one decimal), each drawn height equals
+SVG: each size label equals the stored value in the unit (one decimal for metres and for feet, ADR-017 (12)), each drawn height equals
 the stored value times the one drawing scale, no beam, post, foundation, spacing or strength word appears,
-and the only numbers on a drawing are its size labels.
+and the only numbers on a drawing are its size labels (and the real length in the shortened-length note).
+
+## 3a. Drawing rules the code makes (not taken from any table)
+
+- **Length cap, `MAX_LENGTH_RATIO` = 1.5.** The house length is not one of the seven labelled sizes. A house longer than 1.5 times its width is drawn 1.5 times its width long, so the heights, door and footbath can keep one true scale and stay legible at 360 pixels (a 25 m house at the same scale would make the eave about 34 pixels high). The largest sample is therefore drawn 6 m long (4 m x 1.5), not its stored 25 m; the smallest (2 m by 3 m) is drawn in full. Heights, door and footbath sizes are always to the one scale.
+- **The note (komy, 2026-12-13: "Yes, add the note").** A house drawn shortened carries a length axis along its long wall and, under the picture, the note "Length shortened to fit (real length N)", N being the stored length in the farmer's unit (25.0 m, or 82.0 ft). The note appears exactly when the drawn length is less than the stored length (tests `test_a_house_drawn_shorter_...` and `test_the_samples_carry_the_note_...`: 25 m yes; exactly 6 m, 5.5 m and 2 m no; 6.5 m yes). New wording entry `drawing.length_shortened` (English and Swahili, in the reading table below).
+- **Footbath gap, `FOOT_GAP` = 0.3 m.** The footbath is drawn on the ground 0.3 m in front of the door. It is not labelled and no number of it is shown; it only keeps the tray from touching the wall in the picture.
+- **Display.** Metres and feet always with one decimal (ADR-017 (12)); feet rounded half up. The footbath tray's rim (0.125 m) and the mesh door's own placement are drawing details with no label.
+
+## 3b. Known limit: only a ridge "no source" is drawn (hand-off to TASK-029)
+
+ADR-011 (3a) fixes one rule for any part with no source (for an eave: the roof and the mesh walls dashed; fixture (ii) is an eave "no source"). This task's AC1 covers fixture (i), the ridge, only. `house_view.render` therefore refuses (ValueError) any other part recorded "no source" (the eave, dwarf wall, door height, and the widths and footbath sizes) instead of guessing a drawing for it, and it keeps the ValueError for now. TASK-029's spec must carry the eave case (fixture (ii)) and the other parts; `fit_tables.placeholders` already works out the placeholder heights for them. Recorded in the task's open questions.
 
 ## 4. The not-to-scale part (fixture (i))
 
@@ -70,7 +81,7 @@ from the drawing in the test). The other six size labels are kept. See `fixture-
 
 ## 5. Reading table for the new Swahili wording (AC7, before merge)
 
-Every entry below is new, made up and unapproved; the Swahili is unchecked. komy (or the product-owner's
+Every entry below (18) is new, made up and unapproved; the Swahili is unchecked. komy (or the product-owner's
 reader) marks each Swahili line beside its English line. Nothing is marked yet.
 
 | Entry | English | Swahili | Natural and the same? (komy) | Date |
@@ -92,9 +103,10 @@ reader) marks each Swahili line beside its English line. Nothing is marked yet.
 | `drawing.part_not_to_scale` | No reliable published figure was found. Not to scale. | Kipimo cha kuaminika kilichochapishwa hakikupatikana. Si kwa kipimo. | | |
 | `drawing.house_title` | Drawing of the house | Mchoro wa banda | | |
 | `drawing.callout_heading` | Parts of the house | Sehemu za banda | | |
+| `drawing.length_shortened` | Length shortened to fit (real length [length]) | Urefu umefupishwa ili ulingane (urefu halisi [length]) | | |
 
 The fallback form (fewer labels and a callout list; ADR-011 (6)) uses only these entries (the callout
-heading is the last one). It is built in the code and tested but no fallback sample is made unless komy
+heading and the shortened-length note are the last two). It is built in the code and tested but no fallback sample is made unless komy
 answers no.
 
 ## 6. komy's answers (left empty for the lead to record)
@@ -109,12 +121,14 @@ answers no.
 
 - Kept tests first (new wording entries added, no drawing code yet reached): the planner tests (`-k planner`) passed at the T-046 head with the 17 new wording entries in place, so nothing is S10.
 - Full suite (`NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest tests -q -rs --create-db -o addopts=""`) at this working tree on top of T-046 head `677d856`: 2011 passed, 0 failed, 5 skipped (the same five opt-in timed and gunicorn runs as T-046's tester run), 859 s. The new test file adds 47 tests (two of them use the browser); none were skipped here.
-- `tests/test_planner_house_view.py` alone: all pass, including the Chromium check (12 renders: 10 samples and 2 fallback samples).
-- Changed or new files: `apps/planner/house_view.py` (new), `apps/planner/wording.json` (17 new entries, no existing entry changed), `tests/test_planner_house_view.py` (new), `tests/planner_house_view_fixtures.py` (new), this evidence file, `docs/evidence/TASK-025/` (SVG, PNG, PDF). No existing test file is touched; no page, view, template or address names the new code (test `test_ac6_...`); no dependency or CI file changed.
-- Where the browser test is not available (no Node, Playwright or Chromium) it skips itself; the skip would then add one skip to a run's count.
+- `tests/test_planner_house_view.py` alone: all pass, including the Chromium check (12 renders: 10 samples and 2 fallback samples; 48 tests in the file).
+- Changed or new files: `apps/planner/house_view.py` (new), `apps/planner/wording.json` (18 new entries, no existing entry changed), `tests/test_planner_house_view.py` (new), `tests/planner_house_view_fixtures.py` (new), this evidence file, `docs/evidence/TASK-025/` (SVG, PNG, PDF). No existing test file is touched; no page, view, template or address names the new code (test `test_ac6_...`); no dependency or CI file changed.
+- **Pass 2 (review pass 1 findings, komy's note decision):** F-1 note added and explained (3a); F-2 the two AC3 browser tests merged into one, so where Node, Playwright or Chromium is missing there is exactly one skip (not two), and the earlier "one skip" claim was about the wrong number; F-3 limit and hand-off recorded (3b); F-4 metres always one decimal; F-5 rules stated (3a); F-7 the no-route test now fails only on a route or callback naming `house_view`, `house-view`, `house/view` or `drawing`.
+- **CI and the browser test (F-2):** `.github/workflows/check.yml` installs only `requirements.txt` (Python 3.12, no Node setup, no Playwright, no Chromium), so the browser test is expected to skip in CI: one skip above the five at Base-sha. The CI run on head 7efed4c (run 49090871615, success) shows it: 2008 passed, 8 skipped, against 6 skipped at Base-sha and at T-046's head. The two extra skips are the two former AC3 browser tests, so CI has no Playwright or Chromium. After merging them into one test the same CI would show 7 skipped, one above Base-sha (this is a real one-skip increase against "skips as at Base-sha"; the lead decides whether to accept it, or to add a Playwright and Chromium step to the CI file, which is outside this task's scope).
+- Full suite pass 2 (same command as above) at this working tree on head 7efed4c: 2012 passed, 0 failed, 5 skipped (the same five opt-in runs; the browser test ran here), 919 s. The local count is 5 because the sixth Base-sha CI skip is the non-root logrotate test, which runs as root here.
 
 ## komy's answers (recorded by the lead, 2026-12-13)
 
 - **AC4 (VER-034, product-owner):** komy saw the samples at 360 pixels (PNG) and printed (PDF, one A4 page per language), English and Swahili, metres and feet, plus the dashed fixture (i). Asked "Is this appealing enough to be the drawing we build from?", komy answered **"Yes, build from this"** on 2026-12-13. No fallback was needed.
 - **AC5 (VER-015, product-owner):** komy confirmed nothing on the samples reproduces the 14 TikTok images, the 7 labelled pictures or the Ghanaian plan: **"Confirm both (Recommended)"**, 2026-12-13.
-- **AC7 (VER-017):** the reading of the 17 new wording lines is still open; it happens before merge.
+- **AC7 (VER-017):** the reading of the 18 new wording lines is still open; it happens before merge.

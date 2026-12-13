@@ -643,6 +643,10 @@
     "drawing.callout_heading": {
       "en": "Parts of the house",
       "sw": "Sehemu za banda"
+    },
+    "drawing.length_shortened": {
+      "en": "Length shortened to fit (real length [length])",
+      "sw": "Urefu umefupishwa ili ulingane (urefu halisi [length])"
     }
   }
 }

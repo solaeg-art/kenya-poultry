@@ -19,7 +19,8 @@ width. Every drawn height is its stored value times the one drawing scale
 (the root's `data-scale`, drawing units per metre); every size label is the
 stored value in the farmer's unit (metres, or feet with one decimal). The
 house length is not a labelled size, so a long house is drawn no longer than
-`MAX_LENGTH_RATIO` times its width to keep the sizes legible at 360 pixels.
+`MAX_LENGTH_RATIO` times its width to keep the sizes legible at 360 pixels,
+and a note beside the length axis then gives the real length.
 
 A part stored as "no source" follows ADR-011 (3a): a plain dashed outline,
 no fill, every dependent edge dashed, no dimension line, no number, labelled
@@ -66,6 +67,7 @@ SIZE_KEYS = {"eave_height_m": "drawing.size_eave_height", "ridge_height_m": "dra
 NOT_TO_SCALE_KEY = "drawing.part_not_to_scale"
 TITLE_KEY = "drawing.house_title"
 LIST_HEADING_KEY = "drawing.callout_heading"
+SHORTENED_KEY = "drawing.length_shortened"   # slot [length]: the real length in the farmer's unit
 METRE_PER_FOOT = Fraction(3048, 10000)
 
 STYLE = (
@@ -73,7 +75,7 @@ STYLE = (
     ".ol{fill:none;stroke:#26352c;stroke-width:1.2;stroke-linejoin:round}"
     ".fr{fill:none;stroke:#26352c;stroke-width:2.4;stroke-linecap:round}"
     ".dim{fill:none;stroke:#a23a12;stroke-width:1}.ext{fill:none;stroke:#a23a12;"
-    "stroke-width:.6;stroke-dasharray:1.5 2}.ld{fill:none;stroke:#6b7a72;stroke-width:.6}"
+    "stroke-width:.6;stroke-dasharray:1.5 2}.ld,.ln{fill:none;stroke:#6b7a72;stroke-width:.6}.note{font-style:italic}"
     ".dash{fill:none;stroke:#26352c;stroke-width:1.4;stroke-dasharray:5 3}"
     ".mk{fill:#fff;stroke:#26352c;stroke-width:.8}.mkt{text-anchor:middle;font-weight:bold}"
     % FONT)
@@ -85,15 +87,13 @@ def _text(key, lang):
 
 def display(metres, unit):
     """One stored size in the farmer's unit: feet with one decimal; metres
-    with one decimal, or two when the stored value needs them. Never more
-    precision than the stored value has."""
+    with one decimal (ADR-017 (12): one decimal for metres and feet)."""
     if unit == "feet":
         feet = (Fraction(metres) / METRE_PER_FOOT)
         value = Decimal(feet.numerator) / Decimal(feet.denominator)
         return f"{value.quantize(Decimal('0.1'), ROUND_HALF_UP)} ft"
-    value = Decimal(metres)
-    places = Decimal("0.1") if value == value.quantize(Decimal("0.1")) else Decimal("0.01")
-    return f"{value.quantize(places, ROUND_HALF_UP)} m"
+    exact = Fraction(metres)
+    return f"{(Decimal(exact.numerator) / Decimal(exact.denominator)).quantize(Decimal('0.1'), ROUND_HALF_UP)} m"
 
 
 def _num(value):
@@ -153,7 +153,9 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False):
         raise ValueError("unit metres or feet, language en or sw")
     parts = _read_parts(house_parts)
     width = Fraction(width_m)
-    length = min(Fraction(length_m), width * Fraction(MAX_LENGTH_RATIO))
+    real_length = Fraction(length_m)
+    length = min(real_length, width * Fraction(MAX_LENGTH_RATIO))
+    shortened = length < real_length      # then a note beside the length axis says so (T-045 F-1)
     eave, dwarf = parts["eave_height_m"], parts["dwarfwall_height_m"]
     door_w, door_h = parts["door_width_m"], parts["door_height_m"]
     foot_l, foot_w = parts["footbath_length_m"], parts["footbath_width_m"]
@@ -339,12 +341,16 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False):
             labels.append(size_label(item, anchors[item], "right"))
 
     if fallback:
-        return _fallback(out, labels, no_ridge, lang, unit, scale, value_text, nts)
+        return _fallback(out, labels, no_ridge, lang, unit, scale, value_text, nts,
+                         _text(SHORTENED_KEY, lang).replace("[length]", display(real_length, unit)) if shortened else "")
 
     # ---- place each column's labels without overlap, then draw them and their leaders
     bottom_house = max(at(foot_x1 + Fraction(1, 3), y_foot_hi, 0)[1], at(0, width, 0)[1],
                        at(length, 0, 0)[1]) + PAD
     height = _place(labels, bottom_house)
+    note_svg = ""
+    if shortened:     # under the label columns, so no leader of theirs crosses the note's text
+        note_svg, height = _shortened_note(at, length, width, height, lang, display(real_length, unit))
     body = []
     for label in labels:
         body.append(_label_svg(label, nts_note=bool(label.nts_from is not None)))
@@ -353,9 +359,32 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False):
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" class="house-view" viewBox="0 0 {WIDTH} {_num(height)}" '
             f'width="{WIDTH}" height="{_num(height)}" role="img" lang="{lang}" data-scale="{scale:.4f}" '
             f'data-unit="{unit}" data-not-to-scale="{"ridge" if no_ridge else ""}" '
+            f'data-length-shortened="{"yes" if shortened else "no"}" data-drawn-length-m="{float(length):g}" '
             f'data-ridge-drawn="{_num(round(float(ridge) * scale, 2))}">'
             f'<title>{title}</title><style>{STYLE}</style>')
-    return head + "".join(out) + "".join(body) + "</svg>"
+    return head + "".join(out) + note_svg + "".join(body) + "</svg>"
+
+
+def _shortened_note(at, length, width, bottom, lang, real):
+    """A long house is drawn shorter (MAX_LENGTH_RATIO): a length axis along
+    the long wall and a note under the house, "Length shortened to fit (real
+    length N)", N in the farmer's unit. Returns (markup, new bottom)."""
+    a, b = at(0, width + Fraction(1, 3), 0), at(length, width + Fraction(1, 3), 0)
+    axis = (f'<g class="axis" data-note="shortened"><line class="ext" x1="{_num(a[0])}" y1="{_num(a[1])}" '
+            f'x2="{_num(b[0])}" y2="{_num(b[1])}"/>'
+            f'<line class="dim" x1="{_num(a[0] - 2)}" y1="{_num(a[1] - 3)}" x2="{_num(a[0] + 2)}" y2="{_num(a[1] + 3)}"/>'
+            f'<line class="dim" x1="{_num(b[0] - 2)}" y1="{_num(b[1] - 3)}" x2="{_num(b[0] + 2)}" y2="{_num(b[1] + 3)}"/></g>')
+    text = _text(SHORTENED_KEY, lang).replace("[length]", real)
+    lines = _wrap(text, WIDTH - 2 * COLUMN - 12)
+    cx = WIDTH / 2
+    top = bottom + 8
+    spans = "".join(f'<tspan x="{_num(cx)}" dy="{FONT if i == 0 else LINE}">{escape(t)}</tspan>'
+                    for i, t in enumerate(lines))
+    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    leader = (f'<line class="ln" x1="{_num(mid[0])}" y1="{_num(mid[1])}" x2="{_num(cx)}" y2="{_num(top - 2)}"/>')
+    note = (f'<text class="note" data-note="shortened" x="{_num(cx)}" y="{_num(top)}" text-anchor="middle">'
+            f'{spans}</text>')
+    return axis + leader + note, top + len(lines) * LINE + 4
 
 
 def _place(labels, house_bottom):
@@ -404,7 +433,7 @@ def _leader(label):
             f'<circle class="ld" cx="{_num(ax)}" cy="{_num(ay)}" r="1.6" fill="#26352c"/>')
 
 
-def _fallback(out, labels, no_ridge, lang, unit, scale, value_text, nts):
+def _fallback(out, labels, no_ridge, lang, unit, scale, value_text, nts, shortened_note=""):
     """The fallback (ADR-011 (6)): the house with a numbered marker on each
     part and no size labels, and a callout list of the parts and sizes under
     it."""
@@ -434,6 +463,9 @@ def _fallback(out, labels, no_ridge, lang, unit, scale, value_text, nts):
         y += LINE + 3
         rows.append(f'<text class="label size" data-item="{item}" data-value="{value_text(item)}" x="8" y="{y}">'
                     f'{escape(_text(SIZE_KEYS[item], lang))} {value_text(item)}</text>')
+    if shortened_note:
+        y += LINE + 8
+        rows.append(f'<text class="note" data-note="shortened" x="8" y="{y}">{escape(shortened_note)}</text>')
     height = y + 10
     title = escape(_text(TITLE_KEY, lang))
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" class="house-view fallback" viewBox="0 0 {WIDTH} {_num(height)}" '

@@ -43,7 +43,7 @@ def expected_size(metres, unit):
         exact = Fraction(metres) / Fraction(3048, 10000)
         tenths = (exact * 10 + Fraction(1, 2)).__floor__()
         return f"{Decimal(tenths) / 10:.1f} ft"
-    return f"{metres:.1f} m" if Decimal(metres) == Decimal(metres).quantize(Decimal("0.1")) else f"{metres:.2f} m"
+    return f"{(Fraction(metres) * 10 + Fraction(1, 2)).__floor__() / 10:.1f} m"      # one decimal (ADR-017 (12))
 
 
 def text_of(element):
@@ -128,9 +128,9 @@ def corner_bottom_of_left(frame):
 def test_ac1_no_structural_word_or_figure_anywhere(sample):
     words = re.findall(r"[a-z]+", " ".join(text_of(e) for e in parse(sample).iter(f"{SVG}text")).lower())
     assert not set(words) & set(NO_STRUCTURE), set(words) & set(NO_STRUCTURE)
-    # the only numbers are the seven size labels (and the fixture's six)
+    # the only numbers are the seven size labels (the fixture's six), and the real length in a shortened note
     numbers = re.findall(r"\d+(?:\.\d+)?", " ".join(text_of(e) for e in parse(sample).iter(f"{SVG}text")))
-    assert len(numbers) == (6 if sample["fixture_i"] else 7)
+    assert len(numbers) == (6 if sample["fixture_i"] else 7) + (1 if sample["design"] == "largest" else 0)
 
 
 def test_ac1_the_drawing_has_no_input_for_a_structural_size_or_a_table():
@@ -205,8 +205,8 @@ def test_ac1_feet_have_one_decimal_and_metres_match_the_stored_value():
 
 def test_the_wording_entries_are_there_in_both_languages_and_made_up():
     keys = list(house_view.PART_KEYS.values()) + list(house_view.SIZE_KEYS.values()) + [
-        house_view.NOT_TO_SCALE_KEY, house_view.TITLE_KEY, house_view.LIST_HEADING_KEY]
-    assert len(keys) == len(set(keys)) == 17
+        house_view.NOT_TO_SCALE_KEY, house_view.TITLE_KEY, house_view.LIST_HEADING_KEY, house_view.SHORTENED_KEY]
+    assert len(keys) == len(set(keys)) == 18
     for key in keys:
         for lang in ("en", "sw"):
             assert wording.text(key, lang).strip(), (key, lang)
@@ -310,7 +310,8 @@ def browser_report(tmp_path_factory):
         raise
 
 
-def test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels(browser_report):
+def test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels_and_a_screenshot_of_each(browser_report):
+    """One test, so a missing browser is exactly one skip (T-045 F-2)."""
     assert len(browser_report) == 12
     for entry in browser_report:
         assert entry["width"] == pytest.approx(360), entry["name"]
@@ -318,14 +319,48 @@ def test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels(browser_report):
         assert entry["clipped"] == [], entry["name"]
         assert entry["leaderInText"] == [], entry["name"]
         assert entry["texts"] >= 7, entry["name"]
+        assert entry["height"] > 100, entry["name"]          # a screenshot was taken of it
     seven = {e["name"]: e for e in browser_report}
     assert seven["smallest-en-metres"]["texts"] == 14 and seven["smallest-en-metres"]["leaders"] == 14
+    assert seven["largest-en-metres"]["texts"] == 15          # the shortened-length note
     assert seven["fixture-i-en"]["texts"] == 13
 
 
-def test_ac3_a_screenshot_is_kept_of_each_sample(browser_report, tmp_path_factory):
-    for entry in browser_report:
-        assert entry["height"] > 100
+# ---------------------------------------------------------------- the shortened-length note (F-1)
+
+def render_length(length, lang="en", unit="metres"):
+    parts, house = fx.stored("broilers", 5000)
+    return house_view.render(parts, length, house["width_m"], lang, unit)
+
+
+def test_a_house_drawn_shorter_than_its_stored_length_carries_the_note_and_only_then():
+    cap = Decimal(4) * house_view.MAX_LENGTH_RATIO                    # a 4 m wide house: 6 m
+    assert cap == 6
+    for lang in ("en", "sw"):
+        for unit, real in (("metres", "25.0 m"), ("feet", "82.0 ft")):
+            root = ET.fromstring(render_length(Decimal(25), lang, unit))
+            notes = [e for e in root.iter(f"{SVG}text") if e.get("data-note") == "shortened"]
+            assert len(notes) == 1 and root.get("data-length-shortened") == "yes"
+            expected = wording.text("drawing.length_shortened", lang).replace("[length]", real)
+            assert " ".join(lines_of(notes[0])) == expected
+            assert float(root.get("data-drawn-length-m")) == 6
+    en = wording.text("drawing.length_shortened", "en")
+    assert en == "Length shortened to fit (real length [length])"
+    for length in (Decimal(6), Decimal("5.5"), Decimal(2)):          # at or under the cap: drawn in full, no note
+        root = ET.fromstring(render_length(length))
+        assert not [e for e in root.iter(f"{SVG}text") if e.get("data-note")]
+        assert root.get("data-length-shortened") == "no" and float(root.get("data-drawn-length-m")) == float(length)
+    root = ET.fromstring(render_length(Decimal("6.5")))               # just over the cap: the note
+    assert root.get("data-length-shortened") == "yes"
+    assert len([e for e in root.iter(f"{SVG}text") if e.get("data-note")]) == 1
+
+
+def test_the_samples_carry_the_note_exactly_when_the_drawn_length_is_less_than_the_stored_length():
+    for sample in SAMPLES:
+        root = parse(sample)
+        drawn, stored = float(root.get("data-drawn-length-m")), float(sample["house"]["length_m"])
+        has_note = bool([e for e in root.iter(f"{SVG}text") if e.get("data-note") == "shortened"])
+        assert has_note == (drawn < stored) == (sample["design"] == "largest"), sample["name"]
 
 
 # ---------------------------------------------------------------- AC6
@@ -352,5 +387,5 @@ def test_ac6_the_drawing_is_reached_from_no_page_or_address():
                 assert "house_view" not in getattr(callback, "__module__", ""), p
 
     walk(get_resolver().url_patterns)
-    assert names and not [n for n in names if "house" in n]
+    assert names and not [n for n in names if re.search(r"house[_/-]?view|drawing", n)]
     assert here.name == "test_planner_house_view.py"
