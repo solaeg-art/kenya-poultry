@@ -218,3 +218,53 @@ unchanged; only the month and week numbers inside it can differ at day edges.
 - Exact-day plan runs for days 38, 43 and 365/12 x 5 are not possible through
   the tables (decimal weeks); they are covered at function level and by
   bracketing decimal weeks.
+
+## Test run (tester)
+
+Date 2026-12-13. Head b3e39c955d63eac6d0a59d59c00dadce3c0f8410 (branch
+t-047-step1-v029); the tree was clean for every run and this appended tester
+section is the only working-tree change afterwards. Task base
+a003ab29d2b9b57518f4c1b5c563d9a32e8fa0d4.
+
+1. Full suite, foreground:
+   NAKURU_ENV_FILE=/home/user/nakuru-ci.env python -m pytest tests -q -rs
+   --create-db -o addopts=""
+   Result: 2111 passed, 5 skipped, 0 failed, 0 errors (869.50 s). The 5 skips
+   are the opt-in timed/gunicorn runs (concurrency x2, logs, task023, threads).
+2. Task files, -v -rA (test_planner_task026, check, nfr006_set_shape,
+   task021, form, money_count): 651 passed, 0 failed (256.16 s);
+   test_planner_task026.py alone 61 passed.
+3. Scored NFR-006 run, output shown: en bad withheld 90/90, good 1/85
+   (1.2 %), money bad 31/31 and money good 0/31; sw bad 92/92, good 0/90,
+   money bad 31/31 and money good 0/32; bad texts shown: none. The run prints
+   the allow-list fingerprint.
+4. CI: head run 49104675683 (push, head_sha b3e39c9…) success, 2109 passed,
+   7 skipped (961 s); base run 49098816356 (push on main at a003ab2…)
+   success, 2010 passed, 7 skipped. Skips are unchanged from base to head.
+   The local run's extra passes are the two environment-dependent tests
+   (house-view browser, logrotate as root) that the CI runner skips.
+5. Diff a003ab2..HEAD: 12 files, all in the spec's "Files in scope"
+   (apps/planner check/client/money_count/views/wording, two new lists,
+   nfr006 set + check + shape tests, new task026 test, this evidence).
+   apps/numreader/, templates/, apps/core/, config/, deploy/, docs/runbooks
+   and every kept test are byte-identical; test_planner_form.py unchanged.
+6. Allow-list fingerprint: check.py computes sha256 of
+   lists/allow_list.json's bytes (line 103); the scored run printed
+   3294d000b08a52bea24f89ed344e16b66bde9b9603a77ba54c3a3faa43136b4c and
+   test_ac2_the_allow_list_is_pinned_by_its_fingerprint (which recomputes the
+   digest and compares it with this pinned value) passed. Direct sha256sum was
+   not permitted by the sandbox's shell policy; the digest above is the one
+   the code computed from the file.
+
+| AC | Covering test | Result |
+| --- | --- | --- |
+| AC1 | test_planner_task026.py reason-order, ordinal, allow-list and busy/withheld tests; test_planner_check.py; test_planner_task021.py | pass |
+| AC2 | test_planner_check.py scored run; nfr006 set shape tests; task026 fingerprint and instruction-text tests | pass (test part); komy's allow-list record OPEN |
+| AC3 | test_planner_task026.py label month/week, mixed total, restock-X and step 1 label tests; test_planner_money_count.py | pass |
+| AC4 | test_planner_task026.py old/recent moved-clock pair and print check, both languages | pass |
+| AC5 | test_planner_task026.py two Swahili "none" labels and unchanged values/order; test_planner_form.py unchanged | pass |
+| AC6 | full suite, CI 49104675683, diff and kept-test checks | pass |
+| AC7 | section 9 reading table above | OPEN: komy's or a trusted Swahili speaker's reading |
+
+Failures: none. AC2's risk-owner record and AC7's reading are owner items,
+open as instructed, not test failures.
