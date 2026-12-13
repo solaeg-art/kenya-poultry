@@ -3502,3 +3502,96 @@ step 1). Reused unchanged on step 2: `case_bad`, `case_typical`, `case_good`, `r
 | `step2.standin_money_meaning` | new | These figures are rough. They are for the {birds} birds your land and your budget of KES {budget} can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend. | Takwimu hizi ni za makadirio. Ni za ndege {birds} ambao eneo lako na bajeti yako ya KES {budget} vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa. | - |
 
 komy's own page (English only, as the page already is): one new column header, "Step 2 plans made".
+
+## Test run (tester)
+
+Tester pass 1, 2026-12-13. Independent run in the clone at head
+f89bf1dbd3659bdd11d1a2cfed4b7706556964e9 (branch t-048-step2-plan); working
+tree clean before and after. Tests authored by the implementer this task
+(senior-dev): the new tests/test_planner_task027.py and the two allowed kept-test
+edits; the tester wrote no tests.
+
+### Run 1 — full suite
+
+- Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db -o addopts=""`
+- Result: **2227 passed, 5 skipped, 0 failed, 0 errors** in 993.53 s (16:33).
+- Five skips, all opt-in: test_planner_concurrency.py:350 and :394 (timed runs),
+  test_planner_logs.py:409 (log run), test_planner_task023.py:344 (timed run),
+  test_planner_threads.py:199 (mixed run).
+
+### Run 2 — task tests with -v -rA
+
+- Command: the same interpreter and environment over tests/test_planner_task027.py,
+  tests/test_planner_step1.py, tests/test_planner_counts.py,
+  tests/test_planner_task023.py, tests/test_planner_task026.py,
+  tests/test_planner_check.py (order as listed), `-v -rA --create-db -o addopts=""`.
+- Result: **681 passed, 1 skipped** in 445.87 s (7:25). The only skip is
+  test_planner_task023.py:344 (the opt-in timed run).
+- tests/test_planner_task027.py alone: 116 passed in 209.85 s (3:29); its module
+  setup and finalizer bring both databases to the head, so it also passes when run
+  alone (the order note in section 2 holds).
+
+### CI at the task head, and the base
+
+- Head run 49118402342 (push, workflow check, branch t-048-step2-plan, head
+  f89bf1dbd3659bdd11d1a2cfed4b7706556964e9): **success**. One job, one pytest step,
+  `python -m pytest --create-db`, no xdist — single-process whole-suite, as section 2
+  records. Log summary: **2225 passed, 7 skipped** in 1468.83 s (24:28).
+- Base run 49109940930 (push on main, head
+  4fe61c589890de74a7dada9477b9e378ea3bba87): success. Summary: **2109 passed,
+  7 skipped** in 632.70 s.
+- Skips: base 7 = head 7 (AC6 tolerance met). The local 5 are the opt-in runs; the
+  two further CI skips are environment-conditional checks that pass locally
+  (test_log_limits_deploy.py:389-390 needs root; test_planner_house_view.py:303-309
+  needs Node and Playwright/Chromium). Totals agree: 2232 tests either way
+  (2225 + 7; 2227 + 5).
+
+### Diff and scope (AC6)
+
+- `git diff --stat 4fe61c5 HEAD`: 22 files, 5628 insertions, 67 deletions, all in the
+  spec's Files in scope (apps/planner/*, made_up_materials_tables/*, migration 0010,
+  templates/planner/plan.html and step2.html, wording.json, docs/evidence,
+  tests/test_planner_counts.py, tests/test_planner_step1.py, new
+  tests/test_planner_task027.py).
+- `git diff --quiet 4fe61c5 HEAD` reports no differences for apps/numreader and the
+  other prohibited areas (apps/core, apps/web, apps/ops, config, templates/web,
+  deploy, docs/runbooks, requirements.txt, .github).
+- tests: `--stat` shows only test_planner_counts.py (15 lines),
+  test_planner_step1.py (9 lines) and the new test_planner_task027.py (1048 lines).
+  `git diff --quiet 4fe61c5 HEAD -- tests` with those three excluded reports no
+  differences, so every other test file is byte-identical.
+- Both allowed kept-test diffs were read: test_planner_step1.py changes only the
+  line-415 markers into the one-POST-form check (allowed change (iv));
+  test_planner_counts.py only adds the seventh number/column and the Step2Count
+  cleanup (allowed). No other assertion is weakened.
+- Shared templates _front_link.html, _marker.html and _tab.html are byte-identical;
+  apps/planner/lists, made_up_tables, made_up_money_tables and fit_tables.py are
+  byte-identical; migrations 0001 to 0009 are byte-identical (only 0010 is added).
+
+### Migration and fingerprint
+
+- Section 7a's per-database migrate record is present and consistent with the code:
+  the platform database applies 0010 (planner_step2count) and holds the planner_*
+  count tables; the planner database applies 0010 and holds only django_migrations
+  and planner_plan. Migration 0010 is CreateModel Step2Count plus the AlterField on
+  plan.state; routers.PlannerRouter.PLATFORM_MODELS includes "step2count".
+- The step 1 allow-list fingerprint
+  3294d000b08a52bea24f89ed344e16b66bde9b9603a77ba54c3a3faa43136b4c is unchanged:
+  it is the constant at tests/test_planner_task026.py:225,
+  test_ac2_the_allow_list_is_pinned_by_its_fingerprint passed in run 2, and
+  apps/planner/lists is byte-identical.
+
+### Acceptance-criteria coverage
+
+| AC | Covering test / evidence | Result |
+| --- | --- | --- |
+| AC1 | test_ac1_every_money_item_equals_the_count_with_its_lines (8 fixtures); test_ac1_the_committed_fixtures_give_step_2_for_each_type_and_a_mix (6); test_ac1_no_step_2_for_an_unconfirmed_plan; test_ac1_materials_equal_the_rules_worked_from_the_stored_house_parts_and_carry_the_label (3); test_ac1_a_no_source_house_part_* (6); test_ac1_no_post_spacing_*; test_step_2_rows_are_chosen_by_identity_for_one_two_and_three_types (6) and test_step_2_rows_by_identity_in_a_no_figure_case | pass |
+| AC2 | test_ac2_confirm_is_a_post_with_the_token_in_the_body_and_turns_the_plan_to_step_2; test_ac2_a_second_press_while_the_attempt_runs_*; test_ac2_an_attempt_stopped_for_5_minutes_*; test_ac2_the_hourly_sweep_*; test_ac2_a_fifth_planner_request_*; test_ac2_a_withheld_or_failed_reply_* (5 ways); test_ac2_with_the_switch_off_*; test_ac2_an_unknown_or_deleted_token_*; test_ac2_a_plan_deleted_while_the_attempt_runs_*; test_ac2_open_for_help_on_step_2_writes_nothing | pass |
+| AC3 | test_ac3_the_monthly_step_2_count_equals_the_first_step_2_plans_and_survives_deletion; test_ac3_a_failed_attempt_is_not_counted_and_a_deleted_plan_cannot_be_counted_again; test_ac3_a_crash_before_the_count_loses_nothing_the_next_open_raises_it_once; tests/test_planner_counts.py::test_komys_page_shows_daily_and_monthly_counts_equal_to_the_scripted_run | pass |
+| AC4 | test_ac4_step_2_of_a_far_too_small_plan_is_for_the_birds_asked_with_the_top_line_first (2 languages x 2 units x 3 shortages x 4 type sets) | pass |
+| AC5 | test_ac5_the_top_line_money_range_carries_its_month_and_the_flag_when_more_than_6_months_old (old and recent, both languages); test_ac5_exactly_the_step_2_ranges_older_than_6_whole_months_are_flagged; test_ac5_an_unsourced_figure_and_every_figure_derived_from_it_* (2 sources, both languages); test_ac5_the_top_line_shows_the_oldest_month_when_its_values_carry_different_months | pass |
+| AC6 | Run 1 full suite; CI head run 49118402342 success; diff/scope checks above; skips 7 = base 7 | pass |
+| AC7 | Section 9 reading table (30 step2.* entries, both languages); reviewer pass 2 counted it against the wording diff; owner is the product-owner, not the tester | OPEN |
+
+Failures: none. No flake reruns were needed.
+
