@@ -652,6 +652,54 @@
       "en": "Length shortened to fit (real length [length])",
       "sw": "Urefu umefupishwa ili ulingane (urefu halisi [length])"
     },
+    "drawing.part_eave": {
+      "en": "Eave",
+      "sw": "Kingo za paa"
+    },
+    "drawing.heading": {
+      "en": "Your drawing",
+      "sw": "Mchoro wako"
+    },
+    "drawing.build_from": {
+      "en": "This is the drawing to build from",
+      "sw": "Huu ndio mchoro wa kujengea"
+    },
+    "drawing.land_short": {
+      "en": "This drawing is for the birds you asked for. It does not fit your land.",
+      "sw": "Mchoro huu ni wa ndege uliowaomba. Haulingani na ardhi yako."
+    },
+    "drawing.site_title": {
+      "en": "Your land and buildings, seen from above",
+      "sw": "Ardhi yako na majengo, vikionekana kutoka juu"
+    },
+    "drawing.land_length": {
+      "en": "Land length",
+      "sw": "Urefu wa ardhi"
+    },
+    "drawing.land_width": {
+      "en": "Land width",
+      "sw": "Upana wa ardhi"
+    },
+    "drawing.scale_bar": {
+      "en": "Scale",
+      "sw": "Mizani"
+    },
+    "drawing.house_site": {
+      "en": "[type] house",
+      "sw": "Banda la [type]"
+    },
+    "drawing.water_tank": {
+      "en": "Water storage tank",
+      "sw": "Tanki la kuhifadhi maji"
+    },
+    "drawing.drain_strip": {
+      "en": "Drain strip",
+      "sw": "Mfereji wa maji"
+    },
+    "drawing.house_design": {
+      "en": "House drawing: [type]",
+      "sw": "Mchoro wa banda: [type]"
+    },
     "step2.confirm_note": {
       "en": "Happy with this? Press Confirm to get your full plan: the costs item by item, the profit, the first-year figure, when your setup money comes back, and the materials list.",
       "sw": "Umeridhika? Bonyeza Thibitisha upate mpango wako kamili: gharama moja moja, faida, takwimu ya mwaka wa kwanza, lini pesa za kuanzisha zitarudi, na orodha ya vifaa."

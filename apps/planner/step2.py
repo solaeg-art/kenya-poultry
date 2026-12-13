@@ -15,8 +15,8 @@ source" kept) by the rules of the materials table (materials.py).
 The result is JSON-safe (numbers as ints or exact display strings) and is
 what the plan row stores in `outputs` once the plan is step 2: step 1's outputs recomputed at
 Confirm ("base"), the setup, running, income and materials items, the
-engine's stored design values (TASK-029 draws from them and stores nothing
-more) and the version and fingerprint of every table used (ADR-003).
+engine's stored design values and layout positions (TASK-029 draws the site
+plan and the house views from them and stores nothing more) and the version and fingerprint of every table used (ADR-003).
 Step 1's own functions are not changed: if the tables changed between step
 1 and Confirm, step 2 follows the tables at Confirm and records their own
 versions.
@@ -30,7 +30,7 @@ from apps.planner import money_count as mc
 from apps.planner import money_lines as lines
 from apps.planner import money_tables as mt
 
-SHAPE = 2  # 1: TASK-027 (money parts and the money meaning); 2: adds the comparison and the roadmap
+SHAPE = 3  # 1: TASK-027 (money parts and the money meaning); 2: adds the comparison and the roadmap; 3: adds the laid-out houses, the drain strip and the footprint
 CASES = step1.CASES
 SETUP_ITEMS = ("houses", "places", "equipment")
 RUNNING_ITEMS = ("feed", "labour", "health", "water_power", "chicks")
@@ -91,15 +91,20 @@ def _first_birds(mp):
 
 
 def _design(result):
-    """The engine's stored house design and places for this plan, JSON-safe,
+    """The engine's stored house design and layout for this plan, JSON-safe,
     and nothing else: each type's houses, the seven part sizes ("no source"
-    kept) and the floor, and the places' sizes."""
+    kept) and the floor, and the laid-out houses and places (position and
+    size), the drain strip and the footprint the drawing draws from."""
     types = {}
     for kind, laid in result["types"].items():
         types[kind] = {"birds": laid["birds"], "flock_start": laid["flock_start"],
                        "houses": laid["houses"], "house_parts": laid["house_parts"],
                        "floor_area_m2": laid["floor_area_m2"]}
-    return _safe({"types": types, "places": result["layout"]["places"]})
+    laid = result["layout"]
+    return _safe({"types": types, "places": laid["places"], "houses": laid["houses"],
+                  "drain_strip_m": laid["drain_strip_m"],
+                  "footprint_longer_m": laid["footprint_longer_m"],
+                  "footprint_shorter_m": laid["footprint_shorter_m"]})
 
 
 def build(inputs, today=None):

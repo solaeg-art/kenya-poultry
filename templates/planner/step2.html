@@ -27,6 +27,11 @@ ul.cases{padding-left:1rem;margin:0.2rem 0}
 ul.steps{list-style:none;padding-left:0}
 h4{margin:0.6rem 0 0.1rem;font-size:0.95rem}
 .small{font-size:0.9rem;color:#444}
+.print-top{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.drawing p.build-from{font-weight:bold;font-size:1.05rem}
+.drawing .figs{margin:0 -1rem}
+.drawing svg{display:block;width:100%;max-width:360px;height:auto;margin:0 auto}
+.drawing h3{margin:0.8rem 1rem 0.2rem}
 :root{color-scheme:light;--bg:#f4f6f2;--surface:#fff;--brand:#2e7d4f;--soft:#e3f1e8;--line:#cfd8cf;--ink:#18211b;--muted:#5c6860;--warn:#9a5b0b;--warn-soft:#fbefdc;--bad:#a8322a;--bad-soft:#fbe6e3}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{background:var(--surface);padding:0 1rem 2rem;box-shadow:0 1px 2px rgba(20,40,25,.06),0 2px 8px rgba(20,40,25,.05);border-radius:0 0 14px 14px}
@@ -46,6 +51,14 @@ h2{border-bottom:none}
 .small{color:#000}
 .top{border-color:#000;border-radius:0}
 .flag,p.note,.reason{border-color:#000;border-radius:0}
+.drawing{break-before:page;break-after:page;break-inside:avoid}
+.drawing .print-top{position:static;width:auto;height:auto;overflow:visible}
+.drawing .figs{display:grid;grid-template-columns:1fr 1fr;column-gap:0.6cm;align-items:start;margin:0}
+.drawing .figs>div{min-width:0;break-inside:avoid}
+.drawing h3{margin:0.2rem 0}
+.drawing svg{max-width:none;margin:0}
+.drawing svg.house-view .dim,.drawing svg.house-view .ext,.drawing svg.site-plan .dim{stroke:#000}
+.drawing svg.house-view text,.drawing svg.site-plan text{fill:#000}
 }
 </style></head><body>
 <main>
@@ -121,6 +134,20 @@ h2{border-bottom:none}
 <p>{{ group.meaning }}</p>
 <ul class="steps">{% for step in group.steps %}<li>{{ step.number }}. {{ step.text }}</li>{% endfor %}</ul>
 {% endfor %}{% endif %}
+{% if drawing %}<section class="drawing">
+{% if drawing.top_lines %}<div class="top print-top" aria-hidden="true">{% for line in drawing.top_lines %}<p>{{ line }}</p>
+{% endfor %}</div>
+{% endif %}<h2>{{ drawing.heading }}</h2>
+<p class="build-from">{{ drawing.build_from }}</p>
+{% if drawing.land_short %}<p class="note drawing-line">{{ drawing.land_short }}</p>
+{% endif %}<p class="note">{{ drawing.warning }}</p>
+<p class="note">{{ drawing.structure_note }}</p>
+<p class="note">{{ drawing.county_note }}</p>
+<div class="figs"><div class="site">{{ drawing.site }}</div>
+{% for view in drawing.views %}<div class="view"><h3>{{ view.title }}</h3>
+{% if view.svg %}{{ view.svg }}{% else %}<p>{{ view.no_figure }}</p>{% endif %}</div>
+{% endfor %}</div>
+</section>{% endif %}
 <h2>{{ materials_heading }}</h2>
 <p class="note">{{ materials_label }}</p>
 {% for group in materials %}<h3>{{ group.title }}</h3>

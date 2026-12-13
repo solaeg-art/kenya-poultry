@@ -982,7 +982,7 @@ def test_a_plan_stored_at_shape_1_shows_its_money_parts_and_no_comparison_or_roa
 def test_the_stored_step_2_outputs_are_shape_2_json_safe_and_name_the_comparison_table():
     token, _ = _confirmed("en", case_by_name("three_types"))
     s2 = _row(token).outputs
-    assert s2["shape"] == step2.SHAPE == 2
+    assert s2["shape"] == step2.SHAPE == 3
     assert json.loads(json.dumps(s2)) == s2
     named = [t for t in s2["tables_used"] if t["table"] == "comparison"]
     assert len(named) == 1 and named[0]["fingerprint"] == comparison.ComparisonTables().table.fingerprint

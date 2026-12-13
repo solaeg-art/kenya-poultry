@@ -1,0 +1,78 @@
+# TASK-029 evidence (T-050, I-002 SLICE-010): step 2 shows our exact labelled drawing
+
+Made-up data only. Written by senior-dev, pass 1. These are the implementer's own checks, not independent test evidence.
+Files: pictures and printed pages are in `docs/evidence/TASK-029/` (`NAME-LANG-drawing-360px.png` is the drawing block at 360 px; `*-printed.pdf` is the whole step 2 page printed for the mixed `three_types` plan and the land-short `short_single_metres` plan, the drawing on its own page).
+
+## Page weight (AC3)
+
+Measured at the base (main eb3463f, before any change), whole step 2 page in bytes (en / sw): largest mix (5,000 layers, 5,000 broilers, 5,000 kienyeji, 3000 m land) 21,626 / 23,266; large flock (5,000 layers) 12,689 / 13,558; far-too-small (300 layers on 6 m by 4 m, budget KES 5,000) 13,335 / 14,196; three types 21,234 / 22,880. All far under 100 KB: no S9.
+
+At the head (drawing bytes = every inline svg; page = the page without the drawing block, T-044 CSS included). Limits 300 KB and 100 KB:
+
+| Plan | drawing en | page en | drawing sw | page sw |
+| --- | --- | --- | --- | --- |
+| largest_mix | 41,415 | 22,348 | 42,114 | 23,988 |
+| large_flock | 16,490 | 13,411 | 16,740 | 14,280 |
+| short_land_and_money | 14,490 | 14,057 | 14,694 | 14,918 |
+| three_types | 34,802 | 21,956 | 35,501 | 23,602 |
+| short_mix_feet | 35,034 | 22,526 | 35,733 | 24,154 |
+| fixture_i | 14,255 | 13,456 | 14,674 | 14,343 |
+| fixture_ii_9m | 14,558 | 13,493 | 15,072 | 14,398 |
+
+## Comparison: already at base or built
+
+Already at base: the house view (`house_view.py`), the table-side placeholders, the stored part sizes, the materials no-figure rule. Built: stored layout keys (`design.houses`, `drain_strip_m`, `footprint_longer_m`, `footprint_shorter_m`; SHAPE 3), the no-source eave, view style scoped to `svg.house-view` and `uid`-unique pattern ids, `site_plan.py`, the drawing block and print rules, 12 wording lines, removal of `sketch.py`, new tests.
+
+## Changed and removed tests (AC5)
+
+Removed from `tests/test_planner_rules.py` (the only file where tests of `sketch` lived; its import, `ELEMENTS` and helpers used only by them also go; every other test there is unchanged). `git grep sketch` in apps and tests finds no import.
+
+| Removed test | Property | Covering new test |
+| --- | --- | --- |
+| test_the_sketch_is_drawn_to_one_scale | every drawn size is the stored size times one scale | test_planner_site_plan.py::test_every_house_and_place_is_its_stored_size_at_the_one_scale |
+| test_the_drawing_changes_when_the_sizes_change | the drawing follows the numbers | test_changing_one_stored_place_size_changes_that_rectangle_its_legend_row_and_nothing_else; test_planner_task029.py::test_changing_one_stored_house_part_changes_that_view_and_nothing_else_on_the_drawing |
+| test_every_element_lies_inside_the_land_at_its_size | inside the land; overrun when short | test_a_fitting_plan_lies_inside_the_outline_and_a_land_short_plan_runs_past_it |
+| test_the_svg_carries_the_class_every_style_rule_targets | svg class and its style; step 1 has no svg | test_the_site_plan_is_small_standalone_scoped...; test_the_print_rules...; test_the_step_2_page_is_the_only_place...step_1_draws_nothing |
+| test_the_svg_has_no_fixed_size_so_it_fits_a_phone | fits a phone | the site plan and views carry viewBox and `width="360"`; the page sizes them with `max-width:100%`/`width:100%` CSS (test_the_print_rules...); browser: no sideways scroll at 360 px (house-view browser test) |
+| test_no_two_labels_overlap_and_all_lie_inside_the_viewbox | no overlap, inside, round scale bar | house-view browser test (site plans and pages at 360 px); test_the_scale_bar_is_a_round_length... |
+
+Forced changes in this slice's own tests (each named):
+- `test_planner_task028.py` line 985: `== 2` became `== 3` (SHAPE).
+- `test_planner_house_view.py::test_ac1_the_drawing_has_no_input...`: the `render` parameter tuple gains the keyword-only `uid`; the eave `no source` expectation became a dwarf-wall `no source` refusal plus an eave render that must succeed. Covering: fixture (ii) tests.
+- `test_planner_house_view.py::test_ac6_the_drawing_is_reached_from_no_page_or_address`: the scan of apps/templates/config for the text "house_view" removed (the step 2 view now names it); the resolver check stays. Covering: test_planner_task029.py::test_the_step_2_page_is_the_only_place....
+- `test_planner_house_view.py` browser test (the one existing skip): measure script now also handles site plans, fixture (ii) views and four partial step 2 pages (360 px scroll, overlaps, print colours, PDF; with `pdftotext`, the drawing page holds the fixed texts and the top line and no other section). It adds no skipped test.
+- `tests/planner_house_view_fixtures.py`: added fixture (ii) and site plan samples.
+No `test_planner_task027.py` or `planner_task028_fixtures.py` change was needed. The `test_planner_task028.py` medicine and dose scan first tripped on the Swahili word "Kipimo" (also the dose word) in my scale label; I changed my wording to "Mizani" instead of changing the scan.
+
+## Decisions and unsettled points for the lead
+
+1. A design with a no-source part other than ridge or eave (kept T-048 tests confirm such plans) cannot be drawn by the view, which refuses it as before. The page then shows the site plan and, in place of that view, the existing no-figure line. New behaviour; the lead or komy may prefer another way.
+2. Chromium does not repeat the top box on later printed pages (checked at the base too). The drawing page therefore carries its own print-only copy of the top line (hidden on screen); a browser that does repeat the header would show it twice on that page.
+3. Fixed texts (warning, structure note, county note) sit above the figures so they stay on the drawing's first printed page. Print lays the site plan and views in two columns; three types fit one A4 page.
+4. A land-short plan: houses and places are drawn past the outline; there is no extra mark beyond the drawing line.
+5. The view draws the longest house of a type (answer 4). Eave no-source: roof, mesh walls, gable, eave rails and the upper part of each corner upright (from the door top to the drawn eave) dashed; eave, roof and mesh walls labelled with the not-to-scale line (answer 2).
+6. The five `element_*` lines are kept and read by the site plan (house name uses the new `drawing.house_site`).
+7. Site plan labels: a numbered marker per kind and size with a legend (the rectangles are often too small for names). The drain strip is drawn and listed when the ground has one.
+
+## Reading table (AC7): new English and Swahili lines, all made up and unapproved
+
+| Key | English | Swahili | Use |
+| --- | --- | --- | --- |
+| `drawing.part_eave` | Eave | Kingo za paa | Name of a no-source eave (its label) |
+| `drawing.heading` | Your drawing | Mchoro wako | Heading of the drawing block |
+| `drawing.build_from` | This is the drawing to build from | Huu ndio mchoro wa kujengea | Packet text, English fixed |
+| `drawing.land_short` | This drawing is for the birds you asked for. It does not fit your land. | Mchoro huu ni wa ndege uliowaomba. Haulingani na ardhi yako. | Packet text, English fixed; land-short case 3 only |
+| `drawing.site_title` | Your land and buildings, seen from above | Ardhi yako na majengo, vikionekana kutoka juu | Site plan title (screen readers) |
+| `drawing.land_length` | Land length | Urefu wa ardhi | Land outline label |
+| `drawing.land_width` | Land width | Upana wa ardhi | Land outline label |
+| `drawing.scale_bar` | Scale | Mizani | Scale bar label (not 'Kipimo': that word is on the dose list) |
+| `drawing.house_site` | [type] house | Banda la [type] | Site plan name of a house |
+| `drawing.water_tank` | Water storage tank | Tanki la kuhifadhi maji | Site plan name |
+| `drawing.drain_strip` | Drain strip | Mfereji wa maji | Site plan name of the drain strip |
+| `drawing.house_design` | House drawing: [type] | Mchoro wa banda: [type] | Title above each house view |
+
+## Print (AC4, for komy's inspection)
+`three_types-en/sw-printed.pdf` (mixed) and `short_single_metres-en/sw-printed.pdf` (far too small, land short): find the page headed "Your drawing" / "Mchoro wako".
+
+## Test run
+Full suite, local, `--create-db`: 2646 passed, 5 skipped, 4 failed (21 min). The 4 failures were `test_planner_task027.py::test_ac5_the_top_line_money_range...` (my first print-top copy used `display:none`, which that kept test's print-block scan refuses). Fixed by hiding the copy off screen instead; those tests, `test_planner_task029.py`, `test_planner_task028.py` and the house-view browser test passed after the fix (264 + 6 passed). The browser test ran here (Chromium present), so the local skip count is below CI's.
