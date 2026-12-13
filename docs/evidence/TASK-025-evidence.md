@@ -134,3 +134,14 @@ answers no.
 - **Shortened-length note (F-1):** komy accepted the note on the new largest samples: **"Yes, looks fine (Recommended)"**, 2026-12-13.
 - **CI skip:** komy accepted the one CI skip above Base-sha (the browser test, no Playwright in CI): **"Accept, tester records it (Recommended)"**, 2026-12-13. The tester runs the overlap check locally each time.
 - **Wording reading (AC7):** komy read all 18 lines: **"All fine, reuse approved line (Recommended)"**, 2026-12-13. `drawing.part_not_to_scale` Swahili is now "Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana. Si kwa kipimo."
+
+## Test run (tester)
+
+- Tester pass 1, 2026-12-13. Head `2b19c8b` on `t-045-drawing-sample`, working tree clean; base for this task is TASK-033 head `677d856` (packet Base-sha `4aedfda`).
+- Full suite: **2012 passed, 0 failed, 5 skipped** in 812.66 s (the five opt-in timed/gunicorn runs). The AC3 browser test ran locally with Node, Playwright and Chromium (not skipped).
+- Task file: `tests/test_planner_house_view.py` **48 passed, 0 failed, 0 skipped**; AC3 alone passed in 1.90 s (setup 1.78 s, 12 renders).
+- CI: run **49093444426** at head `2b19c8b`, **success**, 19m8s; pytest summary **2010 passed, 7 skipped, 0 failed**. 7 = 6 at Base-sha + exactly 1 (the AC3 browser test; CI has no Node, Playwright or Chromium), the skip komy accepted on 2026-12-13.
+- Diff `677d856..HEAD`: only the Files in scope plus TASK-033's evidence note; no test present at `677d856` changed; no page, template, config or address reaches `house_view` (AC6 test passes).
+- Samples: 10 PNGs 107-149 KB; 10 SVGs 8.5-9.4 KB (all at most 300 KB); the largest samples carry the shortened-length note (25.0 m / 82.0 ft) in English and Swahili; fixture (i) shows the dashed roof/ridge with the not-to-scale line in the PNGs.
+- AC1 to AC7: all pass. AC4, AC5 and AC7 are the product-owner records above; AC1, AC2, AC3 and AC6 are the tests and runs above.
+- Note: the AC3 leader-end loop covers `line.ld` only, so the shortened note's `line.ln` is not in that loop (its text is checked, and the PNGs show clear space). This model cannot open PDFs, so the two PDF pages were not inspected.
