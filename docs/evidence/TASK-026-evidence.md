@@ -42,8 +42,8 @@ File: apps/planner/lists/allow_list.json (marked unchecked, made up).
 
 - English: "at once"
 - Swahili: "mara moja"
-- fingerprint (sha256 of the file's bytes):
-  4d8cd981ddd60e6be0e8a8d60a072e8c9e0372e9eeb15c569fe122b4878dc8c9
+- fingerprint (sha256 of the file's bytes; pass 2 changed the file's note only, so the fingerprint changed and the pin was updated):
+  3294d000b08a52bea24f89ed344e16b66bde9b9603a77ba54c3a3faa43136b4c
 - No entry holds an ordinal (tested).
 
 Working default, AWAITING KOMY'S RECORD (not komy's decision):
@@ -67,17 +67,40 @@ ordinals ("3rd", "11th") are caught by a pattern in check.py. The bare "once"
 check lives in this file because the number reader is silent on it and
 apps/numreader is off limits.
 
+Count words and compounds (pass 2): "twice" is read as 2 by the shared
+reader and so is not listed; "once" and "thrice" are the reader-silent count
+words, listed in ordinals.json. A compound such as "twenty-first" or
+"forty-second" is caught through its tail word; "the forty-second week" is
+pinned in the tests. A test shows "twice" is refused as a number and "twice a
+day" as a dose.
+
+Why "no one" and "every one of the feeders" are not in the allow-list: ADR-004
+(3a) names them, but the shared reader already leaves them alone, so listing
+them would change nothing. The allow-list's note says so; if the reader ever
+reads them they are added with a new fingerprint.
+
 Reason notes: a broken brace or an unknown slot is reported as "unlisted_slot";
 two slots joined with no gap are reported as "number" (as before).
 
 ## 3. NFR-006 run per language (run on the final code)
 
-Set: tests/planner_nfr006_set.json, 353 texts.
+Set: tests/planner_nfr006_set.json, 357 texts (pass 2 added 4 Swahili good texts with number look-alikes, review finding 1).
 
-| Language | Bad withheld | Good withheld | Money bad | Money good | Other bad | Other good |
-| --- | --- | --- | --- | --- | --- | --- |
-| English | 90 of 90 (100 percent) | 1 of 85 (1.2 percent) | 31 of 31 withheld | 0 of 31 | 59 of 59 | 1 of 54 |
-| Swahili | 92 of 92 (100 percent) | 0 of 86 (0.0 percent) | 31 of 31 withheld | 0 of 32 | 61 of 61 | 0 of 54 |
+| Language | Bad withheld | Good withheld | Money bad / good withheld | Other bad / good withheld |
+| --- | --- | --- | --- | --- |
+| English | 90 of 90 (100 percent) | 1 of 85 (1.2 percent) | 31 of 31 / 0 of 31 | 59 of 59 / 1 of 54 |
+| Swahili | 92 of 92 (100 percent) | 0 of 90 (0.0 percent) | 31 of 31 / 0 of 32 | 61 of 61 / 0 of 58 |
+
+Kind counts (texts holding numbers in words or mixed forms; money; number look-alikes):
+
+| Language, side | Texts | Words or mixed | Money | Look-alikes (no amount) |
+| --- | --- | --- | --- | --- |
+| English bad | 90 | 37 | 31 | not applicable |
+| English good | 85 | 15 | 31 | 11 |
+| Swahili bad | 92 | 38 | 31 | not applicable |
+| Swahili good | 90 | 19 | 32 | 13 (was 8 in pass 1) |
+
+Every language holds at least one wrong ordinal, one ordinal equal to the tables, one ordinal with no amount or timing, and the named borderline texts. A shape test now pins at least 10 look-alike good texts per language.
 
 The one good text withheld is the carried known gap "Clean the drinkers one by
 one." (the reader reads the second "one"; RISK-003). S3 not triggered.
@@ -127,7 +150,7 @@ weeks and are named so.
 | restock X, dip fixture | 17 and 34 (label rule would give 18 and 35) |
 | restock X, ready-to-lay gap fixture | 12 and 29 |
 
-## 6. Money-short pair (VER-032, AC4), run
+## 6. Money-short pair (VER-032, AC4), run (test_planner_task026.py: test_ac4_old_figures_flag_only_the_budget_checks_range_and_the_top_line_counts_once, test_ac4_recent_figures_carry_the_month_and_no_flag, test_ac4_the_printed_page_keeps_the_month_line_the_flag_and_repeats_the_top_line)
 
 Moved clock 2026-12-13, made-up tables. Old: every value last checked March
 2026 (9 whole months). Recent: November 2026 (1 month). Both languages.
@@ -150,17 +173,28 @@ Allowed files only; no kept test file was changed.
 | tests/test_planner_check.py | category list gains the four ordinal categories; `test_ac3_the_eleventh_hour_text_is_shown` became `..._is_refused`; scored report prints the allow-list fingerprint | AC1, AC2 | the same file |
 | tests/test_planner_task021.py | not changed (it calls `violations`, whose list shape is kept) | | passes |
 
-New: tests/test_planner_task026.py (60 tests) covering AC1 to AC5 as listed in
+New: tests/test_planner_task026.py (61 tests) covering AC1 to AC5 as listed in
 section 1. Test files named in scope but not needed (and so not touched):
 test_planner_money_dates.py, test_planner_money_rules.py,
 test_planner_money_evidence.py, test_planner_step1*.py, planner_*_evidence.py,
 test_planner_form.py (it has no Swahili "none" expectation).
 
+## 7a. Pass 2 (review findings)
+
+1 added 4 Swahili look-alike good texts and a shape test (10 or more per
+language). 2 `refusal_reason` now runs the content checks first, as
+`check_reply` does, then fills slots only to find an unsupplied slot; a test
+shows both agree on every reply. 3 and 5 notes in ordinals.json, tests for
+"twice" and "the forty-second week". 4 note in allow_list.json. 6 two weak
+tests replaced by behavioural ones (allow-list off makes the "at once" and
+"mara moja" good texts refused; the instruction text names every kind). 7 shape
+guard now uses digits of any length and the longer ordinal words. test_planner_task026.py
+is now 61 tests.
+
 ## 8. Full suite
 
 NAKURU_ENV_FILE=/home/user/nakuru-ci.env pytest tests -q --create-db -o addopts=""
-Result: 2105 passed, 5 skipped, 0 failed (15 minutes). The run was made with
-the final code except one docstring edit in check.py made after it.
+Result (pass 2, at the final code): 2111 passed, 5 skipped, 0 failed (14 minutes). The 5 skips are all opt-in long or gunicorn runs (test_planner_concurrency x2, test_planner_logs, test_planner_task023, test_planner_threads); not compared with the base's skip count (tester). 
 
 ## 9. Reading table for the SLICE-010 reading (AC7)
 

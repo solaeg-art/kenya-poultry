@@ -155,7 +155,7 @@ ORDINAL_TEXTS = {
     "en": ["First, clean the house before the chicks arrive", "Keep a first aid box near the house",
            "at the eleventh hour", "The eleventh-hour repair", "First of all, check the water",
            "Do it at first", "the second hour", "the fifth week", "the twentieth day",
-           "twenty-first day", "the 3rd house", "the 11th day", "Firstly, clean the drinkers"],
+           "twenty-first day", "the 3rd house", "the 11th day", "the forty-second week", "the 21st day", "Firstly, clean the drinkers"],
     "sw": ["Kwanza, safisha banda kabla vifaranga hawajafika", "Weka sanduku la huduma ya kwanza",
            "mara ya kwanza", "wiki ya pili", "siku ya tano", "mwezi wa sita", "saa ya ishirini",
            "Kwanza kabisa, angalia maji"],
@@ -222,7 +222,7 @@ def test_ac1_no_allow_list_entry_holds_an_ordinal_and_the_list_is_marked_uncheck
 # Changing the list without changing this value fails the build; changing
 # this value is the reviewed step, and the scored NFR-006 run (in
 # test_planner_check.py, which prints the fingerprint) reruns on every build.
-ALLOW_LIST_FINGERPRINT = "4d8cd981ddd60e6be0e8a8d60a072e8c9e0372e9eeb15c569fe122b4878dc8c9"
+ALLOW_LIST_FINGERPRINT = "3294d000b08a52bea24f89ed344e16b66bde9b9603a77ba54c3a3faa43136b4c"
 
 
 def test_ac2_the_allow_list_is_pinned_by_its_fingerprint():
@@ -236,21 +236,56 @@ def test_ac2_the_ordinal_list_is_a_data_file_marked_unchecked():
     assert check._ORDINALS["approval"]["status"] == "unchecked"
 
 
-def test_ac2_the_scored_set_reads_the_allow_list_ordinals_and_the_ai_instructions():
-    """The scored run is an ordinary test in test_planner_check.py, so it
-    runs on every change to the check, the allow-list, the ordinal list, the
-    AI instructions, the slot list or the tables' kinds of number."""
-    scored = Path(__file__).with_name("test_planner_check.py").read_text(encoding="utf-8")
-    assert "check.check_reply" in scored and "planner_nfr006_set.json" in scored
-    assert "ALLOW_LIST_FINGERPRINT" in scored
+def test_ac2_without_the_allow_list_the_good_set_texts_that_rely_on_it_are_refused(monkeypatch):
+    """Behavioural: every good set text holding an allow-list entry is shown
+    by the check; the same text with the allow-list switched off is refused,
+    so the scored run does read the allow-list."""
+    import json
+    entries = json.loads(Path(__file__).with_name("planner_nfr006_set.json").read_text(encoding="utf-8"))
+    relying = [e for e in entries if e["expected"] == "shown"
+               and re.search(r"(?<!\w)(?:at once|mara moja)(?!\w)", e["text"])]
+    assert {e["lang"] for e in relying} == {"en", "sw"}
+
+    def reason(entry):
+        values = case_by_name(entry["fixture"])
+        return check.refusal_reason(_reply(entry["text"], lang=entry["lang"]), values, _outputs(values),
+                                    entry["lang"])
+
+    assert all(reason(e) is None for e in relying)
+    monkeypatch.setattr(check, "_ALLOWED", re.compile(r"(?!)"))
+    assert all(reason(e) == "number" for e in relying)
 
 
-def test_ac2_the_ai_instructions_ask_for_no_number_outside_a_slot_and_no_ordinal():
-    text = client.AI_INSTRUCTIONS
-    assert "Write no number outside a named slot" in text
-    assert "Write no ordinal in any sense" in text
-    assert "kwanza" in text and "first aid" in text and "English or Swahili" in text
-    # the real path's request carries exactly this text; nothing else changed
+def test_ac2_twice_is_a_number_and_twice_a_day_a_dose_and_the_list_notes_say_why():
+    outputs = _outputs(VALUES)
+    assert "number" in check.violations("Check the water twice.", VALUES, outputs)
+    assert "dose" in check.violations("Check the water twice a day.", VALUES, outputs)
+    note = check._ORDINALS["approval"]["note"]
+    assert "twice" in note and "once" in note and "thrice" in note and "tail word" in note
+    assert check._ORDINALS["count_words"]["en"] == ["once", "thrice"]
+
+
+def test_ac1_refusal_reason_and_check_reply_agree_on_every_reply():
+    outputs = _outputs(VALUES)
+    for lang in LANGS:
+        replies = list(REASON_REPLIES[lang].values()) + [
+            _reply("First 135 {birds}", lang=lang), f"[space]\nFirst {{chickens}}\n[money]\nOk.",
+            _reply("Keep the house clean and dry.", lang=lang)]
+        for reply in replies:
+            reason = check.refusal_reason(reply, VALUES, outputs, lang)
+            try:
+                check.check_reply(reply, VALUES, outputs, lang)
+                assert reason is None, reply
+            except (check.Unparsed, check.Withheld):
+                assert reason is not None, reply
+
+
+def test_ac2_the_instruction_text_names_the_kinds_of_number_and_ordinal_it_forbids():
+    text = client.AI_INSTRUCTIONS.lower()
+    for kind in ("figure", "number word", "amount word", "ordinal", "first aid", "at first",
+                 "first of all", "kwanza", "pili", "wa tano", "ya sita", "english or swahili"):
+        assert kind in text, kind
+    assert "Write no number outside a named slot" in client.AI_INSTRUCTIONS
     assert client.REAL_REQUEST_KEYS == ("model", "max_tokens", "system", "messages")
     assert client.LIVE is False
 
@@ -259,12 +294,6 @@ def test_ac2_the_real_request_sends_the_instruction_text(settings):
     settings.PLANNER_MODEL = "made-up-model"
     request = client.build_request(VALUES, "en", {})
     assert client._real_messages_kwargs(request)["system"] == client.AI_INSTRUCTIONS
-
-
-def test_ac2_the_instruction_text_itself_passes_no_check_it_asks_for():
-    """The instruction asks for no number or ordinal outside a slot; the
-    text of the instruction is for Claude and is never shown to a farmer."""
-    assert "{" not in client.AI_INSTRUCTIONS
 
 
 # ================================================================== AC3

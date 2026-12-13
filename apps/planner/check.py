@@ -240,12 +240,18 @@ def refusal_reason(reply, inputs, outputs, lang="en"):
     tests) reads this; the live planner keeps only the FR-012 counts."""
     try:
         sections = parse(reply)
-        fill_sections(sections, outputs, lang)
     except Unparsed as exc:
         return exc.reason
+    # the content checks run first on the unfilled text, as check_reply does
     found = []
     for text in sections.values():
         found += violations(text, inputs, outputs)
+    # the slots are filled only to find a slot the plan does not supply; that
+    # reason still comes before the content reasons in the fixed order
+    try:
+        fill_sections(sections, outputs, lang)
+    except Unparsed as exc:
+        return exc.reason
     for reason, names in (("ordinal", {"ordinal"}), ("number", {"number"})):
         if names & set(found):
             return reason

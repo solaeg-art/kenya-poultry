@@ -1,7 +1,7 @@
 {
   "approval": {
     "status": "unchecked",
-    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007. It names the ordinals the check refuses in Claude's text in any sense (ADR-004 (3), v029 FR-003), and the English count words the number reader leaves alone."
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007. It names the ordinals the check refuses in Claude's text in any sense (ADR-004 (3), v029 FR-003), and the English count words the number reader leaves alone. Count words: \"twice\" is read as 2 by the shared reader and so is not listed; \"once\" and \"thrice\" are the reader-silent count words, listed here so a future reader change is visible in this reviewed list. Compounds such as \"twenty-first\" or \"forty-second\" are caught through their tail word (the last ordinal word, after a hyphen or a space), so only the simple ordinals are listed."
   },
   "en": [
     "first", "second", "third", "fourth", "fifth", "sixth", "seventh",

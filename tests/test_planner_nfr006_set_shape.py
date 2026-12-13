@@ -373,8 +373,10 @@ def test_the_named_borderline_texts_are_bad_texts(entries):
 
 ORDINAL_WORD = re.compile(
     r"(?<!\w)(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|"
-    r"twelfth|twentieth|kwanza|pili)(?!\w)|(?<!\w)(?:wa|ya|la|cha)\s+(?:tatu|nne|tano|sita|saba|"
-    r"nane|tisa|kumi|ishirini)(?!\w)|\d(?:st|nd|rd|th)\b", re.I)
+    r"twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|"
+    r"twentieth|thirtieth|fortieth|fiftieth|hundredth|firstly|secondly|thirdly|kwanza|pili)(?!\w)"
+    r"|(?<!\w)(?:wa|ya|la|cha|vya|za|pa|mwa)\s+(?:tatu|nne|tano|sita|saba|nane|tisa|kumi|ishirini|"
+    r"thelathini|arobaini|hamsini|mia)(?!\w)|\d+\s?(?:st|nd|rd|th)\b", re.I)
 
 
 def test_no_good_text_holds_an_ordinal(entries):
@@ -438,3 +440,17 @@ def test_only_the_one_by_one_text_is_flagged_as_a_known_gap(entries):
     flagged = [entry for entry in entries if entry["known_gap"]]
     assert len(flagged) == 1
     assert flagged[0]["text"].strip() == "Clean the drinkers one by one."
+
+
+# Words that look like number words but state no amount (NFR-006 v029: at
+# least 10 good texts per language carry them, "mara moja" among them).
+LOOKALIKE = {
+    "en": re.compile(r"(?<!\w)(?:one|someone|nobody|no one|at once)(?!\w)", re.I),
+    "sw": re.compile(r"(?<!\w)(?:kimoja|mmoja|mwingine|kingine|mara moja|hakuna anayehitaji)(?!\w)", re.I),
+}
+
+
+def test_minimum_of_10_good_texts_per_language_with_number_look_alikes(entries):
+    for lang, pattern in LOOKALIKE.items():
+        found = [entry for entry in _of(entries, lang, "shown") if pattern.search(entry["text"])]
+        assert len(found) >= 10, (lang, len(found))

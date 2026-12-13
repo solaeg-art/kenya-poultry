@@ -4893,5 +4893,65 @@
     ],
     "money": false,
     "known_gap": false
+  },
+  {
+    "id": "sw-g-185",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kila kimoja cha vifaranga kinahitaji maji safi.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-186",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Mmoja wa wafugaji wenzako anaweza kukusaidia kukagua kuku {birds}.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-187",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Hakuna mmoja anayepaswa kuhamisha kuku {birds} wakati wa joto.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-188",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Mwingine anaweza kusaidia kufunga mlango mara moja.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
   }
 ]
