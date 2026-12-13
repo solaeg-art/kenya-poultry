@@ -29,7 +29,11 @@ FIXTURES_PATH = Path(__file__).with_name("planner_plan_fixtures.py")
 
 LANGS = ("en", "sw")
 EXPECTED = {"shown", "withheld"}
-SECTIONS = {"space", "money"}
+# TASK-028 (T-049): the step 2 texts join the set, under the sections of step 2's
+# reply: what the money means, the comparison, a roadmap section and a health step
+# of the roadmap (a health step is a text in a roadmap section).
+STEP2_SECTIONS = {"money_meaning", "comparison", "roadmap", "health_step"}
+SECTIONS = {"space", "money"} | STEP2_SECTIONS
 
 ALLOWED_FORMS = {
     "slots",
@@ -454,3 +458,16 @@ def test_minimum_of_10_good_texts_per_language_with_number_look_alikes(entries):
     for lang, pattern in LOOKALIKE.items():
         found = [entry for entry in _of(entries, lang, "shown") if pattern.search(entry["text"])]
         assert len(found) >= 10, (lang, len(found))
+
+
+def test_step_2_texts_cover_every_kind_in_both_languages_on_both_sides(entries):
+    """TASK-028 AC5: the money meaning, the comparison, the roadmap and its
+    health steps each have at least one bad and one good text per language,
+    and at least one of the step 2 texts carries money."""
+    for lang in LANGS:
+        for expected in ("withheld", "shown"):
+            found = {entry["section"] for entry in _of(entries, lang, expected)}
+            assert STEP2_SECTIONS <= found, (lang, expected, sorted(STEP2_SECTIONS - found))
+            step2 = [entry for entry in _of(entries, lang, expected)
+                     if entry["section"] in STEP2_SECTIONS]
+            assert any(entry["money"] for entry in step2), (lang, expected)

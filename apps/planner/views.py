@@ -42,7 +42,8 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    check, client, fields, limits, plans, step1, step2, tableerror, validate, wording,
+    check, client, fields, limits, plans, step1, step2, step2_wording, tableerror, validate,
+    wording,
 )
 from apps.planner import money_lines as lines
 from apps.planner.fit_tables import TableSet
@@ -787,15 +788,70 @@ def _step2_sections(lang, s2):
     }
 
 
+def _comparison_blocks(lang, comp, today):
+    """The comparison of renting, leasing and building (TASK-028), laid out
+    from the stored ways: for each way the setup, the rent or lease, the
+    running cost and the profit per month, each a three-case row with its
+    month and flag, or the no-figure line. A loss or setup-loss line sits
+    beside the case it belongs to. The count's own lines stay English on a
+    Swahili page, as everywhere on step 2."""
+    st = lambda key: step2_wording.text(key, lang)  # noqa: E731
+    blocks = []
+    for way in comp["ways"]:
+        key = way["key"]
+        rows = [_money_row(st("comparison.row_setup_rent" if key == "rent"
+                              else "comparison.row_setup"), way["setup"], lang, today)]
+        if way["item"] is not None:
+            rows.append(_money_row(st(f"comparison.row_item_{key}"), way["item"], lang, today))
+        rows.append(_money_row(st("comparison.row_running" + ("" if key == "build" else f"_{key}")),
+                               way["running"], lang, today))
+        rows.append(_money_row(st(f"comparison.profit_{key}" + ("_mix" if comp["mix"] else "")),
+                               way["profit"], lang, today, way["lines"]))
+        blocks.append({"title": st(f"comparison.way_{key}"), "rows": rows})
+    return blocks
+
+
+def _roadmap_blocks(lang, roadmap):
+    """The roadmap per bird type (TASK-028): each step's number is the
+    planner's own, its text the wording entry filled with the table values
+    the step carries; a step whose value has no source ends with the
+    no-figure line and shows no number."""
+    st = lambda key: step2_wording.text(key, lang)  # noqa: E731
+    groups = []
+    for group in roadmap["types"]:
+        steps = []
+        for step in group["steps"]:
+            text = st("roadmap." + step["key"]).format(**step["values"])
+            if step["needs_power"]:
+                text += " " + st("roadmap.needs_power")
+            if step["no_figure"]:
+                text += " " + wording.text("no_figure", lang)
+            steps.append({"number": step["number"], "text": text})
+        groups.append({"type": group["type"], "title": wording.text("type_" + group["type"], lang),
+                       "steps": steps})
+    return groups
+
+
 def _step2_page(request, lang, plan, token, help_note=False):
     """Step 2: the full mini business plan of a confirmed plan. Every money
     figure is laid out by the planner from step 2's stored outputs; Claude's
     one section (what the money means) is the checked, slot-only text."""
     s2 = plan.outputs
     base = s2["base"]
-    sections = check.stored_sections(plan.result, check.STEP2_SECTIONS)
-    meaning = (mark_safe(check.escape(sections["money_meaning"])) if sections is not None
-               else plans.fill(wording.text("step2.standin_money_meaning", lang), base, lang))
+    # a plan stored under TASK-027's layout (shape 1) has only the money
+    # meaning: it shows its money parts and that text, with no comparison or
+    # roadmap block and no error (remaking is SLICE-014)
+    grown = s2.get("shape", 1) >= 2 and "comparison" in s2
+    layout = check.step2_layout(s2["kinds"]) if grown else ("money_meaning",)
+    sections = check.stored_sections(plan.result, layout)
+
+    def explain(name, standin):
+        """Claude's checked section, or the made-up stand-in line when the row holds none."""
+        if sections is not None:
+            return mark_safe(check.escape(sections[name]))
+        return plans.fill(standin, base, lang)
+
+    meaning = explain("money_meaning", wording.text("step2.standin_money_meaning", lang))
     context = {
         "lang": lang,
         "page_title": wording.text("page_title", lang),
@@ -824,6 +880,20 @@ def _step2_page(request, lang, plan, token, help_note=False):
         "private_text": f"{request.get_host()}/planner/{lang}/p/{token}/",
     }
     context.update(_step2_sections(lang, s2))
+    if grown:
+        today = clock.today_eat()
+        context.update({
+            "comparison_heading": step2_wording.text("comparison.heading", lang),
+            "comparison_note": step2_wording.text("comparison.note", lang),
+            "comparison_meaning": explain(
+                "comparison", step2_wording.text("comparison.standin", lang)),
+            "comparison_ways": _comparison_blocks(lang, s2["comparison"], today),
+            "roadmap_heading": step2_wording.text("roadmap.heading", lang),
+            "roadmap_types": _roadmap_blocks(lang, s2["roadmap"]),
+        })
+        for group in context["roadmap_types"]:
+            group["meaning"] = explain("roadmap_" + group["type"],
+                                       step2_wording.text("roadmap.standin", lang))
     if help_note:
         context["help_note"] = wording.text("help_note", lang)
     return _respond(request, loader.render_to_string(STEP2_TEMPLATE, context))
@@ -859,17 +929,18 @@ def _make_step2(request, lang, plan, token, started):
             return _busy(request, lang)
         limits.count(limits.REQUESTED)
         slots = step1.claude_outputs(outputs["base"])
+        layout = check.step2_layout(outputs["kinds"])
         try:
             reply = client.ask(plan.inputs, lang, slots, started, layout="step2")
         except client.Failure:
             limits.count(limits.NOT_MADE)
             return _busy(request, lang)
         try:
-            filled = check.check_reply(reply, plan.inputs, slots, lang, check.STEP2_SECTIONS)
+            filled = check.check_reply(reply, plan.inputs, slots, lang, layout)
         except (check.Unparsed, check.Withheld):
             limits.count(limits.WITHHELD)
             return _busy(request, lang)
-        result = check.result_text(filled, check.STEP2_SECTIONS)
+        result = check.result_text(filled, layout)
         if not plans.finish_step2(plan, attempt, outputs, result):
             return _busy(request, lang)
         attempt = None

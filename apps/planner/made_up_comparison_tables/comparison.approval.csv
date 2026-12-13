@@ -1,0 +1,3 @@
+# Made-up approval for the comparison table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+comparison,1,11d4766fa9f2c81ac1c010f93e4ea27f8de34a1080e5786a1f4a1aff77d848c5,made-up approver,2026-12-13,made up and unchecked

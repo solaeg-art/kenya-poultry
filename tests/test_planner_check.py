@@ -18,7 +18,7 @@ import pytest
 from django.test import Client
 
 from apps.core import policy
-from apps.planner import check, limits, plans, standin, step1, validate, wording
+from apps.planner import check, limits, plans, standin, step1, step2_wording, validate, wording
 from apps.planner.fit_tables import TableSet
 from apps.planner.models import Plan
 from tests.planner_plan_fixtures import BASE, case_by_name
@@ -27,8 +27,13 @@ pytestmark = pytest.mark.django_db(databases=["default", "audit", "planner"])
 
 LANGS = ("en", "sw")
 SET = json.loads(Path(__file__).with_name("planner_nfr006_set.json").read_text(encoding="utf-8"))
-BAD = [entry for entry in SET if entry["expected"] == "withheld"]
-GOOD = [entry for entry in SET if entry["expected"] == "shown"]
+# TASK-028: the set also holds step 2 texts (the money meaning, the comparison, a
+# roadmap section and a health step); they are checked in step 2's layout. The
+# step 1 page tests below run the step 1 texts; the step 2 texts have the same
+# page tests in tests/test_planner_task028.py and join the scored run here.
+STEP1_SECTIONS = ("space", "money")
+BAD = [entry for entry in SET if entry["expected"] == "withheld" and entry["section"] in STEP1_SECTIONS]
+GOOD = [entry for entry in SET if entry["expected"] == "shown" and entry["section"] in STEP1_SECTIONS]
 
 # Good texts the check withholds because the reader (TASK-004's, unchanged
 # here) reads a pronoun "one" as the number 1: the set's one flagged gap
@@ -80,11 +85,34 @@ def _rows():
         return Plan.objects.count()
 
 
+def _layout(entry):
+    """The check's layout for this entry: step 1's, or step 2's for the
+    fixture's own bird types (TASK-028)."""
+    if entry["section"] in STEP1_SECTIONS:
+        return check.SECTIONS
+    values = _values(entry)
+    kinds = [kind for kind in ("layers", "broilers", "kienyeji") if values.get("type_" + kind)]
+    return check.step2_layout(kinds)
+
+
 def _wrap(entry):
     """The AI's reply in the fixed layout: the entry's text under its own
     section's marker (space or money) and the stand-in's slot-only line
-    under the other."""
+    under the other. A step 2 entry goes under its own step 2 section (a
+    roadmap or health step text under the first roadmap section) and the
+    stand-in's line under every other."""
     lang = entry["lang"]
+    if entry["section"] not in STEP1_SECTIONS:
+        target = "roadmap_" if entry["section"] in ("roadmap", "health_step") else entry["section"]
+        standin_lines = {"money_meaning": wording.text("step2.standin_money_meaning", lang),
+                         "comparison": step2_wording.text("comparison.standin", lang)}
+        parts, used = [], False
+        for name in _layout(entry):
+            line = standin_lines.get(name, step2_wording.text("roadmap.standin", lang))
+            if name.startswith(target) and not used:
+                line, used = entry["text"], True
+            parts += [f"[{name}]", line]
+        return "\n".join(parts)
     space = wording.text("standin_space", lang)
     money = wording.text("standin_money", lang)
     if entry["section"] == "money":
@@ -272,7 +300,7 @@ def _score(lang, money=None):
         values = _values(entry)
         outputs = _outputs(values)
         try:
-            check.check_reply(_wrap(entry), values, outputs, lang)
+            check.check_reply(_wrap(entry), values, outputs, lang, _layout(entry))
             shown = True
         except (check.Unparsed, check.Withheld):
             shown = False

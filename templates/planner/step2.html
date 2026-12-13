@@ -24,6 +24,7 @@ h3{margin:0.8rem 0 0.2rem;font-size:1rem}
 a{display:block;margin:0.8rem 0}
 p.note,.reason{border:1px solid #8a5a2a;padding:0.5rem}
 ul.cases{padding-left:1rem;margin:0.2rem 0}
+ul.steps{list-style:none;padding-left:0}
 h4{margin:0.6rem 0 0.1rem;font-size:0.95rem}
 .small{font-size:0.9rem;color:#444}
 :root{color-scheme:light;--bg:#f4f6f2;--surface:#fff;--brand:#2e7d4f;--soft:#e3f1e8;--line:#cfd8cf;--ink:#18211b;--muted:#5c6860;--warn:#9a5b0b;--warn-soft:#fbefdc;--bad:#a8322a;--bad-soft:#fbe6e3}
@@ -108,6 +109,18 @@ h2{border-bottom:none}
 {% if borrowed %}<p class="reason" lang="en">{{ borrowed }}</p>{% endif %}
 <h2>{{ meaning_heading }}</h2>
 <p>{{ meaning_line }}</p>
+{% if comparison_ways %}<h2>{{ comparison_heading }}</h2>
+<p class="note">{{ comparison_note }}</p>
+<p>{{ comparison_meaning }}</p>
+{% for way in comparison_ways %}<h3>{{ way.title }}</h3>
+{% for row in way.rows %}<h4>{{ row.label }}</h4>
+{% if row.no_figure %}<p>{{ row.no_figure_text }}</p>{% else %}<ul class="cases">{% for case in row.cases %}<li>{{ case.name }}: {{ case.value }}{% if case.line %} <span lang="en">{{ case.line }}</span>{% endif %}</li>{% endfor %}</ul>
+{% if row.checked %}<p class="small">{{ row.checked }}</p>{% endif %}{% if row.old %}<p class="flag">{{ row.old }}</p>{% endif %}{% endif %}{% endfor %}{% endfor %}
+<h2>{{ roadmap_heading }}</h2>
+{% for group in roadmap_types %}<h3>{{ group.title }}</h3>
+<p>{{ group.meaning }}</p>
+<ul class="steps">{% for step in group.steps %}<li>{{ step.number }}. {{ step.text }}</li>{% endfor %}</ul>
+{% endfor %}{% endif %}
 <h2>{{ materials_heading }}</h2>
 <p class="note">{{ materials_label }}</p>
 {% for group in materials %}<h3>{{ group.title }}</h3>
