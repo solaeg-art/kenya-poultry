@@ -1,0 +1,23 @@
+# Made-up source record for the house_parts table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+layers|3|eave_height_m,made-up-T036,low,excerpt,no,2026-12,no
+layers|3|ridge_height_m,made-up-T036,low,excerpt,no,2026-12,no
+layers|3|dwarfwall_height_m,made-up-T036,low,excerpt,no,2026-12,no
+layers|3|door_width_m,made-up-T036,low,excerpt,no,2026-12,no
+layers|3|door_height_m,made-up-T036,low,excerpt,no,2026-12,no
+layers|3|footbath_length_m,made-up-T036,low,excerpt,no,2026-12,no
+layers|3|footbath_width_m,made-up-T036,low,excerpt,no,2026-12,no
+broilers|4|eave_height_m,made-up-T036,low,excerpt,no,2026-12,no
+broilers|4|ridge_height_m,made-up-T036,low,excerpt,no,2026-12,no
+broilers|4|dwarfwall_height_m,made-up-T036,low,excerpt,no,2026-12,no
+broilers|4|door_width_m,made-up-T036,low,excerpt,no,2026-12,no
+broilers|4|door_height_m,made-up-T036,low,excerpt,no,2026-12,no
+broilers|4|footbath_length_m,made-up-T036,low,excerpt,no,2026-12,no
+broilers|4|footbath_width_m,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|4|eave_height_m,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|4|ridge_height_m,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|4|dwarfwall_height_m,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|4|door_width_m,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|4|door_height_m,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|4|footbath_length_m,made-up-T036,low,excerpt,no,2026-12,no
+kienyeji|4|footbath_width_m,made-up-T036,low,excerpt,no,2026-12,no
