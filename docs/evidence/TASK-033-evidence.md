@@ -79,3 +79,8 @@ Tester pass 1, 2026-12-13. Clone `nakuru-poultry-platform`, branch `t-046-house-
 AC6 hash provenance (no checkout made): direct regeneration at Base-sha is blocked for this role, so provenance was confirmed against the Base-sha content instead. `docs/evidence/TASK-020-evidence.md` is byte-identical to Base-sha, and the kept test `tests/test_planner_step1_evidence.py::test_the_evidence_documents_sample_pages_equal_the_layout` (same `TODAY = 2027-01-11`) asserts that file's generated block equals `ev.document(2027-01-11)`; the AC6 test asserts `sha256(ev.document(2027-01-11)) == d7445c20...0d05`. Therefore the recorded hash is the sha256 of the Base-sha generated block, and the hash equality remains the substantive AC6 proof.
 
 AC3 caveat: the refusal fires at the first read of `house_parts` through `TableSet`, before any plan is made, not from a startup hook; §3 records this and routes the build/startup hook, as the reviewer's finding 2 accepts. All covering tests pass.
+
+## komy's inspection (recorded by the lead, 2026-12-13)
+
+- **AC5 (product-owner):** komy was shown the made-up house-parts values (layers eave 2.2 m, ridge 3.0 m, dwarf wall 0.6 m, door 0.9 x 1.8 m, footbath 1.5 x 0.9 m; broilers and kienyeji similar and slightly taller), stated as made up and not checked by a fundi, and answered **"Confirm both (Recommended)"** on 2026-12-13.
+- komy said yes to the drawing sample (TASK-025) the same day, so this task may merge.
