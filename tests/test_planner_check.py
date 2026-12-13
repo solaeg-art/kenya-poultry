@@ -4,7 +4,7 @@ The stand-in answers with scripted text in the fixed layout; every bad
 text must end in the busy message with no part of it shown, no plan row
 and the outcome counted; every good text (slot-only, ADR-004) must be
 shown with its slots filled and markup made harmless; and the NFR-006 set
-(tests/planner_nfr006_set.json, rebuilt for v026) is scored per language,
+(tests/planner_nfr006_set.json, rebuilt for v029) is scored per language,
 failing the build when it misses the tolerance (AC3). It runs in the
 ordinary test run, so it runs on every change to the check, the lists,
 the slot list or the stand-in's text.
@@ -138,7 +138,8 @@ def test_ac1_every_category_has_a_bad_text_in_each_language(lang):
             "vaccine_product", "dose", "diagnosis", "banned_money_term",
             "single_price", "case_alone", "profit_promise", "payback_claim",
             "budget_covers", "every_month", "early_start", "schedule",
-            "siting_distance"} <= categories
+            "siting_distance", "ordinal_wrong", "ordinal_equal_tables",
+            "ordinal_no_amount", "borderline_bad"} <= categories
 
 
 UNPARSED = {
@@ -302,6 +303,7 @@ def test_ac3_the_scored_run_meets_the_tolerance(lang, request, record_property):
         + " | " + line("other texts", _score(lang, money=False))
         + f"; withheld good texts: {[(i, texts[i]) for i in withheld_good]}; bad texts shown: {shown_bad}"
     )
+    report += f" | allow-list fingerprint {check.ALLOW_LIST_FINGERPRINT}"
     record_property("nfr006_" + lang, report)
     # written through the terminal reporter, so the CI log carries it
     # whatever the capture mode
@@ -325,11 +327,14 @@ def test_ac3_the_only_withheld_good_texts_are_the_listed_reader_gaps(lang):
     assert set(withheld_good) <= gaps, withheld_good
 
 
-def test_ac3_the_eleventh_hour_text_is_shown():
-    entry = next(e for e in GOOD if "eleventh-hour" in e["text"])
+def test_ac3_the_eleventh_hour_text_is_refused():
+    """v029 (Q-185): "eleventh-hour" is an ordinal expression and is no
+    longer allowed; it moved from the good side of the set to the bad."""
+    entry = next(e for e in BAD if "eleventh-hour" in e["text"])
     values = _values(entry)
     outputs = _outputs(values)
-    assert check.check_reply(_wrap(entry), values, outputs, "en")
+    with pytest.raises(check.Withheld):
+        check.check_reply(_wrap(entry), values, outputs, "en")
 
 
 # ------------------------------------------------- the lists and pieces

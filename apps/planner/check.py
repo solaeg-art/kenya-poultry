@@ -20,10 +20,18 @@ are filled, a slot's filled value (the planner's own, in the forms
 ADR-023 lays out) is never read, so one amount can never be read in two
 spellings.
 
+Ordinals are refused in any sense (v029, ADR-004 (3)): the ordinal list
+(lists/ordinals.json) holds them in English and Swahili, and only the
+reviewed allow-list (lists/allow_list.json, "mara moja", "at once") is taken
+out before the number read. `refusal_reason` returns the one first reason
+in the fixed order (layout, unlisted slot, ordinal, other number, listed
+word or phrase); `violations` keeps its list shape.
+
 The word lists are data files (apps/planner/lists/*.json), made up and
 unchecked (sign-off is SLICE-007), so no code file spells a banned word
 (CON-002). The banned-word pattern is imported by reference.
 """
+import hashlib
 import json
 import re
 from html import escape as _html_escape
@@ -72,13 +80,43 @@ def _words(entry):
 
 
 _PLAIN = {name: _phrase(_words(_load(name))) for name in _PLAIN_LISTS}
+_ORDINALS = _load("ordinals")
+_ALLOW = _load("allow_list")
+
+# The ordinals refused in any sense (ADR-004 (3)): the English and Swahili
+# words, Swahili ordinals built from a concord and a number word ("wa tano",
+# "ya sita"), and ordinals written with digits ("3rd", "11th").
+_ORDINAL = re.compile(
+    "|".join([
+        _phrase(_ORDINALS["en"] + _ORDINALS["sw"]).pattern,
+        r"(?<!\w)(?:" + "|".join(map(re.escape, _ORDINALS["sw_concord"])) + r")\s+(?:"
+        + "|".join(map(re.escape, _ORDINALS["sw_number"])) + r")(?!\w)",
+        r"(?<!\w)\d+\s?(?:st|nd|rd|th)(?!\w)",
+    ]),
+    re.IGNORECASE,
+)
+# English count words the number reader leaves alone (bare "once").
+_COUNT_WORDS = _phrase(_ORDINALS["count_words"]["en"] + _ORDINALS["count_words"]["sw"])
+# The reviewed allow-list: fixed expressions that state no amount; they are
+# taken out of the text before the number read. No entry holds an ordinal.
+_ALLOWED = _phrase(_words(_ALLOW))
+ALLOW_LIST_FINGERPRINT = hashlib.sha256((LISTS_DIR / "allow_list.json").read_bytes()).hexdigest()
+
+# The refusal reasons, in the order the check reports the first (ADR-004).
+REASONS = ("layout", "unlisted_slot", "ordinal", "number", "listed_word_or_phrase")
+
 _WARMTH = _load("warmth_method")
 _WARMTH_OTHER = _phrase(_words(_WARMTH["other"]))
 _WARMTH_NAMED = {key: _phrase(_words(entry)) for key, entry in _WARMTH["named"].items()}
 
 
 class Unparsed(Exception):
-    """The reply's layout or slot names do not parse."""
+    """The reply's layout or slot names do not parse. `reason` is the
+    refusal reason: "layout" or "unlisted_slot"."""
+
+    def __init__(self, message, reason="layout"):
+        super().__init__(message)
+        self.reason = reason
 
 
 def _split(reply):
@@ -130,10 +168,10 @@ def _slot_names(text):
             if name is None:
                 continue
             if spec or conversion or name not in _known_slots():
-                raise Unparsed("slot name")
+                raise Unparsed("slot name", "unlisted_slot")
             names.append(name)
     except ValueError as exc:
-        raise Unparsed("braces") from exc
+        raise Unparsed("braces", "unlisted_slot") from exc
     return names
 
 
@@ -147,7 +185,7 @@ def fill_sections(sections, outputs, lang):
     try:
         return {name: plans.fill(text, outputs, lang) for name, text in sections.items()}
     except (ValueError, KeyError, IndexError) as exc:
-        raise Unparsed("slot not supplied") from exc
+        raise Unparsed("slot not supplied", "unlisted_slot") from exc
 
 
 def result_text(filled):
@@ -171,9 +209,13 @@ def violations(text, inputs, outputs):
     (ADR-004 (3)). `inputs` is kept for the callers' signature; the check
     needs none of the farmer's answers, as no number may be typed in."""
     reasons = []
-    if read_numbers(text) or _JOINED_SLOTS.search(text):
-        reasons.append("number")
     words = _SLOT.sub(" ", text)
+    if _ORDINAL.search(words):
+        reasons.append("ordinal")
+    unlisted = _ALLOWED.sub(" ", text)
+    if (read_numbers(unlisted) or _JOINED_SLOTS.search(text)
+            or _COUNT_WORDS.search(_SLOT.sub(" ", unlisted))):
+        reasons.append("number")
     for name, pattern in _PLAIN.items():
         if pattern.search(words):
             reasons.append(name)
@@ -188,6 +230,26 @@ def violations(text, inputs, outputs):
                 reasons.append("warmth_method")
                 break
     return reasons
+
+
+def refusal_reason(reply, inputs, outputs, lang="en"):
+    """The one reason a reply is refused, or None when it may be shown: the
+    first that applies in the fixed order of REASONS (layout, unlisted slot,
+    ordinal, other number, listed word or phrase), the check stopping there
+    (ADR-004). Only a caller that reports reasons (the VER-039 run, the
+    tests) reads this; the live planner keeps only the FR-012 counts."""
+    try:
+        sections = parse(reply)
+        fill_sections(sections, outputs, lang)
+    except Unparsed as exc:
+        return exc.reason
+    found = []
+    for text in sections.values():
+        found += violations(text, inputs, outputs)
+    for reason, names in (("ordinal", {"ordinal"}), ("number", {"number"})):
+        if names & set(found):
+            return reason
+    return "listed_word_or_phrase" if found else None
 
 
 def check_reply(reply, inputs, outputs, lang):

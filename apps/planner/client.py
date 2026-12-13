@@ -39,6 +39,19 @@ REAL_CLIENT_OPTIONS = {"max_retries": 0}
 # identifier, no tools, no Files, Batch or Safeguards feature).
 REAL_REQUEST_KEYS = ("model", "max_tokens", "system", "messages")
 
+# The one instruction text the real path sends (ADR-023 (2), ADR-006): no
+# number outside a slot and no ordinal in any sense, in English and in
+# Swahili. A test reads this constant and the evidence quotes it.
+AI_INSTRUCTIONS = (
+    "Write the space and the money sections in the fixed layout, in the "
+    "language the request names (English or Swahili). "
+    "Write no number outside a named slot: no figure, no number word and no "
+    "amount word, in English or in Swahili. "
+    "Write no ordinal in any sense: not first, second, third and so on, not "
+    "first aid, at first or first of all, not kwanza, pili, wa tano or ya "
+    "sita. Use only the slots you are given."
+)
+
 NO_ANSWER = "no_answer"
 ERROR = "error"
 REFUSAL = "refusal"
@@ -95,7 +108,7 @@ def _real_messages_kwargs(request):
     return {
         "model": model,
         "max_tokens": 1024,
-        "system": "Write the space and the money sections in the fixed layout.",
+        "system": AI_INSTRUCTIONS,
         "messages": [{"role": "user", "content": repr(request)}],
     }
 

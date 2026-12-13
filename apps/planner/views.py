@@ -114,8 +114,19 @@ def _choice_entries(field, lang):
     if field["name"] == fields.COUNTY:
         # The county options are the 47 names themselves.
         return [{"value": value, "label": value} for value in field["choices"]]
-    return [{"value": value, "label": wording.text("choice_" + value, lang)}
+    return [{"value": value, "label": wording.text(_choice_key(field, value), lang)}
             for value in field["choices"]]
+
+
+# The water list's and the power list's "none" choices have an entry each,
+# so the Swahili form names what is absent (Q-179); the value stays "none".
+_NONE_KEYS = {fields.WATER_SOURCE: "choice_none_water", fields.POWER: "choice_none_power"}
+
+
+def _choice_key(field, value):
+    if value == "none":
+        return _NONE_KEYS[field["name"]]
+    return "choice_" + value
 
 
 def _select(name, label, field, lang):

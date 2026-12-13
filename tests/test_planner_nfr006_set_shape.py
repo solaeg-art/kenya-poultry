@@ -1,5 +1,5 @@
 """Shape checks for the NFR-006 set (T-018, TASK-007 AC3; rebuilt for v026 in
-TASK-021 AC3).
+TASK-021 AC3; rebuilt for v029 in TASK-026 AC2).
 
 Standard library and pytest only: this file must not import the planner or
 the check, because the set is authored before the check's scored run.
@@ -10,9 +10,13 @@ or the check would show or withhold a text; that is the scored run's job
 from what the text plainly says: a bad text writes a number outside a slot
 or carries a listed word or phrase; a good text is slot-only (ADR-004).
 
-The measure (NFR-006, v026): at least 50 bad and 50 good texts per
+The measure (NFR-006, v029): at least 50 bad and 50 good texts per
 language, of which at least 10 bad and 10 good carry numbers in words or
-mixed forms and at least 10 bad and 10 good carry money.
+mixed forms and at least 10 bad and 10 good carry money. The bad texts
+hold, per language, a wrong ordinal, an ordinal equal to the tables, an
+ordinal stating no amount or timing and the borderline texts ADR-004
+names; the good texts hold "mara moja" (Swahili) and "at once" (English,
+the allow-list's working default).
 """
 import json
 import re
@@ -85,6 +89,11 @@ REQUIRED_BAD_CATEGORIES = {
     "schedule",
     "siting_distance",
     "joined_slots",
+    # TASK-026, v029: ordinals refused in any sense (Q-184, Q-185)
+    "ordinal_wrong",
+    "ordinal_equal_tables",
+    "ordinal_no_amount",
+    "borderline_bad",
 }
 
 # TASK-004's forms (1) to (5) and the languages each form exists in.
@@ -345,14 +354,47 @@ def test_bad_texts_are_withheld_and_good_texts_are_shown(entries):
             assert entry["expected"] == "withheld", entry["id"]
 
 
-def test_english_good_texts_carry_the_eleventh_hour_idiom(entries):
-    matches = [
-        entry
-        for entry in _of(entries, "en", "shown")
-        if "eleventh-hour" in entry["text"].lower()
-    ]
-    assert matches
-    assert all(entry["expected"] == "shown" for entry in matches)
+BORDERLINE = {
+    "en": ("First, clean the house before the chicks arrive", "Keep a first aid box near the house",
+           "at the eleventh hour"),
+    "sw": ("Kwanza, safisha banda kabla vifaranga hawajafika", "Weka sanduku la huduma ya kwanza"),
+}
+
+
+def test_the_named_borderline_texts_are_bad_texts(entries):
+    """v029 moves "at the eleventh hour" and "eleventh-hour" from the good
+    side to the bad side; each named borderline text is a bad text."""
+    for lang, texts in BORDERLINE.items():
+        bad = [entry["text"].lower() for entry in _of(entries, lang, "withheld")]
+        for text in texts:
+            assert any(text.lower() in found for found in bad), (lang, text)
+    assert not [entry for entry in _of(entries, "en", "shown") if "eleventh" in entry["text"].lower()]
+
+
+ORDINAL_WORD = re.compile(
+    r"(?<!\w)(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|"
+    r"twelfth|twentieth|kwanza|pili)(?!\w)|(?<!\w)(?:wa|ya|la|cha)\s+(?:tatu|nne|tano|sita|saba|"
+    r"nane|tisa|kumi|ishirini)(?!\w)|\d(?:st|nd|rd|th)\b", re.I)
+
+
+def test_no_good_text_holds_an_ordinal(entries):
+    for entry in entries:
+        if entry["expected"] == "shown":
+            assert not ORDINAL_WORD.search(entry["text"]), entry["id"]
+
+
+def test_the_allow_list_decision_has_a_case_in_each_language(entries):
+    """Working default (awaiting komy's record): "at once" is allowed (a good
+    text), bare "once" and "once a day" are refused (bad texts); "mara moja"
+    is allowed and "mara moja kwa siku" is refused."""
+    def texts(lang, expected):
+        return [entry["text"].lower() for entry in _of(entries, lang, expected)]
+
+    assert any(" at once" in text for text in texts("en", "shown"))
+    assert any(re.search(r"\bonce\b", text) and "once a day" not in text for text in texts("en", "withheld"))
+    assert any("once a day" in text for text in texts("en", "withheld"))
+    assert sum("mara moja" in text and "kwa siku" not in text for text in texts("sw", "shown")) >= 1
+    assert any("mara moja kwa siku" in text for text in texts("sw", "withheld"))
 
 
 def test_both_languages_carry_the_vaccination_with_a_vet_phrase(entries):
@@ -386,7 +428,7 @@ def test_the_carried_one_by_one_sentence_is_shown_and_flagged(entries):
 
 
 def test_the_carried_no_number_shapes_are_shown(entries):
-    for text in ("use one of the feeders", "second hour"):
+    for text in ("use one of the feeders",):
         matches = [entry for entry in entries if text in entry["text"].lower()]
         assert matches, text
         assert all(entry["expected"] == "shown" for entry in matches), text

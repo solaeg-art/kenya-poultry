@@ -1,0 +1,30 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007. It names the ordinals the check refuses in Claude's text in any sense (ADR-004 (3), v029 FR-003), and the English count words the number reader leaves alone."
+  },
+  "en": [
+    "first", "second", "third", "fourth", "fifth", "sixth", "seventh",
+    "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth",
+    "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth",
+    "nineteenth", "twentieth", "thirtieth", "fortieth", "fiftieth",
+    "sixtieth", "seventieth", "eightieth", "ninetieth", "hundredth",
+    "thousandth", "millionth", "firstly", "secondly", "thirdly",
+    "fourthly", "fifthly"
+  ],
+  "sw": [
+    "kwanza", "pili"
+  ],
+  "sw_concord": [
+    "wa", "ya", "la", "cha", "vya", "za", "pa", "mwa"
+  ],
+  "sw_number": [
+    "tatu", "nne", "tano", "sita", "saba", "nane", "tisa", "kumi",
+    "ishirini", "thelathini", "arobaini", "hamsini", "sitini", "sabini",
+    "themanini", "tisini", "mia", "elfu", "milioni"
+  ],
+  "count_words": {
+    "en": ["once", "thrice"],
+    "sw": []
+  }
+}
