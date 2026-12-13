@@ -65,3 +65,17 @@ The check also reads the end each row's `use` column names (a door top whose `us
 ## 5. Step 1 unchanged (AC6)
 
 `tests/test_planner_house_parts.py::test_ac6_the_step1_pages_equal_the_recording_made_at_base_sha` compares the 52 generated step 1 pages (English and Kiswahili, screen and printed) with the sha256 recorded at Base-sha 4aedfda (`d7445c20...0d05`), The hash equality is the proof. The additional check that no part item name appears on any page is a name proxy only, not a check of values. The recorded hash must be regenerated at Base-sha by the tester to confirm its provenance.
+
+## Test run (tester)
+
+Tester pass 1, 2026-12-13. Clone `nakuru-poultry-platform`, branch `t-046-house-parts`, head `88c3940a8ac122e422a022e0f17d6054749b5812`, base `4aedfda162c7060d8fceaf153cb6adaf61380595`, worktree clean. Tester authored no tests.
+
+- Full suite (`NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest tests -q -rs --create-db -o addopts=""`): 1964 passed, 0 failed, 5 skipped, 0 errors in 885.73 s. The five skips are the opt-in timed/gunicorn runs; the sixth Base-sha CI skip is the non-root `test_log_limits_deploy.py:381` logrotate test (it runs locally because the venv runs as root). No task test is skipped.
+- Task files (`test_planner_house_parts.py`, `test_planner_fit_tables.py`, `test_planner_fit_engine.py`, `-v -rA`): 232 passed.
+- CI: head run 49083396065 success at `88c3940`, pytest step success; base run 49035867757 success at `4aedfda` (1935 passed, 6 skipped). Head CI is 1964 passed / 6 skipped (the same deterministic non-root logrotate skip).
+- Diff vs base: 9 files, all in the spec's scope; `tests/test_planner_fit_engine.py` byte-identical (`git diff --quiet` clean); the only existing test changed is `tests/test_planner_fit_tables.py` (one `EXPECTED` hunk adding `house_parts`); no prohibited path or dependency changed.
+- AC5 is komy's inspection of §1, not a tester check. The ridge placeholder test exists and passes (`test_ac4_the_ridge_placeholder_default_...`).
+
+AC6 hash provenance (no checkout made): direct regeneration at Base-sha is blocked for this role, so provenance was confirmed against the Base-sha content instead. `docs/evidence/TASK-020-evidence.md` is byte-identical to Base-sha, and the kept test `tests/test_planner_step1_evidence.py::test_the_evidence_documents_sample_pages_equal_the_layout` (same `TODAY = 2027-01-11`) asserts that file's generated block equals `ev.document(2027-01-11)`; the AC6 test asserts `sha256(ev.document(2027-01-11)) == d7445c20...0d05`. Therefore the recorded hash is the sha256 of the Base-sha generated block, and the hash equality remains the substantive AC6 proof.
+
+AC3 caveat: the refusal fires at the first read of `house_parts` through `TableSet`, before any plan is made, not from a startup hook; §3 records this and routes the build/startup hook, as the reviewer's finding 2 accepts. All covering tests pass.
