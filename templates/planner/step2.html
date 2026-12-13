@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>{{ page_title }}</title>
+<style>
+body{margin:0;font-family:sans-serif;line-height:1.5;color:#222}
+main{max-width:34rem;margin:0 auto;padding:0 1rem}
+.top{border:2px solid #7a1f1f;padding:0.5rem;margin:0.8rem 0}
+.top p{margin:0.3rem 0;font-weight:bold}
+.flag{border:1px solid #7a1f1f;padding:0.2rem 0.4rem;margin:0.2rem 0}
+@media print{
+a.screen{display:none}
+body{color:#000}
+main{max-width:none}
+.sheet{display:table;width:100%}
+.sheet>.top{display:table-header-group;border:2px solid #000}
+.sheet>.rest{display:table-row-group}
+h2,h3{break-after:avoid}
+li,.flag,p.note,.reason{break-inside:avoid}
+}
+h1{font-size:1.3rem}
+h2{margin-top:1.2rem;font-size:1.1rem}
+h3{margin:0.8rem 0 0.2rem;font-size:1rem}
+a{display:block;margin:0.8rem 0}
+p.note,.reason{border:1px solid #8a5a2a;padding:0.5rem}
+ul.cases{padding-left:1rem;margin:0.2rem 0}
+h4{margin:0.6rem 0 0.1rem;font-size:0.95rem}
+.small{font-size:0.9rem;color:#444}
+:root{color-scheme:light;--bg:#f4f6f2;--surface:#fff;--brand:#2e7d4f;--soft:#e3f1e8;--line:#cfd8cf;--ink:#18211b;--muted:#5c6860;--warn:#9a5b0b;--warn-soft:#fbefdc;--bad:#a8322a;--bad-soft:#fbe6e3}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{background:var(--surface);padding:0 1rem 2rem;box-shadow:0 1px 2px rgba(20,40,25,.06),0 2px 8px rgba(20,40,25,.05);border-radius:0 0 14px 14px}
+h1{color:var(--brand);margin:1rem 0 0.6rem}
+a,a.lang{color:var(--brand)}
+h2{color:var(--brand);border-bottom:2px solid var(--soft);padding-bottom:0.2rem}
+.small{color:var(--muted)}
+p.note,.reason{background:var(--warn-soft);border:1px solid #e6c58f;border-radius:10px}
+.top{background:var(--bad-soft);border:2px solid var(--bad);border-radius:12px}
+.flag{background:var(--warn-soft);border:1px solid var(--warn);border-radius:6px}
+@media print{
+body,main{background:#fff;color:#000}
+main{box-shadow:none;border-radius:0}
+h1,h2,a,a.lang{color:#000}
+.top,.flag,p.note,.reason,.small{background:none}
+h2{border-bottom:none}
+.small{color:#000}
+.top{border-color:#000;border-radius:0}
+.flag,p.note,.reason{border-color:#000;border-radius:0}
+}
+</style></head><body>
+<main>
+<div class="sheet">
+{% if top_lines %}<div class="top">{% for line in top_lines %}<p>{{ line }}</p>
+{% endfor %}{% if top_checked %}<p class="small">{{ top_checked }}</p>{% endif %}{% if top_old %}<p class="flag">{{ top_old }}</p>{% endif %}</div>
+{% endif %}<div class="rest">
+<a class="screen" href="/planner/{{ other_lang }}/">{{ other_link_text }}</a>
+<h1>{{ heading }}</h1>
+{% if help_note %}<p class="note">{{ help_note }}</p>{% endif %}
+<p class="note">{{ warning }}</p>
+<h2>{{ space_heading }}</h2>
+{% for line in space %}<p>{{ line }}</p>
+{% endfor %}{% if type_lines %}<ul>{% for line in type_lines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+<h2>{{ budget_heading }}</h2>
+<p{% if budget.english %} lang="en"{% endif %}>{{ budget.text }}</p>
+{% if budget.checked %}<p class="small">{{ budget.checked }}</p>{% endif %}{% if budget.old %}<p class="flag">{{ budget.old }}</p>{% endif %}
+{% if money_fixed_line %}<p class="reason">{{ money_fixed_line }}</p>{% endif %}
+<h2>{{ setup_heading }}</h2>
+{% for row in setup %}<h3>{{ row.label }}</h3>
+{% if row.no_figure %}<p>{{ row.no_figure_text }}</p>{% else %}<ul class="cases">{% for case in row.cases %}<li>{{ case.name }}: {{ case.value }}{% if case.line %} <span lang="en">{{ case.line }}</span>{% endif %}</li>{% endfor %}</ul>
+{% if row.checked %}<p class="small">{{ row.checked }}</p>{% endif %}{% if row.old %}<p class="flag">{{ row.old }}</p>{% endif %}{% endif %}{% endfor %}
+<h3>{{ first_birds.label }}</h3>
+{% if first_birds.no_figure %}<p>{{ first_birds.no_figure_text }}</p>{% else %}<ul class="cases">{% for case in first_birds.cases %}<li>{{ case.name }}: {{ case.value }}</li>{% endfor %}</ul>
+{% if first_birds.checked %}<p class="small">{{ first_birds.checked }}</p>{% endif %}{% if first_birds.old %}<p class="flag">{{ first_birds.old }}</p>{% endif %}{% endif %}
+<p class="small">{{ first_birds_note }}</p>
+<h2>{{ running_heading }}</h2>
+{% for group in running %}<h3>{{ group.title }}</h3>
+{% for row in group.rows %}<h4>{{ row.label }}</h4>
+{% if row.no_figure %}<p>{{ row.no_figure_text }}</p>{% else %}<ul class="cases">{% for case in row.cases %}<li>{{ case.name }}: {{ case.value }}</li>{% endfor %}</ul>
+{% if row.checked %}<p class="small">{{ row.checked }}</p>{% endif %}{% if row.old %}<p class="flag">{{ row.old }}</p>{% endif %}{% endif %}{% endfor %}
+{% if group.bags %}<h4>{{ feed_bag_heading }}</h4>
+{% for bag in group.bags %}<p lang="en">{{ bag.text }}</p>
+{% if bag.checked %}<p class="small">{{ bag.checked }}</p>{% endif %}{% if bag.old %}<p class="flag">{{ bag.old }}</p>{% endif %}
+{% endfor %}{% endif %}{% endfor %}
+{% if running_shared %}<h3>{{ running_shared.label }}</h3>
+{% if running_shared.no_figure %}<p>{{ running_shared.no_figure_text }}</p>{% else %}<ul class="cases">{% for case in running_shared.cases %}<li>{{ case.name }}: {{ case.value }}</li>{% endfor %}</ul>
+{% if running_shared.checked %}<p class="small">{{ running_shared.checked }}</p>{% endif %}{% if running_shared.old %}<p class="flag">{{ running_shared.old }}</p>{% endif %}{% endif %}{% endif %}
+<h3>{{ running_total.label }}</h3>
+{% if running_total.no_figure %}<p>{{ running_total.no_figure_text }}</p>{% else %}<ul class="cases">{% for case in running_total.cases %}<li>{{ case.name }}: {{ case.value }}</li>{% endfor %}</ul>
+{% if running_total.checked %}<p class="small">{{ running_total.checked }}</p>{% endif %}{% if running_total.old %}<p class="flag">{{ running_total.old }}</p>{% endif %}{% endif %}
+<h2>{{ income_heading }}</h2>
+{% for row in income %}<h3>{{ row.label }}</h3>
+{% if row.no_figure %}<p>{{ row.no_figure_text }}</p>{% else %}<ul class="cases">{% for case in row.cases %}<li>{{ case.name }}: {{ case.value }}</li>{% endfor %}</ul>
+{% if row.checked %}<p class="small">{{ row.checked }}</p>{% endif %}{% if row.old %}<p class="flag">{{ row.old }}</p>{% endif %}{% endif %}{% endfor %}
+{% for row in profit %}<h3>{{ row.label }}</h3>
+{% if row.no_figure %}<p>{{ row.no_figure_text }}</p>{% else %}<ul class="cases">{% for case in row.cases %}<li>{{ case.name }}: {{ case.value }}{% if case.line %} <span lang="en">{{ case.line }}</span>{% endif %}</li>{% endfor %}</ul>
+{% if row.checked %}<p class="small">{{ row.checked }}</p>{% endif %}{% if row.old %}<p class="flag">{{ row.old }}</p>{% endif %}
+{% if row.english_label %}<p class="small" lang="en">{{ row.english_label }}</p>{% endif %}{% endif %}{% endfor %}
+<h3>{{ first_year.label }}</h3>
+{% if first_year.no_figure %}<p>{{ first_year.no_figure_text }}</p>{% else %}<ul class="cases">{% for case in first_year.cases %}<li>{{ case.name }}: {{ case.value }}{% if case.line %} <span lang="en">{{ case.line }}</span>{% endif %}</li>{% endfor %}</ul>
+{% if first_year.checked %}<p class="small">{{ first_year.checked }}</p>{% endif %}{% if first_year.old %}<p class="flag">{{ first_year.old }}</p>{% endif %}
+{% if first_year.english_label %}<p class="small" lang="en">{{ first_year.english_label }}</p>{% endif %}{% endif %}
+<h2>{{ payback_heading }}</h2>
+<p lang="{{ payback.lang }}">{{ payback.text }}</p>
+{% if payback.setup_loss %}<p class="reason" lang="en">{{ payback.setup_loss }}</p>{% endif %}
+{% if restocks %}<h2>{{ restock_heading }}</h2>
+{% for item in restocks %}<p lang="{{ item.lang }}">{{ item.text }}{% for note in item.notes %} ({{ note }}){% endfor %}</p>
+{% if item.checked %}<p class="small">{{ item.checked }}</p>{% endif %}{% if item.old %}<p class="flag">{{ item.old }}</p>{% endif %}
+{% endfor %}{% endif %}
+{% if borrowed %}<p class="reason" lang="en">{{ borrowed }}</p>{% endif %}
+<h2>{{ meaning_heading }}</h2>
+<p>{{ meaning_line }}</p>
+<h2>{{ materials_heading }}</h2>
+<p class="note">{{ materials_label }}</p>
+{% for group in materials %}<h3>{{ group.title }}</h3>
+<ul>{% for item in group.items %}<li>{{ item.label }}: {% if item.no_figure %}{{ item.no_figure_text }}{% else %}{{ item.quantity }}{% endif %}</li>{% endfor %}</ul>
+{% endfor %}
+<h2>{{ notes_heading }}</h2>
+<p class="note">{{ money_warning }}</p>
+<p class="note">{{ estimate_line }}</p>
+<p class="note">{{ structure_note }}</p>
+<p class="note">{{ county_note }}</p>
+<p>{{ link_line }}</p>
+<a class="private" href="{{ private_path }}">{{ private_text }}</a>
+</div>
+</div>
+</main>
+</body></html>

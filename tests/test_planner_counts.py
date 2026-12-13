@@ -14,7 +14,7 @@ from django.test import Client
 from apps.core import clock, policy
 from apps.parties.models import Account
 from apps.planner import plans, standin
-from apps.planner.models import InvalidInputCount, OutcomeCount, Plan, PlanTimeBucket
+from apps.planner.models import InvalidInputCount, OutcomeCount, Plan, PlanTimeBucket, Step2Count
 from tests.planner_plan_fixtures import case_by_name
 from tests.test_content_backoffice import komy_client
 from tests.test_planner_concurrency import Holders
@@ -24,7 +24,7 @@ pytestmark = pytest.mark.django_db(databases=["default", "audit", "planner"])
 
 VALUES = case_by_name("fr002_example")
 BAD_VALUES = {**VALUES, "layers": "-5"}
-FIELDS = ("requested", "withheld", "not_made", "turned_away", "invalid", "table_errors")
+FIELDS = ("requested", "withheld", "not_made", "turned_away", "invalid", "table_errors", "step2")
 
 
 @pytest.fixture(autouse=True)
@@ -46,6 +46,7 @@ def _wipe():
     OutcomeCount.objects.all().delete()
     InvalidInputCount.objects.all().delete()
     PlanTimeBucket.objects.all().delete()
+    Step2Count.objects.all().delete()
 
 
 def token_from(visitor):
@@ -137,7 +138,7 @@ def test_komys_page_is_refused_to_everyone_else(world, client):
 # ---------------------------------------------------- komy's counts page
 
 def parse(html):
-    """{caption: {first cell: [the six numbers]}} of komy's page."""
+    """{caption: {first cell: [the seven numbers]}} of komy's page."""
     main = re.search(r"<main>(.*?)</main>", html, re.S).group(1)
     result = {}
     for caption, table in re.findall(r"<h2>(.*?)</h2>\s*<div class=\"tablewrap\"><table>(.*?)</table>", main, re.S):
@@ -172,12 +173,12 @@ def scripted_run():
 
 
 EXPECTED = {
-    "2026-12": [2, 0, 0, 0, 1, 0],
-    "2027-01": [5, 1, 1, 2, 2, 0],
+    "2026-12": [2, 0, 0, 0, 1, 0, 0],
+    "2027-01": [5, 1, 1, 2, 2, 0, 0],
 }
 EXPECTED_DAYS = {
-    "2027-01-11": [5, 1, 1, 2, 2, 0],
-    "2026-12-30": [2, 0, 0, 0, 1, 0],
+    "2027-01-11": [5, 1, 1, 2, 2, 0, 0],
+    "2026-12-30": [2, 0, 0, 0, 1, 0, 0],
 }
 
 

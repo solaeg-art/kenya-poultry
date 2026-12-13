@@ -651,6 +651,126 @@
     "drawing.length_shortened": {
       "en": "Length shortened to fit (real length [length])",
       "sw": "Urefu umefupishwa ili ulingane (urefu halisi [length])"
+    },
+    "step2.confirm_note": {
+      "en": "Happy with this? Press Confirm to get your full plan: the costs item by item, the profit, the first-year figure, when your setup money comes back, and the materials list.",
+      "sw": "Umeridhika? Bonyeza Thibitisha upate mpango wako kamili: gharama moja moja, faida, takwimu ya mwaka wa kwanza, lini pesa za kuanzisha zitarudi, na orodha ya vifaa."
+    },
+    "step2.confirm_button": {
+      "en": "Confirm",
+      "sw": "Thibitisha"
+    },
+    "step2.title": {
+      "en": "Your full plan (draft)",
+      "sw": "Mpango wako kamili (rasimu)"
+    },
+    "step2.setup_heading": {
+      "en": "Setup costs, item by item",
+      "sw": "Gharama za kuanzisha, moja moja"
+    },
+    "step2.item_houses": {
+      "en": "Houses",
+      "sw": "Mabanda"
+    },
+    "step2.item_places": {
+      "en": "Other places",
+      "sw": "Sehemu nyingine"
+    },
+    "step2.item_equipment": {
+      "en": "Equipment",
+      "sw": "Vifaa"
+    },
+    "step2.item_first_birds": {
+      "en": "First birds",
+      "sw": "Ndege wa kwanza"
+    },
+    "step2.first_birds_note": {
+      "en": "These are already counted in the first-year figure below. They are not added to the setup total.",
+      "sw": "Hizi tayari zimehesabiwa kwenye takwimu ya mwaka wa kwanza hapa chini. Hazijaongezwa kwenye jumla ya gharama ya kuanzisha."
+    },
+    "step2.running_heading": {
+      "en": "Running costs per month, item by item",
+      "sw": "Gharama za uendeshaji kwa mwezi, moja moja"
+    },
+    "step2.item_feed": {
+      "en": "Feed",
+      "sw": "Chakula"
+    },
+    "step2.item_labour": {
+      "en": "Labour",
+      "sw": "Wafanyakazi"
+    },
+    "step2.item_health": {
+      "en": "Vaccination (plan with your vet)",
+      "sw": "Chanjo (panga na daktari wako wa mifugo)"
+    },
+    "step2.item_water_power": {
+      "en": "Water and power",
+      "sw": "Maji na umeme"
+    },
+    "step2.item_chicks": {
+      "en": "New chicks (average per month)",
+      "sw": "Vifaranga vipya (wastani kwa mwezi)"
+    },
+    "step2.item_shared": {
+      "en": "Costs shared by the whole plan",
+      "sw": "Gharama za pamoja za mpango mzima"
+    },
+    "step2.item_total_running": {
+      "en": "Running cost per month, {name} (KES)",
+      "sw": "Gharama ya uendeshaji kwa mwezi, {name} (KES)"
+    },
+    "step2.feed_bag_heading": {
+      "en": "Feed bag size",
+      "sw": "Ukubwa wa mfuko wa chakula"
+    },
+    "step2.income_heading": {
+      "en": "Income and profit per month once the birds produce",
+      "sw": "Mapato na faida kwa mwezi ndege wakianza kuzalisha"
+    },
+    "step2.income_type": {
+      "en": "Income per month, {name} (KES)",
+      "sw": "Mapato kwa mwezi, {name} (KES)"
+    },
+    "step2.income_total": {
+      "en": "Income per month (KES)",
+      "sw": "Mapato kwa mwezi (KES)"
+    },
+    "step2.meaning_heading": {
+      "en": "What the money means",
+      "sw": "Maana ya pesa hizi"
+    },
+    "step2.materials_heading": {
+      "en": "Materials list",
+      "sw": "Orodha ya vifaa"
+    },
+    "step2.materials_label": {
+      "en": "Approximate; confirm with your fundi.",
+      "sw": "Makadirio; thibitisha na fundi wako."
+    },
+    "step2.mat_roof_sheets": {
+      "en": "Roof sheets",
+      "sw": "Mabati ya paa"
+    },
+    "step2.mat_ridge_caps": {
+      "en": "Ridge caps",
+      "sw": "Vifuniko vya kigongo cha paa"
+    },
+    "step2.mat_wire_mesh": {
+      "en": "Wire mesh (square metres)",
+      "sw": "Wavu wa waya (mita za mraba)"
+    },
+    "step2.mat_dwarf_blocks": {
+      "en": "Dwarf-wall blocks",
+      "sw": "Matofali ya ukuta mfupi"
+    },
+    "step2.mat_cement_bags": {
+      "en": "Cement bags",
+      "sw": "Mifuko ya saruji"
+    },
+    "step2.standin_money_meaning": {
+      "en": "These figures are rough. They are for the {birds} birds your land and your budget of KES {budget} can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend.",
+      "sw": "Takwimu hizi ni za makadirio. Ni za ndege {birds} ambao eneo lako na bajeti yako ya KES {budget} vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa."
     }
   }
 }

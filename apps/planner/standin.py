@@ -89,12 +89,17 @@ def behave(mode):
         _mode = mode
 
 
-def text(lang):
+def text(lang, layout="step1"):
     """The stand-in's slot-only reply (ADR-004): a fixed made-up text in
     the fixed layout whose every number is a named slot the platform fills
     from the rule outputs. The fixed page texts — the warning, the
     structure note, the county note and the messages — are never part of
-    it."""
+    it. `layout` "step2" answers with the one step 2 section (TASK-027)."""
+    if layout == "step2":
+        return "\n".join((
+            "[money_meaning]",
+            wording.text("step2.standin_money_meaning", lang),
+        ))
     return "\n".join((
         "[space]",
         wording.text("standin_space", lang),
@@ -119,10 +124,11 @@ def _configured_delay():
     return float(raw)
 
 
-def record(inputs, lang, rules=None):
+def record(inputs, lang, rules=None, layout="step1"):
     """One plan request: recorded at once, then held for the configured
     time, then answered as configured. Returns the reply text, or raises
-    Refused or Failed."""
+    Refused or Failed. The request keeps its three keys; `layout` only
+    chooses which fixed reply the stand-in gives (TASK-027)."""
     request = {"lang": lang, "inputs": dict(inputs), "rules": dict(rules or {})}
     env_delay = _configured_delay()
     with _LOCK:
@@ -145,7 +151,7 @@ def record(inputs, lang, rules=None):
         raise Failed("error")
     if mode == TEXT:
         return scripted(request) if callable(scripted) else scripted
-    return text(lang)
+    return text(lang, layout)
 
 
 def requests():

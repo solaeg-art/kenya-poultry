@@ -1,5 +1,5 @@
-"""komy's planner page (TASK-009, TASK-022): daily and monthly counts and
-nothing about any plan.
+"""komy's planner page (TASK-009, TASK-022, TASK-027): daily and monthly
+counts and nothing about any plan.
 
 It reads only counters in the platform database: `OutcomeCount` (asked for,
 withheld, not made, turned away because four were already running; one row a
@@ -14,13 +14,13 @@ authenticator step) and stays available when the planner switch is off
 (ADR-014).
 """
 from apps.planner import wording
-from apps.planner.models import InvalidInputCount, OutcomeCount, TableErrorCount
+from apps.planner.models import InvalidInputCount, OutcomeCount, Step2Count, TableErrorCount
 from apps.web import backoffice as bo
 from apps.web.decorators import komy_required
 
 HEADERS = ["Asked for", "Withheld", "Not made", "Turned away (four already running)",
-           "Refused as not fitting", "Table errors"]
-FIELDS = ("requested", "withheld", "not_made", "turned_away", "invalid", "table_errors")
+           "Refused as not fitting", "Table errors", "Step 2 plans made"]
+FIELDS = ("requested", "withheld", "not_made", "turned_away", "invalid", "table_errors", "step2")
 
 
 def daily():
@@ -34,6 +34,8 @@ def daily():
         days.setdefault(row.day, dict.fromkeys(FIELDS, 0))["invalid"] += row.count
     for row in TableErrorCount.objects.all():
         days.setdefault(row.day, dict.fromkeys(FIELDS, 0))["table_errors"] += row.count
+    for row in Step2Count.objects.all():
+        days.setdefault(row.day, dict.fromkeys(FIELDS, 0))["step2"] += row.count
     return days
 
 

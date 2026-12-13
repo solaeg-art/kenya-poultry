@@ -1,0 +1,3 @@
+# Made-up approval for the materials table (not komy's real approval): it names the table's fingerprint.
+table,version,fingerprint,approved_by,approved_on,status
+materials,1,7a54c1d6787ed64b04847fde5499df5b707d98ea9cc62741887a314273ca9778,made-up approver,2026-12-13,made up and unchecked

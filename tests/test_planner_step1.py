@@ -410,10 +410,15 @@ def test_step_1_has_the_explaining_sections_the_warnings_and_the_link_and_nothin
                   wording.text("estimate_line", lang), wording.text("structure_note", lang),
                   wording.text("plan_link_line", lang)):
         assert fixed in text, fixed
-    # no drawing, no picture, no Confirm
+    # no drawing, no picture; the one Confirm button (TASK-027, allowed change (iv)): a POST
+    # form with the token in its body to the fixed address of the page's language
     lowered = page.lower()
-    for marker in ("<svg", "<img", "<canvas", "<script", "<button", "<form", "confirm", "thibitisha"):
+    for marker in ("<svg", "<img", "<canvas", "<script"):
         assert marker not in lowered, marker
+    assert lowered.count("<form") == 1 and lowered.count("<button") == 1
+    assert f'action="/planner/{lang}/confirm/"' in page and 'method="post"' in lowered
+    assert re.search(r'<input type="hidden" name="form_token" value="[0-9a-f]{64}">', page)
+    assert wording.text("step2.confirm_button", lang) in _plain(page)
     assert re.search(r'href="/planner/%s/p/[0-9a-f]{64}/"' % lang, page)
 
 
