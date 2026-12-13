@@ -350,7 +350,7 @@ Experience answer: changes only the last two steps' wording (same count of steps
 
 ## AC7: reading table (every new English and Swahili line of this task)
 
-Both columns are made up and unchecked. The reader marks each line natural and the same, or wrong. `{pct}`, `{weeks}`, `{arrival}`, `{lag}` and `{birds}` are slots the planner fills from the tables or the plan.
+Both columns are made up and unchecked. The reader marks each line natural and the same, or wrong. `{pct}`, `{weeks}`, `{arrival}`, `{lag}`, `{birds}` and `{start}` are slots the planner fills from the tables or the plan.
 
 | # | Key | English | Swahili | Read: natural and the same? |
 | --- | --- | --- | --- | --- |
