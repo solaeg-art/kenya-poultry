@@ -60,6 +60,21 @@ Branch t-048-step2-plan. Spec approved under komy's standing approval of
   every form of the range, including "up to about KES N more" (AC5 reads "every page"). Step 1's own
   exemption of that form is unchanged. Reported as an unsettled point.
 - The step 2 page shows no Claude section on space; Claude's one section is "What the money means".
+- Order-independent database restore (pass 2, finding 2). The kept tests/test_planner_task023.py (not
+  changeable) walks both databases back to migration 0006 and forward to its hard-coded final 0009, which
+  reverses 0010 and leaves the platform database without the step 2 count table. Test files that run after it
+  (alphabetically tests/test_planner_task027.py, and any run of a single file or another order) would meet that
+  database. tests/test_planner_task027.py therefore brings both databases to the head at module setup and
+  again in a module-scoped finalizer, so it neither depends on collection order nor leaves the databases behind
+  the head. tests/test_planner_counts.py (earlier alphabetically) reads the step 2 count and runs against the head
+  when it runs before task023; run after task023 on its own it would need the head restored, which any run that
+  includes tests/test_planner_task027.py does. CI and the tester run the whole suite in one process.
+- Rows of step 1 reused on step 2 (setup, running, profit, first-year) are chosen by their identity (the
+  keys of the stored outputs' rows), not by position; test_step_2_rows_are_chosen_by_identity_* pin the
+  mapping for one, two and three types and a no-figure case.
+- The step 2 count (pass 2, finding 7): the plan row is locked, the count is raised first and the marker set after
+  it, so a crash before the count loses nothing (the next open raises it once, tested). The two databases cannot
+  share a transaction: a crash in the instant between the count and the marker could raise it a second time.
 - Equipment counts: the count holds equipment as a cost per bird, not as a count of items, so
   "equipment" is the cost line only (lead's answer 1: shown as they are in the count).
 
@@ -84,7 +99,7 @@ that is not well formed, naming table, version and reasons, as the other tables 
 made_up_tables/ or made_up_money_tables/ because tests that may not change list those folders exactly.
 Quantities only, no prices.
 
-Values (all made up):
+Values (all made up). Pass 2 removed the post spacing and the timber posts item (BR-003, ADR-024 (1a): no post spacing, post or beam size, foundation depth or roof strength in any table, list or output); a test (test_ac1_no_post_spacing_post_or_beam_size_foundation_depth_or_roof_strength_anywhere) checks the table files, items, wording, stored outputs and the page:
 
 | Value | Amount | Meaning |
 | --- | --- | --- |
@@ -92,7 +107,6 @@ Values (all made up):
 | ridge_cap_length_m | 0.9 m | the length one ridge cap covers |
 | block_face_m2 | 0.08 m2 | the wall face of one dwarf-wall block |
 | cement_wall_m2_per_bag | 10 m2 | the dwarf-wall area one bag of cement lays |
-| post_spacing_m | 2.5 m | the distance between timber posts |
 
 Rules, house by house (L = house length, W = house width, from the engine's houses; eave, ridge, dwarf wall,
 door width and door height are the plan's stored house-parts values), whole pieces rounded up, the houses of a type added:
@@ -104,7 +118,6 @@ door width and door height are the plan's stored house-parts values), whole piec
 | Wire mesh (square metres) | ceil(2 x (L + W) x (eave - dwarf wall) - door width x (door height - dwarf wall)) | eave, dwarf wall, door width, door height |
 | Dwarf-wall blocks | ceil((2 x (L + W) - door width) x dwarf wall / block face) | dwarf wall, door width |
 | Cement bags | ceil((2 x (L + W) - door width) x dwarf wall / wall area per bag) | dwarf wall, door width |
-| Timber posts | ceil(2 x (L + W) / post spacing) | none |
 
 An item whose rule needs a part recorded "no source" shows the no-figure line and no number
 (tests: test_ac1_a_no_source_house_part_gives_the_no_figure_line_and_no_number, one case for each part). The
@@ -141,16 +154,46 @@ Every kept test passes byte-identical (git diff of tests/ shows only the two fil
 Informational run by the implementer (the tester's run is the independent record).
 
 - Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env python -m pytest tests -q --create-db -o addopts=""`
-- Result at this patch: 2217 passed, 5 skipped, 0 failed (19 minutes). The 5 skips are the timed runs and
-  other skips the suite already holds.
-- New tests: tests/test_planner_task027.py, 106 tests, covering AC1 to AC5 and the wording and text-check rules
-  (AC1: the eight confirmed fixtures, the committed fixtures, the materials rules and the no-source parts; AC2: the
-  Confirm lifecycle, busy cases, the stale attempt, the sweep, the fifth call, withheld and failed replies, the
-  deleted plan, switch off, expired; AC3: two months on a moved clock, deletion, no second count; AC4: land, money
-  and both short, metres and feet, four type sets, both languages; AC5: an old and a recent fixture, the dated tables
-  at two dates, an unsourced figure).
+- Result at this patch (pass 2): 2227 passed, 5 skipped, 0 failed (the same 5 skips as at base) (about 19 minutes).
+- New tests: tests/test_planner_task027.py, 116 tests, covering AC1 to AC5 and the wording and text-check rules
+  (AC1: the eight confirmed fixtures, the committed fixtures, the materials rules, the no-source parts and the BR-003 check;
+  AC2: the Confirm lifecycle, busy cases, the stale attempt, the sweep, the fifth call, withheld and failed replies, the
+  deleted plan, switch off, expired; AC3: two months on a moved clock, deletion, no second count, a crash before the count;
+  AC4: land, money and both short, metres and feet, four type sets, both languages; AC5: an old and a recent fixture,
+  the dated tables at two dates, an unsourced figure, the oldest month on the top line; the row-identity mapping).
 - AC6: every kept test passes byte-identical; the only test files changed are the two named in section 6.
 - AC7 is komy's reading (section 9).
+
+## 7a. Migration 0010 on fresh databases (pass 2, finding 4)
+
+Two fresh local databases with made-up names (t048_platform, t048_planner; dropped afterwards), the per-database
+migrate commands at the task head (settings config.settings.test, NAKURU_DB_NAME=t048_platform,
+NAKURU_DB_PLANNER_NAME=t048_planner):
+
+```
+$ python manage.py migrate --database=default
+  ... Applying planner.0008_table_error_count... OK
+  Applying planner.0009_drop_limits_models... OK
+  Applying planner.0010_step2_plan_and_count... OK
+  (then the other apps' last migrations, all OK)
+
+$ python manage.py migrate --database=planner planner
+  Applying planner.0001_arrangement_and_counts... OK
+  ... (0002 to 0009, all OK)
+  Applying planner.0010_step2_plan_and_count... OK
+```
+
+Check of where the tables landed (psql, tables list):
+
+```
+platform database, planner_* tables: planner_arrangement, planner_invalidinputcount, planner_outcomecount,
+  planner_plantimebucket, planner_step2count, planner_tableerrorcount
+planner database, all tables: django_migrations, planner_plan
+planner database, last planner migration recorded: 0010_step2_plan_and_count
+```
+
+So step2count lands in the platform database only, and plan stays alone in the planner database (the state-list
+change adds no column).
 
 ## 8. Step 2 pages from the made-up fixtures
 
@@ -267,14 +310,13 @@ Ridge caps: 112
 Wire mesh (square metres): 356
 Dwarf-wall blocks: 1656
 Cement bags: 16
-Timber posts: 92
 Before you build
 All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
 Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
 The structure must be designed and checked by a qualified builder or engineer.
 Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
 Your private link to come back to this plan. Keep it safe and do not share it.
-testserver/planner/en/p/f8752a9a921c04d469b0e7e40ee6a47875cf5e065cd0c56b6c69c0a840a8f2cf/
+testserver/planner/en/p/5a6856f0955c19f07bf9274ff24cd8f53f7da8ac316c465c156d6de38b2c030b/
 ```
 
 #### Mixed fixture: 1,000 layers and 1,000 broilers (English, on screen)
@@ -450,21 +492,19 @@ Ridge caps: 112
 Wire mesh (square metres): 356
 Dwarf-wall blocks: 1656
 Cement bags: 16
-Timber posts: 92
 Broilers
 Roof sheets: 98
 Ridge caps: 40
 Wire mesh (square metres): 154
 Dwarf-wall blocks: 630
 Cement bags: 6
-Timber posts: 36
 Before you build
 All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
 Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
 The structure must be designed and checked by a qualified builder or engineer.
 Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
 Your private link to come back to this plan. Keep it safe and do not share it.
-testserver/planner/en/p/658ba6b4e96e60a1b33e7a4b408c40284cb041f91a6239ccc205d0570cdee84c/
+testserver/planner/en/p/0555dfec96e13b4071b97a5a07ecd5c937578f5353bcd27e70fc5e4fb8c41870/
 ```
 
 #### Kienyeji fixture: 1,000 improved kienyeji from day-old chicks (English, on screen)
@@ -578,14 +618,13 @@ Ridge caps: 115
 Wire mesh (square metres): 430
 Dwarf-wall blocks: 2060
 Cement bags: 20
-Timber posts: 100
 Before you build
 All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
 Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
 The structure must be designed and checked by a qualified builder or engineer.
 Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
 Your private link to come back to this plan. Keep it safe and do not share it.
-testserver/planner/en/p/0504089594b905a1b3e36e34b60b6a6f443c4c6ea005cf22538a0d5b9fa08223/
+testserver/planner/en/p/58a7fe7595c7a54654af868d1f7fdb8c4f1ce3e36d22e694fa1d5ffad3be5b11/
 ```
 
 #### Loss fixture: 1,000 broilers with a bad batch (Kiswahili, on screen)
@@ -693,14 +732,13 @@ Vifuniko vya kigongo cha paa: 40
 Wavu wa waya (mita za mraba): 154
 Matofali ya ukuta mfupi: 630
 Mifuko ya saruji: 6
-Nguzo za mbao: 36
 Kabla ya kujenga
 Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
 Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
 Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
 Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
 Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
-testserver/planner/sw/p/ed6e06dfba148e5961d8cf38139474a5ae722ef33fb10246e43246a2d95b5bba/
+testserver/planner/sw/p/2a1bfefa19f750991679d23bb7acf155823a51f421a767ea381d49443f04fc05/
 ```
 
 #### Money short, dated values on 12 December 2026 (values last checked March to November 2026) (English, on screen)
@@ -826,14 +864,13 @@ Ridge caps: 112
 Wire mesh (square metres): 356
 Dwarf-wall blocks: 1656
 Cement bags: 16
-Timber posts: 92
 Before you build
 All prices, costs and profits are estimates from published sources last checked in March 2026. They change. Check prices locally before you spend money. We do not promise any profit.
 Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
 The structure must be designed and checked by a qualified builder or engineer.
 Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
 Your private link to come back to this plan. Keep it safe and do not share it.
-testserver/planner/en/p/c885754d7948a1fbf5508d5d80b9c7cdd40343eea30b5e6735fc65359eb7cbb7/
+testserver/planner/en/p/544c5b7211c759b97f1765d1106621af7d6f458ab0a8602286368c4afa8f0f33/
 ```
 
 #### Money short, dated values on 12 December 2026 (English, printed form)
@@ -959,14 +996,13 @@ Ridge caps: 112
 Wire mesh (square metres): 356
 Dwarf-wall blocks: 1656
 Cement bags: 16
-Timber posts: 92
 Before you build
 All prices, costs and profits are estimates from published sources last checked in March 2026. They change. Check prices locally before you spend money. We do not promise any profit.
 Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
 The structure must be designed and checked by a qualified builder or engineer.
 Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
 Your private link to come back to this plan. Keep it safe and do not share it.
-testserver/planner/en/p/401102249853a10110d44eb8bc547b70efc9d0582bf0581df900037a6edc1bb6/
+testserver/planner/en/p/4618205285963f0ed9a5262a5892996dc5b94167c17e52fc35d58b01c6a2fd53/
 ```
 
 #### Money short, dated values on 1 April 2027 (more figures are old) (Kiswahili, printed form)
@@ -1100,14 +1136,13 @@ Vifuniko vya kigongo cha paa: 112
 Wavu wa waya (mita za mraba): 356
 Matofali ya ukuta mfupi: 1656
 Mifuko ya saruji: 16
-Nguzo za mbao: 92
 Kabla ya kujenga
 Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Machi 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
 Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
 Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
 Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
 Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
-testserver/planner/sw/p/5ba0cae881c2cfcc1a740ba1251cf3951095167f7878dd94617200f88ff6f7cd/
+testserver/planner/sw/p/882ee90cff9c1b1ff091ce73f5e8c1f85c2c8d97e48801bfa4a4574421d79926/
 ```
 
 #### Land short only: 300 layers on a 6 m by 4 m piece of land, budget KES 50,000,000 (English, on screen)
@@ -1222,14 +1257,13 @@ Ridge caps: 28
 Wire mesh (square metres): 89
 Dwarf-wall blocks: 414
 Cement bags: 4
-Timber posts: 23
 Before you build
 All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
 Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
 The structure must be designed and checked by a qualified builder or engineer.
 Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
 Your private link to come back to this plan. Keep it safe and do not share it.
-testserver/planner/en/p/5b82385f93818ae4cf88918b7ef2d6227f880b7c2ea7acdb35236513d915559c/
+testserver/planner/en/p/5eae8d641b3a607a7fc180dbb0fda84054414288f8d8f12cd9c8f8871b3107dc/
 ```
 
 #### Land and money short, a mix in feet: 200 layers and 200 broilers on 20 ft by 13 ft, KES 5,000 (English, on screen)
@@ -1410,21 +1444,19 @@ Ridge caps: 19
 Wire mesh (square metres): 63
 Dwarf-wall blocks: 294
 Cement bags: 3
-Timber posts: 16
 Broilers
 Roof sheets: 20
 Ridge caps: 8
 Wire mesh (square metres): 39
 Dwarf-wall blocks: 158
 Cement bags: 2
-Timber posts: 9
 Before you build
 All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
 Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
 The structure must be designed and checked by a qualified builder or engineer.
 Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
 Your private link to come back to this plan. Keep it safe and do not share it.
-testserver/planner/en/p/3edbaf1e91e73df1283f7d69f658afe0b10a97dccc9e955f5debe468d0c99845/
+testserver/planner/en/p/325e2fc5894c1e2af92a4f154c22ed1a7c56c5f325c0827bf304ab036d3a94c9/
 ```
 
 #### No source for the egg price: the figures that need it show the no-figure line (English, on screen)
@@ -1525,14 +1557,1905 @@ Ridge caps: 112
 Wire mesh (square metres): 356
 Dwarf-wall blocks: 1656
 Cement bags: 16
-Timber posts: 92
 Before you build
 All prices, costs and profits are estimates from published sources last checked in November 2026. They change. Check prices locally before you spend money. We do not promise any profit.
 Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
 The structure must be designed and checked by a qualified builder or engineer.
 Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
 Your private link to come back to this plan. Keep it safe and do not share it.
-testserver/planner/en/p/23e18e10ada569724af9f0b4afd0f0db8c2faf9439f72656918b25f890ebed8a/
+testserver/planner/en/p/f96c9fdf85101979b476408422fe45e637e35d58624cc2589507ef97b001dccc/
+```
+
+#### Setup fixture: 1,000 layers (English, on screen)
+
+```
+Kiswahili
+Your full plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+Space check
+Your land holds the houses and the other places for the 1000 birds you asked for.
+Budget check
+Your budget of KES 50,000,000 covers the money needed, even at its high end.
+Setup costs, item by item
+Houses
+Bad case: KES 30,000
+Typical case: KES 30,000
+Good case: KES 30,000
+Last checked in December 2026.
+Other places
+Bad case: KES 0
+Typical case: KES 0
+Good case: KES 0
+Last checked in December 2026.
+Equipment
+Bad case: KES 570,000
+Typical case: KES 470,000
+Good case: KES 370,000
+Last checked in December 2026.
+Setup cost (KES)
+Bad case: KES 600,000
+Typical case: KES 500,000
+Good case: KES 400,000
+Last checked in December 2026.
+First birds
+Bad case: KES 120,000
+Typical case: KES 110,000
+Good case: KES 100,000
+Last checked in December 2026.
+These are already counted in the first-year figure below. They are not added to the setup total.
+Running costs per month, item by item
+Layers
+Feed
+Bad case: KES 133,600
+Typical case: KES 132,300
+Good case: KES 130,500
+Last checked in December 2026.
+Labour
+Bad case: KES 28,600
+Typical case: KES 28,300
+Good case: KES 28,000
+Last checked in December 2026.
+Vaccination (plan with your vet)
+Bad case: KES 9,500
+Typical case: KES 9,400
+Good case: KES 9,300
+Last checked in December 2026.
+Water and power
+Bad case: KES 19,100
+Typical case: KES 18,900
+Good case: KES 18,600
+Last checked in December 2026.
+New chicks (average per month)
+Bad case: KES 7,000
+Typical case: KES 6,200
+Good case: KES 5,400
+Last checked in December 2026.
+Feed bag size
+per 50 kg bag (rearing)
+Last checked in December 2026.
+per 50 kg bag (laying)
+Last checked in December 2026.
+Running cost per month (KES)
+Bad case: KES 197,900
+Typical case: KES 195,100
+Good case: KES 191,800
+Last checked in December 2026.
+Income and profit per month once the birds produce
+Income per month (KES)
+Bad case: KES 236,000
+Typical case: KES 257,800
+Good case: KES 279,000
+Last checked in December 2026.
+Profit per month once the birds produce (KES)
+Bad case: KES 38,200
+Typical case: KES 62,700
+Good case: KES 87,200
+Last checked in December 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+First-year figure after the setup cost (KES)
+Bad case: -KES 716,700 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Typical case: -KES 372,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Good case: -KES 21,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Last checked in December 2026.
+first year: income less running costs and less the setup cost
+When your setup money comes back
+Your setup money is back to stay in about 13 to 30 months. It may come back around month 16 but drop below again while you raise new birds.
+Buying new birds later
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Last checked in December 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Last checked in December 2026.
+What the money means
+These figures are rough. They are for the 1000 birds your land and your budget of KES 50000000 can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend.
+Materials list
+Approximate; confirm with your fundi.
+Layers
+Roof sheets: 232
+Ridge caps: 112
+Wire mesh (square metres): 356
+Dwarf-wall blocks: 1656
+Cement bags: 16
+Before you build
+All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+The structure must be designed and checked by a qualified builder or engineer.
+Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/f0f05a88963b4b33e0e8ce18359b5beed163145899539fb8c85d21d788bff2c7/
+```
+
+#### Setup fixture: 1,000 layers (English, printed form)
+
+```
+Your full plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+Space check
+Your land holds the houses and the other places for the 1000 birds you asked for.
+Budget check
+Your budget of KES 50,000,000 covers the money needed, even at its high end.
+Setup costs, item by item
+Houses
+Bad case: KES 30,000
+Typical case: KES 30,000
+Good case: KES 30,000
+Last checked in December 2026.
+Other places
+Bad case: KES 0
+Typical case: KES 0
+Good case: KES 0
+Last checked in December 2026.
+Equipment
+Bad case: KES 570,000
+Typical case: KES 470,000
+Good case: KES 370,000
+Last checked in December 2026.
+Setup cost (KES)
+Bad case: KES 600,000
+Typical case: KES 500,000
+Good case: KES 400,000
+Last checked in December 2026.
+First birds
+Bad case: KES 120,000
+Typical case: KES 110,000
+Good case: KES 100,000
+Last checked in December 2026.
+These are already counted in the first-year figure below. They are not added to the setup total.
+Running costs per month, item by item
+Layers
+Feed
+Bad case: KES 133,600
+Typical case: KES 132,300
+Good case: KES 130,500
+Last checked in December 2026.
+Labour
+Bad case: KES 28,600
+Typical case: KES 28,300
+Good case: KES 28,000
+Last checked in December 2026.
+Vaccination (plan with your vet)
+Bad case: KES 9,500
+Typical case: KES 9,400
+Good case: KES 9,300
+Last checked in December 2026.
+Water and power
+Bad case: KES 19,100
+Typical case: KES 18,900
+Good case: KES 18,600
+Last checked in December 2026.
+New chicks (average per month)
+Bad case: KES 7,000
+Typical case: KES 6,200
+Good case: KES 5,400
+Last checked in December 2026.
+Feed bag size
+per 50 kg bag (rearing)
+Last checked in December 2026.
+per 50 kg bag (laying)
+Last checked in December 2026.
+Running cost per month (KES)
+Bad case: KES 197,900
+Typical case: KES 195,100
+Good case: KES 191,800
+Last checked in December 2026.
+Income and profit per month once the birds produce
+Income per month (KES)
+Bad case: KES 236,000
+Typical case: KES 257,800
+Good case: KES 279,000
+Last checked in December 2026.
+Profit per month once the birds produce (KES)
+Bad case: KES 38,200
+Typical case: KES 62,700
+Good case: KES 87,200
+Last checked in December 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+First-year figure after the setup cost (KES)
+Bad case: -KES 716,700 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Typical case: -KES 372,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Good case: -KES 21,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Last checked in December 2026.
+first year: income less running costs and less the setup cost
+When your setup money comes back
+Your setup money is back to stay in about 13 to 30 months. It may come back around month 16 but drop below again while you raise new birds.
+Buying new birds later
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Last checked in December 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Last checked in December 2026.
+What the money means
+These figures are rough. They are for the 1000 birds your land and your budget of KES 50000000 can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend.
+Materials list
+Approximate; confirm with your fundi.
+Layers
+Roof sheets: 232
+Ridge caps: 112
+Wire mesh (square metres): 356
+Dwarf-wall blocks: 1656
+Cement bags: 16
+Before you build
+All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+The structure must be designed and checked by a qualified builder or engineer.
+Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/15f2b59e525d0dd6791d98be22e21c2b8d9b41c91268ae68c579239ee380c2ed/
+```
+
+#### Setup fixture: 1,000 layers (Kiswahili, on screen)
+
+```
+English
+Mpango wako kamili (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+Ukaguzi wa nafasi
+Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+Ukaguzi wa bajeti
+Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+Gharama za kuanzisha, moja moja
+Mabanda
+Hali mbaya: KES 30,000
+Hali ya kawaida: KES 30,000
+Hali nzuri: KES 30,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Sehemu nyingine
+Hali mbaya: KES 0
+Hali ya kawaida: KES 0
+Hali nzuri: KES 0
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaa
+Hali mbaya: KES 570,000
+Hali ya kawaida: KES 470,000
+Hali nzuri: KES 370,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya kuanzisha (KES)
+Hali mbaya: KES 600,000
+Hali ya kawaida: KES 500,000
+Hali nzuri: KES 400,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ndege wa kwanza
+Hali mbaya: KES 120,000
+Hali ya kawaida: KES 110,000
+Hali nzuri: KES 100,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Hizi tayari zimehesabiwa kwenye takwimu ya mwaka wa kwanza hapa chini. Hazijaongezwa kwenye jumla ya gharama ya kuanzisha.
+Gharama za uendeshaji kwa mwezi, moja moja
+Tabaka
+Chakula
+Hali mbaya: KES 133,600
+Hali ya kawaida: KES 132,300
+Hali nzuri: KES 130,500
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Wafanyakazi
+Hali mbaya: KES 28,600
+Hali ya kawaida: KES 28,300
+Hali nzuri: KES 28,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Chanjo (panga na daktari wako wa mifugo)
+Hali mbaya: KES 9,500
+Hali ya kawaida: KES 9,400
+Hali nzuri: KES 9,300
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maji na umeme
+Hali mbaya: KES 19,100
+Hali ya kawaida: KES 18,900
+Hali nzuri: KES 18,600
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaranga vipya (wastani kwa mwezi)
+Hali mbaya: KES 7,000
+Hali ya kawaida: KES 6,200
+Hali nzuri: KES 5,400
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ukubwa wa mfuko wa chakula
+per 50 kg bag (rearing)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per 50 kg bag (laying)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya uendeshaji kwa mwezi (KES)
+Hali mbaya: KES 197,900
+Hali ya kawaida: KES 195,100
+Hali nzuri: KES 191,800
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Mapato na faida kwa mwezi ndege wakianza kuzalisha
+Mapato kwa mwezi (KES)
+Hali mbaya: KES 236,000
+Hali ya kawaida: KES 257,800
+Hali nzuri: KES 279,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Faida kwa mwezi ndege wakianza kuzalisha (KES)
+Hali mbaya: KES 38,200
+Hali ya kawaida: KES 62,700
+Hali nzuri: KES 87,200
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+Hali mbaya: -KES 716,700 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Hali ya kawaida: -KES 372,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Hali nzuri: -KES 21,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Ilikaguliwa mwisho mwezi Desemba 2026.
+first year: income less running costs and less the setup cost
+Pesa yako ya kuanzisha inarudi lini
+Your setup money is back to stay in about 13 to 30 months. It may come back around month 16 but drop below again while you raise new birds.
+Kununua ndege wapya baadaye
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maana ya pesa hizi
+Takwimu hizi ni za makadirio. Ni za ndege 1000 ambao eneo lako na bajeti yako ya KES 50000000 vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa.
+Orodha ya vifaa
+Makadirio; thibitisha na fundi wako.
+Tabaka
+Mabati ya paa: 232
+Vifuniko vya kigongo cha paa: 112
+Wavu wa waya (mita za mraba): 356
+Matofali ya ukuta mfupi: 1656
+Mifuko ya saruji: 16
+Kabla ya kujenga
+Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/0715e7f48fbca346b0b2c3b39729aed79e3608e814b35a075ad61f2a021a2c76/
+```
+
+#### Setup fixture: 1,000 layers (Kiswahili, printed form)
+
+```
+Mpango wako kamili (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+Ukaguzi wa nafasi
+Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+Ukaguzi wa bajeti
+Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+Gharama za kuanzisha, moja moja
+Mabanda
+Hali mbaya: KES 30,000
+Hali ya kawaida: KES 30,000
+Hali nzuri: KES 30,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Sehemu nyingine
+Hali mbaya: KES 0
+Hali ya kawaida: KES 0
+Hali nzuri: KES 0
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaa
+Hali mbaya: KES 570,000
+Hali ya kawaida: KES 470,000
+Hali nzuri: KES 370,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya kuanzisha (KES)
+Hali mbaya: KES 600,000
+Hali ya kawaida: KES 500,000
+Hali nzuri: KES 400,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ndege wa kwanza
+Hali mbaya: KES 120,000
+Hali ya kawaida: KES 110,000
+Hali nzuri: KES 100,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Hizi tayari zimehesabiwa kwenye takwimu ya mwaka wa kwanza hapa chini. Hazijaongezwa kwenye jumla ya gharama ya kuanzisha.
+Gharama za uendeshaji kwa mwezi, moja moja
+Tabaka
+Chakula
+Hali mbaya: KES 133,600
+Hali ya kawaida: KES 132,300
+Hali nzuri: KES 130,500
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Wafanyakazi
+Hali mbaya: KES 28,600
+Hali ya kawaida: KES 28,300
+Hali nzuri: KES 28,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Chanjo (panga na daktari wako wa mifugo)
+Hali mbaya: KES 9,500
+Hali ya kawaida: KES 9,400
+Hali nzuri: KES 9,300
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maji na umeme
+Hali mbaya: KES 19,100
+Hali ya kawaida: KES 18,900
+Hali nzuri: KES 18,600
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaranga vipya (wastani kwa mwezi)
+Hali mbaya: KES 7,000
+Hali ya kawaida: KES 6,200
+Hali nzuri: KES 5,400
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ukubwa wa mfuko wa chakula
+per 50 kg bag (rearing)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per 50 kg bag (laying)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya uendeshaji kwa mwezi (KES)
+Hali mbaya: KES 197,900
+Hali ya kawaida: KES 195,100
+Hali nzuri: KES 191,800
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Mapato na faida kwa mwezi ndege wakianza kuzalisha
+Mapato kwa mwezi (KES)
+Hali mbaya: KES 236,000
+Hali ya kawaida: KES 257,800
+Hali nzuri: KES 279,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Faida kwa mwezi ndege wakianza kuzalisha (KES)
+Hali mbaya: KES 38,200
+Hali ya kawaida: KES 62,700
+Hali nzuri: KES 87,200
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+Hali mbaya: -KES 716,700 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Hali ya kawaida: -KES 372,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Hali nzuri: -KES 21,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Ilikaguliwa mwisho mwezi Desemba 2026.
+first year: income less running costs and less the setup cost
+Pesa yako ya kuanzisha inarudi lini
+Your setup money is back to stay in about 13 to 30 months. It may come back around month 16 but drop below again while you raise new birds.
+Kununua ndege wapya baadaye
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maana ya pesa hizi
+Takwimu hizi ni za makadirio. Ni za ndege 1000 ambao eneo lako na bajeti yako ya KES 50000000 vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa.
+Orodha ya vifaa
+Makadirio; thibitisha na fundi wako.
+Tabaka
+Mabati ya paa: 232
+Vifuniko vya kigongo cha paa: 112
+Wavu wa waya (mita za mraba): 356
+Matofali ya ukuta mfupi: 1656
+Mifuko ya saruji: 16
+Kabla ya kujenga
+Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/6ebe07f2f6025d0c8c2cb644a0da284a71d101d5325f34f1a49102c2489d05ae/
+```
+
+#### No-payback fixture: 1,000 layers (English, on screen)
+
+```
+Kiswahili
+Your full plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+Space check
+Your land holds the houses and the other places for the 1000 birds you asked for.
+Budget check
+Your budget of KES 50,000,000 covers the money needed, even at its high end.
+Setup costs, item by item
+Houses
+Bad case: KES 30,000
+Typical case: KES 30,000
+Good case: KES 30,000
+Last checked in December 2026.
+Other places
+Bad case: KES 0
+Typical case: KES 0
+Good case: KES 0
+Last checked in December 2026.
+Equipment
+Bad case: KES 1,370,000
+Typical case: KES 970,000
+Good case: KES 870,000
+Last checked in December 2026.
+Setup cost (KES)
+Bad case: KES 1,400,000
+Typical case: KES 1,000,000
+Good case: KES 900,000
+Last checked in December 2026.
+First birds
+Bad case: KES 120,000
+Typical case: KES 110,000
+Good case: KES 100,000
+Last checked in December 2026.
+These are already counted in the first-year figure below. They are not added to the setup total.
+Running costs per month, item by item
+Layers
+Feed
+Bad case: KES 133,600
+Typical case: KES 132,300
+Good case: KES 130,500
+Last checked in December 2026.
+Labour
+Bad case: KES 28,600
+Typical case: KES 28,300
+Good case: KES 28,000
+Last checked in December 2026.
+Vaccination (plan with your vet)
+Bad case: KES 9,500
+Typical case: KES 9,400
+Good case: KES 9,300
+Last checked in December 2026.
+Water and power
+Bad case: KES 19,100
+Typical case: KES 18,900
+Good case: KES 18,600
+Last checked in December 2026.
+New chicks (average per month)
+Bad case: KES 7,000
+Typical case: KES 6,200
+Good case: KES 5,400
+Last checked in December 2026.
+Feed bag size
+per 50 kg bag (rearing)
+Last checked in December 2026.
+per 50 kg bag (laying)
+Last checked in December 2026.
+Running cost per month (KES)
+Bad case: KES 197,900
+Typical case: KES 195,100
+Good case: KES 191,800
+Last checked in December 2026.
+Income and profit per month once the birds produce
+Income per month (KES)
+Bad case: KES 236,000
+Typical case: KES 257,800
+Good case: KES 279,000
+Last checked in December 2026.
+Profit per month once the birds produce (KES)
+Bad case: KES 38,200
+Typical case: KES 62,700
+Good case: KES 87,200
+Last checked in December 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+First-year figure after the setup cost (KES)
+Bad case: -KES 1,516,700 You could lose money: your setup money may not come back within 3 years.
+Typical case: -KES 872,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Good case: -KES 521,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Last checked in December 2026.
+first year: income less running costs and less the setup cost
+When your setup money comes back
+Your setup money comes back in about 16 to 28 months, or not within 3 years in a bad case.
+You could lose money: your setup money may not come back within 3 years.
+Buying new birds later
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Last checked in December 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Last checked in December 2026.
+What the money means
+These figures are rough. They are for the 1000 birds your land and your budget of KES 50000000 can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend.
+Materials list
+Approximate; confirm with your fundi.
+Layers
+Roof sheets: 232
+Ridge caps: 112
+Wire mesh (square metres): 356
+Dwarf-wall blocks: 1656
+Cement bags: 16
+Before you build
+All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+The structure must be designed and checked by a qualified builder or engineer.
+Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/01efcd74b414dca39793bc9be6efbbe0021af8311544bd5cf0fe04d7fc61cd87/
+```
+
+#### No-payback fixture: 1,000 layers (English, printed form)
+
+```
+Your full plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+Space check
+Your land holds the houses and the other places for the 1000 birds you asked for.
+Budget check
+Your budget of KES 50,000,000 covers the money needed, even at its high end.
+Setup costs, item by item
+Houses
+Bad case: KES 30,000
+Typical case: KES 30,000
+Good case: KES 30,000
+Last checked in December 2026.
+Other places
+Bad case: KES 0
+Typical case: KES 0
+Good case: KES 0
+Last checked in December 2026.
+Equipment
+Bad case: KES 1,370,000
+Typical case: KES 970,000
+Good case: KES 870,000
+Last checked in December 2026.
+Setup cost (KES)
+Bad case: KES 1,400,000
+Typical case: KES 1,000,000
+Good case: KES 900,000
+Last checked in December 2026.
+First birds
+Bad case: KES 120,000
+Typical case: KES 110,000
+Good case: KES 100,000
+Last checked in December 2026.
+These are already counted in the first-year figure below. They are not added to the setup total.
+Running costs per month, item by item
+Layers
+Feed
+Bad case: KES 133,600
+Typical case: KES 132,300
+Good case: KES 130,500
+Last checked in December 2026.
+Labour
+Bad case: KES 28,600
+Typical case: KES 28,300
+Good case: KES 28,000
+Last checked in December 2026.
+Vaccination (plan with your vet)
+Bad case: KES 9,500
+Typical case: KES 9,400
+Good case: KES 9,300
+Last checked in December 2026.
+Water and power
+Bad case: KES 19,100
+Typical case: KES 18,900
+Good case: KES 18,600
+Last checked in December 2026.
+New chicks (average per month)
+Bad case: KES 7,000
+Typical case: KES 6,200
+Good case: KES 5,400
+Last checked in December 2026.
+Feed bag size
+per 50 kg bag (rearing)
+Last checked in December 2026.
+per 50 kg bag (laying)
+Last checked in December 2026.
+Running cost per month (KES)
+Bad case: KES 197,900
+Typical case: KES 195,100
+Good case: KES 191,800
+Last checked in December 2026.
+Income and profit per month once the birds produce
+Income per month (KES)
+Bad case: KES 236,000
+Typical case: KES 257,800
+Good case: KES 279,000
+Last checked in December 2026.
+Profit per month once the birds produce (KES)
+Bad case: KES 38,200
+Typical case: KES 62,700
+Good case: KES 87,200
+Last checked in December 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+First-year figure after the setup cost (KES)
+Bad case: -KES 1,516,700 You could lose money: your setup money may not come back within 3 years.
+Typical case: -KES 872,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Good case: -KES 521,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Last checked in December 2026.
+first year: income less running costs and less the setup cost
+When your setup money comes back
+Your setup money comes back in about 16 to 28 months, or not within 3 years in a bad case.
+You could lose money: your setup money may not come back within 3 years.
+Buying new birds later
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Last checked in December 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Last checked in December 2026.
+What the money means
+These figures are rough. They are for the 1000 birds your land and your budget of KES 50000000 can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend.
+Materials list
+Approximate; confirm with your fundi.
+Layers
+Roof sheets: 232
+Ridge caps: 112
+Wire mesh (square metres): 356
+Dwarf-wall blocks: 1656
+Cement bags: 16
+Before you build
+All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+The structure must be designed and checked by a qualified builder or engineer.
+Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/a09462c354c68613c23030c6c7cadd4cf598ff1850c5204b86a1082e560b3fbf/
+```
+
+#### No-payback fixture: 1,000 layers (Kiswahili, on screen)
+
+```
+English
+Mpango wako kamili (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+Ukaguzi wa nafasi
+Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+Ukaguzi wa bajeti
+Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+Gharama za kuanzisha, moja moja
+Mabanda
+Hali mbaya: KES 30,000
+Hali ya kawaida: KES 30,000
+Hali nzuri: KES 30,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Sehemu nyingine
+Hali mbaya: KES 0
+Hali ya kawaida: KES 0
+Hali nzuri: KES 0
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaa
+Hali mbaya: KES 1,370,000
+Hali ya kawaida: KES 970,000
+Hali nzuri: KES 870,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya kuanzisha (KES)
+Hali mbaya: KES 1,400,000
+Hali ya kawaida: KES 1,000,000
+Hali nzuri: KES 900,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ndege wa kwanza
+Hali mbaya: KES 120,000
+Hali ya kawaida: KES 110,000
+Hali nzuri: KES 100,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Hizi tayari zimehesabiwa kwenye takwimu ya mwaka wa kwanza hapa chini. Hazijaongezwa kwenye jumla ya gharama ya kuanzisha.
+Gharama za uendeshaji kwa mwezi, moja moja
+Tabaka
+Chakula
+Hali mbaya: KES 133,600
+Hali ya kawaida: KES 132,300
+Hali nzuri: KES 130,500
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Wafanyakazi
+Hali mbaya: KES 28,600
+Hali ya kawaida: KES 28,300
+Hali nzuri: KES 28,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Chanjo (panga na daktari wako wa mifugo)
+Hali mbaya: KES 9,500
+Hali ya kawaida: KES 9,400
+Hali nzuri: KES 9,300
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maji na umeme
+Hali mbaya: KES 19,100
+Hali ya kawaida: KES 18,900
+Hali nzuri: KES 18,600
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaranga vipya (wastani kwa mwezi)
+Hali mbaya: KES 7,000
+Hali ya kawaida: KES 6,200
+Hali nzuri: KES 5,400
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ukubwa wa mfuko wa chakula
+per 50 kg bag (rearing)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per 50 kg bag (laying)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya uendeshaji kwa mwezi (KES)
+Hali mbaya: KES 197,900
+Hali ya kawaida: KES 195,100
+Hali nzuri: KES 191,800
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Mapato na faida kwa mwezi ndege wakianza kuzalisha
+Mapato kwa mwezi (KES)
+Hali mbaya: KES 236,000
+Hali ya kawaida: KES 257,800
+Hali nzuri: KES 279,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Faida kwa mwezi ndege wakianza kuzalisha (KES)
+Hali mbaya: KES 38,200
+Hali ya kawaida: KES 62,700
+Hali nzuri: KES 87,200
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+Hali mbaya: -KES 1,516,700 You could lose money: your setup money may not come back within 3 years.
+Hali ya kawaida: -KES 872,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Hali nzuri: -KES 521,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Ilikaguliwa mwisho mwezi Desemba 2026.
+first year: income less running costs and less the setup cost
+Pesa yako ya kuanzisha inarudi lini
+Your setup money comes back in about 16 to 28 months, or not within 3 years in a bad case.
+You could lose money: your setup money may not come back within 3 years.
+Kununua ndege wapya baadaye
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maana ya pesa hizi
+Takwimu hizi ni za makadirio. Ni za ndege 1000 ambao eneo lako na bajeti yako ya KES 50000000 vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa.
+Orodha ya vifaa
+Makadirio; thibitisha na fundi wako.
+Tabaka
+Mabati ya paa: 232
+Vifuniko vya kigongo cha paa: 112
+Wavu wa waya (mita za mraba): 356
+Matofali ya ukuta mfupi: 1656
+Mifuko ya saruji: 16
+Kabla ya kujenga
+Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/83762ba4ea275de0d43e5536aa41bdda78e3495ba5e8c1b34a30cc2e8571cd82/
+```
+
+#### No-payback fixture: 1,000 layers (Kiswahili, printed form)
+
+```
+Mpango wako kamili (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+Ukaguzi wa nafasi
+Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+Ukaguzi wa bajeti
+Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+Gharama za kuanzisha, moja moja
+Mabanda
+Hali mbaya: KES 30,000
+Hali ya kawaida: KES 30,000
+Hali nzuri: KES 30,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Sehemu nyingine
+Hali mbaya: KES 0
+Hali ya kawaida: KES 0
+Hali nzuri: KES 0
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaa
+Hali mbaya: KES 1,370,000
+Hali ya kawaida: KES 970,000
+Hali nzuri: KES 870,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya kuanzisha (KES)
+Hali mbaya: KES 1,400,000
+Hali ya kawaida: KES 1,000,000
+Hali nzuri: KES 900,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ndege wa kwanza
+Hali mbaya: KES 120,000
+Hali ya kawaida: KES 110,000
+Hali nzuri: KES 100,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Hizi tayari zimehesabiwa kwenye takwimu ya mwaka wa kwanza hapa chini. Hazijaongezwa kwenye jumla ya gharama ya kuanzisha.
+Gharama za uendeshaji kwa mwezi, moja moja
+Tabaka
+Chakula
+Hali mbaya: KES 133,600
+Hali ya kawaida: KES 132,300
+Hali nzuri: KES 130,500
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Wafanyakazi
+Hali mbaya: KES 28,600
+Hali ya kawaida: KES 28,300
+Hali nzuri: KES 28,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Chanjo (panga na daktari wako wa mifugo)
+Hali mbaya: KES 9,500
+Hali ya kawaida: KES 9,400
+Hali nzuri: KES 9,300
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maji na umeme
+Hali mbaya: KES 19,100
+Hali ya kawaida: KES 18,900
+Hali nzuri: KES 18,600
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaranga vipya (wastani kwa mwezi)
+Hali mbaya: KES 7,000
+Hali ya kawaida: KES 6,200
+Hali nzuri: KES 5,400
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ukubwa wa mfuko wa chakula
+per 50 kg bag (rearing)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per 50 kg bag (laying)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya uendeshaji kwa mwezi (KES)
+Hali mbaya: KES 197,900
+Hali ya kawaida: KES 195,100
+Hali nzuri: KES 191,800
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Mapato na faida kwa mwezi ndege wakianza kuzalisha
+Mapato kwa mwezi (KES)
+Hali mbaya: KES 236,000
+Hali ya kawaida: KES 257,800
+Hali nzuri: KES 279,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Faida kwa mwezi ndege wakianza kuzalisha (KES)
+Hali mbaya: KES 38,200
+Hali ya kawaida: KES 62,700
+Hali nzuri: KES 87,200
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+Hali mbaya: -KES 1,516,700 You could lose money: your setup money may not come back within 3 years.
+Hali ya kawaida: -KES 872,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Hali nzuri: -KES 521,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Ilikaguliwa mwisho mwezi Desemba 2026.
+first year: income less running costs and less the setup cost
+Pesa yako ya kuanzisha inarudi lini
+Your setup money comes back in about 16 to 28 months, or not within 3 years in a bad case.
+You could lose money: your setup money may not come back within 3 years.
+Kununua ndege wapya baadaye
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maana ya pesa hizi
+Takwimu hizi ni za makadirio. Ni za ndege 1000 ambao eneo lako na bajeti yako ya KES 50000000 vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa.
+Orodha ya vifaa
+Makadirio; thibitisha na fundi wako.
+Tabaka
+Mabati ya paa: 232
+Vifuniko vya kigongo cha paa: 112
+Wavu wa waya (mita za mraba): 356
+Matofali ya ukuta mfupi: 1656
+Mifuko ya saruji: 16
+Kabla ya kujenga
+Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/aa6f7b921b269ff5999b44c4ef4477d38688bd7dd89a5e88cf874364fafad773/
+```
+
+#### Late-payback fixture: 1,000 layers (English, on screen)
+
+```
+Kiswahili
+Your full plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+Space check
+Your land holds the houses and the other places for the 1000 birds you asked for.
+Budget check
+Your budget of KES 50,000,000 covers the money needed, even at its high end.
+Setup costs, item by item
+Houses
+Bad case: KES 30,000
+Typical case: KES 30,000
+Good case: KES 30,000
+Last checked in December 2026.
+Other places
+Bad case: KES 0
+Typical case: KES 0
+Good case: KES 0
+Last checked in December 2026.
+Equipment
+Bad case: KES 1,070,000
+Typical case: KES 970,000
+Good case: KES 670,000
+Last checked in December 2026.
+Setup cost (KES)
+Bad case: KES 1,100,000
+Typical case: KES 1,000,000
+Good case: KES 700,000
+Last checked in December 2026.
+First birds
+Bad case: KES 120,000
+Typical case: KES 110,000
+Good case: KES 100,000
+Last checked in December 2026.
+These are already counted in the first-year figure below. They are not added to the setup total.
+Running costs per month, item by item
+Layers
+Feed
+Bad case: KES 133,600
+Typical case: KES 132,300
+Good case: KES 130,500
+Last checked in December 2026.
+Labour
+Bad case: KES 28,600
+Typical case: KES 28,300
+Good case: KES 28,000
+Last checked in December 2026.
+Vaccination (plan with your vet)
+Bad case: KES 9,500
+Typical case: KES 9,400
+Good case: KES 9,300
+Last checked in December 2026.
+Water and power
+Bad case: KES 19,100
+Typical case: KES 18,900
+Good case: KES 18,600
+Last checked in December 2026.
+New chicks (average per month)
+Bad case: KES 7,000
+Typical case: KES 6,200
+Good case: KES 5,400
+Last checked in December 2026.
+Feed bag size
+per 50 kg bag (rearing)
+Last checked in December 2026.
+per 50 kg bag (laying)
+Last checked in December 2026.
+Running cost per month (KES)
+Bad case: KES 197,900
+Typical case: KES 195,100
+Good case: KES 191,800
+Last checked in December 2026.
+Income and profit per month once the birds produce
+Income per month (KES)
+Bad case: KES 236,000
+Typical case: KES 257,800
+Good case: KES 279,000
+Last checked in December 2026.
+Profit per month once the birds produce (KES)
+Bad case: KES 38,200
+Typical case: KES 62,700
+Good case: KES 87,200
+Last checked in December 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+First-year figure after the setup cost (KES)
+Bad case: -KES 1,216,700 You could lose money: your setup money may not come back within 3 years.
+Typical case: -KES 872,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Good case: -KES 321,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Last checked in December 2026.
+first year: income less running costs and less the setup cost
+When your setup money comes back
+Your setup money is back to stay in about 15 to 28 months, or not within 3 years in a bad case. In a bad case, it may come back around month 34 but drop below again while you raise new birds.
+You could lose money: your setup money may not come back within 3 years.
+Buying new birds later
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Last checked in December 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Last checked in December 2026.
+What the money means
+These figures are rough. They are for the 1000 birds your land and your budget of KES 50000000 can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend.
+Materials list
+Approximate; confirm with your fundi.
+Layers
+Roof sheets: 232
+Ridge caps: 112
+Wire mesh (square metres): 356
+Dwarf-wall blocks: 1656
+Cement bags: 16
+Before you build
+All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+The structure must be designed and checked by a qualified builder or engineer.
+Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/8282c9bc2751372f2adb1623a23cfc6f33dd095dbe10580710475ae803920d45/
+```
+
+#### Late-payback fixture: 1,000 layers (English, printed form)
+
+```
+Your full plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+Space check
+Your land holds the houses and the other places for the 1000 birds you asked for.
+Budget check
+Your budget of KES 50,000,000 covers the money needed, even at its high end.
+Setup costs, item by item
+Houses
+Bad case: KES 30,000
+Typical case: KES 30,000
+Good case: KES 30,000
+Last checked in December 2026.
+Other places
+Bad case: KES 0
+Typical case: KES 0
+Good case: KES 0
+Last checked in December 2026.
+Equipment
+Bad case: KES 1,070,000
+Typical case: KES 970,000
+Good case: KES 670,000
+Last checked in December 2026.
+Setup cost (KES)
+Bad case: KES 1,100,000
+Typical case: KES 1,000,000
+Good case: KES 700,000
+Last checked in December 2026.
+First birds
+Bad case: KES 120,000
+Typical case: KES 110,000
+Good case: KES 100,000
+Last checked in December 2026.
+These are already counted in the first-year figure below. They are not added to the setup total.
+Running costs per month, item by item
+Layers
+Feed
+Bad case: KES 133,600
+Typical case: KES 132,300
+Good case: KES 130,500
+Last checked in December 2026.
+Labour
+Bad case: KES 28,600
+Typical case: KES 28,300
+Good case: KES 28,000
+Last checked in December 2026.
+Vaccination (plan with your vet)
+Bad case: KES 9,500
+Typical case: KES 9,400
+Good case: KES 9,300
+Last checked in December 2026.
+Water and power
+Bad case: KES 19,100
+Typical case: KES 18,900
+Good case: KES 18,600
+Last checked in December 2026.
+New chicks (average per month)
+Bad case: KES 7,000
+Typical case: KES 6,200
+Good case: KES 5,400
+Last checked in December 2026.
+Feed bag size
+per 50 kg bag (rearing)
+Last checked in December 2026.
+per 50 kg bag (laying)
+Last checked in December 2026.
+Running cost per month (KES)
+Bad case: KES 197,900
+Typical case: KES 195,100
+Good case: KES 191,800
+Last checked in December 2026.
+Income and profit per month once the birds produce
+Income per month (KES)
+Bad case: KES 236,000
+Typical case: KES 257,800
+Good case: KES 279,000
+Last checked in December 2026.
+Profit per month once the birds produce (KES)
+Bad case: KES 38,200
+Typical case: KES 62,700
+Good case: KES 87,200
+Last checked in December 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+First-year figure after the setup cost (KES)
+Bad case: -KES 1,216,700 You could lose money: your setup money may not come back within 3 years.
+Typical case: -KES 872,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Good case: -KES 321,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Last checked in December 2026.
+first year: income less running costs and less the setup cost
+When your setup money comes back
+Your setup money is back to stay in about 15 to 28 months, or not within 3 years in a bad case. In a bad case, it may come back around month 34 but drop below again while you raise new birds.
+You could lose money: your setup money may not come back within 3 years.
+Buying new birds later
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Last checked in December 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Last checked in December 2026.
+What the money means
+These figures are rough. They are for the 1000 birds your land and your budget of KES 50000000 can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend.
+Materials list
+Approximate; confirm with your fundi.
+Layers
+Roof sheets: 232
+Ridge caps: 112
+Wire mesh (square metres): 356
+Dwarf-wall blocks: 1656
+Cement bags: 16
+Before you build
+All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+The structure must be designed and checked by a qualified builder or engineer.
+Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/357bafca08e1ba4f964c9cc5b27b30eb1c258a1c772380aaf862041f0993a375/
+```
+
+#### Late-payback fixture: 1,000 layers (Kiswahili, on screen)
+
+```
+English
+Mpango wako kamili (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+Ukaguzi wa nafasi
+Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+Ukaguzi wa bajeti
+Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+Gharama za kuanzisha, moja moja
+Mabanda
+Hali mbaya: KES 30,000
+Hali ya kawaida: KES 30,000
+Hali nzuri: KES 30,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Sehemu nyingine
+Hali mbaya: KES 0
+Hali ya kawaida: KES 0
+Hali nzuri: KES 0
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaa
+Hali mbaya: KES 1,070,000
+Hali ya kawaida: KES 970,000
+Hali nzuri: KES 670,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya kuanzisha (KES)
+Hali mbaya: KES 1,100,000
+Hali ya kawaida: KES 1,000,000
+Hali nzuri: KES 700,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ndege wa kwanza
+Hali mbaya: KES 120,000
+Hali ya kawaida: KES 110,000
+Hali nzuri: KES 100,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Hizi tayari zimehesabiwa kwenye takwimu ya mwaka wa kwanza hapa chini. Hazijaongezwa kwenye jumla ya gharama ya kuanzisha.
+Gharama za uendeshaji kwa mwezi, moja moja
+Tabaka
+Chakula
+Hali mbaya: KES 133,600
+Hali ya kawaida: KES 132,300
+Hali nzuri: KES 130,500
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Wafanyakazi
+Hali mbaya: KES 28,600
+Hali ya kawaida: KES 28,300
+Hali nzuri: KES 28,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Chanjo (panga na daktari wako wa mifugo)
+Hali mbaya: KES 9,500
+Hali ya kawaida: KES 9,400
+Hali nzuri: KES 9,300
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maji na umeme
+Hali mbaya: KES 19,100
+Hali ya kawaida: KES 18,900
+Hali nzuri: KES 18,600
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaranga vipya (wastani kwa mwezi)
+Hali mbaya: KES 7,000
+Hali ya kawaida: KES 6,200
+Hali nzuri: KES 5,400
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ukubwa wa mfuko wa chakula
+per 50 kg bag (rearing)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per 50 kg bag (laying)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya uendeshaji kwa mwezi (KES)
+Hali mbaya: KES 197,900
+Hali ya kawaida: KES 195,100
+Hali nzuri: KES 191,800
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Mapato na faida kwa mwezi ndege wakianza kuzalisha
+Mapato kwa mwezi (KES)
+Hali mbaya: KES 236,000
+Hali ya kawaida: KES 257,800
+Hali nzuri: KES 279,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Faida kwa mwezi ndege wakianza kuzalisha (KES)
+Hali mbaya: KES 38,200
+Hali ya kawaida: KES 62,700
+Hali nzuri: KES 87,200
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+Hali mbaya: -KES 1,216,700 You could lose money: your setup money may not come back within 3 years.
+Hali ya kawaida: -KES 872,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Hali nzuri: -KES 321,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Ilikaguliwa mwisho mwezi Desemba 2026.
+first year: income less running costs and less the setup cost
+Pesa yako ya kuanzisha inarudi lini
+Your setup money is back to stay in about 15 to 28 months, or not within 3 years in a bad case. In a bad case, it may come back around month 34 but drop below again while you raise new birds.
+You could lose money: your setup money may not come back within 3 years.
+Kununua ndege wapya baadaye
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maana ya pesa hizi
+Takwimu hizi ni za makadirio. Ni za ndege 1000 ambao eneo lako na bajeti yako ya KES 50000000 vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa.
+Orodha ya vifaa
+Makadirio; thibitisha na fundi wako.
+Tabaka
+Mabati ya paa: 232
+Vifuniko vya kigongo cha paa: 112
+Wavu wa waya (mita za mraba): 356
+Matofali ya ukuta mfupi: 1656
+Mifuko ya saruji: 16
+Kabla ya kujenga
+Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/addf6cc2a3e7e2ae3b706a3091d7baf822c1a413cb706efbbef7a3718ee2ad26/
+```
+
+#### Late-payback fixture: 1,000 layers (Kiswahili, printed form)
+
+```
+Mpango wako kamili (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+Ukaguzi wa nafasi
+Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+Ukaguzi wa bajeti
+Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+Gharama za kuanzisha, moja moja
+Mabanda
+Hali mbaya: KES 30,000
+Hali ya kawaida: KES 30,000
+Hali nzuri: KES 30,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Sehemu nyingine
+Hali mbaya: KES 0
+Hali ya kawaida: KES 0
+Hali nzuri: KES 0
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaa
+Hali mbaya: KES 1,070,000
+Hali ya kawaida: KES 970,000
+Hali nzuri: KES 670,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya kuanzisha (KES)
+Hali mbaya: KES 1,100,000
+Hali ya kawaida: KES 1,000,000
+Hali nzuri: KES 700,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ndege wa kwanza
+Hali mbaya: KES 120,000
+Hali ya kawaida: KES 110,000
+Hali nzuri: KES 100,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Hizi tayari zimehesabiwa kwenye takwimu ya mwaka wa kwanza hapa chini. Hazijaongezwa kwenye jumla ya gharama ya kuanzisha.
+Gharama za uendeshaji kwa mwezi, moja moja
+Tabaka
+Chakula
+Hali mbaya: KES 133,600
+Hali ya kawaida: KES 132,300
+Hali nzuri: KES 130,500
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Wafanyakazi
+Hali mbaya: KES 28,600
+Hali ya kawaida: KES 28,300
+Hali nzuri: KES 28,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Chanjo (panga na daktari wako wa mifugo)
+Hali mbaya: KES 9,500
+Hali ya kawaida: KES 9,400
+Hali nzuri: KES 9,300
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maji na umeme
+Hali mbaya: KES 19,100
+Hali ya kawaida: KES 18,900
+Hali nzuri: KES 18,600
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaranga vipya (wastani kwa mwezi)
+Hali mbaya: KES 7,000
+Hali ya kawaida: KES 6,200
+Hali nzuri: KES 5,400
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ukubwa wa mfuko wa chakula
+per 50 kg bag (rearing)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per 50 kg bag (laying)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya uendeshaji kwa mwezi (KES)
+Hali mbaya: KES 197,900
+Hali ya kawaida: KES 195,100
+Hali nzuri: KES 191,800
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Mapato na faida kwa mwezi ndege wakianza kuzalisha
+Mapato kwa mwezi (KES)
+Hali mbaya: KES 236,000
+Hali ya kawaida: KES 257,800
+Hali nzuri: KES 279,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Faida kwa mwezi ndege wakianza kuzalisha (KES)
+Hali mbaya: KES 38,200
+Hali ya kawaida: KES 62,700
+Hali nzuri: KES 87,200
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per month from about month 5, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+Hali mbaya: -KES 1,216,700 You could lose money: your setup money may not come back within 3 years.
+Hali ya kawaida: -KES 872,500 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Hali nzuri: -KES 321,300 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Ilikaguliwa mwisho mwezi Desemba 2026.
+first year: income less running costs and less the setup cost
+Pesa yako ya kuanzisha inarudi lini
+Your setup money is back to stay in about 15 to 28 months, or not within 3 years in a bad case. In a bad case, it may come back around month 34 but drop below again while you raise new birds.
+You could lose money: your setup money may not come back within 3 years.
+Kununua ndege wapya baadaye
+By about month 17 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+By about month 34 (counted from when your first birds arrive) you will need about KES 721,300 to 856,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maana ya pesa hizi
+Takwimu hizi ni za makadirio. Ni za ndege 1000 ambao eneo lako na bajeti yako ya KES 50000000 vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa.
+Orodha ya vifaa
+Makadirio; thibitisha na fundi wako.
+Tabaka
+Mabati ya paa: 232
+Vifuniko vya kigongo cha paa: 112
+Wavu wa waya (mita za mraba): 356
+Matofali ya ukuta mfupi: 1656
+Mifuko ya saruji: 16
+Kabla ya kujenga
+Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/5f29112ed98d5150a9348c9f5da0d35a2d458731e09ec1b9fd8634f990fef108/
+```
+
+#### Ready-to-lay gap fixture (ii): 1,000 layers (English, on screen)
+
+```
+Kiswahili
+Your full plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+Space check
+Your land holds the houses and the other places for the 1000 birds you asked for.
+Budget check
+Your budget of KES 50,000,000 covers the money needed, even at its high end.
+Setup costs, item by item
+Houses
+Bad case: KES 25,200
+Typical case: KES 25,200
+Good case: KES 25,200
+Last checked in December 2026.
+Other places
+Bad case: KES 0
+Typical case: KES 0
+Good case: KES 0
+Last checked in December 2026.
+Equipment
+Bad case: KES 1,674,800
+Typical case: KES 1,574,800
+Good case: KES 1,474,800
+Last checked in December 2026.
+Setup cost (KES)
+Bad case: KES 1,700,000
+Typical case: KES 1,600,000
+Good case: KES 1,500,000
+Last checked in December 2026.
+First birds
+Bad case: KES 900,000
+Typical case: KES 850,000
+Good case: KES 800,000
+Last checked in December 2026.
+These are already counted in the first-year figure below. They are not added to the setup total.
+Running costs per month, item by item
+Layers
+Feed
+Bad case: KES 140,600
+Typical case: KES 136,600
+Good case: KES 132,000
+Last checked in December 2026.
+Labour
+Bad case: KES 30,100
+Typical case: KES 29,300
+Good case: KES 28,300
+Last checked in December 2026.
+Vaccination (plan with your vet)
+Bad case: KES 10,000
+Typical case: KES 9,800
+Good case: KES 9,400
+Last checked in December 2026.
+Water and power
+Bad case: KES 20,100
+Typical case: KES 19,500
+Good case: KES 18,900
+Last checked in December 2026.
+New chicks (average per month)
+Bad case: KES 5,800
+Typical case: KES 5,100
+Good case: KES 4,300
+Last checked in December 2026.
+Feed bag size
+per 50 kg bag (rearing)
+Last checked in December 2026.
+per 50 kg bag (laying)
+Last checked in December 2026.
+Running cost per month (KES)
+Bad case: KES 206,600
+Typical case: KES 200,100
+Good case: KES 192,800
+Last checked in December 2026.
+Income and profit per month once the birds produce
+Income per month (KES)
+Bad case: KES 263,200
+Typical case: KES 273,600
+Good case: KES 287,000
+Last checked in December 2026.
+Profit per month once the birds produce (KES)
+Bad case: KES 56,600
+Typical case: KES 73,500
+Good case: KES 94,100
+Last checked in December 2026.
+per month from about month 1, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+First-year figure after the setup cost (KES)
+Bad case: -KES 1,100,000 You could lose money: your setup money may not come back within 3 years.
+Typical case: -KES 830,000 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Good case: -KES 500,000 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Last checked in December 2026.
+first year: income less running costs and less the setup cost
+When your setup money comes back
+Your setup money is back to stay in about 23 to 27 months, or not within 3 years in a bad case. In a bad case, it may come back around month 30 but drop below again while you raise new birds.
+You could lose money: your setup money may not come back within 3 years.
+Buying new birds later
+By about month 12 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Last checked in December 2026.
+By about month 29 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Last checked in December 2026.
+What the money means
+These figures are rough. They are for the 1000 birds your land and your budget of KES 50000000 can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend.
+Materials list
+Approximate; confirm with your fundi.
+Layers
+Roof sheets: 195
+Ridge caps: 96
+Wire mesh (square metres): 297
+Dwarf-wall blocks: 1377
+Cement bags: 12
+Before you build
+All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+The structure must be designed and checked by a qualified builder or engineer.
+Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/7277374ed06ca9aa8f4e667fbc81c009c5246033eb728dc806fa45b8cea6129e/
+```
+
+#### Ready-to-lay gap fixture (ii): 1,000 layers (English, printed form)
+
+```
+Your full plan (draft)
+This is a preliminary guide, not a construction or veterinary plan. Have it checked by a qualified fundi, engineer and vet before building. We are not responsible for how it is built or used.
+Space check
+Your land holds the houses and the other places for the 1000 birds you asked for.
+Budget check
+Your budget of KES 50,000,000 covers the money needed, even at its high end.
+Setup costs, item by item
+Houses
+Bad case: KES 25,200
+Typical case: KES 25,200
+Good case: KES 25,200
+Last checked in December 2026.
+Other places
+Bad case: KES 0
+Typical case: KES 0
+Good case: KES 0
+Last checked in December 2026.
+Equipment
+Bad case: KES 1,674,800
+Typical case: KES 1,574,800
+Good case: KES 1,474,800
+Last checked in December 2026.
+Setup cost (KES)
+Bad case: KES 1,700,000
+Typical case: KES 1,600,000
+Good case: KES 1,500,000
+Last checked in December 2026.
+First birds
+Bad case: KES 900,000
+Typical case: KES 850,000
+Good case: KES 800,000
+Last checked in December 2026.
+These are already counted in the first-year figure below. They are not added to the setup total.
+Running costs per month, item by item
+Layers
+Feed
+Bad case: KES 140,600
+Typical case: KES 136,600
+Good case: KES 132,000
+Last checked in December 2026.
+Labour
+Bad case: KES 30,100
+Typical case: KES 29,300
+Good case: KES 28,300
+Last checked in December 2026.
+Vaccination (plan with your vet)
+Bad case: KES 10,000
+Typical case: KES 9,800
+Good case: KES 9,400
+Last checked in December 2026.
+Water and power
+Bad case: KES 20,100
+Typical case: KES 19,500
+Good case: KES 18,900
+Last checked in December 2026.
+New chicks (average per month)
+Bad case: KES 5,800
+Typical case: KES 5,100
+Good case: KES 4,300
+Last checked in December 2026.
+Feed bag size
+per 50 kg bag (rearing)
+Last checked in December 2026.
+per 50 kg bag (laying)
+Last checked in December 2026.
+Running cost per month (KES)
+Bad case: KES 206,600
+Typical case: KES 200,100
+Good case: KES 192,800
+Last checked in December 2026.
+Income and profit per month once the birds produce
+Income per month (KES)
+Bad case: KES 263,200
+Typical case: KES 273,600
+Good case: KES 287,000
+Last checked in December 2026.
+Profit per month once the birds produce (KES)
+Bad case: KES 56,600
+Typical case: KES 73,500
+Good case: KES 94,100
+Last checked in December 2026.
+per month from about month 1, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+First-year figure after the setup cost (KES)
+Bad case: -KES 1,100,000 You could lose money: your setup money may not come back within 3 years.
+Typical case: -KES 830,000 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Good case: -KES 500,000 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Last checked in December 2026.
+first year: income less running costs and less the setup cost
+When your setup money comes back
+Your setup money is back to stay in about 23 to 27 months, or not within 3 years in a bad case. In a bad case, it may come back around month 30 but drop below again while you raise new birds.
+You could lose money: your setup money may not come back within 3 years.
+Buying new birds later
+By about month 12 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Last checked in December 2026.
+By about month 29 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Last checked in December 2026.
+What the money means
+These figures are rough. They are for the 1000 birds your land and your budget of KES 50000000 can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend.
+Materials list
+Approximate; confirm with your fundi.
+Layers
+Roof sheets: 195
+Ridge caps: 96
+Wire mesh (square metres): 297
+Dwarf-wall blocks: 1377
+Cement bags: 12
+Before you build
+All prices, costs and profits are estimates from published sources last checked in December 2026. They change. Check prices locally before you spend money. We do not promise any profit.
+Bird numbers, sizes, feed, water and materials are estimates from published sources. They have not yet been checked by a vet or a fundi.
+The structure must be designed and checked by a qualified builder or engineer.
+Check with your county about building approval and distances from neighbours, boundaries and water sources before building.
+Your private link to come back to this plan. Keep it safe and do not share it.
+testserver/planner/en/p/21a96f92c0efb40ae033e9a06fddacbf50bba84ef81084594a1399e212f2e35b/
+```
+
+#### Ready-to-lay gap fixture (ii): 1,000 layers (Kiswahili, on screen)
+
+```
+English
+Mpango wako kamili (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+Ukaguzi wa nafasi
+Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+Ukaguzi wa bajeti
+Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+Gharama za kuanzisha, moja moja
+Mabanda
+Hali mbaya: KES 25,200
+Hali ya kawaida: KES 25,200
+Hali nzuri: KES 25,200
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Sehemu nyingine
+Hali mbaya: KES 0
+Hali ya kawaida: KES 0
+Hali nzuri: KES 0
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaa
+Hali mbaya: KES 1,674,800
+Hali ya kawaida: KES 1,574,800
+Hali nzuri: KES 1,474,800
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya kuanzisha (KES)
+Hali mbaya: KES 1,700,000
+Hali ya kawaida: KES 1,600,000
+Hali nzuri: KES 1,500,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ndege wa kwanza
+Hali mbaya: KES 900,000
+Hali ya kawaida: KES 850,000
+Hali nzuri: KES 800,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Hizi tayari zimehesabiwa kwenye takwimu ya mwaka wa kwanza hapa chini. Hazijaongezwa kwenye jumla ya gharama ya kuanzisha.
+Gharama za uendeshaji kwa mwezi, moja moja
+Tabaka
+Chakula
+Hali mbaya: KES 140,600
+Hali ya kawaida: KES 136,600
+Hali nzuri: KES 132,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Wafanyakazi
+Hali mbaya: KES 30,100
+Hali ya kawaida: KES 29,300
+Hali nzuri: KES 28,300
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Chanjo (panga na daktari wako wa mifugo)
+Hali mbaya: KES 10,000
+Hali ya kawaida: KES 9,800
+Hali nzuri: KES 9,400
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maji na umeme
+Hali mbaya: KES 20,100
+Hali ya kawaida: KES 19,500
+Hali nzuri: KES 18,900
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaranga vipya (wastani kwa mwezi)
+Hali mbaya: KES 5,800
+Hali ya kawaida: KES 5,100
+Hali nzuri: KES 4,300
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ukubwa wa mfuko wa chakula
+per 50 kg bag (rearing)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per 50 kg bag (laying)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya uendeshaji kwa mwezi (KES)
+Hali mbaya: KES 206,600
+Hali ya kawaida: KES 200,100
+Hali nzuri: KES 192,800
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Mapato na faida kwa mwezi ndege wakianza kuzalisha
+Mapato kwa mwezi (KES)
+Hali mbaya: KES 263,200
+Hali ya kawaida: KES 273,600
+Hali nzuri: KES 287,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Faida kwa mwezi ndege wakianza kuzalisha (KES)
+Hali mbaya: KES 56,600
+Hali ya kawaida: KES 73,500
+Hali nzuri: KES 94,100
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per month from about month 1, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+Hali mbaya: -KES 1,100,000 You could lose money: your setup money may not come back within 3 years.
+Hali ya kawaida: -KES 830,000 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Hali nzuri: -KES 500,000 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Ilikaguliwa mwisho mwezi Desemba 2026.
+first year: income less running costs and less the setup cost
+Pesa yako ya kuanzisha inarudi lini
+Your setup money is back to stay in about 23 to 27 months, or not within 3 years in a bad case. In a bad case, it may come back around month 30 but drop below again while you raise new birds.
+You could lose money: your setup money may not come back within 3 years.
+Kununua ndege wapya baadaye
+By about month 12 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+By about month 29 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maana ya pesa hizi
+Takwimu hizi ni za makadirio. Ni za ndege 1000 ambao eneo lako na bajeti yako ya KES 50000000 vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa.
+Orodha ya vifaa
+Makadirio; thibitisha na fundi wako.
+Tabaka
+Mabati ya paa: 195
+Vifuniko vya kigongo cha paa: 96
+Wavu wa waya (mita za mraba): 297
+Matofali ya ukuta mfupi: 1377
+Mifuko ya saruji: 12
+Kabla ya kujenga
+Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/3963bca3ae3c76fba07e16acd9c807f892a335ff90e0f2f55ecd8dbde5173526/
+```
+
+#### Ready-to-lay gap fixture (ii): 1,000 layers (Kiswahili, printed form)
+
+```
+Mpango wako kamili (rasimu)
+Hii ni mwongozo wa awali, si mpango wa ujenzi wala wa daktari wa mifugo. Ipelekezwe kwa fundi mtaalamu, mhandisi na daktari wa mifugo kabla ya kujenga. Hatusimamii jinsi inavyojengwa au kutumika.
+Ukaguzi wa nafasi
+Eneo lako linatosha mabanda na sehemu nyingine kwa ndege 1000 uliowaomba.
+Ukaguzi wa bajeti
+Bajeti yako ya KES 50,000,000 inatosha pesa zinazohitajika, hata kwa upande wa juu.
+Gharama za kuanzisha, moja moja
+Mabanda
+Hali mbaya: KES 25,200
+Hali ya kawaida: KES 25,200
+Hali nzuri: KES 25,200
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Sehemu nyingine
+Hali mbaya: KES 0
+Hali ya kawaida: KES 0
+Hali nzuri: KES 0
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaa
+Hali mbaya: KES 1,674,800
+Hali ya kawaida: KES 1,574,800
+Hali nzuri: KES 1,474,800
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya kuanzisha (KES)
+Hali mbaya: KES 1,700,000
+Hali ya kawaida: KES 1,600,000
+Hali nzuri: KES 1,500,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ndege wa kwanza
+Hali mbaya: KES 900,000
+Hali ya kawaida: KES 850,000
+Hali nzuri: KES 800,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Hizi tayari zimehesabiwa kwenye takwimu ya mwaka wa kwanza hapa chini. Hazijaongezwa kwenye jumla ya gharama ya kuanzisha.
+Gharama za uendeshaji kwa mwezi, moja moja
+Tabaka
+Chakula
+Hali mbaya: KES 140,600
+Hali ya kawaida: KES 136,600
+Hali nzuri: KES 132,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Wafanyakazi
+Hali mbaya: KES 30,100
+Hali ya kawaida: KES 29,300
+Hali nzuri: KES 28,300
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Chanjo (panga na daktari wako wa mifugo)
+Hali mbaya: KES 10,000
+Hali ya kawaida: KES 9,800
+Hali nzuri: KES 9,400
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maji na umeme
+Hali mbaya: KES 20,100
+Hali ya kawaida: KES 19,500
+Hali nzuri: KES 18,900
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Vifaranga vipya (wastani kwa mwezi)
+Hali mbaya: KES 5,800
+Hali ya kawaida: KES 5,100
+Hali nzuri: KES 4,300
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Ukubwa wa mfuko wa chakula
+per 50 kg bag (rearing)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per 50 kg bag (laying)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Gharama ya uendeshaji kwa mwezi (KES)
+Hali mbaya: KES 206,600
+Hali ya kawaida: KES 200,100
+Hali nzuri: KES 192,800
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Mapato na faida kwa mwezi ndege wakianza kuzalisha
+Mapato kwa mwezi (KES)
+Hali mbaya: KES 263,200
+Hali ya kawaida: KES 273,600
+Hali nzuri: KES 287,000
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Faida kwa mwezi ndege wakianza kuzalisha (KES)
+Hali mbaya: KES 56,600
+Hali ya kawaida: KES 73,500
+Hali nzuri: KES 94,100
+Ilikaguliwa mwisho mwezi Desemba 2026.
+per month from about month 1, when the hens start laying: the average over a whole flock cycle (laying, selling the old hens, about 5 months rearing a new flock with no eggs); income less running costs; the setup cost is not taken away
+Takwimu ya mwaka wa kwanza baada ya gharama ya kuanzisha (KES)
+Hali mbaya: -KES 1,100,000 You could lose money: your setup money may not come back within 3 years.
+Hali ya kawaida: -KES 830,000 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Hali nzuri: -KES 500,000 Below zero because your setup money has not yet come back in the first year. See when it comes back below.
+Ilikaguliwa mwisho mwezi Desemba 2026.
+first year: income less running costs and less the setup cost
+Pesa yako ya kuanzisha inarudi lini
+Your setup money is back to stay in about 23 to 27 months, or not within 3 years in a bad case. In a bad case, it may come back around month 30 but drop below again while you raise new birds.
+You could lose money: your setup money may not come back within 3 years.
+Kununua ndege wapya baadaye
+By about month 12 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+By about month 29 (counted from when your first birds arrive) you will need about KES 742,700 to 882,500 for new chicks and feed. (the money from selling your old hens is not taken off) (this includes months after the 3 years shown above)
+Ilikaguliwa mwisho mwezi Desemba 2026.
+Maana ya pesa hizi
+Takwimu hizi ni za makadirio. Ni za ndege 1000 ambao eneo lako na bajeti yako ya KES 50000000 vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa.
+Orodha ya vifaa
+Makadirio; thibitisha na fundi wako.
+Tabaka
+Mabati ya paa: 195
+Vifuniko vya kigongo cha paa: 96
+Wavu wa waya (mita za mraba): 297
+Matofali ya ukuta mfupi: 1377
+Mifuko ya saruji: 12
+Kabla ya kujenga
+Bei zote, gharama zote na faida zote ni makadirio kutoka vyanzo vilivyochapishwa vilivyokaguliwa mwisho mwezi Desemba 2026. Hubadilika. Angalia bei hapa kwenye eneo lako kabla ya kutumia pesa. Hatuahidi faida yoyote.
+Namba za ndege, vipimo, chakula, maji na vifaa ni makadirio kutoka vyanzo vilivyochapishwa. Bado havijakaguliwa na daktari wa mifugo au fundi.
+Muundo unatakiwa kubuniwa na kukaguliwa na fundi mtaalamu au mhandisi aliyefaa.
+Wasiliana na kaunti yako kuhusu idhini ya ujenzi na umbali kutoka kwa majirani, mipaka na vyanzo vya maji kabla ya kujenga.
+Kiungo chako cha siri cha kurudi kwenye mpango huu. Kihifadhi vizuri na usimpe mtu.
+testserver/planner/sw/p/a6c71ab72102e5118be26075e49d35ebbcdd60810cf2e6df82f8051e4f2ec723/
 ```
 
 ## 9. Reading table for the one SLICE-010 reading (AC7)
@@ -1576,7 +3499,6 @@ step 1). Reused unchanged on step 2: `case_bad`, `case_typical`, `case_good`, `r
 | `step2.mat_wire_mesh` | new | Wire mesh (square metres) | Wavu wa waya (mita za mraba) | - |
 | `step2.mat_dwarf_blocks` | new | Dwarf-wall blocks | Matofali ya ukuta mfupi | - |
 | `step2.mat_cement_bags` | new | Cement bags | Mifuko ya saruji | - |
-| `step2.mat_timber_posts` | new | Timber posts | Nguzo za mbao | - |
 | `step2.standin_money_meaning` | new | These figures are rough. They are for the {birds} birds your land and your budget of KES {budget} can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend. | Takwimu hizi ni za makadirio. Ni za ndege {birds} ambao eneo lako na bajeti yako ya KES {budget} vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa. | - |
 
 komy's own page (English only, as the page already is): one new column header, "Step 2 plans made".

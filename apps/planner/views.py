@@ -693,12 +693,12 @@ def _step2_top(lang, outputs, today):
     return top, checked, old
 
 
-def _money_row(label, figure, lang, today, lines_by_case=None, english_label=None):
+def _money_row(label, figure, lang, today, lines_by_case=None):
     """One three-case money item: the figure with its month and the
     old-range flag, or the no-figure line (never a number)."""
     checked, old = _dated(figure.get("month"), lang, today)
     entry = {"label": label, "cases": [], "no_figure": figure["values"] is None,
-             "no_figure_text": wording.text("no_figure", lang), "english_label": english_label,
+             "no_figure_text": wording.text("no_figure", lang),
              "checked": checked, "old": old}
     if figure["values"] is not None:
         for case in step1.CASES:
@@ -722,11 +722,17 @@ def _step2_sections(lang, s2):
     name_of = lambda kind: wording.text("type_" + kind, lang)  # noqa: E731
     one = _step1_sections(lang, base)
     top, top_checked, top_old = _step2_top(lang, base, today)
-    rows = one["rows"]  # setup, running, [profit per type,] profit, first year
+    # step 1's rows by identity (the outputs' own keys), never by position
+    by_key = {(src["key"], src.get("type")): row for src, row in zip(base["rows"], one["rows"])}
+    rows = {"setup": by_key[("setup", None)], "running": by_key[("running", None)],
+            "profit_total": by_key[("profit_total", None)],
+            "first_year": by_key[("first_year", None)],
+            "profit": [row for (key, _), row in by_key.items() if key == "profit_type"]
+                      + [by_key[("profit_total", None)]]}
 
     setup = [_money_row(wording.text("step2.item_" + item["key"], lang), item, lang, today)
              for item in s2["setup"]]
-    setup.append(rows[0])
+    setup.append(rows["setup"])
     first_birds = _money_row(wording.text("step2.item_first_birds", lang), s2["first_birds"],
                              lang, today)
 
@@ -773,9 +779,9 @@ def _step2_sections(lang, s2):
         "money_fixed_line": wording.text("fixed_line_money", lang) if _money_short(base) else None,
         "setup": setup, "first_birds": first_birds,
         "first_birds_note": wording.text("step2.first_birds_note", lang),
-        "running": running, "running_shared": shared, "running_total": rows[1],
-        "income": income, "profit": rows[2:-1],
-        "first_year": rows[-1],
+        "running": running, "running_shared": shared, "running_total": rows["running"],
+        "income": income, "profit": rows["profit"],
+        "first_year": rows["first_year"],
         "payback": one["payback"], "restocks": one["restocks"], "borrowed": one["borrowed"],
         "materials": mats, "county_note": one["county_note"],
     }

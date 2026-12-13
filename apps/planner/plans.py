@@ -285,24 +285,28 @@ def abandon_confirm(plan, attempt):
 
 
 def count_step2(plan):
-    """Raise today's step 2 count once for this plan: the marker in the
-    step 2 outputs is set by one conditional update and only the call that
-    set it counts, so a second press, a reopened plan or a repeated call
-    adds nothing. A count a crash left unraised is raised by the next open.
+    """Raise today's step 2 count once for this plan. The plan row is locked,
+    the count is raised first and the marker in the step 2 outputs is set
+    after it, so a crash before the count leaves the marker unset and the
+    next open raises the count (nothing is lost); a second press, a
+    reopened plan or a repeated call finds the marker and adds nothing. The
+    two databases cannot share one transaction, so a crash in the instant
+    between the count and the marker could raise the count a second time:
+    a count is never lost, and at most doubled in that one instant.
     Returns True when this call raised the count."""
-    outputs = plan.outputs
-    if plan.state != Plan.STATE_STEP2 or not isinstance(outputs, dict) \
-            or outputs.get("counted") is not False:
+    if plan.state != Plan.STATE_STEP2 or not isinstance(plan.outputs, dict):
         return False
     with policy.system_scope("planner: the step 2 count is raised once"):
-        marked = Plan.objects.filter(
-            pk=plan.pk, state=Plan.STATE_STEP2, outputs__counted=False,
-        ).update(outputs={**outputs, "counted": True})
-    if marked == 1:
-        day = clock.today_eat()
-        Step2Count.objects.get_or_create(day=day, defaults={"count": 0})
-        Step2Count.objects.filter(day=day).update(count=F("count") + 1)
-    return marked == 1
+        with transaction.atomic(using="planner"):
+            row = Plan.objects.select_for_update().filter(
+                pk=plan.pk, state=Plan.STATE_STEP2).first()
+            if row is None or row.outputs.get("counted") is not False:
+                return False
+            day = clock.today_eat()
+            Step2Count.objects.get_or_create(day=day, defaults={"count": 0})
+            Step2Count.objects.filter(day=day).update(count=F("count") + 1)
+            Plan.objects.filter(pk=plan.pk).update(outputs={**row.outputs, "counted": True})
+    return True
 
 
 def arrangement_value():

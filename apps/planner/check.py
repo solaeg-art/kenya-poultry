@@ -50,7 +50,6 @@ SECTIONS = ("space", "money")
 # a parameter of the functions below (step 1's list is the default, with its
 # behaviour unchanged); TASK-028 adds the comparison and roadmap sections.
 STEP2_SECTIONS = ("money_meaning",)
-LAYOUTS = {"step1": SECTIONS, "step2": STEP2_SECTIONS}
 _MARKER = re.compile(r"^\[(\w+)\]$")
 
 # The words that make a text fail, by the list they come from.

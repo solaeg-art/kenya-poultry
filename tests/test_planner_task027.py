@@ -13,6 +13,7 @@ The wording rules of the new entries and the step 2 text checks are at the
 end. Made-up data only (CON-004); no network, no key.
 """
 import html
+import json
 import re
 import threading
 from fractions import Fraction
@@ -45,14 +46,22 @@ CASE_NAMES = {"en": ("Bad case", "Typical case", "Good case"),
               "sw": ("Hali mbaya", "Hali ya kawaida", "Hali nzuri")}
 
 
-@pytest.fixture(scope="module", autouse=True)
-def at_head(django_db_setup, django_db_blocker):
-    """The kept upgrade test of TASK-023 walks both databases to its own
-    final migration and leaves them there; bring them to the head again."""
+def _to_head(django_db_blocker):
     from django.core.management import call_command
     with django_db_blocker.unblock():
         for alias in ("default", "planner"):
             call_command("migrate", database=alias, verbosity=0, interactive=False)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def at_head(django_db_setup, django_db_blocker, request):
+    """The kept upgrade test of TASK-023 walks both databases to its own
+    final migration (0009) and leaves them there. Bring both databases to
+    the head before this module runs, and again when it ends, so no test
+    that runs later (or alone, or in another order) meets a database left
+    behind the head."""
+    _to_head(django_db_blocker)
+    request.addfinalizer(lambda: _to_head(django_db_blocker))
 
 
 @pytest.fixture(autouse=True)
@@ -347,7 +356,6 @@ def _worked(design_type, amounts):
         around = 2 * (length + width)
         each = {
             "ridge_caps": _ceil(length / amounts["ridge_cap_length_m"]),
-            "timber_posts": _ceil(around / amounts["post_spacing_m"]),
             "roof_sheets": None if None in (eave, ridge) else _ceil(
                 length * (width + 2 * (ridge - eave)) / amounts["sheet_cover_m2"]),
             "wire_mesh": None if None in (eave, dwarf, door_w, door_h) else _ceil(
@@ -364,7 +372,7 @@ def _worked(design_type, amounts):
 
 MAT_LABELS = {"roof_sheets": "Roof sheets", "ridge_caps": "Ridge caps",
               "wire_mesh": "Wire mesh (square metres)", "dwarf_blocks": "Dwarf-wall blocks",
-              "cement_bags": "Cement bags", "timber_posts": "Timber posts"}
+              "cement_bags": "Cement bags"}
 
 
 @pytest.mark.parametrize("changes", [
@@ -423,6 +431,80 @@ def test_ac1_a_no_source_house_part_gives_the_no_figure_line_and_no_number(part,
             assert f"{MAT_LABELS[item]}: {NO_FIGURE['en']}" in text, item
         else:
             assert isinstance(stored[item], int) and f"{MAT_LABELS[item]}: {stored[item]}" in text
+
+
+FORBIDDEN = re.compile(r"post spacing|spacing|\bposts?\b|\bbeams?\b|foundation|roof strength|timber",
+                       re.I)
+
+
+def test_ac1_no_post_spacing_post_or_beam_size_foundation_depth_or_roof_strength_anywhere():
+    """BR-003, ADR-024 (1a): not in the materials table, its sources, its
+    loader's values and items, the step 2 wording, the stored outputs or the page."""
+    for path in materials.TABLE_DIR.glob("*.csv"):
+        assert not FORBIDDEN.search(path.read_text(encoding="utf-8")), path.name
+    assert not FORBIDDEN.search(" ".join(materials.VALUES + materials.ITEMS))
+    assert not [k for k in materials.NEEDS if FORBIDDEN.search(k)]
+    for key, entry in wording.ENTRIES.items():
+        if key.startswith("step2."):
+            assert not FORBIDDEN.search(entry["en"] + " " + entry["sw"]), key
+    for lang in LANGS:
+        token, _ = _submit(lang, {"type_broilers": "on", "broilers": "300", "length": "80",
+                                  "width": "50", "budget": "9000000"})
+        page = _confirm(lang, token)
+        row = _row(token)
+        assert not FORBIDDEN.search(_plain(page)), lang
+        assert not FORBIDDEN.search(json.dumps(row.outputs["materials"])), lang
+
+
+@pytest.mark.parametrize("name", ["fr002_example", "layers_and_broilers", "three_types"])
+@pytest.mark.parametrize("lang", LANGS)
+def test_step_2_rows_are_chosen_by_identity_for_one_two_and_three_types(name, lang):
+    from tests.planner_plan_fixtures import AC1_FIXTURES
+    values = next(c["values"] for c in AC1_FIXTURES if c["name"] == name)
+    changes = {k: values.get(k, "") for k in set(BASE) | set(values)}
+    token, _ = _submit(lang, changes)
+    _confirm(lang, token)
+    s2 = _row(token).outputs
+    result, mp = _count(changes)
+    sections = views._step2_sections(lang, s2)
+    t = lambda key: wording.text(key, lang)  # noqa: E731
+    shown = lambda row: {c["name"]: c["value"] for c in row["cases"]}  # noqa: E731
+    names = [wording.text("case_" + c, lang) for c in step1.CASES]
+
+    def want(figure):
+        return dict(zip(names, (_kes(mp.display(figure)[c]) for c in step1.CASES)))
+
+    assert sections["setup"][-1]["label"] == t("row_setup")
+    assert shown(sections["setup"][-1]) == want("setup:total")
+    assert sections["running_total"]["label"] == t("row_running")
+    assert shown(sections["running_total"]) == want("running:total")
+    assert sections["first_year"]["label"] == t("row_first_year")
+    assert shown(sections["first_year"]) == want("first_year")
+    kinds = list(mp.kinds)
+    expected = ([f"profit:{k}" for k in kinds] if len(kinds) > 1 else []) + ["profit:total"]
+    assert len(sections["profit"]) == len(expected)
+    for row, figure in zip(sections["profit"], expected):
+        assert shown(row) == want(figure), figure
+    labels = [r["label"] for r in sections["profit"]]
+    assert labels[-1] == t("row_profit_total")
+    if len(kinds) > 1:
+        assert labels[:-1] == [t("row_profit_type").format(name=t("type_" + k)) for k in kinds]
+
+
+def test_step_2_rows_by_identity_in_a_no_figure_case(tmp_path_factory, monkeypatch):
+    directory = _tables20("no_egg_source", tmp_path_factory.mktemp("t20"))
+    monkeypatch.setattr(step1, "MoneyTables", lambda: mt.MoneyTables(directory))
+    changes = {**BIG, "layers": "1000", "flock_start_layers": "day_old_chicks"}
+    token, _ = _submit("en", changes)
+    _confirm("en", token)
+    result, mp = _count(changes)
+    sections = views._step2_sections("en", _row(token).outputs)
+    for row, figure in ((sections["first_year"], "first_year"),
+                        (sections["running_total"], "running:total"),
+                        (sections["profit"][-1], "profit:total"), (sections["setup"][-1], "setup:total")):
+        assert row["no_figure"] is (mp.figures[figure].no_figure), figure
+    assert sections["profit"][-1]["label"] == wording.text("row_profit_total", "en")
+    assert any(r["no_figure"] for r in (sections["first_year"], sections["profit"][-1]))
 
 
 # ============================================================ AC2 (VER-005)
@@ -687,6 +769,25 @@ def test_ac3_a_failed_attempt_is_not_counted_and_a_deleted_plan_cannot_be_counte
     assert Step2Count.objects.get().count == 1
 
 
+def test_ac3_a_crash_before_the_count_loses_nothing_the_next_open_raises_it_once(world, monkeypatch):
+    token, _ = _submit("en")
+    with monkeypatch.context() as m:
+        class Dying:
+            class objects:  # noqa: N801
+                @staticmethod
+                def get_or_create(*args, **kwargs):
+                    raise RuntimeError("the process died before the count")
+        m.setattr(plans, "Step2Count", Dying)
+        with pytest.raises(RuntimeError):
+            _confirm("en", token)
+    row = _row(token)
+    assert row.state == Plan.STATE_STEP2 and row.outputs["counted"] is False
+    assert not Step2Count.objects.exists()
+    _open("en", token)
+    _open("en", token)
+    assert Step2Count.objects.get().count == 1 and _row(token).outputs["counted"] is True
+
+
 # ============================================================ AC4 (VER-031)
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -840,6 +941,27 @@ def test_ac5_an_unsourced_figure_and_every_figure_derived_from_it_show_the_no_fi
     if "first_year" in none:
         row = blocks[wording.text("row_first_year", lang)]
         assert row.startswith(no_figure) and "KES" not in row
+
+
+def test_ac5_the_top_line_shows_the_oldest_month_when_its_values_carry_different_months(
+        tmp_path, monkeypatch):
+    directory = tmp_path / "dated"
+    directory.mkdir()
+    fx.tables(directory, fx.dip_rows(), month=DEFAULT_MONTH, months=DATED)
+    monkeypatch.setattr(step1, "MoneyTables", lambda: mt.MoneyTables(directory))
+    clock.set(clock.eat(2026, 12, 12, 10))
+    token, _ = _submit("en", SHORT)
+    page = _confirm("en", token)
+    result, mp = _count(SHORT, today=clock.today_eat())
+    months = {mp.tables.month_checked(i) for ids in mp.reads.values() for i in ids}
+    assert len(months) > 2 and "2026-03" in months and "2026-11" in months
+    oldest = mp.figures["money_needed"].oldest_month
+    assert oldest == min(months) == "2026-03"
+    top = _plain(re.search(r'<div class="top">(.*?)</div>', page, re.S).group(1))
+    assert wording.text("checked_in", "en").format(month=_month_text(oldest, "en")) in top
+    for later in sorted(months - {oldest}):
+        assert _month_text(later, "en") not in top
+    assert wording.text("old_range_flag", "en") in top
 
 
 # ====================================== wording, the text check, the table

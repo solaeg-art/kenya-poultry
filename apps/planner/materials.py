@@ -3,9 +3,10 @@
 own (made_up_materials_tables/). It sits in its own folder because the
 tests of the fit tables and of the money tables list their folders exactly.
 
-The table holds five values (the area one roof sheet covers, the length of
-one ridge cap, the face of one dwarf-wall block, the wall area one bag of
-cement lays, and the spacing of the timber posts). The rules below turn a
+The table holds four values (the area one roof sheet covers, the length of
+one ridge cap, the face of one dwarf-wall block, and the wall area one bag of
+cement lays). No post spacing, post or beam size, foundation depth or roof
+strength exists in the table or in any output (BR-003, ADR-024 (1a)). The rules below turn a
 house's length and width (the engine's) and its stored part sizes (the
 seven sizes of ADR-024 (1a), read through the engine's stored outputs) into
 whole pieces, house by house, and add the houses of a type:
@@ -15,7 +16,6 @@ whole pieces, house by house, and add the houses of a type:
   wire mesh m2  = ceil(2 x (L + W) x (eave - dwarf wall) - door width x (door height - dwarf wall))
   dwarf blocks  = ceil((2 x (L + W) - door width) x dwarf wall / block face)
   cement bags   = ceil((2 x (L + W) - door width) x dwarf wall / wall area per bag)
-  timber posts  = ceil(2 x (L + W) / post spacing)
 
 An item whose rule reads a part recorded "no source" has no figure: the
 page shows the no-figure line and no number. Sums are exact (fractions).
@@ -32,7 +32,7 @@ from .tables import parse
 TABLE_DIR = Path(__file__).resolve().parent / "made_up_materials_tables"
 NAME = "materials"
 VALUES = ("sheet_cover_m2", "ridge_cap_length_m", "block_face_m2",
-          "cement_wall_m2_per_bag", "post_spacing_m")
+          "cement_wall_m2_per_bag")
 
 # item -> the house parts its rule reads (none: the rule reads only the
 # house's length and width)
@@ -42,7 +42,6 @@ NEEDS = {
     "wire_mesh": ("eave_height_m", "dwarfwall_height_m", "door_width_m", "door_height_m"),
     "dwarf_blocks": ("dwarfwall_height_m", "door_width_m"),
     "cement_bags": ("dwarfwall_height_m", "door_width_m"),
-    "timber_posts": (),
 }
 ITEMS = tuple(NEEDS)
 
@@ -117,7 +116,7 @@ def _part(parts, item):
 
 
 def house_quantities(length, width, parts, tables):
-    """The six quantities of one house: whole pieces, or None where the rule
+    """The five quantities of one house: whole pieces, or None where the rule
     reads a part recorded "no source"."""
     v = tables.amounts
     length, width = Fraction(str(length)), Fraction(str(width))
@@ -128,7 +127,6 @@ def house_quantities(length, width, parts, tables):
         out["roof_sheets"] = ceil(
             length * (width + 2 * (p["ridge_height_m"] - p["eave_height_m"])) / v["sheet_cover_m2"])
     out["ridge_caps"] = ceil(length / v["ridge_cap_length_m"])
-    out["timber_posts"] = ceil(around / v["post_spacing_m"])
     if all(p[i] is not None for i in NEEDS["wire_mesh"]):
         out["wire_mesh"] = ceil(
             around * (p["eave_height_m"] - p["dwarfwall_height_m"])
