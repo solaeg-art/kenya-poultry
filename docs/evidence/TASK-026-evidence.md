@@ -268,3 +268,7 @@ a003ab29d2b9b57518f4c1b5c563d9a32e8fa0d4.
 
 Failures: none. AC2's risk-owner record and AC7's reading are owner items,
 open as instructed, not test failures.
+
+## komy's allow-list record (AC2, risk-owner)
+
+2026-12-13, in the lead conversation: komy answered "Yes, agree (Recommended)" to the list as built: "at once" and "mara moja" allowed; plain "once", "once a day" and "mara moja kwa siku" refused. The working default is now the decided list. The file and its fingerprint (3294d000b08a52bea24f89ed344e16b66bde9b9603a77ba54c3a3faa43136b4c) are unchanged. AC7's reading stays open for the one SLICE-010 reading before TASK-032.
