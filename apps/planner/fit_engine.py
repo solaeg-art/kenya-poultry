@@ -20,7 +20,7 @@ from decimal import Decimal
 from fractions import Fraction
 from math import ceil, floor
 
-from .fit_tables import TableSet
+from .fit_tables import HOUSE_PARTS, NO_SOURCE, PART_ITEMS, TableSet
 
 TYPES = ("layers", "broilers", "kienyeji")
 METRE_PER_FOOT = Fraction(3048, 10000)
@@ -39,6 +39,18 @@ def _dec(value):
 
 def _round_up(value, step):
     return ceil(Fraction(value) / step) * step
+
+
+def _parts(tables, kind):
+    """The seven part sizes of a type's house design at its width, each at
+    the end the house-parts row's `use` column names (ADR-024 (1a)). A value
+    recorded "no source" stays "no source", never a number."""
+    key = (kind, tables.text("house_sizes", kind, "width_m"))
+    out = {}
+    for item in PART_ITEMS:
+        value = tables.text(HOUSE_PARTS, *key, item)
+        out[item] = value if value == NO_SOURCE else _dec(Fraction(value))
+    return out
 
 
 def _per_type(tables, kind, birds, start):
@@ -83,11 +95,13 @@ def _layout(tables, birds, answers):
         houses, floor_area, extra = _per_type(tables, kind, n, start)
         pct = tables.number("ventilation", kind, answers["warmth"], "opening_pct_of_floor")
         opening = _round_up(floor_area * pct / 100, Fraction(1, 100))
+        parts = _parts(tables, kind)
         types_out[kind] = {
             "birds": n, "flock_start": start, "extra_floor_pct": _dec(extra),
             "brooding_weeks": _dec(tables.number("flock_start", kind, start, "brooding_weeks")),
             "houses": [dict(h, length_m=_dec(h["length_m"]), width_m=_dec(h["width_m"]))
                        for h in houses],
+            "house_parts": parts,
             "floor_area_m2": _dec(floor_area),
             "ventilation_opening_pct": _dec(pct),
             "ventilation_opening_m2": _dec(opening),

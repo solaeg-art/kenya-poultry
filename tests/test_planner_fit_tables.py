@@ -13,8 +13,8 @@ from apps.planner import fit_tables
 from apps.planner.tables import parse
 
 NAMES = fit_tables.table_names()
-EXPECTED = ["bird_range", "density", "drainage", "experience", "flock_start", "house_sizes",
-            "layout", "placement", "places", "ventilation", "warmth_method", "water_storage"]
+EXPECTED = ["bird_range", "density", "drainage", "experience", "flock_start", "house_parts",
+            "house_sizes", "layout", "placement", "places", "ventilation", "warmth_method", "water_storage"]
 
 
 def raw(name):

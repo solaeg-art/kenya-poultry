@@ -1,0 +1,31 @@
+# Made-up house_parts table (CON-004: made-up values only). UNCHECKED: not for production use.
+# The overall sizes of one standard house design per bird type and house width: eave, ridge and dwarfwall heights, door width and height, footbath length and width, in metres. Nothing else is held here.
+# Each width is the width the house_sizes table gives for the type. The drawing and the materials list read these values only through the engine's stored outputs.
+# One table per kind of number (ADR-003); each row is one value with low, typical and high ends
+# (a value with one answer repeats it); the column use names the end the engine reads.
+# A value with no source is written no source in all three ends and in its source row.
+# Source records: house_parts.sources.csv; approval: house_parts.approval.csv.
+table,version,checked
+house_parts,1,no
+type,width_m,item,low,typical,high,use
+layers,3,eave_height_m,2.2,2.2,2.2,typical
+layers,3,ridge_height_m,3,3,3,typical
+layers,3,dwarfwall_height_m,0.6,0.6,0.6,typical
+layers,3,door_width_m,0.9,0.9,0.9,typical
+layers,3,door_height_m,1.8,1.8,1.8,typical
+layers,3,footbath_length_m,1.5,1.5,1.5,typical
+layers,3,footbath_width_m,0.9,0.9,0.9,typical
+broilers,4,eave_height_m,2.4,2.4,2.4,typical
+broilers,4,ridge_height_m,3.2,3.2,3.2,typical
+broilers,4,dwarfwall_height_m,0.6,0.6,0.6,typical
+broilers,4,door_width_m,1,1,1,typical
+broilers,4,door_height_m,1.9,1.9,1.9,typical
+broilers,4,footbath_length_m,1.5,1.5,1.5,typical
+broilers,4,footbath_width_m,1,1,1,typical
+kienyeji,4,eave_height_m,2.5,2.5,2.5,typical
+kienyeji,4,ridge_height_m,3.4,3.4,3.4,typical
+kienyeji,4,dwarfwall_height_m,0.7,0.7,0.7,typical
+kienyeji,4,door_width_m,1,1,1,typical
+kienyeji,4,door_height_m,1.9,1.9,1.9,typical
+kienyeji,4,footbath_length_m,1.5,1.5,1.5,typical
+kienyeji,4,footbath_width_m,1,1,1,typical
