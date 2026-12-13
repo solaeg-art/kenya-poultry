@@ -52,19 +52,30 @@ AI_INSTRUCTIONS = (
     "sita. Use only the slots you are given."
 )
 
-# TASK-027: the instruction text of the step 2 request (the real path stays
-# unreachable on every copy of this slice). A new constant: AI_INSTRUCTIONS
-# above stays word for word. The same two rules, as T-047 set them: no
-# number outside a slot, no ordinal in any sense.
+# TASK-027 and TASK-028: the instruction text of the step 2 request (the real
+# path stays unreachable on every copy of this slice). A new constant:
+# AI_INSTRUCTIONS above stays word for word. The same two rules, as T-047 set
+# them: no number outside a slot, no ordinal in any sense; and, for the
+# comparison and the roadmap, the rules of ADR-004 (4) in plain words.
 STEP2_INSTRUCTIONS = (
-    "Write the section on what the money means in the fixed layout, in the "
-    "language the request names (English or Swahili). "
+    "Write the section on what the money means, the section on renting, "
+    "leasing and building, and one roadmap section for each bird type, in "
+    "the fixed layout, in the language the request names (English or "
+    "Swahili). "
     "Write no number outside a named slot: no figure, no number word and no "
     "amount word, in English or in Swahili. "
-    "Write no money figure at all; the planner lays out every money figure. "
+    "Write no money figure at all; the planner lays out every money figure "
+    "and every step of the roadmap. "
     "Write no ordinal in any sense: not first, second, third and so on, not "
     "first aid, at first or first of all, not kwanza, pili, wa tano or ya "
-    "sita. Use only the slots you are given."
+    "sita. "
+    "For the health of the birds, only say to ask a registered vet or "
+    "para-professional. Name no medicine, no vaccine product, no dose, no "
+    "schedule and no illness. "
+    "Name no way of keeping young birds warm, no part of a building and no "
+    "distance between buildings. "
+    "Promise no profit, and do not say the budget covers new chicks. "
+    "Use only the slots you are given."
 )
 INSTRUCTIONS = {"step1": AI_INSTRUCTIONS, "step2": STEP2_INSTRUCTIONS}
 
@@ -142,15 +153,16 @@ def _real_answer(request, timeout, layout="step1"):
     return "".join(block.text for block in message.content if block.type == "text")
 
 
-def _answer(request, timeout, layout="step1"):
+def _answer(request, timeout, layout="step1", kinds=None):
     if LIVE:
         return _real_answer(request, timeout, layout)
-    return standin.record(request["inputs"], request["lang"], request["rules"], layout)
+    return standin.record(request["inputs"], request["lang"], request["rules"], layout, kinds)
 
 
-def ask(inputs, lang, rules, started, layout="step1"):
+def ask(inputs, lang, rules, started, layout="step1", kinds=None):
     """Ask the AI once and return its reply text; `started` is the
-    submit's time.monotonic() start (the Confirm press's, for step 2).
+    submit's time.monotonic() start (the Confirm press's, for step 2). `kinds`
+    is the plan's bird types for step 2's layout (the one source, the plan).
     Raises Failure for every way of not
     getting a reply: a refusal, an error, silence, the budget."""
     request = build_request(inputs, lang, rules)
@@ -161,7 +173,7 @@ def ask(inputs, lang, rules, started, layout="step1"):
 
     def run():
         try:
-            box["reply"] = _answer(request, remaining, layout)
+            box["reply"] = _answer(request, remaining, layout, kinds)
         except standin.Refused:
             box["failure"] = REFUSAL
         except Failure as failure:

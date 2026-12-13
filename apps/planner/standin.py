@@ -18,7 +18,7 @@ import os
 import random
 import threading
 
-from apps.planner import wording
+from apps.planner import check, fields, step2_wording, wording
 
 GOOD = "good"
 TEXT = "text"
@@ -89,17 +89,31 @@ def behave(mode):
         _mode = mode
 
 
-def text(lang, layout="step1"):
+def _kinds_of(inputs):
+    """The bird types a request holds (the form's own type flags), in the
+    plan's order."""
+    return [kind for kind in fields.BIRD_TYPES if fields.type_flag(kind) in inputs]
+
+
+def text(lang, layout="step1", kinds=None):
     """The stand-in's slot-only reply (ADR-004): a fixed made-up text in
     the fixed layout whose every number is a named slot the platform fills
     from the rule outputs. The fixed page texts — the warning, the
     structure note, the county note and the messages — are never part of
-    it. `layout` "step2" answers with the one step 2 section (TASK-027)."""
+    it. `layout` "step2" answers with step 2's sections (TASK-027, TASK-028):
+    what the money means, the comparison and one roadmap section for each of
+    the plan's bird types `kinds` (layers only when none are given)."""
     if layout == "step2":
-        return "\n".join((
-            "[money_meaning]",
-            wording.text("step2.standin_money_meaning", lang),
-        ))
+        parts = []
+        for name in check.step2_layout(list(kinds or ("layers",))):
+            if name == "money_meaning":
+                line = wording.text("step2.standin_money_meaning", lang)
+            elif name == "comparison":
+                line = step2_wording.text("comparison.standin", lang)
+            else:
+                line = step2_wording.text("roadmap.standin", lang)
+            parts += [f"[{name}]", line]
+        return "\n".join(parts)
     return "\n".join((
         "[space]",
         wording.text("standin_space", lang),
@@ -124,7 +138,7 @@ def _configured_delay():
     return float(raw)
 
 
-def record(inputs, lang, rules=None, layout="step1"):
+def record(inputs, lang, rules=None, layout="step1", kinds=None):
     """One plan request: recorded at once, then held for the configured
     time, then answered as configured. Returns the reply text, or raises
     Refused or Failed. The request keeps its three keys; `layout` only
@@ -151,7 +165,7 @@ def record(inputs, lang, rules=None, layout="step1"):
         raise Failed("error")
     if mode == TEXT:
         return scripted(request) if callable(scripted) else scripted
-    return text(lang, layout)
+    return text(lang, layout, kinds if kinds else _kinds_of(inputs))
 
 
 def requests():

@@ -4,7 +4,9 @@ gets when he presses Confirm on step 1.
 One computation path. The plan's stored answers are read again by the same
 plain checks (validate.py), run through step 1's own functions
 (`step1.build` for the outputs step 1 lays out, `step1.plan` for the engine
-and the money count) and laid out here item by item. This module computes
+and the money count) and laid out here item by item. TASK-028 adds the comparison of renting, leasing
+and building (comparison.py, worked from the same count) and the roadmap per
+bird type (roadmap.py, from the tables' rows only); the stored shape is then 2. This module computes
 no money figure of its own: every figure is read from the one money count
 (`MoneyPlan`), with its month, and every quantity of the materials list is
 worked from the engine's stored house design (the seven part sizes, "no
@@ -23,12 +25,12 @@ from decimal import Decimal
 from fractions import Fraction
 
 from apps.core import clock
-from apps.planner import materials, plans, step1, validate
+from apps.planner import comparison, materials, plans, roadmap, step1, validate
 from apps.planner import money_count as mc
 from apps.planner import money_lines as lines
 from apps.planner import money_tables as mt
 
-SHAPE = 1
+SHAPE = 2  # 1: TASK-027 (money parts and the money meaning); 2: adds the comparison and the roadmap
 CASES = step1.CASES
 SETUP_ITEMS = ("houses", "places", "equipment")
 RUNNING_ITEMS = ("feed", "labour", "health", "water_power", "chicks")
@@ -136,6 +138,8 @@ def build(inputs, today=None):
         if len(kinds) > 1 else []
 
     quantities = materials.quantities(result, materials.MaterialTables())
+    ways = comparison.build(mp, comparison.ComparisonTables())
+    steps = roadmap.build(result, mp.tables)
     return {
         "shape": SHAPE,
         "base": base,
@@ -147,5 +151,8 @@ def build(inputs, today=None):
         "income_total": {"key": "total", **_figure(mp, "income:total")},
         "materials": quantities["types"],
         "design": design,
-        "tables_used": base["tables_used"] + quantities["versions"],
+        "comparison": {"ways": ways["ways"], "mix": ways["mix"], "start_month": ways["start_month"],
+                       "areas": ways["areas"]},
+        "roadmap": steps,
+        "tables_used": base["tables_used"] + quantities["versions"] + ways["versions"],
     }

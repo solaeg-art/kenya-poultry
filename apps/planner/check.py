@@ -46,10 +46,24 @@ LISTS_DIR = Path(__file__).resolve().parent / "lists"
 
 # The fixed layout: the section names, in order, each on a marker line.
 SECTIONS = ("space", "money")
-# TASK-027: the one step 2 section, what the money means. The layout list is
-# a parameter of the functions below (step 1's list is the default, with its
-# behaviour unchanged); TASK-028 adds the comparison and roadmap sections.
-STEP2_SECTIONS = ("money_meaning",)
+# TASK-027 and TASK-028: step 2's sections, what the money means, the
+# comparison of renting, leasing and building, and one roadmap section for
+# each bird type of the plan, in the plan's type order. The layout list is a
+# parameter of the functions below (step 1's list is the default, with its
+# behaviour unchanged); `step2_layout` makes step 2's from the plan's types.
+_STEP2_TYPES = ("layers", "broilers", "kienyeji")
+
+
+def step2_layout(kinds):
+    """The section names of a step 2 reply for a plan with these bird types
+    (in the plan's own order: layers, broilers, kienyeji)."""
+    unknown = set(kinds) - set(_STEP2_TYPES)
+    if unknown or not kinds:
+        raise ValueError(f"unknown bird types {sorted(unknown)}")
+    return ("money_meaning", "comparison") + tuple(
+        f"roadmap_{kind}" for kind in _STEP2_TYPES if kind in kinds)
+
+
 _MARKER = re.compile(r"^\[(\w+)\]$")
 
 # The words that make a text fail, by the list they come from.

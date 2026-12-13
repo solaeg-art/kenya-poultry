@@ -1,0 +1,6 @@
+# Made-up source record for the comparison table: one row per value (ADR-003 (2)). Every source is made up; the ready-built rent has no source.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+rent_m2|layers|-,no source,low,none,no,2026-12,no
+rent_m2|broilers|-,no source,low,none,no,2026-12,no
+rent_m2|kienyeji|-,no source,low,none,no,2026-12,no
+lease_m2|all|-,made-up-T049,low,excerpt,no,2026-12,no

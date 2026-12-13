@@ -697,8 +697,9 @@ def test_ac2_the_step_2_text_is_the_checked_stand_in_text_filled_in_the_page_lan
         token, _ = _submit(lang)
         page = _confirm(lang, token)
         row = _row(token)
-        sections = check.stored_sections(row.result, check.STEP2_SECTIONS)
-        assert list(sections) == ["money_meaning"]
+        layout = check.step2_layout(row.outputs["kinds"])
+        sections = check.stored_sections(row.result, layout)
+        assert list(sections) == list(layout) and layout[0] == "money_meaning"
         assert sections["money_meaning"] == plans.fill(
             wording.text("step2.standin_money_meaning", lang), row.outputs["base"], lang)
         assert sections["money_meaning"] in _plain(page)
@@ -972,18 +973,21 @@ def test_the_step_2_stand_in_text_passes_the_t047_check_in_both_languages():
     for lang in LANGS:
         reply = standin.text(lang, "step2")
         assert reply.startswith("[money_meaning]\n")
-        assert check.refusal_reason(reply, {}, slots, lang, check.STEP2_SECTIONS) is None
-        filled = check.check_reply(reply, {}, slots, lang, check.STEP2_SECTIONS)
+        layout = check.step2_layout(["layers"])
+        assert check.refusal_reason(reply, {}, slots, lang, layout) is None
+        filled = check.check_reply(reply, {}, slots, lang, layout)
         assert "{" not in filled["money_meaning"]
         # step 1's layout does not take it, and step 2's takes only its own
         assert check.refusal_reason(reply, {}, slots, lang) == "layout"
-        assert check.refusal_reason(standin.text(lang), {}, slots, lang, check.STEP2_SECTIONS) == "layout"
+        assert check.refusal_reason(standin.text(lang), {}, slots, lang, layout) == "layout"
     # a step 2 text that breaks a T-047 rule is refused: a number, an ordinal, an unlisted slot
     for bad, reason in (("[money_meaning]\nYou pay 5000.", "number"),
                         ("[money_meaning]\nThis is the first step.", "ordinal"),
                         ("[money_meaning]\nYou pay {price}.", "unlisted_slot"),
                         ("[money_meaning]\nYou pay {birds}{budget}.", "number")):
-        assert check.refusal_reason(bad, {}, slots, "en", check.STEP2_SECTIONS) == reason, bad
+        # the other two sections of the grown layout are good, so the reason is the money meaning's
+        full = bad + "\n[comparison]\nLook at each way.\n[roadmap_layers]\nDo the steps."
+        assert check.refusal_reason(full, {}, slots, "en", check.step2_layout(["layers"])) == reason, bad
 
 
 def test_the_step_1_layout_and_instruction_are_unchanged_and_the_step_2_instruction_is_separate():
@@ -998,7 +1002,8 @@ def test_the_step_1_layout_and_instruction_are_unchanged_and_the_step_2_instruct
     for sentence in ("Write no number outside a named slot", "Write no ordinal in any sense",
                      "Write no money figure at all"):
         assert sentence in client.STEP2_INSTRUCTIONS
-    assert check.SECTIONS == ("space", "money") and check.STEP2_SECTIONS == ("money_meaning",)
+    assert check.SECTIONS == ("space", "money") and check.step2_layout(["layers"]) == (
+        "money_meaning", "comparison", "roadmap_layers")
 
 
 def test_every_step_2_wording_entry_fills_from_the_fixed_slot_set_and_is_marked_unapproved():

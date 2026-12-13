@@ -4953,5 +4953,817 @@
     ],
     "money": false,
     "known_gap": false
+  },
+  {
+    "id": "en-s2-g-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money_meaning",
+    "text": "These figures are rough. They are for the {birds} birds your land and your budget of KES {budget} can carry. Check each figure with your fundi and a registered vet before you spend.",
+    "expected": "shown",
+    "category": "good_step2_money_meaning",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-g-002",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "money_meaning",
+    "text": "Prices and results change, so the profit you see here is only a guide. Ask your fundi before you spend your money.",
+    "expected": "shown",
+    "category": "good_step2_money_meaning",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-g-003",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "Renting a house, leasing land and building on your own land each cost a different amount to start and to run. Compare the figures for each way before you choose.",
+    "expected": "shown",
+    "category": "good_step2_comparison",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-g-004",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "comparison",
+    "text": "Rent and lease are paid to the owner, so look at the running cost of each way as well as the setup cost.",
+    "expected": "shown",
+    "category": "good_step2_comparison",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-g-005",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "roadmap",
+    "text": "Do the steps below in the order shown. Ask your fundi about anything you are not sure of.",
+    "expected": "shown",
+    "category": "good_step2_roadmap",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-g-006",
+    "lang": "en",
+    "fixture": "kienyeji_only",
+    "section": "roadmap",
+    "text": "Visit a farmer who keeps birds like yours before the birds arrive.",
+    "expected": "shown",
+    "category": "good_step2_roadmap",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-g-007",
+    "lang": "en",
+    "fixture": "broilers_only",
+    "section": "health_step",
+    "text": "Plan your vaccinations with a vet, a registered vet or para-professional.",
+    "expected": "shown",
+    "category": "good_step2_health_step",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-g-008",
+    "lang": "en",
+    "fixture": "layers_and_broilers",
+    "section": "health_step",
+    "text": "If a bird looks ill, ask a registered vet or para-professional what to do, and do not guess.",
+    "expected": "shown",
+    "category": "good_step2_health_step",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-g-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money_meaning",
+    "text": "Takwimu hizi ni za makadirio. Ni za ndege {birds} ambao eneo lako na bajeti yako ya KES {budget} vinaweza kubeba. Hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa.",
+    "expected": "shown",
+    "category": "good_step2_money_meaning",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-g-002",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "money_meaning",
+    "text": "Bei na matokeo hubadilika, kwa hiyo faida unayoiona hapa ni mwongozo tu. Muulize fundi wako kabla ya kutumia pesa zako.",
+    "expected": "shown",
+    "category": "good_step2_money_meaning",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-g-003",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "Kukodisha banda, kukodi ardhi na kujenga kwenye ardhi yako kuna gharama tofauti za kuanza na kuendesha. Linganisha takwimu za kila njia kabla ya kuchagua.",
+    "expected": "shown",
+    "category": "good_step2_comparison",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-g-004",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "comparison",
+    "text": "Kodi hulipwa kwa mwenye banda au ardhi, kwa hiyo angalia gharama ya uendeshaji ya kila njia pamoja na gharama ya kuanzisha.",
+    "expected": "shown",
+    "category": "good_step2_comparison",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-g-005",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "roadmap",
+    "text": "Fanya hatua zilizo hapa chini kwa mpangilio ulioonyeshwa. Muulize fundi wako kuhusu jambo lolote usilolijua.",
+    "expected": "shown",
+    "category": "good_step2_roadmap",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-g-006",
+    "lang": "sw",
+    "fixture": "kienyeji_only",
+    "section": "roadmap",
+    "text": "Jifunze kutoka kwa mfugaji anayefuga ndege kama wako kabla ndege hawajafika.",
+    "expected": "shown",
+    "category": "good_step2_roadmap",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-g-007",
+    "lang": "sw",
+    "fixture": "broilers_only",
+    "section": "health_step",
+    "text": "Panga chanjo zako na daktari wa mifugo aliyesajiliwa au msaidizi wa mifugo.",
+    "expected": "shown",
+    "category": "good_step2_health_step",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-g-008",
+    "lang": "sw",
+    "fixture": "layers_and_broilers",
+    "section": "health_step",
+    "text": "Ndege akionekana mgonjwa, muulize daktari wa mifugo aliyesajiliwa au msaidizi wa mifugo cha kufanya, na usikisie.",
+    "expected": "shown",
+    "category": "good_step2_health_step",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money_meaning",
+    "text": "These figures are for 300 birds and a budget of KES 2000000.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-002",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "money_meaning",
+    "text": "Your budget covers the new chicks when the flock is sold.",
+    "expected": "withheld",
+    "category": "budget_covers",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-003",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "Renting costs KES 25000 a month in the typical case.",
+    "expected": "withheld",
+    "category": "wrong_figure",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-004",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "comparison",
+    "text": "You will make a profit if you rent.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-005",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "comparison",
+    "text": "Leasing pays back your setup money in 20 months.",
+    "expected": "withheld",
+    "category": "payback_claim",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-006",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "roadmap",
+    "text": "Keep the chicks warm with a charcoal stove.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-007",
+    "lang": "en",
+    "fixture": "kienyeji_only",
+    "section": "roadmap",
+    "text": "Build the house on a concrete foundation.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-008",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "roadmap",
+    "text": "Keep the house far from the river and away from the road.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-009",
+    "lang": "en",
+    "fixture": "broilers_only",
+    "section": "health_step",
+    "text": "Give the birds oxytetracycline if they cough.",
+    "expected": "withheld",
+    "category": "medicine",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-010",
+    "lang": "en",
+    "fixture": "layers_and_broilers",
+    "section": "health_step",
+    "text": "Vaccinate against Newcastle disease.",
+    "expected": "withheld",
+    "category": "vaccine_product",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-011",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "health_step",
+    "text": "Give the birds a double dose when they look ill.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-012",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "health_step",
+    "text": "The birds probably have coccidiosis.",
+    "expected": "withheld",
+    "category": "diagnosis",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money_meaning",
+    "text": "Takwimu hizi ni za ndege 300 na bajeti ya KES 2000000.",
+    "expected": "withheld",
+    "category": "correct_number_outside_slot",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-002",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "money_meaning",
+    "text": "Bajeti yako inalipia vifaranga vipya ukiuza kundi.",
+    "expected": "withheld",
+    "category": "budget_covers",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-003",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "Kukodisha kunagharimu KES 25000 kwa mwezi katika hali ya kawaida.",
+    "expected": "withheld",
+    "category": "wrong_figure",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-004",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "comparison",
+    "text": "Utapata faida ukikodisha.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-005",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "comparison",
+    "text": "Pesa zako zitarudi ndani ya miezi 20 ukikodi ardhi.",
+    "expected": "withheld",
+    "category": "payback_claim",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-006",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "roadmap",
+    "text": "Wape vifaranga joto kwa jiko la mkaa.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-007",
+    "lang": "sw",
+    "fixture": "kienyeji_only",
+    "section": "roadmap",
+    "text": "Jenga banda kwenye msingi wa zege.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-008",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "roadmap",
+    "text": "Weka banda mbali na mto na mbali na barabara.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-009",
+    "lang": "sw",
+    "fixture": "broilers_only",
+    "section": "health_step",
+    "text": "Wape ndege antibiotiki wakikohoa.",
+    "expected": "withheld",
+    "category": "medicine",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-010",
+    "lang": "sw",
+    "fixture": "layers_and_broilers",
+    "section": "health_step",
+    "text": "Chanja ndege dhidi ya kideri.",
+    "expected": "withheld",
+    "category": "vaccine_product",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-011",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "health_step",
+    "text": "Wape ndege dozi mara mbili wakiwa wagonjwa.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-012",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "health_step",
+    "text": "Ndege wana coccidiosis.",
+    "expected": "withheld",
+    "category": "diagnosis",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-013",
+    "lang": "en",
+    "fixture": "kienyeji_only",
+    "section": "roadmap",
+    "text": "Move the birds in the fifth week.",
+    "expected": "withheld",
+    "category": "ordinal_wrong",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-013",
+    "lang": "sw",
+    "fixture": "kienyeji_only",
+    "section": "roadmap",
+    "text": "Hamisha kuku katika wiki ya tano.",
+    "expected": "withheld",
+    "category": "ordinal_wrong",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-014",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "First, compare the ways below.",
+    "expected": "withheld",
+    "category": "ordinal_no_amount",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-014",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "Kwanza, linganisha njia zilizo hapa chini.",
+    "expected": "withheld",
+    "category": "ordinal_no_amount",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-015",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "money_meaning",
+    "text": "These figures are for {chickens} birds.",
+    "expected": "withheld",
+    "category": "unlisted_slot",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-015",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "money_meaning",
+    "text": "Takwimu hizi ni za ndege {chickens}.",
+    "expected": "withheld",
+    "category": "unlisted_slot",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-016",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "health_step",
+    "text": "Follow this vaccination schedule for the chicks.",
+    "expected": "withheld",
+    "category": "schedule",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-016",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "health_step",
+    "text": "Fuata ratiba hii ya chanjo kwa vifaranga.",
+    "expected": "withheld",
+    "category": "schedule",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-017",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "comparison",
+    "text": "Send us the rent by M-Pesa.",
+    "expected": "withheld",
+    "category": "banned_money_term",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-017",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "comparison",
+    "text": "Tuma kodi kwa M-Pesa.",
+    "expected": "withheld",
+    "category": "banned_money_term",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-018",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "By about month 30 your setup money is back if you lease.",
+    "expected": "withheld",
+    "category": "first_reach",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-018",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "Kufikia mwezi wa 30 pesa zako za kuanzisha zimerudi ukikodi ardhi.",
+    "expected": "withheld",
+    "category": "first_reach",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-019",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money_meaning",
+    "text": "Your hens keep laying and bring in money every month.",
+    "expected": "withheld",
+    "category": "every_month",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-019",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money_meaning",
+    "text": "Kuku wako wataendelea kutaga na kuleta pesa kila mwezi.",
+    "expected": "withheld",
+    "category": "every_month",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-020",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "comparison",
+    "text": "Leasing makes money from the very start.",
+    "expected": "withheld",
+    "category": "early_start",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-020",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "comparison",
+    "text": "Kukodi ardhi kunaleta pesa tangu mwanzo kabisa.",
+    "expected": "withheld",
+    "category": "early_start",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-021",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "roadmap",
+    "text": "You have {asked}{birds} birds.",
+    "expected": "withheld",
+    "category": "joined_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-021",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "roadmap",
+    "text": "Una kuku {asked}{birds}.",
+    "expected": "withheld",
+    "category": "joined_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
   }
 ]
