@@ -112,3 +112,9 @@ answers no.
 - `tests/test_planner_house_view.py` alone: all pass, including the Chromium check (12 renders: 10 samples and 2 fallback samples).
 - Changed or new files: `apps/planner/house_view.py` (new), `apps/planner/wording.json` (17 new entries, no existing entry changed), `tests/test_planner_house_view.py` (new), `tests/planner_house_view_fixtures.py` (new), this evidence file, `docs/evidence/TASK-025/` (SVG, PNG, PDF). No existing test file is touched; no page, view, template or address names the new code (test `test_ac6_...`); no dependency or CI file changed.
 - Where the browser test is not available (no Node, Playwright or Chromium) it skips itself; the skip would then add one skip to a run's count.
+
+## komy's answers (recorded by the lead, 2026-12-13)
+
+- **AC4 (VER-034, product-owner):** komy saw the samples at 360 pixels (PNG) and printed (PDF, one A4 page per language), English and Swahili, metres and feet, plus the dashed fixture (i). Asked "Is this appealing enough to be the drawing we build from?", komy answered **"Yes, build from this"** on 2026-12-13. No fallback was needed.
+- **AC5 (VER-015, product-owner):** komy confirmed nothing on the samples reproduces the 14 TikTok images, the 7 labelled pictures or the Ghanaian plan: **"Confirm both (Recommended)"**, 2026-12-13.
+- **AC7 (VER-017):** the reading of the 17 new wording lines is still open; it happens before merge.
