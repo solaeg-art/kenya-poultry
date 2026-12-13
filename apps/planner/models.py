@@ -46,7 +46,17 @@ class Plan(models.Model):
 
     STATE_WRITING = "writing"
     STATE_PRELIMINARY = "preliminary"
-    STATES = [(STATE_WRITING, "writing"), (STATE_PRELIMINARY, "preliminary")]
+    # TASK-027: "confirming" is a step 2 attempt running on a step 1 plan;
+    # "step2" is the full plan. Step 1's own state keeps its stored value.
+    # Step 2 adds no column: once a plan is step 2, `outputs` holds step 2's
+    # outputs (apps/planner/step2.py, which carries step 1's recomputed
+    # outputs as "base"), `result` its checked text and `tables_used` the
+    # table versions it used; until then they hold step 1's, so an existing
+    # plan reads as step 1 (the plan stays one row, S10).
+    STATE_CONFIRMING = "confirming"
+    STATE_STEP2 = "step2"
+    STATES = [(STATE_WRITING, "writing"), (STATE_PRELIMINARY, "preliminary"),
+              (STATE_CONFIRMING, "confirming"), (STATE_STEP2, "step2")]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     token_hash = models.CharField(max_length=64, unique=True)
@@ -64,7 +74,6 @@ class Plan(models.Model):
     tables_used = models.JSONField(default=list)
     attempt = models.PositiveIntegerField(default=1)
     attempt_started_at = models.DateTimeField(null=True)
-
     objects = GuardedManager()
 
     class Meta:
@@ -105,6 +114,17 @@ class OutcomeCount(models.Model):
     withheld = models.PositiveIntegerField(default=0)
     not_made = models.PositiveIntegerField(default=0)
     turned_away = models.PositiveIntegerField(default=0)
+
+
+class Step2Count(models.Model):
+    """How many plans a day first became step 2 (TASK-027, FR-010): raised
+    once for each plan when its Confirm attempt ends in step 2, never again
+    for a second press or a reopened plan, and kept when the plan is
+    deleted. Platform database; a day and a number, nothing about any
+    farmer or plan."""
+
+    day = models.DateField(primary_key=True)
+    count = models.PositiveIntegerField(default=0)
 
 
 class TableErrorCount(models.Model):

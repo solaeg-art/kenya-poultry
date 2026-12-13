@@ -22,7 +22,7 @@ from django.db.models import F
 
 from apps.core import clock, policy
 from apps.planner import limits
-from apps.planner.models import Arrangement, InvalidInputCount, Plan
+from apps.planner.models import Arrangement, InvalidInputCount, Plan, Step2Count
 
 
 # A "writing" attempt older than this is stuck and is cleared (TASK-008).
@@ -81,19 +81,27 @@ def find(token):
 
 
 def clear_if_stale(plan):
-    """Delete a "writing" row whose attempt started more than 5 minutes
-    ago and count it once as not made. The count is taken only by the
-    caller whose delete removed the row, so the job and a press racing
-    never count twice. Returns True when this call cleared it."""
-    if plan.state != Plan.STATE_WRITING or plan.attempt_started_at is None:
+    """Clear an attempt that started more than 5 minutes ago and count it
+    once as not made. A "writing" row is deleted; a "confirming" row (a
+    step 2 attempt) goes back to step 1 and is never deleted (TASK-027).
+    The count is taken only by the caller whose change took effect, so the
+    job and a press racing never count twice. Returns True when this call
+    cleared it."""
+    if plan.state not in (Plan.STATE_WRITING, Plan.STATE_CONFIRMING) \
+            or plan.attempt_started_at is None:
         return False
     cutoff = clock.now() - STALE_AFTER
     if plan.attempt_started_at >= cutoff:
         return False
     with policy.system_scope("planner: a stuck attempt is cleared"):
-        removed, _ = Plan.objects.filter(
-            pk=plan.pk, state=Plan.STATE_WRITING, attempt_started_at__lt=cutoff,
-        ).delete()
+        if plan.state == Plan.STATE_WRITING:
+            removed, _ = Plan.objects.filter(
+                pk=plan.pk, state=Plan.STATE_WRITING, attempt_started_at__lt=cutoff,
+            ).delete()
+        else:
+            removed = Plan.objects.filter(
+                pk=plan.pk, state=Plan.STATE_CONFIRMING, attempt_started_at__lt=cutoff,
+            ).update(state=Plan.STATE_PRELIMINARY)
     if removed:
         limits.count(limits.NOT_MADE)
     return bool(removed)
@@ -113,11 +121,12 @@ def lookup(token):
 
 
 def record_visit(plan):
-    """An "Open my plan" press that shows the plan: move the last visit to
-    now and nothing else. Returns False when the row is already gone."""
+    """An "Open my plan" press that shows the plan (step 1 or step 2): move
+    the last visit to now and nothing else. Returns False when the row is
+    already gone."""
     with policy.system_scope("planner: a plan is opened by its link"):
         return Plan.objects.filter(
-            pk=plan.pk, state=Plan.STATE_PRELIMINARY,
+            pk=plan.pk, state__in=(Plan.STATE_PRELIMINARY, Plan.STATE_STEP2),
         ).update(last_visit=clock.now()) == 1
 
 
@@ -137,11 +146,13 @@ def delete_expired():
 
 
 def clear_stale_attempts():
-    """Clear every stuck "writing" row; returns how many this call cleared."""
+    """Clear every stuck "writing" or "confirming" row; returns how many
+    this call cleared."""
     cutoff = clock.now() - STALE_AFTER
     with policy.system_scope("planner: stuck attempts are listed"):
         stale = list(Plan.objects.filter(
-            state=Plan.STATE_WRITING, attempt_started_at__lt=cutoff))
+            state__in=(Plan.STATE_WRITING, Plan.STATE_CONFIRMING),
+            attempt_started_at__lt=cutoff))
     return sum(1 for plan in stale if clear_if_stale(plan))
 
 
@@ -221,6 +232,77 @@ def finish(plan, outputs, result):
     plan.updated_at = clock.now()
     plan.save(update_fields=["state", "outputs", "result", "tables_used", "updated_at"])
     return plan
+
+
+# ----------------------------------------------------------- step 2 (TASK-027)
+# Every write below is one conditional update of one row, so a plan deleted
+# meanwhile is never revived and a press that lost a race changes nothing.
+
+def begin_confirm(plan):
+    """Flow 4: Confirm on a step 1 plan. One conditional update moves the
+    row from step 1 to "confirming", moves the last visit (Confirm counts
+    as a visit) and records the attempt and its start. Returns the attempt
+    number this press now holds, or None when another press holds the row,
+    the plan is not step 1 or it is gone."""
+    moment = clock.now()
+    with policy.system_scope("planner: a plan is confirmed by its farmer"):
+        changed = Plan.objects.filter(pk=plan.pk, state=Plan.STATE_PRELIMINARY).update(
+            state=Plan.STATE_CONFIRMING, last_visit=moment, attempt_started_at=moment,
+            attempt=F("attempt") + 1)
+        if changed != 1:
+            return None
+        return Plan.objects.filter(pk=plan.pk).values_list("attempt", flat=True).first()
+
+
+def finish_step2(plan, attempt, outputs, result):
+    """The checked step 2 text came back: the row moves to step 2, with
+    step 2's outputs in `outputs`, its text in `result` and its table
+    versions in `tables_used`, only if this attempt still holds it (a
+    deleted plan, a cleared attempt or a newer press changes nothing). The
+    step 2 count is raised once for the plan. Returns True when the row is
+    now step 2."""
+    outputs = {**outputs, "counted": False}
+    with policy.system_scope("planner: a plan became step 2"):
+        changed = Plan.objects.filter(
+            pk=plan.pk, state=Plan.STATE_CONFIRMING, attempt=attempt,
+        ).update(state=Plan.STATE_STEP2, outputs=outputs, result=result,
+                 tables_used=outputs.get("tables_used", []), updated_at=clock.now())
+    if changed != 1:
+        return False
+    plan.state, plan.outputs = Plan.STATE_STEP2, outputs
+    count_step2(plan)
+    return True
+
+
+def abandon_confirm(plan, attempt):
+    """The step 2 attempt ended without a checked text: the plan goes back
+    to step 1 with its step 1 text unchanged and nothing of step 2 kept; a
+    later press may succeed."""
+    with policy.system_scope("planner: a failed step 2 attempt leaves step 1"):
+        Plan.objects.filter(
+            pk=plan.pk, state=Plan.STATE_CONFIRMING, attempt=attempt,
+        ).update(state=Plan.STATE_PRELIMINARY)
+
+
+def count_step2(plan):
+    """Raise today's step 2 count once for this plan: the marker in the
+    step 2 outputs is set by one conditional update and only the call that
+    set it counts, so a second press, a reopened plan or a repeated call
+    adds nothing. A count a crash left unraised is raised by the next open.
+    Returns True when this call raised the count."""
+    outputs = plan.outputs
+    if plan.state != Plan.STATE_STEP2 or not isinstance(outputs, dict) \
+            or outputs.get("counted") is not False:
+        return False
+    with policy.system_scope("planner: the step 2 count is raised once"):
+        marked = Plan.objects.filter(
+            pk=plan.pk, state=Plan.STATE_STEP2, outputs__counted=False,
+        ).update(outputs={**outputs, "counted": True})
+    if marked == 1:
+        day = clock.today_eat()
+        Step2Count.objects.get_or_create(day=day, defaults={"count": 0})
+        Step2Count.objects.filter(day=day).update(count=F("count") + 1)
+    return marked == 1
 
 
 def arrangement_value():

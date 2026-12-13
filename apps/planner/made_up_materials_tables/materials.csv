@@ -1,0 +1,13 @@
+# Made-up materials table (CON-004: made-up values only). UNCHECKED: not for production use.
+# Quantities only, no prices. Five values the materials rules of apps/planner/materials.py read; the rules (which house parts each item needs) are in that module and in docs/evidence/TASK-027-evidence.md.
+# One table of its own, in its own folder, because the tests of the fit tables and of the money tables list their folders exactly.
+# A value with no source is written no source (and in its source row); it is never read as a number.
+# Source record: materials.sources.csv; approval: materials.approval.csv.
+table,version,checked
+materials,1,no
+value,amount,unit
+sheet_cover_m2,2,m2
+ridge_cap_length_m,0.9,m
+block_face_m2,0.08,m2
+cement_wall_m2_per_bag,10,m2
+post_spacing_m,2.5,m

@@ -1,0 +1,7 @@
+# Made-up source record for the materials table: one row per value (ADR-003 (2)). Every source is made up.
+value_id,source,confidence,page_or_excerpt,seller,month_checked,borrowed
+sheet_cover_m2,made-up-T048,low,excerpt,no,2026-12,no
+ridge_cap_length_m,made-up-T048,low,excerpt,no,2026-12,no
+block_face_m2,made-up-T048,low,excerpt,no,2026-12,no
+cement_wall_m2_per_bag,made-up-T048,low,excerpt,no,2026-12,no
+post_spacing_m,made-up-T048,low,excerpt,no,2026-12,no

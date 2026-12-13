@@ -46,6 +46,11 @@ LISTS_DIR = Path(__file__).resolve().parent / "lists"
 
 # The fixed layout: the section names, in order, each on a marker line.
 SECTIONS = ("space", "money")
+# TASK-027: the one step 2 section, what the money means. The layout list is
+# a parameter of the functions below (step 1's list is the default, with its
+# behaviour unchanged); TASK-028 adds the comparison and roadmap sections.
+STEP2_SECTIONS = ("money_meaning",)
+LAYOUTS = {"step1": SECTIONS, "step2": STEP2_SECTIONS}
 _MARKER = re.compile(r"^\[(\w+)\]$")
 
 # The words that make a text fail, by the list they come from.
@@ -119,7 +124,7 @@ class Unparsed(Exception):
         self.reason = reason
 
 
-def _split(reply):
+def _split(reply, layout=SECTIONS):
     """The reply's sections as {name: text with its slots}. The reply must
     be exactly the named sections in order, each opened by its marker line
     alone and holding some text; anything before the first marker, a
@@ -133,7 +138,7 @@ def _split(reply):
         marker = _MARKER.match(line.strip())
         if marker:
             name = marker.group(1)
-            if name not in SECTIONS or name in sections:
+            if name not in layout or name in sections:
                 raise Unparsed("section name")
             sections[name] = []
             order.append(name)
@@ -143,7 +148,7 @@ def _split(reply):
                 raise Unparsed("text before the first marker")
         else:
             sections[current].append(line)
-    if tuple(order) != SECTIONS:
+    if tuple(order) != tuple(layout):
         raise Unparsed("sections")
     parsed = {name: "\n".join(lines).strip() for name, lines in sections.items()}
     if not all(parsed.values()):
@@ -151,9 +156,9 @@ def _split(reply):
     return parsed
 
 
-def parse(reply):
+def parse(reply, layout=SECTIONS):
     """The sections of a reply, each with slots of known names only."""
-    parsed = _split(reply)
+    parsed = _split(reply, layout)
     for text in parsed.values():
         _slot_names(text)
     return parsed
@@ -188,16 +193,16 @@ def fill_sections(sections, outputs, lang):
         raise Unparsed("slot not supplied", "unlisted_slot") from exc
 
 
-def result_text(filled):
+def result_text(filled, layout=SECTIONS):
     """The filled sections as the one stored text, in the same layout."""
-    return "\n".join(f"[{name}]\n{filled[name]}" for name in SECTIONS)
+    return "\n".join(f"[{name}]\n{filled[name]}" for name in layout)
 
 
-def stored_sections(result):
+def stored_sections(result, layout=SECTIONS):
     """The sections of a stored result text, or None when it holds none
     (a row stored without the AI's layout)."""
     try:
-        return _split(result)
+        return _split(result, layout)
     except Unparsed:
         return None
 
@@ -232,14 +237,14 @@ def violations(text, inputs, outputs):
     return reasons
 
 
-def refusal_reason(reply, inputs, outputs, lang="en"):
+def refusal_reason(reply, inputs, outputs, lang="en", layout=SECTIONS):
     """The one reason a reply is refused, or None when it may be shown: the
     first that applies in the fixed order of REASONS (layout, unlisted slot,
     ordinal, other number, listed word or phrase), the check stopping there
     (ADR-004). Only a caller that reports reasons (the VER-039 run, the
     tests) reads this; the live planner keeps only the FR-012 counts."""
     try:
-        sections = parse(reply)
+        sections = parse(reply, layout)
     except Unparsed as exc:
         return exc.reason
     # the content checks run first on the unfilled text, as check_reply does
@@ -258,12 +263,12 @@ def refusal_reason(reply, inputs, outputs, lang="en"):
     return "listed_word_or_phrase" if found else None
 
 
-def check_reply(reply, inputs, outputs, lang):
+def check_reply(reply, inputs, outputs, lang, layout=SECTIONS):
     """The whole check on one reply: returns the filled sections when the
     text may be shown, or raises Unparsed (layout) or Withheld (content).
     The checks run on the unfilled text; the slots are filled only after
     they pass (ADR-004 (5))."""
-    sections = parse(reply)
+    sections = parse(reply, layout)
     for text in sections.values():
         reasons = violations(text, inputs, outputs)
         if reasons:

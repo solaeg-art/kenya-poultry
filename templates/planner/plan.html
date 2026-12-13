@@ -10,6 +10,7 @@ main{max-width:34rem;margin:0 auto;padding:0 1rem}
 .flag{border:1px solid #7a1f1f;padding:0.2rem 0.4rem;margin:0.2rem 0}
 @media print{
 a.screen{display:none}
+form.screen{height:0;overflow:hidden;visibility:hidden;margin:0}
 body{color:#000}
 main{max-width:none}
 .sheet{display:table;width:100%}
@@ -81,6 +82,8 @@ h2{border-bottom:none}
 <p class="note">{{ estimate_line }}</p>
 <p class="note">{{ structure_note }}</p>
 <p class="note">{{ county_note }}</p>
+<form class="screen" method="post" action="{{ confirm_action }}"><p>{{ confirm_note }}</p>
+<input type="hidden" name="form_token" value="{{ token }}"><button type="submit">{{ confirm_label }}</button></form>
 <p>{{ link_line }}</p>
 <a class="private" href="{{ private_path }}">{{ private_text }}</a>
 </div>

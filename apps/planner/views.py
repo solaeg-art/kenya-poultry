@@ -42,7 +42,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    check, client, fields, limits, plans, step1, tableerror, validate, wording,
+    check, client, fields, limits, plans, step1, step2, tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
 from apps.planner.fit_tables import TableSet
@@ -53,6 +53,7 @@ OTHER = {SW: EN, EN: SW}
 FORM_TEMPLATE = "planner/form.html"
 PAGE_TEMPLATE = "planner/page.html"
 PLAN_TEMPLATE = "planner/plan.html"
+STEP2_TEMPLATE = "planner/step2.html"
 
 
 def public_on():
@@ -256,6 +257,8 @@ def submit(request, lang):
     plan = _make_plan(token, inputs, lang, outputs, started)
     if plan is not None and plan.state == plan.STATE_PRELIMINARY:
         return _plan_page(request, lang, plan, token)
+    if plan is not None and plan.state == plan.STATE_STEP2:
+        return _step2_page(request, lang, plan, token)
     return _message_page(
         request, lang, wording.text("page_title", lang),
         wording.text("message_busy", lang), link_to_form=True,
@@ -499,8 +502,9 @@ def _step1_sections(lang, outputs):
 
 def _plan_page(request, lang, plan, token, help_note=False):
     """Step 1: the space check, the budget check, the rough money figures,
-    Claude's two explaining sections (slot-only, checked) and the fixed
-    notes; no drawing, no picture and no Confirm (those are later slices).
+    Claude's two explaining sections (slot-only, checked), the fixed notes
+    and the Confirm button (TASK-027); no drawing and no picture (later
+    slices).
     The warning, the money warning, the estimate line and the structure
     note are page-fixed texts (ADR-004, ADR-023), shown always."""
     outputs = plan.outputs
@@ -527,6 +531,13 @@ def _plan_page(request, lang, plan, token, help_note=False):
         "link_line": wording.text("plan_link_line", lang),
         "private_path": f"/planner/{lang}/p/{token}/",
         "private_text": f"{request.get_host()}/planner/{lang}/p/{token}/",
+        # TASK-027: the Confirm button (a POST with the token in the body to
+        # the fixed per-language address); page context only, never part of
+        # step 1's outputs
+        "confirm_action": f"/planner/{lang}/confirm/",
+        "confirm_note": wording.text("step2.confirm_note", lang),
+        "confirm_label": wording.text("step2.confirm_button", lang),
+        "token": token,
     }
     context.update(_step1_sections(lang, outputs))
     if help_note:
@@ -621,7 +632,8 @@ def link_page(request, lang, token):
 
 def _shown(request, lang, helping):
     """The plan behind a POSTed token, for "Open my plan" (moves the last
-    visit) or "Open for help" (writes nothing at all)."""
+    visit) or "Open for help" (writes nothing at all): step 1 until the
+    farmer has confirmed, step 2 after."""
     if not public_on():
         return _not_available(request)
     if request.method != "POST":
@@ -630,14 +642,19 @@ def _shown(request, lang, helping):
     plan = plans.lookup(token) if token else None
     if plan is None:
         return _expired(request)
-    if plan.state != plan.STATE_PRELIMINARY:
-        # Still writing: the busy message and nothing moves. A press (not
-        # a help view) also clears an attempt stuck for over 5 minutes.
+    if plan.state not in (plan.STATE_PRELIMINARY, plan.STATE_STEP2):
+        # Still writing, or a Confirm attempt running: the busy message and
+        # nothing moves. A press (not a help view) also clears an attempt
+        # stuck for over 5 minutes.
         if not helping:
             plans.clear_if_stale(plan)
         return _busy(request, lang)
     if not helping and not plans.record_visit(plan):
         return _expired(request)
+    if plan.state == plan.STATE_STEP2:
+        if not helping:
+            plans.count_step2(plan)  # a count a crash left unraised is raised once
+        return _step2_page(request, lang, plan, token, help_note=helping)
     return _plan_page(request, lang, plan, token, help_note=helping)
 
 
@@ -652,6 +669,241 @@ def help_plan(request, lang):
     """POST /planner/<lang>/help/: shows what the farmer would see and
     changes nothing."""
     return _shown(request, lang, helping=True)
+
+
+# ------------------------------------------------------ step 2 (TASK-027)
+
+def _money_short(outputs):
+    """Case 3 with the money short (the condition of the money part of the
+    top line): the farmer asked for more than his budget covers."""
+    return (outputs["case"] == 3 and not outputs["money_no_figure"]
+            and outputs["money_enough"] is False and outputs["money_more"] is not None)
+
+
+def _step2_top(lang, outputs, today):
+    """Step 2's top block (FR-019, FR-020, ADR-023 (1)): the "not enough"
+    top line first, and its money range carrying "Last checked in [month]"
+    and, when more than 6 whole months old, the old-range flag, beside it.
+    The month is the oldest among the values that range uses. The costs'
+    fixed line is not in this block: it opens the money section."""
+    top = _top_lines(lang, outputs)[:1]
+    checked = old = None
+    if top and _money_short(outputs):
+        checked, old = _dated(outputs["money_more"].get("month"), lang, today)
+    return top, checked, old
+
+
+def _money_row(label, figure, lang, today, lines_by_case=None, english_label=None):
+    """One three-case money item: the figure with its month and the
+    old-range flag, or the no-figure line (never a number)."""
+    checked, old = _dated(figure.get("month"), lang, today)
+    entry = {"label": label, "cases": [], "no_figure": figure["values"] is None,
+             "no_figure_text": wording.text("no_figure", lang), "english_label": english_label,
+             "checked": checked, "old": old}
+    if figure["values"] is not None:
+        for case in step1.CASES:
+            entry["cases"].append({"name": wording.text("case_" + case, lang),
+                                   "value": _kes(figure["values"][case]),
+                                   "line": (lines_by_case or {}).get(case)})
+    return entry
+
+
+def _step2_sections(lang, s2):
+    """The step 2 blocks in the fixed order of ADR-023 (1): the space check,
+    the budget check, the money section (the setup and running items, income
+    and profit, the first-year figure, the payback line, the restock lines),
+    the materials list with its label, the notes. The first four reuse step
+    1's own layout, so every step 1 line, month and flag is the same; the
+    items are laid out from the stored step 2 outputs. The count's own lines
+    and labels stay English on a Swahili page (`lang="en"`), as on step 1."""
+    today = clock.today_eat()
+    base = s2["base"]
+    t = lambda key, **slots: wording.text(key, lang).format(**slots)  # noqa: E731
+    name_of = lambda kind: wording.text("type_" + kind, lang)  # noqa: E731
+    one = _step1_sections(lang, base)
+    top, top_checked, top_old = _step2_top(lang, base, today)
+    rows = one["rows"]  # setup, running, [profit per type,] profit, first year
+
+    setup = [_money_row(wording.text("step2.item_" + item["key"], lang), item, lang, today)
+             for item in s2["setup"]]
+    setup.append(rows[0])
+    first_birds = _money_row(wording.text("step2.item_first_birds", lang), s2["first_birds"],
+                             lang, today)
+
+    mix = len(s2["kinds"]) > 1
+    running = []
+    for group in s2["running"]:
+        kind = group["type"]
+        entry = {"title": name_of(kind),
+                 "rows": [_money_row(wording.text("step2.item_" + item["key"], lang), item,
+                                     lang, today) for item in group["items"]],
+                 "bags": []}
+        for bag in s2["feed_bags"]:
+            if bag["type"] == kind:
+                checked, old = _dated(bag["month"], lang, today)
+                entry["bags"].append({"text": f"{bag['label']} ({bag['phase']})",
+                                      "checked": checked, "old": old})
+        if mix:
+            entry["rows"].append(_money_row(
+                t("step2.item_total_running", name=name_of(kind)), group["total"], lang, today))
+        running.append(entry)
+    shared = None
+    if s2["running_shared"] is not None:
+        shared = _money_row(wording.text("step2.item_shared", lang), s2["running_shared"],
+                            lang, today)
+
+    income = []
+    if mix:
+        income = [_money_row(t("step2.income_type", name=name_of(item["type"])), item, lang, today)
+                  for item in s2["income"]]
+    income.append(_money_row(wording.text("step2.income_total", lang), s2["income_total"],
+                             lang, today))
+
+    mats = []
+    for group in s2["materials"]:
+        mats.append({"title": name_of(group["type"]), "items": [
+            {"label": wording.text("step2.mat_" + item["key"], lang),
+             "quantity": item["quantity"], "no_figure": item["quantity"] is None,
+             "no_figure_text": wording.text("no_figure", lang)}
+            for item in group["items"]]})
+
+    return {
+        "top_lines": top, "top_checked": top_checked, "top_old": top_old,
+        "space": one["space"], "type_lines": one["type_lines"], "budget": one["budget"],
+        "money_fixed_line": wording.text("fixed_line_money", lang) if _money_short(base) else None,
+        "setup": setup, "first_birds": first_birds,
+        "first_birds_note": wording.text("step2.first_birds_note", lang),
+        "running": running, "running_shared": shared, "running_total": rows[1],
+        "income": income, "profit": rows[2:-1],
+        "first_year": rows[-1],
+        "payback": one["payback"], "restocks": one["restocks"], "borrowed": one["borrowed"],
+        "materials": mats, "county_note": one["county_note"],
+    }
+
+
+def _step2_page(request, lang, plan, token, help_note=False):
+    """Step 2: the full mini business plan of a confirmed plan. Every money
+    figure is laid out by the planner from step 2's stored outputs; Claude's
+    one section (what the money means) is the checked, slot-only text."""
+    s2 = plan.outputs
+    base = s2["base"]
+    sections = check.stored_sections(plan.result, check.STEP2_SECTIONS)
+    meaning = (mark_safe(check.escape(sections["money_meaning"])) if sections is not None
+               else plans.fill(wording.text("step2.standin_money_meaning", lang), base, lang))
+    context = {
+        "lang": lang,
+        "page_title": wording.text("page_title", lang),
+        "heading": wording.text("step2.title", lang),
+        "other_lang": OTHER[lang],
+        "other_link_text": wording.text("link_to_" + OTHER[lang], lang),
+        "warning": wording.text("warning", lang),
+        "money_warning": wording.money_warning(lang, base["oldest_month"]),
+        "estimate_line": wording.text("estimate_line", lang),
+        "structure_note": wording.text("structure_note", lang),
+        "space_heading": wording.text("step1_space_heading", lang),
+        "budget_heading": wording.text("step1_budget_heading", lang),
+        "setup_heading": wording.text("step2.setup_heading", lang),
+        "running_heading": wording.text("step2.running_heading", lang),
+        "feed_bag_heading": wording.text("step2.feed_bag_heading", lang),
+        "income_heading": wording.text("step2.income_heading", lang),
+        "payback_heading": wording.text("step1_payback_heading", lang),
+        "restock_heading": wording.text("step1_restock_heading", lang),
+        "meaning_heading": wording.text("step2.meaning_heading", lang),
+        "meaning_line": meaning,
+        "materials_heading": wording.text("step2.materials_heading", lang),
+        "materials_label": wording.text("step2.materials_label", lang),
+        "notes_heading": wording.text("step1_notes_heading", lang),
+        "link_line": wording.text("plan_link_line", lang),
+        "private_path": f"/planner/{lang}/p/{token}/",
+        "private_text": f"{request.get_host()}/planner/{lang}/p/{token}/",
+    }
+    context.update(_step2_sections(lang, s2))
+    if help_note:
+        context["help_note"] = wording.text("help_note", lang)
+    return _respond(request, loader.render_to_string(STEP2_TEMPLATE, context))
+
+
+def _make_step2(request, lang, plan, token, started):
+    """Flow 4: Confirm on a step 1 plan. At most four calls at once across
+    the whole site (a fifth is turned away at once, with nothing started),
+    the plan row taken by one conditional update, the step 2 outputs built
+    by the one computation path, the stand-in asked once inside the budget,
+    its text checked, and only a checked text becomes step 2. Every other
+    end puts the plan back to step 1 with nothing of step 2 kept, counts
+    once as withheld (failed check) or not made (no answer, error,
+    refusal), and shows the busy message; a later press may succeed. The
+    slot is freed on every exit (ADR-006)."""
+    slot = limits.try_acquire()
+    if slot is None:
+        limits.count(limits.TURNED_AWAY)
+        return _busy(request, lang)
+    attempt = None
+    try:
+        try:
+            outputs = step2.build(plan.inputs)
+        except Exception:  # noqa: BLE001 - a gap in the shipped tables is not the farmer's input
+            tableerror.record(tableerror.GAP)
+            return _message_page(
+                request, lang, wording.text("page_title", lang),
+                wording.text("message_not_planned", lang), link_to_form=True,
+            )
+        attempt = plans.begin_confirm(plan)
+        if attempt is None:
+            # another press holds the plan, or it is gone: this one starts nothing
+            return _busy(request, lang)
+        limits.count(limits.REQUESTED)
+        slots = step1.claude_outputs(outputs["base"])
+        try:
+            reply = client.ask(plan.inputs, lang, slots, started, layout="step2")
+        except client.Failure:
+            limits.count(limits.NOT_MADE)
+            return _busy(request, lang)
+        try:
+            filled = check.check_reply(reply, plan.inputs, slots, lang, check.STEP2_SECTIONS)
+        except (check.Unparsed, check.Withheld):
+            limits.count(limits.WITHHELD)
+            return _busy(request, lang)
+        result = check.result_text(filled, check.STEP2_SECTIONS)
+        if not plans.finish_step2(plan, attempt, outputs, result):
+            return _busy(request, lang)
+        attempt = None
+        shown = plans.lookup(token)
+        if shown is None or shown.state != shown.STATE_STEP2:
+            return _busy(request, lang)
+        return _step2_page(request, lang, shown, token)
+    finally:
+        if attempt is not None:
+            plans.abandon_confirm(plan, attempt)
+        limits.release(slot)
+
+
+@csrf_exempt
+def confirm_plan(request, lang):
+    """POST /planner/<lang>/confirm/ with the token in the body (ADR-005):
+    always answers 200. With the switch off, the "not available" page; a
+    wrong, old or deleted token, the "expired" page. A step 1 plan becomes
+    step 2 (Confirm counts as a visit); a plan already step 2 shows step 2
+    and counts nothing more; a running attempt gets the busy message."""
+    if not public_on():
+        return _not_available(request)
+    if request.method != "POST":
+        return _expired(request)
+    started = time.monotonic()
+    token = _token_of(request)
+    plan = plans.lookup(token) if token else None
+    if plan is None:
+        return _expired(request)
+    if plan.state == plan.STATE_STEP2:
+        if not plans.record_visit(plan):
+            return _expired(request)
+        plans.count_step2(plan)
+        return _step2_page(request, lang, plan, token)
+    if plan.state != plan.STATE_PRELIMINARY:
+        # writing, or a Confirm attempt running: busy, and a press clears
+        # an attempt stuck for over 5 minutes (the next press starts again)
+        plans.clear_if_stale(plan)
+        return _busy(request, lang)
+    return _make_step2(request, lang, plan, token, started)
 
 
 @csrf_exempt

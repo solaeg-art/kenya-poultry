@@ -13,7 +13,7 @@ class PlannerRouter:
     # The planner models that live in the platform database (ADR-002).
     PLATFORM_MODELS = frozenset({
         "arrangement", "invalidinputcount", "outcomecount", "plantimebucket",
-        "limitscheckstatus", "limitscount", "tableerrorcount"})
+        "limitscheckstatus", "limitscount", "tableerrorcount", "step2count"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

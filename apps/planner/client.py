@@ -52,6 +52,22 @@ AI_INSTRUCTIONS = (
     "sita. Use only the slots you are given."
 )
 
+# TASK-027: the instruction text of the step 2 request (the real path stays
+# unreachable on every copy of this slice). A new constant: AI_INSTRUCTIONS
+# above stays word for word. The same two rules, as T-047 set them: no
+# number outside a slot, no ordinal in any sense.
+STEP2_INSTRUCTIONS = (
+    "Write the section on what the money means in the fixed layout, in the "
+    "language the request names (English or Swahili). "
+    "Write no number outside a named slot: no figure, no number word and no "
+    "amount word, in English or in Swahili. "
+    "Write no money figure at all; the planner lays out every money figure. "
+    "Write no ordinal in any sense: not first, second, third and so on, not "
+    "first aid, at first or first of all, not kwanza, pili, wa tano or ya "
+    "sita. Use only the slots you are given."
+)
+INSTRUCTIONS = {"step1": AI_INSTRUCTIONS, "step2": STEP2_INSTRUCTIONS}
+
 NO_ANSWER = "no_answer"
 ERROR = "error"
 REFUSAL = "refusal"
@@ -100,7 +116,7 @@ def allowed_names(inputs):
     return [name for name in names if name in inputs]
 
 
-def _real_messages_kwargs(request):
+def _real_messages_kwargs(request, layout="step1"):
     """The real path's Messages request for one built request."""
     model = getattr(settings, "PLANNER_MODEL", "")
     if not model:
@@ -108,12 +124,12 @@ def _real_messages_kwargs(request):
     return {
         "model": model,
         "max_tokens": 1024,
-        "system": AI_INSTRUCTIONS,
+        "system": INSTRUCTIONS[layout],
         "messages": [{"role": "user", "content": repr(request)}],
     }
 
 
-def _real_answer(request, timeout):
+def _real_answer(request, timeout, layout="step1"):
     """The real Messages call. No key is configured on any copy of this
     slice, so this ends as an error before any connection is made."""
     api_key = getattr(settings, "PLANNER_AI_CREDENTIAL", None)
@@ -122,19 +138,20 @@ def _real_answer(request, timeout):
     import anthropic
 
     client = anthropic.Anthropic(api_key=api_key, timeout=timeout, **REAL_CLIENT_OPTIONS)
-    message = client.messages.create(**_real_messages_kwargs(request))
+    message = client.messages.create(**_real_messages_kwargs(request, layout))
     return "".join(block.text for block in message.content if block.type == "text")
 
 
-def _answer(request, timeout):
+def _answer(request, timeout, layout="step1"):
     if LIVE:
-        return _real_answer(request, timeout)
-    return standin.record(request["inputs"], request["lang"], request["rules"])
+        return _real_answer(request, timeout, layout)
+    return standin.record(request["inputs"], request["lang"], request["rules"], layout)
 
 
-def ask(inputs, lang, rules, started):
+def ask(inputs, lang, rules, started, layout="step1"):
     """Ask the AI once and return its reply text; `started` is the
-    submit's time.monotonic() start. Raises Failure for every way of not
+    submit's time.monotonic() start (the Confirm press's, for step 2).
+    Raises Failure for every way of not
     getting a reply: a refusal, an error, silence, the budget."""
     request = build_request(inputs, lang, rules)
     remaining = budget_seconds() - (time.monotonic() - started)
@@ -144,7 +161,7 @@ def ask(inputs, lang, rules, started):
 
     def run():
         try:
-            box["reply"] = _answer(request, remaining)
+            box["reply"] = _answer(request, remaining, layout)
         except standin.Refused:
             box["failure"] = REFUSAL
         except Failure as failure:
