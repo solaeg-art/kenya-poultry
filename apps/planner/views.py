@@ -850,6 +850,10 @@ def _drawing_block(lang, s2, top_lines=()):
     if s2.get("shape", 1) < 3 or not design or "houses" not in design:
         return None
     unit = base["unit"]
+    try:
+        site = mark_safe(site_plan.render(design, unit, base["land_length"], base["land_width"], lang))
+    except ValueError:
+        return None      # stored positions that cannot be drawn: no drawing block, the rest of step 2 is shown
     views = []
     for kind in s2["kinds"]:
         laid = design["types"][kind]
@@ -860,8 +864,7 @@ def _drawing_block(lang, s2, top_lines=()):
             svg = mark_safe(house_view.render(laid["house_parts"], house["length_m"],
                                               house["width_m"], lang, unit, uid=kind))
         except ValueError:
-            # a house part with no source that the view never guesses (anything but the
-            # ridge or the eave): no view for this design, the no-figure line in its place
+            # a stored value the view cannot draw: no view for this design, the no-figure line in its place
             svg = None
         views.append({"title": title, "svg": svg, "no_figure": wording.text("no_figure", lang)})
     land_short = base["case"] == 3 and base["land_more"] is not None
@@ -870,7 +873,7 @@ def _drawing_block(lang, s2, top_lines=()):
         "top_lines": list(top_lines),
         "build_from": wording.text("drawing.build_from", lang),
         "land_short": wording.text("drawing.land_short", lang) if land_short else None,
-        "site": mark_safe(site_plan.render(design, unit, base["land_length"], base["land_width"], lang)),
+        "site": site,
         "views": views,
         "warning": wording.text("warning", lang),
         "structure_note": wording.text("structure_note", lang),

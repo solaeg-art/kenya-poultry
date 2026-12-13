@@ -46,7 +46,7 @@ No `test_planner_task027.py` or `planner_task028_fixtures.py` change was needed.
 
 ## Decisions and unsettled points for the lead
 
-1. A design with a no-source part other than ridge or eave (kept T-048 tests confirm such plans) cannot be drawn by the view, which refuses it as before. The page then shows the site plan and, in place of that view, the existing no-figure line. New behaviour; the lead or komy may prefer another way.
+1. (Pass 2, review finding 10, lead ruling under komy's Q-192 and ADR-011 (3a).) A no-source dwarf wall, door height or width, or footbath length or width is now drawn dashed by the fixed placeholder rule, with the not-to-scale label, no dimension line and no number; it is no longer refused. Placeholders: heights by `fit_tables.placeholders`; door width 0.25 W, footbath width the drawn door width, footbath length 0.15 W (all stated in ADR-011 (3a), so no S9). Dashed: dwarf wall (and the mesh walls above it), the door, the footbath. The page still falls back to the no-figure line only if the view raises ValueError (it cannot for stored values that pass the table check).
 2. Chromium does not repeat the top box on later printed pages (checked at the base too). The drawing page therefore carries its own print-only copy of the top line (hidden on screen); a browser that does repeat the header would show it twice on that page.
 3. Fixed texts (warning, structure note, county note) sit above the figures so they stay on the drawing's first printed page. Print lays the site plan and views in two columns; three types fit one A4 page.
 4. A land-short plan: houses and places are drawn past the outline; there is no extra mark beyond the drawing line.
@@ -71,8 +71,20 @@ No `test_planner_task027.py` or `planner_task028_fixtures.py` change was needed.
 | `drawing.drain_strip` | Drain strip | Mfereji wa maji | Site plan name of the drain strip |
 | `drawing.house_design` | House drawing: [type] | Mchoro wa banda: [type] | Title above each house view |
 
+## Pass 2 (review findings)
+
+- Finding 1: a ValueError from `site_plan.render` now drops the drawing block; the rest of step 2 shows (test_a_site_plan_that_cannot_be_drawn_drops_the_drawing_block...).
+- Finding 2: an unknown place kind gets a readable name ("Guard post hut"), no KeyError (test_an_unknown_place_kind_gets_a_readable_name...).
+- Finding 3: the drain strip is proved on a sloping-ground plan (strip 1 m): drawn, listed, and `test_a_sloping_ground_plan_draws_and_lists_the_drain_strip...` checks against `fit_engine._layout` (run = band_x + band_depth + drain strip; footprint longer/shorter = max/min of run and across) that the stored footprint includes the strip. Read at the head: sloping gives strip 1, footprint 25 by 8 (band depth 7 + 1); wet ground strip 2, 25 by 9.
+- Finding 4: fixtures (i) and (ii) (3 m and 9 m) are printed in both languages: `fixture_i-*-printed.pdf`, `fixture_ii_3m-*-printed.pdf`, `fixture_ii_9m-*-printed.pdf` in `docs/evidence/TASK-029/`, with 360 px PNGs. The house-view browser test now builds these pages, requires dashed elements on every no-source page (and none on the others), that the not-to-scale text is on the drawing page and the no-figure line prints (where `pdftotext` exists).
+- Finding 5: accepted; the tester checks the printed drawing page carries the top line once.
+- Finding 6: `element_house` is read by nothing (the house name uses `drawing.house_site`); it stays in `wording.json` and is not in the reading table. Nothing else reads it.
+- Finding 7: kept: `site_plan.py` imports `_num`, `_wrap`, `scoped` and constants from `house_view.py`; recorded as accepted coupling.
+
 ## Print (AC4, for komy's inspection)
 `three_types-en/sw-printed.pdf` (mixed) and `short_single_metres-en/sw-printed.pdf` (far too small, land short): find the page headed "Your drawing" / "Mchoro wako".
 
 ## Test run
 Full suite, local, `--create-db`: 2646 passed, 5 skipped, 4 failed (21 min). The 4 failures were `test_planner_task027.py::test_ac5_the_top_line_money_range...` (my first print-top copy used `display:none`, which that kept test's print-block scan refuses). Fixed by hiding the copy off screen instead; those tests, `test_planner_task029.py`, `test_planner_task028.py` and the house-view browser test passed after the fix (264 + 6 passed). The browser test ran here (Chromium present), so the local skip count is below CI's.
+
+Pass 2 full suite at the head, local, `--create-db`: 2664 passed, 5 skipped, 0 failed (22 min). The browser test ran here, so the local skip count is below CI's (no new skipped test).

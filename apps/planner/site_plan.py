@@ -254,5 +254,7 @@ def render(design, unit, land_length, land_width, lang):
 
 def _name(rect, lang):
     if rect.css == "house":
-        return _text(HOUSE_KEY, lang).replace("[type]", _text(TYPE_KEYS[rect.kind], lang))
-    return _text(PLACE_KEYS[rect.kind], lang)
+        return _text(HOUSE_KEY, lang).replace(
+            "[type]", _text(TYPE_KEYS[rect.kind], lang) if rect.kind in TYPE_KEYS else rect.kind.capitalize())
+    key = PLACE_KEYS.get(rect.kind)
+    return _text(key, lang) if key else rect.kind.replace("_", " ").capitalize()   # an unknown kind: a readable name

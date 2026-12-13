@@ -27,14 +27,15 @@ and a note beside the length axis then gives the real length.
 A part stored as "no source" follows ADR-011 (3a): a plain dashed outline,
 no fill, every dependent edge dashed, no dimension line, no number, labelled
 with the part's name and the wording entry `drawing.part_not_to_scale`; its
-drawn extent is the fixed placeholder of `fit_tables.placeholders`. Only the
-ridge and the eave may be "no source" here (a ridge: the roof and the
-gable's edges depend on it; an eave: the roof, the mesh walls, the gable and
-every edge at or above the eave line, the upper part of each corner upright
-and the eave rails, are dashed, the lower part of each upright staying solid
-up to the door top); any other part recorded "no source" is refused with a
-ValueError, never guessed. A "no source" eave is labelled "Eave" (its part
-name) with the not-to-scale line, and has no dimension line and no size.
+drawn extent is the fixed placeholder (`fit_tables.placeholders` for the
+four heights; door width 0.25 W, footbath width the drawn door width and
+footbath length 0.15 W for the rest). Any of the seven parts may be "no
+source": a ridge (the roof and the gable's edges depend on it); an eave (the
+roof, the mesh walls, the gable and every edge at or above the eave line, the
+upper part of each corner upright and the eave rails); a dwarf wall (itself
+and the mesh walls above it); a door height or width (the door); a footbath
+length or width (the footbath). Each is labelled with its part name and the
+not-to-scale line, and has no dimension line and no size.
 
 `fallback=True` draws the fallback of ADR-011 (6): fewer labels on the view
 (a numbered marker for each part) and a callout list of the parts and their
@@ -142,17 +143,15 @@ def _wrap(words, width):
 
 
 def _read_parts(house_parts):
-    """The stored part sizes as exact numbers, the ridge and the eave
-    possibly None ("no source"). Any other "no source", or an item outside
-    the seven, is refused: the drawing never guesses a size."""
+    """The stored part sizes as exact numbers, any of them possibly None
+    ("no source": drawn by the fixed placeholder rule of ADR-011 (3a)). An
+    item outside the seven is refused: the drawing never guesses a size."""
     if set(house_parts) != set(PART_ITEMS):
         raise ValueError("the drawing takes the seven stored part sizes and nothing else")
     parts = {}
     for item in PART_ITEMS:
         value = house_parts[item]
         if value == NO_SOURCE:
-            if item not in ("ridge_height_m", "eave_height_m"):
-                raise ValueError(f"{item} is recorded no source: only a ridge or an eave with no source is drawn")
             parts[item] = None
         else:
             parts[item] = Fraction(value)
@@ -184,16 +183,28 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False, *, uid=""
     real_length = Fraction(length_m)
     length = min(real_length, width * Fraction(MAX_LENGTH_RATIO))
     shortened = length < real_length      # then a note beside the length axis says so (T-045 F-1)
-    dwarf = parts["dwarfwall_height_m"]
-    door_w, door_h = parts["door_width_m"], parts["door_height_m"]
-    foot_l, foot_w = parts["footbath_length_m"], parts["footbath_width_m"]
     no_ridge = parts["ridge_height_m"] is None
     no_eave = parts["eave_height_m"] is None
+    no_dwarf = parts["dwarfwall_height_m"] is None
+    no_door_h = parts["door_height_m"] is None
+    no_door_w = parts["door_width_m"] is None
+    no_foot_l = parts["footbath_length_m"] is None
+    no_foot_w = parts["footbath_width_m"] is None
+    # the highest stored height below the eave: a no-source eave's uprights stay solid up to it
+    solid_top = parts["door_height_m"] if not no_door_h else (parts["dwarfwall_height_m"] or Fraction(0))
     stored = {k: parts[k] for k in ("dwarfwall_height_m", "door_height_m", "eave_height_m", "ridge_height_m")}
     drawn, reasons = placeholders(width, stored)
     if reasons:
         raise ValueError("; ".join(reasons))
     ridge, eave = drawn["ridge_height_m"], drawn["eave_height_m"]    # a "no source" height: its fixed placeholder
+    dwarf, door_h = drawn["dwarfwall_height_m"], drawn["door_height_m"]
+    # widths (ADR-011 (3a)): door width 0.25 W; footbath width the drawn door width; footbath length 0.15 W
+    door_w = Fraction(width) / 4 if no_door_w else parts["door_width_m"]
+    foot_w = door_w if no_foot_w else parts["footbath_width_m"]
+    foot_l = Fraction(width) * Fraction(15, 100) if no_foot_l else parts["footbath_length_m"]
+    nots = [name for name, flag in (("eave", no_eave), ("ridge", no_ridge), ("dwarf_wall", no_dwarf),
+                                    ("door_height", no_door_h), ("door_width", no_door_w),
+                                    ("footbath_length", no_foot_l), ("footbath_width", no_foot_w)) if flag]
     gap = Fraction(FOOT_GAP)
     mesh_id = f"hv-mesh-{uid}" if uid else "hv-mesh"
     mesh = f"url(#{mesh_id})"
@@ -245,16 +256,23 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False, *, uid=""
     end_mesh = [at(length, width, dwarf), at(length, 0, dwarf), at(length, 0, eave), at(length, width, eave)]
     gable = [at(length, width, eave), at(length, half, ridge), at(length, 0, eave)]
     roof = [at(0, width, eave), at(length, width, eave), at(length, half, ridge), at(0, half, ridge)]
-    if no_eave:      # the mesh walls hang from the eave: dashed, no fill (ADR-011 (3a))
+    soft_mesh = no_eave or no_dwarf     # the mesh walls hang from the eave and stand on the dwarf wall
+    if soft_mesh:      # dashed, no fill (ADR-011 (3a))
         out.append(poly(left_face_mesh, "dash", ' fill="none"'))
     else:
         out.append(poly(left_face_mesh, "ol", f' fill="{mesh}"'))
-    out.append(poly(left_face_low, "ol", ' fill="#cdbf9f"'))
-    if no_eave:
+    if no_dwarf:
+        out.append(poly(left_face_low, "dash", ' fill="none"'))
+    else:
+        out.append(poly(left_face_low, "ol", ' fill="#cdbf9f"'))
+    if soft_mesh:
         out.append(poly(end_mesh, "dash", ' fill="none"'))
     else:
         out.append(poly(end_mesh, "ol", f' fill="{mesh}"'))
-    out.append(poly(end_low, "ol", ' fill="#bfb08f"'))
+    if no_dwarf:
+        out.append(poly(end_low, "dash", ' fill="none"'))
+    else:
+        out.append(poly(end_low, "ol", ' fill="#bfb08f"'))
     if no_ridge or no_eave:
         out.append(poly(gable, "dash", ' fill="none"'))     # a dependent edge: dashed, no fill
     else:
@@ -262,15 +280,22 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False, *, uid=""
     # the mesh door sits in the end wall
     door = [at(length, y_door_hi, 0), at(length, y_door_lo, 0), at(length, y_door_lo, door_h),
             at(length, y_door_hi, door_h)]
-    out.append(poly(door, "ol", ' fill="#f6f1e2"'))
-    out.append(poly(door, "ol", f' fill="{mesh}" fill-opacity=".7"'))
+    if no_door_h or no_door_w:
+        out.append(poly(door, "dash", ' fill="none"'))
+    else:
+        out.append(poly(door, "ol", ' fill="#f6f1e2"'))
+        out.append(poly(door, "ol", f' fill="{mesh}" fill-opacity=".7"'))
     # the footbath on the ground in front of the door: a tray with a rim
     rim = Fraction(1, 8)
     tray = [at(foot_x0, y_foot_hi, 0), at(foot_x1, y_foot_hi, 0), at(foot_x1, y_foot_lo, 0), at(foot_x0, y_foot_lo, 0)]
     inner = [at(foot_x0 + rim, y_foot_hi - rim, 0), at(foot_x1 - rim, y_foot_hi - rim, 0),
              at(foot_x1 - rim, y_foot_lo + rim, 0), at(foot_x0 + rim, y_foot_lo + rim, 0)]
-    out.append(poly(tray, "ol", ' fill="#d9e8ef"'))
-    out.append(poly(inner, "ol", ' fill="#9cc3d6"'))
+    if no_foot_l or no_foot_w:
+        out.append(poly(tray, "dash", ' fill="none"'))
+        out.append(poly(inner, "dash", ' fill="none"'))
+    else:
+        out.append(poly(tray, "ol", ' fill="#d9e8ef"'))
+        out.append(poly(inner, "ol", ' fill="#9cc3d6"'))
     # the roof and ridge
     if no_ridge or no_eave:
         out.append(poly(roof, "dash", ' fill="none"'))
@@ -286,8 +311,9 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False, *, uid=""
     # the drawn eave, and the eave rails are dashed (every edge at or above the eave line)
     for ux, uy in ((0, width), (length, width), (length, 0)):
         if no_eave:
-            out.append(line(at(ux, uy, 0), at(ux, uy, door_h), "fr"))
-            out.append(line(at(ux, uy, door_h), at(ux, uy, eave), "dash"))
+            if solid_top:
+                out.append(line(at(ux, uy, 0), at(ux, uy, solid_top), "fr"))
+            out.append(line(at(ux, uy, solid_top), at(ux, uy, eave), "dash"))
         else:
             out.append(line(at(ux, uy, 0), at(ux, uy, eave), "fr"))
     rail = "dash" if no_eave else "fr"
@@ -320,8 +346,9 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False, *, uid=""
     if not no_eave:
         svg, top = vertical_dim("eave_height_m", eave, 2 * DIM_STEP)
         dim_items.append(("eave_height_m", svg, top))
-    svg, top = vertical_dim("dwarfwall_height_m", dwarf, 3 * DIM_STEP)
-    dim_items.append(("dwarfwall_height_m", svg, top))
+    if not no_dwarf:
+        svg, top = vertical_dim("dwarfwall_height_m", dwarf, 3 * DIM_STEP)
+        dim_items.append(("dwarfwall_height_m", svg, top))
 
     def run_dim(item, value, start, end):
         """A dimension line along the ground or the wall between two points
@@ -338,18 +365,22 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False, *, uid=""
                 f'data-drawn="{_num(round(drawn_len, 2))}">' + "".join(g) + "</g>", mid)
 
     z_w = door_h + Fraction(1, 8)
-    svg, mid = run_dim("door_width_m", door_w, at(length, y_door_hi, z_w), at(length, y_door_lo, z_w))
-    dim_items.append(("door_width_m", svg, mid))
+    if not no_door_w:
+        svg, mid = run_dim("door_width_m", door_w, at(length, y_door_hi, z_w), at(length, y_door_lo, z_w))
+        dim_items.append(("door_width_m", svg, mid))
     y_h = y_door_lo - Fraction(1, 5)
     a, b = at(length, y_h, 0), at(length, y_h, door_h)
-    svg, mid = run_dim("door_height_m", door_h, a, b)
-    dim_items.append(("door_height_m", svg, mid))
+    if not no_door_h:
+        svg, mid = run_dim("door_height_m", door_h, a, b)
+        dim_items.append(("door_height_m", svg, mid))
     y_fl = y_foot_lo - Fraction(1, 4)
-    svg, mid = run_dim("footbath_length_m", foot_l, at(foot_x0, y_fl, 0), at(foot_x1, y_fl, 0))
-    dim_items.append(("footbath_length_m", svg, mid))
+    if not no_foot_l:
+        svg, mid = run_dim("footbath_length_m", foot_l, at(foot_x0, y_fl, 0), at(foot_x1, y_fl, 0))
+        dim_items.append(("footbath_length_m", svg, mid))
     x_fw = foot_x1 + Fraction(1, 4)
-    svg, mid = run_dim("footbath_width_m", foot_w, at(x_fw, y_foot_hi, 0), at(x_fw, y_foot_lo, 0))
-    dim_items.append(("footbath_width_m", svg, mid))
+    if not no_foot_w:
+        svg, mid = run_dim("footbath_width_m", foot_w, at(x_fw, y_foot_hi, 0), at(x_fw, y_foot_lo, 0))
+        dim_items.append(("footbath_width_m", svg, mid))
     if not fallback:
         out.extend(svg for _, svg, _ in dim_items)
 
@@ -376,10 +407,10 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False, *, uid=""
                    no_ridge or no_eave),
         name_label("ridge", at(length * Fraction(2, 3), half, ridge), "left" if not no_ridge else "right", no_ridge),
         name_label("frame", at(length, width, eave / 2), "left"),
-        name_label("mesh_walls", at(length * Fraction(1, 2), width, (dwarf + eave) / 2), "left", no_eave),
-        name_label("dwarf_wall", at(length * Fraction(1, 2), width, dwarf / 2), "left"),
-        name_label("mesh_door", at(length, half, door_h / 2), "right"),
-        name_label("footbath", at((foot_x0 + foot_x1) / 2, half, 0), "right"),
+        name_label("mesh_walls", at(length * Fraction(1, 2), width, (dwarf + eave) / 2), "left", no_eave or no_dwarf),
+        name_label("dwarf_wall", at(length * Fraction(1, 2), width, dwarf / 2), "left", no_dwarf),
+        name_label("mesh_door", at(length, half, door_h / 2), "right", no_door_h or no_door_w),
+        name_label("footbath", at((foot_x0 + foot_x1) / 2, half, 0), "right", no_foot_l or no_foot_w),
     ]
     if no_eave:      # the eave has no size label, so its part name (with the not-to-scale line) names it
         labels.append(name_label("eave", at(length, 0, eave), "right", True))
@@ -388,10 +419,11 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False, *, uid=""
             if item in anchors:
                 labels.append(size_label(item, anchors[item], "left"))
         for item in ("door_width_m", "door_height_m", "footbath_length_m", "footbath_width_m"):
-            labels.append(size_label(item, anchors[item], "right"))
+            if item in anchors:
+                labels.append(size_label(item, anchors[item], "right"))
 
     if fallback:
-        return _fallback(out, labels, no_ridge, no_eave, lang, unit, scale, value_text, nts,
+        return _fallback(out, labels, {k for k, v in parts.items() if v is None}, lang, unit, scale, value_text, nts,
                          _text(SHORTENED_KEY, lang).replace("[length]", display(real_length, unit)) if shortened else "")
 
     # ---- place each column's labels without overlap, then draw them and their leaders
@@ -408,7 +440,7 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False, *, uid=""
     title = escape(_text(TITLE_KEY, lang))
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" class="house-view" viewBox="0 0 {WIDTH} {_num(height)}" '
             f'width="{WIDTH}" height="{_num(height)}" role="img" lang="{lang}" data-scale="{scale:.4f}" '
-            f'data-unit="{unit}" data-not-to-scale="{" ".join(n for n, f in (("eave", no_eave), ("ridge", no_ridge)) if f)}" '
+            f'data-unit="{unit}" data-not-to-scale="{" ".join(nots)}" '
             f'data-length-shortened="{"yes" if shortened else "no"}" data-drawn-length-m="{float(length):g}" '
             f'data-ridge-drawn="{_num(round(float(ridge) * scale, 2))}" '
             f'data-eave-drawn="{_num(round(float(eave) * scale, 2))}">'
@@ -484,7 +516,7 @@ def _leader(label):
             f'<circle class="ld" cx="{_num(ax)}" cy="{_num(ay)}" r="1.6" fill="#26352c"/>')
 
 
-def _fallback(out, labels, no_ridge, no_eave, lang, unit, scale, value_text, nts, shortened_note=""):
+def _fallback(out, labels, missing, lang, unit, scale, value_text, nts, shortened_note=""):
     """The fallback (ADR-011 (6)): the house with a numbered marker on each
     part and no size labels, and a callout list of the parts and sizes under
     it."""
@@ -509,7 +541,7 @@ def _fallback(out, labels, no_ridge, no_eave, lang, unit, scale, value_text, nts
         y += LINE * (len(lines) - 1)
     y += 6
     for item in SIZE_KEYS:
-        if (item == "ridge_height_m" and no_ridge) or (item == "eave_height_m" and no_eave):
+        if item in missing:
             continue
         y += LINE + 3
         rows.append(f'<text class="label size" data-item="{item}" data-value="{value_text(item)}" x="8" y="{y}">'

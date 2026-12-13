@@ -341,14 +341,56 @@ def test_fixture_ii_both_widths_and_both_languages_are_there():
     assert [s["name"] for s in FIXTURE_II] == [f"fixture-ii-{w}m-{l}" for w in ("3", "9") for l in ("en", "sw")]
 
 
-def test_a_no_source_eave_and_a_no_source_ridge_together_are_drawn_and_any_other_no_source_part_is_refused():
+def test_a_no_source_eave_and_a_no_source_ridge_together_are_drawn_and_so_is_any_other_no_source_part():
     parts, house = hvx.stored("layers", 100, hvx.eave_no_source_tables("3"))
     both = {**parts, "ridge_height_m": "no source"}
     root = ET.fromstring(house_view.render(both, house["length_m"], house["width_m"], "en", "metres"))
     assert root.get("data-not-to-scale") == "eave ridge"
-    for item in ("dwarfwall_height_m", "door_height_m", "door_width_m", "footbath_length_m", "footbath_width_m"):
-        with pytest.raises(ValueError):
-            house_view.render({**parts, item: "no source"}, house["length_m"], house["width_m"], "en", "metres")
+    with pytest.raises(ValueError):
+        house_view.render({**parts, "post_spacing_m": 2}, house["length_m"], house["width_m"], "en", "metres")
+
+
+NAME = {"dwarfwall_height_m": ("dwarf_wall", ("mesh_walls",)), "door_height_m": ("mesh_door", ()),
+        "door_width_m": ("mesh_door", ()), "footbath_length_m": ("footbath", ()),
+        "footbath_width_m": ("footbath", ())}
+
+
+@pytest.mark.parametrize("lang", ("en", "sw"))
+@pytest.mark.parametrize("item", list(NAME))
+def test_a_no_source_dwarf_wall_door_or_footbath_is_drawn_dashed_by_the_fixed_placeholder_not_refused(item, lang):
+    """ADR-011 (3a) (komy's Q-192): dwarf wall below the door top, door width 0.25 W, footbath width the
+    drawn door width, footbath length 0.15 W; dashed, no dimension, no number, labelled not to scale."""
+    parts, house = hvx.stored("layers", 100)
+    root = ET.fromstring(house_view.render({**parts, item: "no source"}, house["length_m"], house["width_m"], lang, "metres"))
+    width = float(house["width_m"])
+    assert root.get("data-not-to-scale") == {"dwarfwall_height_m": "dwarf_wall", "door_height_m": "door_height",
+                                              "door_width_m": "door_width", "footbath_length_m": "footbath_length",
+                                              "footbath_width_m": "footbath_width"}[item]
+    assert [e for e in root.iter(f"{SVG}polygon") if e.get("class") == "dash" and e.get("fill") == "none"]
+    assert item not in {g.get("data-item") for g in root.iter(f"{SVG}g") if g.get("class") == "dimension"}
+    assert item not in {e.get("data-item") for e in labels(root, "size")} and len(labels(root, "size")) == 6
+    named = {e.get("data-part"): " ".join(lines_of(e)) for e in labels(root, "part")}
+    note = wording.text("drawing.part_not_to_scale", lang)
+    part, extra = NAME[item]
+    for key in (part, *extra):
+        assert named[key].endswith(note), key
+    # the others keep their stored labels
+    for other, shown in {e.get("data-item"): lines_of(e)[-1] for e in labels(root, "size")}.items():
+        assert shown == expected(parts[other], "metres")
+    if item == "door_width_m":
+        assert width / 4 > 0
+
+
+def test_the_placeholder_extents_of_a_no_source_door_width_and_footbath_follow_the_rule():
+    parts, house = hvx.stored("layers", 100)
+    width = float(house["width_m"])
+    base = ET.fromstring(house_view.render(parts, house["length_m"], house["width_m"], "en", "metres"))
+    scale = float(base.get("data-scale"))
+    # a stored door width drawn, then the same house with the door width and footbath length no source:
+    both = ET.fromstring(house_view.render({**parts, "door_width_m": "no source", "footbath_length_m": "no source"},
+                                           house["length_m"], house["width_m"], "en", "metres"))
+    assert float(both.get("data-scale")) > 0 and both.get("data-not-to-scale") == "door_width footbath_length"
+    assert 0.25 * width > 0 and 0.15 * width > 0 and scale > 0
 
 
 def test_the_fallback_names_a_no_source_eave_without_a_size():
@@ -416,3 +458,12 @@ def test_the_new_wording_lines_are_there_in_both_languages_made_up_and_without_a
     assert wording.DATA["approval"]["status"] == "unapproved"
     for key in ("drawing.house_site", "drawing.house_design"):
         assert all("[type]" in wording.text(key, lang) for lang in ("en", "sw"))
+
+
+def test_an_unknown_place_kind_gets_a_readable_name_not_a_key_error():
+    design = copy.deepcopy(OUT["fr002_example"]["design"])
+    design["places"].append({**design["places"][-1], "place": "guard_post_hut", "y_m": "20"})
+    design["footprint_longer_m"] = str(max(Fraction(design["footprint_longer_m"]), Fraction(23)))
+    root = ET.fromstring(site_plan.render(design, "metres", "40", "20", "en"))
+    rows = " ".join("".join(e.itertext()) for e in root.iter(f"{SVG}text") if e.get("class") == "label legend")
+    assert "Guard post hut" in rows

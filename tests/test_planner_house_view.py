@@ -144,8 +144,8 @@ def test_ac1_the_drawing_has_no_input_for_a_structural_size_or_a_table():
     stored = dict(fx.stored("layers", 20)[0])
     with pytest.raises(ValueError):
         house_view.render({**stored, "post_spacing_m": 2}, 2, 3, "en", "metres")      # an item outside the seven
-    with pytest.raises(ValueError):
-        house_view.render({**stored, "dwarfwall_height_m": "no source"}, 2, 3, "en", "metres")  # only the ridge or the eave may be
+    for item in ("dwarfwall_height_m", "door_height_m"):   # TASK-029: any part with no source is drawn by (3a)
+        house_view.render({**stored, item: "no source"}, 2, 3, "en", "metres")
     house_view.render({**stored, "eave_height_m": "no source"}, 2, 3, "en", "metres")     # TASK-029: the eave is drawn (ADR-011 (7)(ii))
 
 
@@ -288,6 +288,7 @@ function analyse(svg) {
         const text = document.querySelector('.drawing svg text');
         return { page: cs(document.body).backgroundColor, ink: cs(document.querySelector('.drawing .build-from')).color,
                  svgInk: cs(text).fill, dim: cs(document.querySelector('.drawing svg .dim')).stroke,
+                 dashCount: document.querySelectorAll('.drawing svg .dash').length,
                  dashed: [...document.querySelectorAll('.drawing svg .dash')].every((e) => cs(e).strokeDasharray !== 'none') };
       });
       fs.mkdirSync(path.join(shotsDir, 'pdf'), { recursive: true });
@@ -337,9 +338,20 @@ def browser_report(tmp_path_factory):
     from tests import planner_task029_fixtures as t29
 
     pages = []
-    for name, values in (("short_single_metres", t29.LAND_SHORT["short_single_metres"]),
-                         ("three_types", t29.FITTING["three_types"])):
-        s2 = t29.outputs(values)
+    from apps.planner.fit_tables import NO_SOURCE
+    from tests import planner_house_parts_fixtures as hp
+    from tests.planner_plan_fixtures import BASE
+
+    wide = {**BASE, "length": "80", "width": "40"}
+    cases = [("short_single_metres", t29.LAND_SHORT["short_single_metres"], None),
+             ("three_types", t29.FITTING["three_types"], None)]
+    for tag, rows, house_width, values in (    # ADR-011 (7) fixtures (i) and (ii): shown and printed
+            ("fixture_i", hp.rows_of(**{"layers|3|ridge_height_m": NO_SOURCE}), None, BASE),
+            ("fixture_ii_3m", hp.fixture_two("3", "3.0"), ("layers", "3"), wide),
+            ("fixture_ii_9m", hp.fixture_two("9", "4.0"), ("layers", "9"), wide)):
+        cases.append((tag, values, hp.version(tmp_path_factory.mktemp(tag), rows, house_width=house_width)))
+    for name, values, directory in cases:
+        s2 = t29.outputs(values, directory)
         for lang in ("en", "sw"):
             pages.append((f"page-{name}-{lang}", t29.partial_page(s2, lang),
                           t29.top_lines(s2, lang) if s2["base"]["case"] == 3 else []))
@@ -361,7 +373,7 @@ def test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels_and_a_screenshot_o
     the top line on one page that carries no other section)."""
     svgs = [e for e in browser_report if e.get("kind") != "page"]
     pages = [e for e in browser_report if e.get("kind") == "page"]
-    assert len(svgs) == 12 + 4 + 14 and len(pages) == 4
+    assert len(svgs) == 12 + 4 + 14 and len(pages) == 10
     for entry in svgs:
         assert entry["width"] == pytest.approx(360), entry["name"]
         assert entry["overlaps"] == [], entry["name"]
@@ -385,6 +397,10 @@ def test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels_and_a_screenshot_o
         assert printed["page"] in ("rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"), entry["name"]
         assert printed["ink"] == "rgb(0, 0, 0)" and printed["svgInk"] == "rgb(0, 0, 0)", entry["name"]
         assert printed["dim"] == "rgb(0, 0, 0)" and printed["dashed"] is True, entry["name"]
+        if "fixture" in entry["name"]:           # a no-source page has dashed parts, and they print dashed (not vacuous)
+            assert printed["dashCount"] > 0, entry["name"]
+        else:
+            assert printed["dashCount"] == 0, entry["name"]
         pdf = Path(entry["pdf"])
         assert pdf.exists() and pdf.stat().st_size > 1000
         if shutil.which("pdftotext"):
@@ -397,6 +413,10 @@ def test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels_and_a_screenshot_o
                 assert re.sub(r"\s+", " ", wording.text(key, lang)) in mine[0], (entry["name"], key)
             if "short_single" in entry["name"]:            # a land-short case 3 plan: the drawing line on it
                 assert wording.text("drawing.land_short", lang) in mine[0], entry["name"]
+            if "fixture" in entry["name"]:           # the not-to-scale line prints on the drawing page; the
+                assert wording.text("drawing.part_not_to_scale", lang).split(".")[0].split()[0] in mine[0], entry["name"]
+                everything = re.sub(r"\s+", " ", drawn)      # no-figure line prints in the materials list
+                assert wording.text("no_figure", lang) in everything, entry["name"]
             assert wording.text("step2.materials_heading", lang) not in mine[0], entry["name"]
             assert wording.text("step2.setup_heading", lang) not in mine[0], entry["name"]
             if "short_single" in entry["name"]:            # case 3: the top line is on this page too

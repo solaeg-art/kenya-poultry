@@ -362,15 +362,44 @@ def test_fixture_ii_layers_at_3_m_and_9_m_with_the_eave_no_source_are_drawn_dash
             assert f"{label}: {NO_FIGURE[lang]}" in shown
 
 
-def test_a_house_part_the_view_never_guesses_gives_the_no_figure_line_in_place_of_that_view_and_no_error(tmp_path, monkeypatch):
+def test_a_no_source_dwarf_wall_is_drawn_dashed_and_labelled_not_to_scale_on_the_page_with_no_error(tmp_path, monkeypatch):
     directory = hp.version(tmp_path, hp.rows_of(**{"layers|3|dwarfwall_height_m": NO_SOURCE}))
     monkeypatch.setattr(step1, "TableSet", lambda: TableSet(directory))
     monkeypatch.setattr(views, "TableSet", lambda: TableSet(directory))
     for lang in LANGS:
         token, page = _confirmed(lang, {**BASE})
         block, svgs, roots = _block(page)
-        assert len(roots) == 1 and roots[0].get("class") == "site-plan"       # the site plan is drawn, the view is not
-        assert f"<p>{NO_FIGURE[lang]}</p>" in block
+        assert len(roots) == 2 and roots[1].get("data-not-to-scale") == "dwarf_wall"
+        assert [e for e in roots[1].iter(f"{SVG}polygon") if e.get("class") == "dash"]
+        assert wording.text("drawing.part_not_to_scale", lang) in _plain(block)
+
+
+def test_a_site_plan_that_cannot_be_drawn_drops_the_drawing_block_and_the_rest_of_step_2_is_shown(monkeypatch):
+    token, page = _confirmed("en", BASE)
+
+    def refuse(*args, **kwargs):
+        raise ValueError("the stored footprint does not match the stored positions")
+    monkeypatch.setattr(views.site_plan, "render", refuse)
+    for lang in LANGS:
+        shown = _open(lang, token)
+        assert 'class="drawing"' not in shown and "<svg" not in shown
+        assert wording.text("step2.materials_heading", lang) in _plain(shown)
+        assert wording.text("step2.setup_heading", lang) in _plain(shown)
+
+
+def test_a_sloping_ground_plan_draws_and_lists_the_drain_strip_and_the_stored_footprint_includes_it():
+    token, page = _confirmed("en", {**BASE, "ground": "sloping"})
+    s2 = _row(token).outputs
+    design = s2["design"]
+    assert Fraction(design["drain_strip_m"]) > 0
+    _, svgs, roots = _block(page)
+    strips = [r for r in roots[0].iter(f"{SVG}rect") if r.get("class") == "strip"]
+    assert len(strips) == 1 and float(strips[0].get("data-width-m")) == float(design["drain_strip_m"])
+    assert wording.text("drawing.drain_strip", "en") + ": " + expected(design["drain_strip_m"], "metres") in _plain(svgs[0])
+    # fit_engine._layout: run = band_x + band_depth + strip, so the stored footprint holds the strip
+    run = max(Fraction(i["x_m"]) + Fraction(i["width_m"]) for i in design["places"]) + Fraction(design["drain_strip_m"])
+    cross = max(Fraction(i["y_m"]) + Fraction(i["length_m"]) for i in design["houses"] + design["places"])
+    assert (Fraction(design["footprint_longer_m"]), Fraction(design["footprint_shorter_m"])) == (max(run, cross), min(run, cross))
 
 
 # ---------------------------------------------------------------- plans stored before this task
