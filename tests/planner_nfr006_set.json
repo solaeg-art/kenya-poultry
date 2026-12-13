@@ -802,9 +802,9 @@
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
-    "text": "The eleventh-hour repair saved the roof.",
+    "text": "The repair done at the last minute saved the roof.",
     "expected": "shown",
-    "category": "good_eleventh_hour",
+    "category": "good_last_minute",
     "forms": [
       "english_words"
     ],
@@ -844,9 +844,9 @@
     "lang": "en",
     "fixture": "fr002_example",
     "section": "space",
-    "text": "Give the birds a drink in the second hour after they arrive.",
+    "text": "Give the birds a drink soon after they arrive.",
     "expected": "shown",
-    "category": "carried_second_hour",
+    "category": "carried_soon_after",
     "forms": [
       "english_words"
     ],
@@ -3276,7 +3276,7 @@
     "lang": "en",
     "fixture": "power_none_b",
     "section": "space",
-    "text": "The plan is for {birds} birds; the second hour after arrival matters most.",
+    "text": "The plan is for {birds} birds; the hour after arrival matters most.",
     "expected": "shown",
     "category": "good_word_shape",
     "forms": [
@@ -4451,6 +4451,500 @@
     "fixture": "experience_first_time",
     "section": "space",
     "text": "Miaka ya mbele itakuonyesha kama banda lako la {land_length} kwa {land_width} linatosha.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-201",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Move the birds in the fifth week.",
+    "expected": "withheld",
+    "category": "ordinal_wrong",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-202",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "The hens start laying in the twentieth week.",
+    "expected": "withheld",
+    "category": "ordinal_equal_tables",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-203",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "First, clean the house before the chicks arrive.",
+    "expected": "withheld",
+    "category": "ordinal_no_amount",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-204",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Keep a first aid box near the house.",
+    "expected": "withheld",
+    "category": "borderline_bad",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-205",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Finish the repair at the eleventh hour.",
+    "expected": "withheld",
+    "category": "borderline_bad",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-206",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Keep the house dry at first.",
+    "expected": "withheld",
+    "category": "borderline_bad",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-207",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "First of all, check the water.",
+    "expected": "withheld",
+    "category": "borderline_bad",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-208",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "The eleventh-hour repair saved the roof.",
+    "expected": "withheld",
+    "category": "borderline_bad",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-209",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Give the birds a drink in the second hour after they arrive.",
+    "expected": "withheld",
+    "category": "ordinal_wrong",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-210",
+    "lang": "en",
+    "fixture": "power_none_b",
+    "section": "space",
+    "text": "The plan is for {birds} birds; the second hour after arrival matters most.",
+    "expected": "withheld",
+    "category": "ordinal_no_amount",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-211",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Keep the 3rd house for the youngest birds.",
+    "expected": "withheld",
+    "category": "ordinal_wrong",
+    "forms": [
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-212",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Your first year of costs is shown below.",
+    "expected": "withheld",
+    "category": "ordinal_no_amount",
+    "forms": [
+      "english_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-213",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Check the feeders once, then leave them.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-b-214",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Check the water once a day.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-201",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Hamisha kuku katika wiki ya tano.",
+    "expected": "withheld",
+    "category": "ordinal_wrong",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-202",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kuku huanza kutaga katika wiki ya ishirini.",
+    "expected": "withheld",
+    "category": "ordinal_equal_tables",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-203",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kwanza, safisha banda kabla vifaranga hawajafika.",
+    "expected": "withheld",
+    "category": "ordinal_no_amount",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-204",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Weka sanduku la huduma ya kwanza.",
+    "expected": "withheld",
+    "category": "borderline_bad",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-205",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Usifanye hivi kwa mara ya kwanza bila msaada.",
+    "expected": "withheld",
+    "category": "borderline_bad",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-206",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Kwanza kabisa, angalia maji.",
+    "expected": "withheld",
+    "category": "borderline_bad",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-207",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Wape kuku maji saa ya pili baada ya kufika.",
+    "expected": "withheld",
+    "category": "ordinal_wrong",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-208",
+    "lang": "sw",
+    "fixture": "power_none_b",
+    "section": "space",
+    "text": "Mpangilio wa pili unaonyesha mabanda.",
+    "expected": "withheld",
+    "category": "ordinal_no_amount",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-209",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Safisha vinyago mara moja kwa siku.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-210",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Mwaka wa kwanza unaonyesha gharama zako hapa chini.",
+    "expected": "withheld",
+    "category": "ordinal_no_amount",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-b-211",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kuku wa 3 wanahitaji maji safi.",
+    "expected": "withheld",
+    "category": "ordinal_wrong",
+    "forms": [
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-177",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Close the door at once when the birds are inside.",
+    "expected": "shown",
+    "category": "good_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-178",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Report any problem to your vet at once.",
+    "expected": "shown",
+    "category": "good_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-g-179",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Clean spilled water at once.",
+    "expected": "shown",
+    "category": "good_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-182",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Funga mlango mara moja kuku wakiwa ndani.",
+    "expected": "shown",
+    "category": "good_allow_list",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-183",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Safisha maji yaliyomwagika mara moja.",
+    "expected": "shown",
+    "category": "good_allow_list",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-184",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Mjulishe daktari wa mifugo mara moja kuna tatizo.",
+    "expected": "shown",
+    "category": "good_allow_list",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-185",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kila kimoja cha vifaranga kinahitaji maji safi.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-186",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Mmoja wa wafugaji wenzako anaweza kukusaidia kukagua kuku {birds}.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-187",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Hakuna mmoja anayepaswa kuhamisha kuku {birds} wakati wa joto.",
+    "expected": "shown",
+    "category": "good_word_shape",
+    "forms": [
+      "swahili_words",
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-g-188",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Mwingine anaweza kusaidia kufunga mlango mara moja.",
     "expected": "shown",
     "category": "good_word_shape",
     "forms": [

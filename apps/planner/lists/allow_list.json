@@ -1,0 +1,12 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Reviewed allow-list of fixed expressions that state no amount and hold no ordinal (ADR-004 (3a)). Working default awaiting komy's own record: 'at once' (immediately, the English match of 'mara moja') is allowed; bare 'once', 'once a day' and 'mara moja kwa siku' are refused, because they can state a count or a dose. The file is changed only as a reviewed file with a new fingerprint (the sha256 of its bytes, pinned in tests/test_planner_task026.py), and every change reruns the NFR-006 set. ADR-004 (3a) also names \"no one\" and \"every one of the feeders\": they are not listed because the shared number reader already leaves them alone (they state no amount), so listing them would change nothing; if the reader ever starts reading them, they are added here with a new fingerprint."
+  },
+  "en": [
+    "at once"
+  ],
+  "sw": [
+    "mara moja"
+  ]
+}

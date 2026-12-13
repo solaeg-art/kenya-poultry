@@ -55,10 +55,18 @@ def month_of(day):
 
 
 def start_month(day):
-    """The month the first sales fall in (ADR-017 (2)): the start month a
-    label names, so a label never names a start earlier than the first
-    sales (komy's ruling, 2026-12-12)."""
-    return month_of(day)
+    """The month a label names for the first sales (ADR-017 (13), v029):
+    counted from the arrival, month 1 is days 1 to 365/12, a first sale on a
+    month's edge falls in the earlier month and a day-0 sale is month 1. It
+    is not `month_of` (an event on an edge day is placed in the later month)
+    and not the restock's elapsed month, which is rounded down."""
+    return max(1, -((-Fraction(day)) // M))
+
+
+def start_week(day):
+    """The week a broiler label names for the first sale (ADR-017 (13),
+    v029): week 1 is days 1 to 7, a day-0 sale is week 1."""
+    return max(1, -((-Fraction(day)) // 7))
 
 
 def norm_start(kind, start):
@@ -658,9 +666,7 @@ class MoneyPlan:
         for kind in self.kinds:
             tc = typical.types[kind]
             if kind == "broilers":
-                weeks = tc.first_sale_day / 7
-                start = floor(weeks + Fraction(1, 2))
-                labels[kind] = lines.broiler_label(start)
+                labels[kind] = lines.broiler_label(start_week(tc.first_sale_day))
                 starts[kind] = start_month(tc.first_sale_day)
             else:
                 f0, f1 = tc.flocks[0], tc.flocks[1]

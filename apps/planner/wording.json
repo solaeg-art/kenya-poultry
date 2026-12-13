@@ -84,9 +84,9 @@
       "en": "Rain tank",
       "sw": "Tangi la mvua"
     },
-    "choice_none": {
+    "choice_none_water": {
       "en": "None",
-      "sw": "Hakuna"
+      "sw": "Hakuna chanzo cha maji"
     },
     "choice_mains": {
       "en": "Mains power",
@@ -95,6 +95,10 @@
     "choice_solar": {
       "en": "Solar",
       "sw": "Solar"
+    },
+    "choice_none_power": {
+      "en": "None",
+      "sw": "Hakuna umeme"
     },
     "choice_day_old_chicks": {
       "en": "Day-old chicks",
