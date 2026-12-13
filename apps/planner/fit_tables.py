@@ -70,10 +70,11 @@ def _plain(value):
     return f"{float(value):g}"
 
 
-def _placeholder_room(width, stored):
-    """ADR-011 (3a): the reasons, if any, that a height recorded "no source"
-    (None in `stored`, which maps each height item to its stored number or
-    None) has no room for its drawn placeholder. The heights are worked in
+def placeholders(width, stored):
+    """ADR-011 (3a): (drawn, reasons). `drawn` holds every height's stored
+    value or placeholder; `reasons` says, if any, that a height recorded "no
+    source" (None in `stored`, which maps each height item to its stored
+    number or None) has no room for its drawn placeholder. The heights are worked in
     the order eave, ridge, door top, dwarf wall; a placeholder's bounds are
     the highest drawn value below it and the lowest above it in the order
     dwarf wall < door top < eave < ridge, less and plus the margin m = 5
@@ -88,7 +89,7 @@ def _placeholder_room(width, stored):
         eave = drawn.get("eave_height_m", width / 2)
         default = {
             "eave_height_m": width / 2,
-            "ridge_height_m": eave + width / 4,
+            "ridge_height_m": max(width * Fraction(3, 4), eave + width / 4),
             "door_height_m": min(width * Fraction(4, 10), Fraction(9, 10) * eave),
             "dwarfwall_height_m": min(width * Fraction(15, 100), eave / 2),
         }[item]
@@ -97,7 +98,7 @@ def _placeholder_room(width, stored):
         lower = max(below) + margin if below else None
         upper = min(above) - margin if above else None
         if lower is not None and upper is not None and lower > upper:
-            return [f"the {HEIGHT_NAME[item]} has no room for its placeholder: "
+            return drawn, [f"the {HEIGHT_NAME[item]} has no room for its placeholder: "
                     f"{_plain(upper - lower + 2 * margin)} m between its neighbours is less "
                     f"than twice the margin ({_plain(2 * margin)} m)"]
         value = default
@@ -106,7 +107,7 @@ def _placeholder_room(width, stored):
         if upper is not None and value > upper:
             value = upper
         drawn[item] = value
-    return []
+    return drawn, []
 
 
 def house_parts_problems(directory=None):
@@ -168,7 +169,7 @@ def house_parts_problems(directory=None):
                  f"{HEIGHT_NAME[b]} ({_plain(y)})" for (a, x), (b, y) in zip(sourced, sourced[1:]) if not x < y]
         out += wrong
         if not wrong:
-            out += [f"{kind} width {width} m: {r}" for r in _placeholder_room(Fraction(width), stored)]
+            out += [f"{kind} width {width} m: {r}" for r in placeholders(Fraction(width), stored)[1]]
     return out
 
 

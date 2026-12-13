@@ -99,8 +99,9 @@ def _layout(tables, birds, answers):
         types_out[kind] = {
             "birds": n, "flock_start": start, "extra_floor_pct": _dec(extra),
             "brooding_weeks": _dec(tables.number("flock_start", kind, start, "brooding_weeks")),
-            "houses": [dict(h, length_m=_dec(h["length_m"]), width_m=_dec(h["width_m"]),
-                            parts=dict(parts)) for h in houses],
+            "houses": [dict(h, length_m=_dec(h["length_m"]), width_m=_dec(h["width_m"]))
+                       for h in houses],
+            "house_parts": parts,
             "floor_area_m2": _dec(floor_area),
             "ventilation_opening_pct": _dec(pct),
             "ventilation_opening_m2": _dec(opening),

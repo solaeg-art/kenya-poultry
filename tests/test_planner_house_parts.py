@@ -98,17 +98,18 @@ def test_ac2_each_house_stores_its_overall_size_and_the_seven_part_sizes(kind):
     assert len(houses) > 1  # more than one house shares the one design
     for house in houses:
         assert house["width_m"] == D(house_widths()[kind]) and house["length_m"] > 0
-        assert list(house["parts"]) == list(PART_ITEMS)  # no other part item
-        for item in PART_ITEMS:
-            assert house["parts"][item] == D(committed_value(kind, item))
+        assert "parts" not in house
+    parts = result["types"][kind]["house_parts"]
+    assert list(parts) == list(PART_ITEMS)  # no other part item
+    for item in PART_ITEMS:
+        assert parts[item] == D(committed_value(kind, item))
 
 
 def test_ac2_changing_one_table_value_changes_that_stored_value_and_nothing_else(tmp_path):
     base = run()
     changed = run(TableSet(fx.version(tmp_path, fx.rows_of(**{"broilers|4|door_width_m": "1.2"}))))
-    assert changed["types"]["broilers"]["houses"][0]["parts"]["door_width_m"] == D("1.2")
-    for house in changed["types"]["broilers"]["houses"]:
-        house["parts"]["door_width_m"] = D(1)
+    assert changed["types"]["broilers"]["house_parts"]["door_width_m"] == D("1.2")
+    changed["types"]["broilers"]["house_parts"]["door_width_m"] = D(1)
     changed["versions"] = base["versions"] = [v for v in base["versions"] if v["table"] != NAME]
     assert changed == base
 
@@ -116,16 +117,15 @@ def test_ac2_changing_one_table_value_changes_that_stored_value_and_nothing_else
 def test_ac2_a_no_source_value_is_stored_as_no_source_never_a_number(tmp_path):
     rows = fx.rows_of(**{"layers|3|ridge_height_m": NO_SOURCE})
     result = run(TableSet(fx.version(tmp_path, rows)))
-    for house in result["types"]["layers"]["houses"]:
-        assert house["parts"]["ridge_height_m"] == "no source"
-        assert house["parts"]["eave_height_m"] == D("2.2")
-    assert all(h["parts"]["ridge_height_m"] != "no source" for h in result["types"]["broilers"]["houses"])
+    assert result["types"]["layers"]["house_parts"]["ridge_height_m"] == "no source"
+    assert result["types"]["layers"]["house_parts"]["eave_height_m"] == D("2.2")
+    assert result["types"]["broilers"]["house_parts"]["ridge_height_m"] == D("3.2")
 
 
 def test_ac2_the_value_stored_is_the_end_the_use_column_names(tmp_path):
     rows = fx.rows_of(**{"layers|3|door_width_m": ("0.8", "0.9", "1.1", "high")})
     result = run(TableSet(fx.version(tmp_path, rows)))
-    assert result["types"]["layers"]["houses"][0]["parts"]["door_width_m"] == D("1.1")
+    assert result["types"]["layers"]["house_parts"]["door_width_m"] == D("1.1")
 
 
 # ---------------------------------------------------------------- AC3
@@ -168,10 +168,9 @@ def test_ac4_the_fixture_ii_versions_with_the_eave_no_source_pass(tmp_path, widt
     directory = fx.version(tmp_path, fx.fixture_two(width, ridge), house_width=("layers", width))
     assert fit_tables.house_parts_problems(directory) == []
     result = run(TableSet(directory), birds={"layers": 100})
-    for house in result["types"]["layers"]["houses"]:
-        assert house["width_m"] == D(width)
-        assert house["parts"]["eave_height_m"] == "no source"
-        assert house["parts"]["ridge_height_m"] == D(ridge)
+    parts = result["types"]["layers"]["house_parts"]
+    assert parts["eave_height_m"] == "no source" and parts["ridge_height_m"] == D(ridge)
+    assert all(h["width_m"] == D(width) for h in result["types"]["layers"]["houses"])
 
 
 def test_ac4_the_check_reads_the_end_each_use_column_names(tmp_path):
@@ -182,6 +181,21 @@ def test_ac4_the_check_reads_the_end_each_use_column_names(tmp_path):
     # the typical door top is above the eave, the end `use` names (low) is fine
     rows = fx.rows_of(**{"layers|3|door_height_m": ("1.8", "2.5", "2.5", "low")})
     assert fit_tables.house_parts_problems(fx.version(tmp_path / "b", rows)) == []
+
+
+def test_ac4_the_ridge_placeholder_default_is_the_larger_of_three_quarters_of_the_width_and_the_eave_plus_a_quarter(tmp_path):
+    from fractions import Fraction as F
+    # layers at 3 m, ridge "no source" under a low eave: 0.75 W = 2.25 beats eave + 0.25 W = 1.25
+    low = {"dwarfwall_height_m": F(1, 2), "door_height_m": F(4, 5), "eave_height_m": F(1),
+           "ridge_height_m": None}
+    drawn, reasons = fit_tables.placeholders(F(3), low)
+    assert reasons == [] and drawn["ridge_height_m"] == F(9, 4)
+    # a high eave: eave + 0.25 W = 3.45 beats 2.25
+    high = dict(low, eave_height_m=F(27, 10), door_height_m=F(2))
+    assert fit_tables.placeholders(F(3), high)[0]["ridge_height_m"] == F(345, 100)
+    # the same through a made-up version: a ridge with no source loads and passes the build check
+    rows = fx.rows_of(**{"layers|3|ridge_height_m": NO_SOURCE})
+    assert fit_tables.house_parts_problems(fx.version(tmp_path, rows)) == []
 
 
 def test_ac4_a_value_that_is_neither_a_number_nor_no_source_is_refused(tmp_path):
