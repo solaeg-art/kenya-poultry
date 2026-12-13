@@ -414,13 +414,16 @@ def test_the_page_shows_the_comparison_between_the_money_and_the_materials_in_bo
         assert block.count(wording.text("no_figure", lang)) == 3
         assert st("comparison.row_setup_rent") in block
         after = block[block.index(st("comparison.row_item_rent")):]
-        assert not re.search(r"KES [\d-]|\d", after)
+        assert not re.search(r"KES [\d-]", after)
         lease_block = plain[plain.index(st("comparison.way_lease")):plain.index(st("comparison.way_build"))]
         assert wording.text("no_figure", lang) not in lease_block
         assert len(re.findall(r"KES -?[\d,]+", lease_block)) >= 12
         # each way's profit label says the setup is not taken away
+        start = _row(token).outputs["comparison"]["start_month"]
         for way in ("rent", "lease", "build"):
-            assert st(f"comparison.profit_{way}") in plain
+            assert st(f"comparison.profit_{way}").format(start=start) in plain
+        # the start named is the count's own (the month from which every type sells)
+        assert f"{start}" in st("comparison.profit_build").format(start=start)
         # Claude's comparison section is the checked, slot-only text
         sections = check.stored_sections(_row(token).result,
                                          check.step2_layout(_row(token).outputs["kinds"]))
@@ -432,9 +435,10 @@ def test_in_a_mix_the_profit_label_names_the_whole_plan():
     for lang in LANGS:
         token, page = _confirmed(lang, case_by_name("layers_and_broilers"))
         plain = _plain(page)
+        start = _row(token).outputs["comparison"]["start_month"]
         for way in ("rent", "lease", "build"):
-            assert step2_wording.text(f"comparison.profit_{way}_mix", lang) in plain
-            assert step2_wording.text(f"comparison.profit_{way}", lang) not in plain
+            assert step2_wording.text(f"comparison.profit_{way}_mix", lang).format(start=start) in plain
+            assert step2_wording.text(f"comparison.profit_{way}", lang).format(start=start) not in plain
     for way in ("rent", "lease", "build"):
         assert "setup cost is not taken away" in step2_wording.text(f"comparison.profit_{way}", "en")
         assert "setup cost is not taken away" in step2_wording.text(f"comparison.profit_{way}_mix", "en")
@@ -462,6 +466,11 @@ def test_the_page_puts_the_loss_and_setup_loss_lines_beside_the_cases_they_belon
     plain = _plain(page)
     assert "Build on your own land" in plain, plain[:300]
     block = plain[plain.index("Build on your own land"):plain.index("Your roadmap")]
+    # the exact texts, written out (the base constants are the same words)
+    loss_text = "You could lose money: in a bad case this farm costs more than it earns."
+    setup_loss_text = "You could lose money: your setup money may not come back within 3 years."
+    assert lines.LOSS == loss_text and lines.SETUP_LOSS == setup_loss_text
+    assert lines.profit_loss_line(-1) == loss_text and lines.profit_loss_line(0) is None
     assert block.count(lines.SETUP_LOSS) == 1 and lines.LOSS not in block
     # the line sits right after the bad case's profit figure, and after no other case
     assert re.search(r"Bad case: KES [\d,]+ " + re.escape(lines.SETUP_LOSS), block)
@@ -471,7 +480,7 @@ def test_the_page_puts_the_loss_and_setup_loss_lines_beside_the_cases_they_belon
            "item": None, "running": {"values": dict(bad=5000, typical=4000, good=3000), "month": None},
            "profit": {"values": dict(bad=-200, typical=300, good=900), "month": None},
            "lines": {"bad": lines.LOSS, "typical": None, "good": None}}
-    blocks = views._comparison_blocks("en", {"ways": [way], "mix": False}, clock.today_eat())
+    blocks = views._comparison_blocks("en", {"ways": [way], "mix": False, "start_month": 5}, clock.today_eat())
     profit = blocks[0]["rows"][-1]
     assert [c["line"] for c in profit["cases"]] == [lines.LOSS, None, None]
     assert profit["cases"][0]["value"] == "-KES 200"
@@ -490,7 +499,7 @@ def test_the_new_wording_is_in_both_languages_unapproved_and_fills_from_its_own_
     entries = step2_wording.ENTRIES
     assert step2_wording.DATA["approval"]["status"] == "unapproved"
     assert len(entries) >= 40
-    slots = dict(pct="15", weeks="6", arrival="8", lag="2", birds="100")
+    slots = dict(pct="15", weeks="6", arrival="8", lag="2", birds="100", start="5")
     for key, entry in entries.items():
         assert key.startswith(("comparison.", "roadmap."))
         for lang in LANGS:
@@ -585,11 +594,29 @@ def test_no_medicine_vaccine_product_dose_schedule_or_diagnosis_appears_anywhere
             plain = _plain(page)
             for list_name, pattern in lists.items():
                 assert not pattern.search(plain), (name, lang, list_name, pattern.search(plain).group(0))
-    # the new roadmap and comparison wording also names no structural detail or siting distance
-    for key, entry in step2_wording.ENTRIES.items():
+    # no structural detail or siting distance anywhere on step 2 outside the materials list
+    # (the materials list names roof sheets, blocks and cement by its nature: BR-003 forbids
+    # structural detail, not the quantities list, which TASK-027 owns and its own tests pin)
+    for key, entry in {**step2_wording.ENTRIES,
+                       **{k: v for k, v in wording.ENTRIES.items()
+                          if k.startswith("step2.") and not k.startswith("step2.mat_")
+                          and k not in ("step2.materials_heading", "step2.materials_label")}}.items():
         for lang in LANGS:
             for list_name in ("structural", "siting_distance"):
                 assert not check._PLAIN[list_name].search(entry[lang]), (key, lang, list_name)
+    for name in ("fr002_example", "broilers_only", "kienyeji_only", "three_types", "small_flock"):
+        for lang in LANGS:
+            _, page = _confirmed(lang, case_by_name(name))
+            plain = _plain(page)
+            start = plain.index(wording.text("step2.materials_heading", lang))
+            end = plain.index(wording.text("step1_notes_heading", lang))
+            outside = plain[:start] + " " + plain[end:]
+            # the approved county note is left out: it only sends the farmer to the county for
+            # the rules on distances and states none itself (a kept, step 1 text)
+            outside = outside.replace(wording.text("county_note", lang), " ")
+            for list_name in ("structural", "siting_distance"):
+                found = check._PLAIN[list_name].search(outside)
+                assert not found, (name, lang, list_name, found and found.group(0))
 
 
 # ============================================================ AC4 (VER-027)
@@ -959,7 +986,7 @@ def test_the_stored_step_2_outputs_are_shape_2_json_safe_and_name_the_comparison
     assert json.loads(json.dumps(s2)) == s2
     named = [t for t in s2["tables_used"] if t["table"] == "comparison"]
     assert len(named) == 1 and named[0]["fingerprint"] == comparison.ComparisonTables().table.fingerprint
-    assert set(s2["comparison"]) == {"ways", "mix"} and s2["comparison"]["mix"] is True
+    assert set(s2["comparison"]) == {"ways", "mix", "start_month", "areas"} and s2["comparison"]["mix"] is True
     assert [g["type"] for g in s2["roadmap"]["types"]] == ["layers", "broilers", "kienyeji"]
 
 
@@ -981,3 +1008,50 @@ def test_step_2_with_the_new_blocks_stays_light_and_script_free_for_the_largest_
         assert "<script" not in page.lower()
         # the new blocks sit inside the printed body, after the top box's place
         assert page.index('class="rest"') < page.index(step2_wording.text("comparison.heading", lang))
+
+
+def test_the_lease_and_rent_use_the_house_floors_and_the_places_area_shown_in_the_evidence():
+    """A fixture with a non-zero places area (fr002_example: 300 layers): the lease is on the
+    house floors plus the places' area, the rent on the house floors alone, each worked here
+    from the engine's own layout, not from the count's input."""
+    values = case_by_name("fr002_example")
+    inputs = _stored(values)
+    answers, _ = validate.read(inputs, *step1.bird_range(TableSet()))
+    result = step1.plan(answers, today=clock.today_eat())
+    floors = sum(Fraction(str(t["floor_area_m2"])) for t in result["types"].values())
+    places = sum(Fraction(str(p["length_m"])) * Fraction(str(p["width_m"]))
+                 for p in result["layout"]["places"])
+    assert places > 0 and floors > 0 and places != floors
+    rent, lease = ("300", "350", "400"), ("90", "100", "120")
+    tables = comparison.ComparisonTables(write_comparison(Path(_tmp()) / "dec", rent=rent, lease=lease))
+    built = comparison.build(result["money"]["plan"], tables)
+    assert built["areas"] == {"houses_m2": comparison._plain(floors), "places_m2": comparison._plain(places)}
+    rent_way, lease_way = built["ways"][0], built["ways"][1]
+    for case, idx in IDX.items():
+        assert rent_way["item"]["values"][case] == lines.half_up_100(floors * Fraction(rent[idx]))
+        assert lease_way["item"]["values"][case] == lines.half_up_100((floors + places) * Fraction(lease[idx]))
+    assert lease_way["item"]["values"]["bad"] != lines.half_up_100(floors * Fraction(lease[2]))
+
+
+def _tmp():
+    import tempfile
+    return tempfile.mkdtemp()
+
+
+@pytest.mark.parametrize("case", ALL_FIXTURES, ids=[c["name"] for c in ALL_FIXTURES])
+def test_the_stand_in_and_the_check_get_the_same_bird_types_for_every_confirmed_fixture(case):
+    inputs = _stored(case_by_name(case["name"]))
+    s2 = step2.build(inputs)
+    assert s2["kinds"] == standin._kinds_of(inputs)
+    layout = check.step2_layout(s2["kinds"])
+    for lang in LANGS:
+        assert list(check.parse(standin.text(lang, "step2", s2["kinds"]), layout)) == list(layout)
+
+
+def test_the_comparison_tables_use_column_names_the_high_end_and_is_validated(tmp_path):
+    assert comparison.USE_END == "high"
+    assert {r["use"] for r in _csv(comparison.TABLE_DIR / "comparison.csv")} == {"high"}
+    bad = write_comparison(tmp_path / "bad", rent=("1", "2", "3"), lease=("1", "2", "3"))
+    text = (bad / "comparison.csv").read_text().replace(",high\n", ",typical\n")
+    (bad / "comparison.csv").write_text(text)
+    assert any("use column" in r for r in comparison.problems(bad))

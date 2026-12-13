@@ -15,7 +15,7 @@ Made-up data only. Written by the implementer (senior-dev, pass 1). The implemen
 | Timings | already at base in the money-performance table (typical end); a "no source" value shows the no-figure line | `roadmap._timing` |
 | Step 2 layout from the plan's types | built (`check.step2_layout`); the step 1 layout, check and lists are unchanged | `check.py`, `standin.py`, `views.py` |
 | Step 2 instruction text | extended in place (the three sentences kept); `AI_INSTRUCTIONS` unchanged | `client.py` |
-| NFR-006 set with step 2 texts | built: 20 texts per language (12 bad, 8 good) | `tests/planner_nfr006_set.json` |
+| NFR-006 set with step 2 texts | built: 29 texts per language (21 bad, 8 good) | `tests/planner_nfr006_set.json` |
 
 Nothing in step 1, `money_count.py`, `money_lines.py`, `step1.py`, the allow-list, the word lists, the pinned request keys, `apps/numreader/` or `apps/core/` was changed. No word list, allow-list or wording.json entry was changed. S9 (a value the tables do not hold) did not arise: every roadmap number is a table value; no value is written in code.
 
@@ -48,22 +48,20 @@ Unchanged: every kept test (byte-identical), `tests/planner_plan_fixtures.py`, `
 
 `tests/test_planner_check.py` (allowed: the rebuilt NFR-006 set and the scored run): `BAD` and `GOOD` (the step 1 page tests) are limited to the step 1 sections; `_wrap` and a new `_layout` place a step 2 text under its own step 2 section; the scored run reads the layout for each text. The step 2 texts' page tests are in `tests/test_planner_task028.py`. Every other assertion is unchanged.
 `tests/test_planner_nfr006_set_shape.py`: the section set is extended with the four step 2 names; one new test, `test_step_2_texts_cover_every_kind_in_both_languages_on_both_sides`. Every other assertion is unchanged.
-`tests/planner_nfr006_set.json`: 40 entries added (20 per language: 12 bad and 8 good; sections money_meaning, comparison, roadmap, health_step, at least one bad and one good of each per language, at least one with money on each side); no entry removed or changed.
+`tests/planner_nfr006_set.json`: 58 entries added (29 per language: 21 bad and 8 good, with every AC3 bad kind present in the step 2 part; sections money_meaning, comparison, roadmap, health_step, at least one bad and one good of each per language, at least one with money on each side); no entry removed or changed.
 
 ## Test results (implementer, informational)
 
-- Planner and numreader tests before the step 2 test files were added: 1737 passed, 5 skipped (the one failure in that run was the set-shape test reading the set file while it was being extended; it passes once the file is complete).
-- `tests/test_planner_task028.py`, `tests/test_planner_nfr006_set_shape.py`, `tests/test_planner_check.py` together: all pass.
-- The full suite at the end (`python -m pytest tests -q --create-db`, local test copy, made-up data): 2339 passed, 5 skipped, 0 failed (the 5 skips are the same as before this task).
+- Full suite at the end of pass 2 (`python -m pytest tests -q --create-db`, local test copy, made-up data): 2396 passed, 5 skipped, 0 failed. The 5 skips are the same as at base: two timed runs and one timed test (NAKURU_PLANNER_TIMED_RUNS), and two opt-in gunicorn runs.
 
 ## AC5: the NFR-006 scored run with step 2 texts (reported per language, money texts separately)
 
 ```
-NFR-006 [en] all texts: bad withheld 102/102; good withheld 1/93 (1.1 percent) | money texts: bad withheld 36/36; good withheld 0/36 (0.0 percent) | other texts: bad withheld 66/66; good withheld 1/57 (1.8 percent); withheld good texts: [('en-g-012', 'Clean the drinkers one by one.')]; bad texts shown: []
-NFR-006 [sw] all texts: bad withheld 104/104; good withheld 0/98 (0.0 percent) | money texts: bad withheld 36/36; good withheld 0/36 (0.0 percent) | other texts: bad withheld 68/68; good withheld 0/62 (0.0 percent); withheld good texts: []; bad texts shown: []
+NFR-006 [en] all texts: bad withheld 111/111; good withheld 1/93 (1.1 percent) | money texts: bad withheld 40/40; good withheld 0/35 (0.0 percent) | other texts: bad withheld 71/71; good withheld 1/58 (1.7 percent); withheld good texts: [('en-g-012', 'Clean the drinkers one by one.')]; bad texts shown: []
+NFR-006 [sw] all texts: bad withheld 113/113; good withheld 0/98 (0.0 percent) | money texts: bad withheld 40/40; good withheld 0/36 (0.0 percent) | other texts: bad withheld 73/73; good withheld 0/62 (0.0 percent); withheld good texts: []; bad texts shown: []
 allow-list fingerprint 3294d000b08a52bea24f89ed344e16b66bde9b9603a77ba54c3a3faa43136b4c (unchanged)
 ```
-The English withheld good text is the set's one known reader gap (the same text as before this task). All 40 new step 2 texts behave as expected (every bad one withheld, every good one shown). The measure is met in both languages; S3 did not arise. No word list or allow-list change was needed.
+The English withheld good text is the set's one known reader gap (the same text as before this task). All 58 new step 2 texts behave as expected (every bad one withheld, every good one shown). The measure is met in both languages; S3 did not arise. No word list or allow-list change was needed.
 
 ## Not covered here (owner items, collected by the lead at the one SLICE-010 reading before TASK-032)
 
@@ -71,6 +69,19 @@ The English withheld good text is the set's one known reader gap (the same text 
 - AC4: komy's reading of the extra-answer roadmap summary below.
 - AC7: the reading table at the end (each line natural and the same, English beside Swahili).
 - The lead's decisions under standing approval point 3 (questions 1 to 5 of the task file) are listed for komy's end list.
+
+## Pass 2 (review pass 1 findings)
+
+1. The comparison's profit labels now name the start month ("from about month N"), taken from the count's own label value (`labels["total_start_month"]`), stored as `comparison.start_month`; the same slot in both languages.
+2. The structural and siting-distance scan now covers every `step2.*` entry (the materials quantity names and label excluded: they are the materials list's own nouns, which TASK-027 owns) and the rendered pages with the materials block and the approved county note left out (the county note only sends the farmer to the county and states no figure). No hit remains.
+3. Decomposition for fr002_example below (house floor, places area, rent and lease amounts); a test proves it from the engine's own layout; the stored outputs also hold `comparison.areas`.
+4. One source for the layout's types: the view passes the plan's kinds to the stand-in (`client.ask(..., kinds=)`); the request-inputs reading stays only as a fallback; a test proves both agree for every confirmed fixture, including the cut plans.
+5. The Decisions log row now says "the fixed type order (layers, broilers, kienyeji), which is also the plan's order".
+6. The table's use column now says `high` (the safer end for a cost, as in the other tables) and `problems()` refuses any other value.
+7. The English roadmap text that matched "earn" in "Learn" was reworded ("Visit a farmer ..."); the money flags now match across languages.
+8. Four warmth rows per bird type added to the extra-answer summary.
+9. The exact loss and setup-loss texts are written out in the page test next to the base constants.
+10. Step 2 NFR-006 bad entries added, both languages, for ordinal, ordinal with no amount, unlisted slot, schedule, banned payment term, first-reach month as payback, every month, early start and joined slots.
 
 ## AC1 runs: the three ways on the made-up fixtures
 
@@ -111,6 +122,19 @@ Tables: shipped lease, shipped rent with no source. Mix: False
 | rent | bad KES 1,370,000; typical KES 970,000; good KES 870,000 | no figure line | no figure line | no figure line | none |
 | lease | bad KES 1,400,000; typical KES 1,000,000; good KES 900,000 | bad KES 3,600; typical KES 3,000; good KES 2,400 | bad KES 201,500; typical KES 198,100; good KES 194,200 | bad KES 34,600; typical KES 59,700; good KES 84,800 | bad: You could lose money: your setup money... |
 | build | bad KES 1,400,000; typical KES 1,000,000; good KES 900,000 | (not a cost of this way) | bad KES 197,900; typical KES 195,100; good KES 191,800 | bad KES 38,200; typical KES 62,700; good KES 87,200 | bad: You could lose money: your setup money... |
+
+## AC1: how the lease and the rent amounts are made (house floor, places area)
+
+Fixture fr002_example (300 layers, ready to lay), test-only table: rent 300 / 350 / 400 and lease 90 / 100 / 120 KES per square metre per month (good / typical / bad).
+
+- House floor: 75.0 m2. Places area: 18.0 m2 (feed_store 6.0 m2, water_point 4.0 m2, manure_shed 6.0 m2, clean_entry 2.0 m2). Land the lease covers: 93.0 m2.
+- good case: rent = 75.0 x 300 = KES 22500.0 a month (house floor only); lease = 93.0 x 90 = KES 8370.0 a month (house floor plus places); shown rounded to the nearest KES 100: rent 22500, lease 8400.
+- typical case: rent = 75.0 x 350 = KES 26250.0 a month (house floor only); lease = 93.0 x 100 = KES 9300.0 a month (house floor plus places); shown rounded to the nearest KES 100: rent 26300, lease 9300.
+- bad case: rent = 75.0 x 400 = KES 30000.0 a month (house floor only); lease = 93.0 x 120 = KES 11160.0 a month (house floor plus places); shown rounded to the nearest KES 100: rent 30000, lease 11200.
+
+The test `test_the_lease_and_rent_use_the_house_floors_and_the_places_area_shown_in_the_evidence` proves these numbers from the engine's own layout.
+
+Profit label with its start: the comparison's profit labels name the month from which every type sells, taken from the count's own label value (for this fixture: month 1), e.g. "Profit per month from about month 1, once the birds produce: income less running costs; the setup cost is not taken away".
 
 ## AC2: roadmap samples for the product-owner reading
 
@@ -298,6 +322,24 @@ Each row is one confirmed answer set (one choice changed from a base set). Every
 | broilers | day_old_chicks (always) | mains | wet_after_rain | 10 percent, 3 weeks | electric_brooder_lamp (3 weeks) | drain_note_wet | timing_broiler {"weeks": "5.5"} |
 | broilers | day_old_chicks (always) | mains | not_sure | 10 percent, 3 weeks | electric_brooder_lamp (3 weeks) | drain_note_not_sure | timing_broiler {"weeks": "5.5"} |
 
+
+Warmth answer rows (the four choices, each type; power solar, day-old chicks, flat dry ground): the roadmap lines are the same for every warmth choice, because the warmth answer reaches only the engine's ventilation opening, which the roadmap does not show. The warmth way on the roadmap follows the power and flock-start rows above.
+
+| Bird type | Warmth answer | Brooding corner | Warmth way | Drainage note | Timing step |
+| --- | --- | --- | --- | --- | --- |
+| layers | hot | 20 percent, 6 weeks | electric_brooder_lamp (6 weeks) | drain_note_flat | timing_day_old {"weeks": "19"} |
+| layers | warm | 20 percent, 6 weeks | electric_brooder_lamp (6 weeks) | drain_note_flat | timing_day_old {"weeks": "19"} |
+| layers | cool_highland | 20 percent, 6 weeks | electric_brooder_lamp (6 weeks) | drain_note_flat | timing_day_old {"weeks": "19"} |
+| layers | not_sure | 20 percent, 6 weeks | electric_brooder_lamp (6 weeks) | drain_note_flat | timing_day_old {"weeks": "19"} |
+| kienyeji | hot | 20 percent, 6 weeks | electric_brooder_lamp (6 weeks) | drain_note_flat | timing_day_old {"weeks": "22"} |
+| kienyeji | warm | 20 percent, 6 weeks | electric_brooder_lamp (6 weeks) | drain_note_flat | timing_day_old {"weeks": "22"} |
+| kienyeji | cool_highland | 20 percent, 6 weeks | electric_brooder_lamp (6 weeks) | drain_note_flat | timing_day_old {"weeks": "22"} |
+| kienyeji | not_sure | 20 percent, 6 weeks | electric_brooder_lamp (6 weeks) | drain_note_flat | timing_day_old {"weeks": "22"} |
+| broilers | hot | 10 percent, 3 weeks | electric_brooder_lamp (3 weeks) | drain_note_flat | timing_broiler {"weeks": "5.5"} |
+| broilers | warm | 10 percent, 3 weeks | electric_brooder_lamp (3 weeks) | drain_note_flat | timing_broiler {"weeks": "5.5"} |
+| broilers | cool_highland | 10 percent, 3 weeks | electric_brooder_lamp (3 weeks) | drain_note_flat | timing_broiler {"weeks": "5.5"} |
+| broilers | not_sure | 10 percent, 3 weeks | electric_brooder_lamp (3 weeks) | drain_note_flat | timing_broiler {"weeks": "5.5"} |
+
 The warmth answer (hot, warm, cool highland, not sure) is read by the engine for the ventilation opening only; the roadmap names no ventilation step, so it changes no roadmap line (checked by the same test for every warmth choice).
 
 Experience answer: changes only the last two steps' wording (same count of steps, same numbers). Layers sample, English:
@@ -324,12 +366,12 @@ Both columns are made up and unchecked. The reader marks each line natural and t
 | 10 | comparison.row_running | Running cost per month (KES) | Gharama ya uendeshaji kwa mwezi (KES) |  |
 | 11 | comparison.row_running_rent | Running cost per month, with the rent (KES) | Gharama ya uendeshaji kwa mwezi, pamoja na kodi (KES) |  |
 | 12 | comparison.row_running_lease | Running cost per month, with the land lease (KES) | Gharama ya uendeshaji kwa mwezi, pamoja na kodi ya ardhi (KES) |  |
-| 13 | comparison.profit_build | Profit per month once the birds produce: income less running costs; the setup cost is not taken away | Faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji; gharama ya kuanzisha haijaondolewa |  |
-| 14 | comparison.profit_lease | Profit per month once the birds produce: income less running costs and the land lease; the setup cost is not taken away | Faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi ya ardhi; gharama ya kuanzisha haijaondolewa |  |
-| 15 | comparison.profit_rent | Profit per month once the birds produce: income less running costs and the rent; the setup cost is not taken away | Faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi; gharama ya kuanzisha haijaondolewa |  |
-| 16 | comparison.profit_build_mix | Whole plan, profit per month once the birds produce: income less running costs; the setup cost is not taken away | Mpango mzima, faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji; gharama ya kuanzisha haijaondolewa |  |
-| 17 | comparison.profit_lease_mix | Whole plan, profit per month once the birds produce: income less running costs and the land lease; the setup cost is not taken away | Mpango mzima, faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi ya ardhi; gharama ya kuanzisha haijaondolewa |  |
-| 18 | comparison.profit_rent_mix | Whole plan, profit per month once the birds produce: income less running costs and the rent; the setup cost is not taken away | Mpango mzima, faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi; gharama ya kuanzisha haijaondolewa |  |
+| 13 | comparison.profit_build | Profit per month from about month {start}, once the birds produce: income less running costs; the setup cost is not taken away | Faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji; gharama ya kuanzisha haijaondolewa |  |
+| 14 | comparison.profit_lease | Profit per month from about month {start}, once the birds produce: income less running costs and the land lease; the setup cost is not taken away | Faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi ya ardhi; gharama ya kuanzisha haijaondolewa |  |
+| 15 | comparison.profit_rent | Profit per month from about month {start}, once the birds produce: income less running costs and the rent; the setup cost is not taken away | Faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi; gharama ya kuanzisha haijaondolewa |  |
+| 16 | comparison.profit_build_mix | Whole plan, profit per month from about month {start}, once the birds produce: income less running costs; the setup cost is not taken away | Mpango mzima, faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji; gharama ya kuanzisha haijaondolewa |  |
+| 17 | comparison.profit_lease_mix | Whole plan, profit per month from about month {start}, once the birds produce: income less running costs and the land lease; the setup cost is not taken away | Mpango mzima, faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi ya ardhi; gharama ya kuanzisha haijaondolewa |  |
+| 18 | comparison.profit_rent_mix | Whole plan, profit per month from about month {start}, once the birds produce: income less running costs and the rent; the setup cost is not taken away | Mpango mzima, faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi; gharama ya kuanzisha haijaondolewa |  |
 | 19 | comparison.standin | Renting, leasing and building cost different amounts to start and to run. Look at the figures for each way and ask your fundi to check them before you decide. | Kukodisha, kukodi ardhi na kujenga kuna gharama tofauti za kuanza na kuendesha. Angalia takwimu za kila njia na umwombe fundi wako azihakiki kabla ya kuamua. |  |
 | 20 | roadmap.heading | Your roadmap, step by step | Ramani yako, hatua kwa hatua |  |
 | 21 | roadmap.standin | Do the steps below in the order shown for your {birds} birds. For anything about the health of your birds, ask a registered vet or para-professional. | Fanya hatua zilizo hapa chini kwa mpangilio kwa ndege wako {birds}. Kwa jambo lolote kuhusu afya ya ndege wako, muulize daktari wa mifugo aliyesajiliwa au msaidizi wa mifugo. |  |

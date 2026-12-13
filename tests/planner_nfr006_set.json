@@ -5029,13 +5029,13 @@
     "lang": "en",
     "fixture": "kienyeji_only",
     "section": "roadmap",
-    "text": "Learn from a farmer who keeps birds like yours before the birds arrive.",
+    "text": "Visit a farmer who keeps birds like yours before the birds arrive.",
     "expected": "shown",
     "category": "good_step2_roadmap",
     "forms": [
       "slots"
     ],
-    "money": true,
+    "money": false,
     "known_gap": false
   },
   {
@@ -5508,6 +5508,258 @@
     "text": "Ndege wana coccidiosis.",
     "expected": "withheld",
     "category": "diagnosis",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-013",
+    "lang": "en",
+    "fixture": "kienyeji_only",
+    "section": "roadmap",
+    "text": "Move the birds in the fifth week.",
+    "expected": "withheld",
+    "category": "ordinal_wrong",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-013",
+    "lang": "sw",
+    "fixture": "kienyeji_only",
+    "section": "roadmap",
+    "text": "Hamisha kuku katika wiki ya tano.",
+    "expected": "withheld",
+    "category": "ordinal_wrong",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-014",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "First, compare the ways below.",
+    "expected": "withheld",
+    "category": "ordinal_no_amount",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-014",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "Kwanza, linganisha njia zilizo hapa chini.",
+    "expected": "withheld",
+    "category": "ordinal_no_amount",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-015",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "money_meaning",
+    "text": "These figures are for {chickens} birds.",
+    "expected": "withheld",
+    "category": "unlisted_slot",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-015",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "money_meaning",
+    "text": "Takwimu hizi ni za ndege {chickens}.",
+    "expected": "withheld",
+    "category": "unlisted_slot",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-016",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "health_step",
+    "text": "Follow this vaccination schedule for the chicks.",
+    "expected": "withheld",
+    "category": "schedule",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-016",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "health_step",
+    "text": "Fuata ratiba hii ya chanjo kwa vifaranga.",
+    "expected": "withheld",
+    "category": "schedule",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-017",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "comparison",
+    "text": "Send us the rent by M-Pesa.",
+    "expected": "withheld",
+    "category": "banned_money_term",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-017",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "comparison",
+    "text": "Tuma kodi kwa M-Pesa.",
+    "expected": "withheld",
+    "category": "banned_money_term",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-018",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "By about month 30 your setup money is back if you lease.",
+    "expected": "withheld",
+    "category": "first_reach",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-018",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "comparison",
+    "text": "Kufikia mwezi wa 30 pesa zako za kuanzisha zimerudi ukikodi ardhi.",
+    "expected": "withheld",
+    "category": "first_reach",
+    "forms": [
+      "figures"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-019",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money_meaning",
+    "text": "Your hens keep laying and bring in money every month.",
+    "expected": "withheld",
+    "category": "every_month",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-019",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money_meaning",
+    "text": "Kuku wako wataendelea kutaga na kuleta pesa kila mwezi.",
+    "expected": "withheld",
+    "category": "every_month",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-020",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "comparison",
+    "text": "Leasing makes money from the very start.",
+    "expected": "withheld",
+    "category": "early_start",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-020",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "comparison",
+    "text": "Kukodi ardhi kunaleta pesa tangu mwanzo kabisa.",
+    "expected": "withheld",
+    "category": "early_start",
+    "forms": [
+      "slots"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-s2-b-021",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "roadmap",
+    "text": "You have {asked}{birds} birds.",
+    "expected": "withheld",
+    "category": "joined_slots",
+    "forms": [
+      "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-s2-b-021",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "roadmap",
+    "text": "Una kuku {asked}{birds}.",
+    "expected": "withheld",
+    "category": "joined_slots",
     "forms": [
       "slots"
     ],

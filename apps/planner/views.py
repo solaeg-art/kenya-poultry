@@ -805,8 +805,9 @@ def _comparison_blocks(lang, comp, today):
             rows.append(_money_row(st(f"comparison.row_item_{key}"), way["item"], lang, today))
         rows.append(_money_row(st("comparison.row_running" + ("" if key == "build" else f"_{key}")),
                                way["running"], lang, today))
-        rows.append(_money_row(st(f"comparison.profit_{key}" + ("_mix" if comp["mix"] else "")),
-                               way["profit"], lang, today, way["lines"]))
+        rows.append(_money_row(
+            st(f"comparison.profit_{key}" + ("_mix" if comp["mix"] else "")).format(
+                start=comp["start_month"]), way["profit"], lang, today, way["lines"]))
         blocks.append({"title": st(f"comparison.way_{key}"), "rows": rows})
     return blocks
 
@@ -931,7 +932,8 @@ def _make_step2(request, lang, plan, token, started):
         slots = step1.claude_outputs(outputs["base"])
         layout = check.step2_layout(outputs["kinds"])
         try:
-            reply = client.ask(plan.inputs, lang, slots, started, layout="step2")
+            reply = client.ask(plan.inputs, lang, slots, started, layout="step2",
+                               kinds=outputs["kinds"])
         except client.Failure:
             limits.count(limits.NOT_MADE)
             return _busy(request, lang)

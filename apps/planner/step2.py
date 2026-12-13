@@ -151,7 +151,8 @@ def build(inputs, today=None):
         "income_total": {"key": "total", **_figure(mp, "income:total")},
         "materials": quantities["types"],
         "design": design,
-        "comparison": {"ways": ways["ways"], "mix": ways["mix"]},
+        "comparison": {"ways": ways["ways"], "mix": ways["mix"], "start_month": ways["start_month"],
+                       "areas": ways["areas"]},
         "roadmap": steps,
         "tables_used": base["tables_used"] + quantities["versions"] + ways["versions"],
     }

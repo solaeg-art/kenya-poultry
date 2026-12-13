@@ -53,28 +53,28 @@
       "sw": "Gharama ya uendeshaji kwa mwezi, pamoja na kodi ya ardhi (KES)"
     },
     "comparison.profit_build": {
-      "en": "Profit per month once the birds produce: income less running costs; the setup cost is not taken away",
-      "sw": "Faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji; gharama ya kuanzisha haijaondolewa"
+      "en": "Profit per month from about month {start}, once the birds produce: income less running costs; the setup cost is not taken away",
+      "sw": "Faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji; gharama ya kuanzisha haijaondolewa"
     },
     "comparison.profit_lease": {
-      "en": "Profit per month once the birds produce: income less running costs and the land lease; the setup cost is not taken away",
-      "sw": "Faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi ya ardhi; gharama ya kuanzisha haijaondolewa"
+      "en": "Profit per month from about month {start}, once the birds produce: income less running costs and the land lease; the setup cost is not taken away",
+      "sw": "Faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi ya ardhi; gharama ya kuanzisha haijaondolewa"
     },
     "comparison.profit_rent": {
-      "en": "Profit per month once the birds produce: income less running costs and the rent; the setup cost is not taken away",
-      "sw": "Faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi; gharama ya kuanzisha haijaondolewa"
+      "en": "Profit per month from about month {start}, once the birds produce: income less running costs and the rent; the setup cost is not taken away",
+      "sw": "Faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi; gharama ya kuanzisha haijaondolewa"
     },
     "comparison.profit_build_mix": {
-      "en": "Whole plan, profit per month once the birds produce: income less running costs; the setup cost is not taken away",
-      "sw": "Mpango mzima, faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji; gharama ya kuanzisha haijaondolewa"
+      "en": "Whole plan, profit per month from about month {start}, once the birds produce: income less running costs; the setup cost is not taken away",
+      "sw": "Mpango mzima, faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji; gharama ya kuanzisha haijaondolewa"
     },
     "comparison.profit_lease_mix": {
-      "en": "Whole plan, profit per month once the birds produce: income less running costs and the land lease; the setup cost is not taken away",
-      "sw": "Mpango mzima, faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi ya ardhi; gharama ya kuanzisha haijaondolewa"
+      "en": "Whole plan, profit per month from about month {start}, once the birds produce: income less running costs and the land lease; the setup cost is not taken away",
+      "sw": "Mpango mzima, faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi ya ardhi; gharama ya kuanzisha haijaondolewa"
     },
     "comparison.profit_rent_mix": {
-      "en": "Whole plan, profit per month once the birds produce: income less running costs and the rent; the setup cost is not taken away",
-      "sw": "Mpango mzima, faida kwa mwezi ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi; gharama ya kuanzisha haijaondolewa"
+      "en": "Whole plan, profit per month from about month {start}, once the birds produce: income less running costs and the rent; the setup cost is not taken away",
+      "sw": "Mpango mzima, faida kwa mwezi kuanzia takriban mwezi {start}, ndege wakianza kuzalisha: mapato bila gharama za uendeshaji na kodi; gharama ya kuanzisha haijaondolewa"
     },
     "comparison.standin": {
       "en": "Renting, leasing and building cost different amounts to start and to run. Look at the figures for each way and ask your fundi to check them before you decide.",

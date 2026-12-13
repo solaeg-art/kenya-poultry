@@ -21,8 +21,8 @@ def write_comparison(directory, rent=None, lease=None, month="2026-12", lease_mo
     def ends(value):
         return (comparison.NO_SOURCE,) * 3 if value is None else tuple(str(x) for x in value)
 
-    rows = [("rent_m2", kind, "-", *ends(rent), "typical") for kind in TYPES]
-    rows.append(("lease_m2", "all", "-", *ends(lease), "typical"))
+    rows = [("rent_m2", kind, "-", *ends(rent), "high") for kind in TYPES]
+    rows.append(("lease_m2", "all", "-", *ends(lease), "high"))
     body = ("# made-up test-only comparison table\n"
             "table,version,checked\n"
             f"comparison,{version},no\n"

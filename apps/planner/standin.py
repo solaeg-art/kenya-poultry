@@ -138,7 +138,7 @@ def _configured_delay():
     return float(raw)
 
 
-def record(inputs, lang, rules=None, layout="step1"):
+def record(inputs, lang, rules=None, layout="step1", kinds=None):
     """One plan request: recorded at once, then held for the configured
     time, then answered as configured. Returns the reply text, or raises
     Refused or Failed. The request keeps its three keys; `layout` only
@@ -165,7 +165,7 @@ def record(inputs, lang, rules=None, layout="step1"):
         raise Failed("error")
     if mode == TEXT:
         return scripted(request) if callable(scripted) else scripted
-    return text(lang, layout, _kinds_of(inputs))
+    return text(lang, layout, kinds if kinds else _kinds_of(inputs))
 
 
 def requests():

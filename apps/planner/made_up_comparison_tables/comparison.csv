@@ -1,12 +1,12 @@
 # Made-up rent and lease table (CON-004: made-up values only). UNCHECKED: not for production use.
 # Two kinds of value, each per square metre per month, read by apps/planner/comparison.py: the rent of a ready-built poultry house (per square metre of house floor, one row per bird type) and the lease of land (per square metre of the houses and places the plan needs). They are costs the farmer pays to a landlord, never a charge by this planner.
-# Each row is one value with low, typical and high ends; the bad case reads the high end, the good case the low end (as the money tables do).
+# Each row is one value with low, typical and high ends; the bad case reads the high end, the good case the low end (as the money tables do). The use column names the safer end, high, for a cost.
 # A value with no source is written no source in all three ends and in its source row; it is never read as a number. The ready-built rent ships with no source, so the page shows the no-figure line for it.
 # Own folder because the tests of the fit tables and of the money tables list their folders exactly. Source record: comparison.sources.csv; approval: comparison.approval.csv.
 table,version,checked
 comparison,1,no
 item,type,detail,low,typical,high,use
-rent_m2,layers,-,no source,no source,no source,typical
-rent_m2,broilers,-,no source,no source,no source,typical
-rent_m2,kienyeji,-,no source,no source,no source,typical
-lease_m2,all,-,8,10,12,typical
+rent_m2,layers,-,no source,no source,no source,high
+rent_m2,broilers,-,no source,no source,no source,high
+rent_m2,kienyeji,-,no source,no source,no source,high
+lease_m2,all,-,8,10,12,high

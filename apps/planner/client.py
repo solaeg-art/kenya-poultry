@@ -153,15 +153,16 @@ def _real_answer(request, timeout, layout="step1"):
     return "".join(block.text for block in message.content if block.type == "text")
 
 
-def _answer(request, timeout, layout="step1"):
+def _answer(request, timeout, layout="step1", kinds=None):
     if LIVE:
         return _real_answer(request, timeout, layout)
-    return standin.record(request["inputs"], request["lang"], request["rules"], layout)
+    return standin.record(request["inputs"], request["lang"], request["rules"], layout, kinds)
 
 
-def ask(inputs, lang, rules, started, layout="step1"):
+def ask(inputs, lang, rules, started, layout="step1", kinds=None):
     """Ask the AI once and return its reply text; `started` is the
-    submit's time.monotonic() start (the Confirm press's, for step 2).
+    submit's time.monotonic() start (the Confirm press's, for step 2). `kinds`
+    is the plan's bird types for step 2's layout (the one source, the plan).
     Raises Failure for every way of not
     getting a reply: a refusal, an error, silence, the budget."""
     request = build_request(inputs, lang, rules)
@@ -172,7 +173,7 @@ def ask(inputs, lang, rules, started, layout="step1"):
 
     def run():
         try:
-            box["reply"] = _answer(request, remaining, layout)
+            box["reply"] = _answer(request, remaining, layout, kinds)
         except standin.Refused:
             box["failure"] = REFUSAL
         except Failure as failure:

@@ -54,6 +54,9 @@ KEY = ("item", "type", "detail")
 ENDS = ("low", "typical", "high")
 RENT, LEASE = "rent_m2", "lease_m2"
 # The cases read the high end for a cost (the bad case), the low end for the good case.
+# The `use` column names the safer end, as in the other tables: for a cost, the high end
+# (the bad case reads it; the good case reads the low end, the typical case the typical end).
+USE_END = "high"
 END_OF_CASE = {"bad": "high", "typical": "typical", "good": "low"}
 CASES = mc.CASES
 TYPES = ("layers", "broilers", "kienyeji")
@@ -87,6 +90,9 @@ def problems(directory=None):
     if table.header != list(KEY) + list(ENDS) + ["use"]:
         return out + [f"the columns are {table.header}"]
     ids = [_value_id(row) for row in table.rows]
+    for row in table.rows:
+        if row["use"] != USE_END:
+            out.append(f"{_value_id(row)}: the use column must name the {USE_END} end (the bad case's)")
     if ids != EXPECTED_IDS:
         out.append(f"the values are {ids}")
     sources = _records(directory / f"{NAME}.sources.csv")
@@ -157,6 +163,11 @@ class ComparisonTables:
                  "fingerprint": self.table.fingerprint, "checked": self.table.checked}]
 
 
+def _plain(area):
+    """A square-metre area as a display string (exact)."""
+    return str(area.numerator) if area.denominator == 1 else f"{area.numerator}/{area.denominator}"
+
+
 def _oldest(*months):
     held = [m for m in months if m]
     return min(held) if held else None
@@ -223,7 +234,8 @@ def build(mp, tables=None):
     types = mp.input.types
     floors = {kind: types[kind].floor_area_m2 for kind in mp.kinds}
     rent, rent_month = _monthly(tables, mp, RENT, floors)
-    land = sum(floors.values(), Fraction(0)) + mp.input.places_area_m2
+    floors_total = sum(floors.values(), Fraction(0))
+    land = floors_total + mp.input.places_area_m2
     lease, lease_month = _monthly(tables, mp, LEASE, {"all": land})
     ways = [
         _way(mp, "rent", "setup:equipment", {c: mp.cases[c].setup["equipment"] for c in CASES},
@@ -232,4 +244,8 @@ def build(mp, tables=None):
              lease, lease_month),
         _way(mp, "build", "setup:total", {c: mp.cases[c].setup["total"] for c in CASES}),
     ]
-    return {"ways": ways, "mix": len(mp.kinds) > 1, "versions": tables.versions()}
+    # the month the profit label names: the count's own start (the month from which
+    # every type sells), never a value of this module
+    return {"ways": ways, "mix": len(mp.kinds) > 1, "start_month": mp.labels["total_start_month"],
+            "areas": {"houses_m2": _plain(floors_total), "places_m2": _plain(mp.input.places_area_m2)},
+            "versions": tables.versions()}
