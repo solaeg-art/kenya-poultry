@@ -575,6 +575,74 @@
     "no_figure": {
       "en": "No reliable published figure was found.",
       "sw": "Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana."
+    },
+    "drawing.part_roof": {
+      "en": "Roof",
+      "sw": "Paa"
+    },
+    "drawing.part_ridge": {
+      "en": "Ridge",
+      "sw": "Kigongo"
+    },
+    "drawing.part_frame": {
+      "en": "Frame",
+      "sw": "Fremu"
+    },
+    "drawing.part_mesh_walls": {
+      "en": "Mesh walls",
+      "sw": "Kuta za wavu"
+    },
+    "drawing.part_dwarf_wall": {
+      "en": "Dwarf wall",
+      "sw": "Ukuta mfupi"
+    },
+    "drawing.part_mesh_door": {
+      "en": "Mesh door",
+      "sw": "Mlango wa wavu"
+    },
+    "drawing.part_footbath": {
+      "en": "Footbath",
+      "sw": "Bafu la miguu"
+    },
+    "drawing.size_eave_height": {
+      "en": "Eave height",
+      "sw": "Urefu wa kingo za paa"
+    },
+    "drawing.size_ridge_height": {
+      "en": "Ridge height",
+      "sw": "Urefu wa kigongo"
+    },
+    "drawing.size_dwarf_wall_height": {
+      "en": "Dwarf-wall height",
+      "sw": "Urefu wa ukuta mfupi"
+    },
+    "drawing.size_door_width": {
+      "en": "Door width",
+      "sw": "Upana wa mlango"
+    },
+    "drawing.size_door_height": {
+      "en": "Door height",
+      "sw": "Urefu wa mlango"
+    },
+    "drawing.size_footbath_length": {
+      "en": "Footbath length",
+      "sw": "Urefu wa bafu la miguu"
+    },
+    "drawing.size_footbath_width": {
+      "en": "Footbath width",
+      "sw": "Upana wa bafu la miguu"
+    },
+    "drawing.part_not_to_scale": {
+      "en": "No reliable published figure was found. Not to scale.",
+      "sw": "Kipimo cha kuaminika kilichochapishwa hakikupatikana. Si kwa kipimo."
+    },
+    "drawing.house_title": {
+      "en": "Drawing of the house",
+      "sw": "Mchoro wa banda"
+    },
+    "drawing.callout_heading": {
+      "en": "Parts of the house",
+      "sw": "Sehemu za banda"
     }
   }
 }
