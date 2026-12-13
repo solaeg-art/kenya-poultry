@@ -48,7 +48,7 @@ and both ends of every leader line are tested against every text box. Counts bel
 | `largest-sw-metres` | 9583 bytes (9.4 KB) | 15 | 14 | 0 | 0 | 0 | `largest-sw-metres-360px.png` |
 | `largest-sw-feet` | 9606 bytes (9.4 KB) | 15 | 14 | 0 | 0 | 0 | `largest-sw-feet-360px.png` |
 | `fixture-i-en` | 8741 bytes (8.5 KB) | 13 | 13 | 0 | 0 | 0 | `fixture-i-en-360px.png` |
-| `fixture-i-sw` | 9030 bytes (8.8 KB) | 13 | 13 | 0 | 0 | 0 | `fixture-i-sw-360px.png` |
+| `fixture-i-sw` | 9121 bytes (8.9 KB) | 13 | 13 | 0 | 0 | 0 | `fixture-i-sw-360px.png` |
 
 Resource scan (test `test_ac2_...`): every SVG has no image, script, font file, link or outside address;
 the only address is the SVG namespace name, and the only `url(...)` is the inline mesh pattern.
@@ -82,28 +82,28 @@ from the drawing in the test). The other six size labels are kept. See `fixture-
 ## 5. Reading table for the new Swahili wording (AC7, before merge)
 
 Every entry below (18) is new, made up and unapproved; the Swahili is unchecked. komy (or the product-owner's
-reader) marks each Swahili line beside its English line. Nothing is marked yet.
+reader) marks each Swahili line beside its English line. komy read all 18 lines on 2026-12-13 and marked each as below.
 
 | Entry | English | Swahili | Natural and the same? (komy) | Date |
 | --- | --- | --- | --- | --- |
-| `drawing.part_roof` | Roof | Paa | | |
-| `drawing.part_ridge` | Ridge | Kigongo | | |
-| `drawing.part_frame` | Frame | Fremu | | |
-| `drawing.part_mesh_walls` | Mesh walls | Kuta za wavu | | |
-| `drawing.part_dwarf_wall` | Dwarf wall | Ukuta mfupi | | |
-| `drawing.part_mesh_door` | Mesh door | Mlango wa wavu | | |
-| `drawing.part_footbath` | Footbath | Bafu la miguu | | |
-| `drawing.size_eave_height` | Eave height | Urefu wa kingo za paa | | |
-| `drawing.size_ridge_height` | Ridge height | Urefu wa kigongo | | |
-| `drawing.size_dwarf_wall_height` | Dwarf-wall height | Urefu wa ukuta mfupi | | |
-| `drawing.size_door_width` | Door width | Upana wa mlango | | |
-| `drawing.size_door_height` | Door height | Urefu wa mlango | | |
-| `drawing.size_footbath_length` | Footbath length | Urefu wa bafu la miguu | | |
-| `drawing.size_footbath_width` | Footbath width | Upana wa bafu la miguu | | |
-| `drawing.part_not_to_scale` | No reliable published figure was found. Not to scale. | Kipimo cha kuaminika kilichochapishwa hakikupatikana. Si kwa kipimo. | | |
-| `drawing.house_title` | Drawing of the house | Mchoro wa banda | | |
-| `drawing.callout_heading` | Parts of the house | Sehemu za banda | | |
-| `drawing.length_shortened` | Length shortened to fit (real length [length]) | Urefu umefupishwa ili ulingane (urefu halisi [length]) | | |
+| `drawing.part_roof` | Roof | Paa | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.part_ridge` | Ridge | Kigongo | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.part_frame` | Frame | Fremu | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.part_mesh_walls` | Mesh walls | Kuta za wavu | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.part_dwarf_wall` | Dwarf wall | Ukuta mfupi | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.part_mesh_door` | Mesh door | Mlango wa wavu | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.part_footbath` | Footbath | Bafu la miguu | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.size_eave_height` | Eave height | Urefu wa kingo za paa | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.size_ridge_height` | Ridge height | Urefu wa kigongo | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.size_dwarf_wall_height` | Dwarf-wall height | Urefu wa ukuta mfupi | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.size_door_width` | Door width | Upana wa mlango | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.size_door_height` | Door height | Urefu wa mlango | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.size_footbath_length` | Footbath length | Urefu wa bafu la miguu | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.size_footbath_width` | Footbath width | Upana wa bafu la miguu | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.part_not_to_scale` | No reliable published figure was found. Not to scale. | Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana. Si kwa kipimo. | Natural and the same: yes (komy); changed after reading: the approved `no_figure` Swahili plus "Si kwa kipimo." (komy: "All fine, reuse approved line") | 2026-12-13 |
+| `drawing.house_title` | Drawing of the house | Mchoro wa banda | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.callout_heading` | Parts of the house | Sehemu za banda | Natural and the same: yes (komy) | 2026-12-13 |
+| `drawing.length_shortened` | Length shortened to fit (real length [length]) | Urefu umefupishwa ili ulingane (urefu halisi [length]) | Natural and the same: yes (komy) | 2026-12-13 |
 
 The fallback form (fewer labels and a callout list; ADR-011 (6)) uses only these entries (the callout
 heading and the shortened-length note are the last two). It is built in the code and tested but no fallback sample is made unless komy
@@ -131,4 +131,6 @@ answers no.
 
 - **AC4 (VER-034, product-owner):** komy saw the samples at 360 pixels (PNG) and printed (PDF, one A4 page per language), English and Swahili, metres and feet, plus the dashed fixture (i). Asked "Is this appealing enough to be the drawing we build from?", komy answered **"Yes, build from this"** on 2026-12-13. No fallback was needed.
 - **AC5 (VER-015, product-owner):** komy confirmed nothing on the samples reproduces the 14 TikTok images, the 7 labelled pictures or the Ghanaian plan: **"Confirm both (Recommended)"**, 2026-12-13.
-- **AC7 (VER-017):** the reading of the 18 new wording lines is still open; it happens before merge.
+- **Shortened-length note (F-1):** komy accepted the note on the new largest samples: **"Yes, looks fine (Recommended)"**, 2026-12-13.
+- **CI skip:** komy accepted the one CI skip above Base-sha (the browser test, no Playwright in CI): **"Accept, tester records it (Recommended)"**, 2026-12-13. The tester runs the overlap check locally each time.
+- **Wording reading (AC7):** komy read all 18 lines: **"All fine, reuse approved line (Recommended)"**, 2026-12-13. `drawing.part_not_to_scale` Swahili is now "Hakuna takwimu ya kuaminika iliyochapishwa iliyopatikana. Si kwa kipimo."
