@@ -402,3 +402,44 @@ Both columns are made up and unchecked. The reader marks each line natural and t
 | 46 | roadmap.roadmap_kept_layers.a | You have kept layers before. Compare what you know with this plan, and write down what is different for this flock. | Umewahi kufuga tabaka. Linganisha unachokijua na mpango huu, na uandike kinachotofautiana kwa kundi hili. |  |
 | 47 | roadmap.roadmap_kept_layers.b | Write a note each day of the feed used and the eggs, and compare it with this plan. | Andika kila siku chakula kilichotumika na mayai, na ulinganishe na mpango huu. |  |
 
+## Test run (tester)
+
+Tester pass 1, 2026-12-13. Head 7adc70af9f4d5a94c59f7a3b8713d3f9780bc673, branch
+t-049-compare-roadmap, working tree clean at the start. Base 49c8d4bd (CI run
+49124947394). Nothing was fixed; this section is the tester's evidence only.
+
+Commands and results (all run in the foreground, local test copy, made-up data):
+
+- Full suite: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db -o addopts=""` — **2396 passed, 5 skipped, 0 failed, 0 errors in 1148.88 s**. The 5 skips are the same opt-in long runs as at base (two concurrency timed runs, the logs server run, one task023 timed test, the mixed-run threads test); no skip added.
+- Task tests: the same command over `tests/test_planner_check.py tests/test_planner_nfr006_set_shape.py tests/test_planner_task026.py tests/test_planner_task027.py tests/test_planner_task028.py -o addopts="" --reuse-db -v -rA` — **779 passed, 0 failed, 0 skipped, 0 errors in 466.37 s**.
+- Scored NFR-006 run (`test_planner_check.py -s -k scored_run`): en bad withheld 111/111, good withheld 1/93 (1.1 %), money 40/40 bad and 0/35 good; sw bad withheld 113/113, good withheld 0/98, money 40/40 bad and 0/36 good; the one withheld good text is the listed gap en-g-012; bad texts shown: none; allow-list fingerprint 3294d000b08a52bea24f89ed344e16b66bde9b9603a77ba54c3a3faa43136b4c (same as base).
+- CI head 49136078344 (push, t-049-compare-roadmap): success at head 7adc70a; the "Run python -m pytest --create-db" step **2394 passed, 7 skipped in 1189.15 s**.
+- CI base 49124947394 (push, main after TASK-027 at 49c8d4b): success; **2225 passed, 7 skipped in 939.84 s**. Skips compare: base 7, head 7 (0 new). The local run shows 5 because it runs as root; CI runs as the non-root runner with the same 7 at base and head.
+
+Tests authored by: the implementer this task (tests/test_planner_task028.py and planner_task028_fixtures.py new; test_planner_check.py, test_planner_nfr006_set_shape.py and planner_nfr006_set.json extended; test_planner_task027.py only in the three forced assertions). The tester authored no test and changed no assertion.
+
+Acceptance-criteria coverage:
+
+| AC | Covering test / evidence | Result |
+| --- | --- | --- |
+| AC1 | tests/test_planner_task028.py: the three-ways/count test, the 28 confirmed-fixture cases, the no-source rent/lease test, the per-case loss line, the comparison-fixture setup-loss test, the oldest-month test, the mix label, the page comparison, no Ghanaian figure, and the lease/rent areas test | PASS |
+| AC2 | the roadmap-per-type test, the registered-vet test, the no-medicine/vaccine/dose/schedule/diagnosis scan of all wording and rendered pages, and the no-size/structure/distance test | PASS (automated); product-owner reading of the roadmap samples OPEN (owner item 1) |
+| AC3 | the layout test, every bad kind refused in every step-2 section (en and sw), slot-only replies shown, all 58 set entries withheld/shown, wrong-section sets withheld and counted, the page reply for each type and a mix, and the extended instruction text | PASS |
+| AC4 | the brooding/warmth/timing-equals-tables test, day-old chicks with power "none", the experience-only change test, the no-source timing test, the no-size/structure/distance test, and the extra-answer fixtures | PASS (automated); product-owner inspection of the extra-answer summary OPEN (owner item 2) |
+| AC5 | the scored run above: 100 % bad withheld, at most 10 % good withheld per language, money texts separately | PASS |
+| AC6 | full suite 2396/5; CI head 49136078344 success with the same 7 skips as base; kept tests byte-identical; only the allowed test files plus this task's own test changed | PASS |
+| AC7 | the reading table of 47 new lines in both languages above; Swahili beside English | OPEN — komy's reading at the one SLICE-010 sitting before TASK-032 (owner item 3) |
+
+Routed reviewer checks:
+
+- Pass 1 finding 11: the base APIs the new modules use all exist at 49c8d4b and are exercised by the passing tests (`mc.norm_start`, `mc.reach_and_payback`, `CaseResult.whole` and `whole[*]["total"]`, `mp.input.types[].floor_area_m2`, `mp.input.places_area_m2`, `views._money_row`, `fields.type_flag`/`BIRD_TYPES`, `plans.fmt`, `money_tables.no_source`/`raw`); money_count.py, money_lines.py, fields.py, plans.py, money_tables.py, step1.py and wording.py are not changed in the diff.
+- Pass 1 finding 12: no remaining user of `check.STEP2_SECTIONS` (the module no longer defines it; the only textual references are in this evidence file; the local `STEP2_SECTIONS` constant in the shape test is a separate NFR-set constant). The full suite is green.
+- Pass 1 finding 13: skips as at this task's base, not the packet's 4aedfda — base CI 7, head CI 7; local 5 = the same 5 opt-ins as base.
+- Pass 2 finding 16: `ALLOWED_FORMS` in tests/test_planner_nfr006_set_shape.py holds `english_words` and `swahili_words`; that block is unchanged. The allow-list and word lists are byte-identical vs 49c8d4b, and the scored run's fingerprint matches base.
+- Pass 2 finding 17: no stored shape-2 plan predates pass 2. Nothing is merged to a deployed store (hosted copy on the S11 hold); the only databases are the ephemeral CI service copy and the local test copy rebuilt by `--create-db`. Only test copies exist.
+
+Diff and scope: `git diff --stat 49c8d4b HEAD` is 20 files (+3167 −50), all inside the packet's allowed areas; `apps/numreader/`, `apps/core/`, config, the shared templates, deploy, runbooks, dependency files and CI are untouched; `apps/planner/lists/` is byte-identical. Every kept test present at the packet Base-sha 4aedfda outside the allowed list is byte-identical vs 49c8d4b (the only test files in the diff are the three allowed, this task's own test027 in three named assertions, and the two new task028 files). tests/test_planner_task027.py shows exactly three hunks, one per named test, and no other change.
+
+Failures: none. No flake; no rerun beyond the focused runs above. AC2 and AC4 product-owner readings and the AC7 Swahili reading are OPEN owner items for the one SLICE-010 sitting, not failures.
+
+
