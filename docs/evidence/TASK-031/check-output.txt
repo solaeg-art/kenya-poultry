@@ -1,0 +1,197 @@
+== AC2, switch on, chromium 158.0.8127.88 ==
+front 320px (chromium): RECORDED (Q-110)  scrollWidth=320
+front 360px (chromium): PASS scrollWidth=360 entries=3
+front 420px (chromium): PASS scrollWidth=420 entries=3
+front 421px (chromium): PASS scrollWidth=421 entries=3
+front 428px (chromium): PASS scrollWidth=428 entries=3
+front 430px (chromium): PASS scrollWidth=430 entries=3
+front 440px (chromium): PASS scrollWidth=440 entries=3
+front 460px (chromium): PASS scrollWidth=460 entries=3
+front 472px (chromium): PASS scrollWidth=472 entries=3
+front 479px (chromium): PASS scrollWidth=479 entries=3
+front 480px (chromium): PASS scrollWidth=480 entries=3
+front 600px (chromium): PASS scrollWidth=600 entries=3
+front 800px (chromium): PASS scrollWidth=800 entries=3
+front 1151px (chromium): RECORDED (not an AC2 width) fits scrollWidth=1151
+front 1152px (chromium): RECORDED (not an AC2 width) fits scrollWidth=1152
+front 1280px (chromium): PASS scrollWidth=1280 entries=7
+komy 320px (chromium): PASS scrollWidth=320 entries=7
+komy 360px (chromium): PASS scrollWidth=360 entries=7
+komy 420px (chromium): PASS scrollWidth=420 entries=7
+komy 421px (chromium): PASS scrollWidth=421 entries=7
+komy 428px (chromium): PASS scrollWidth=428 entries=7
+komy 430px (chromium): PASS scrollWidth=430 entries=7
+komy 440px (chromium): PASS scrollWidth=440 entries=7
+komy 460px (chromium): PASS scrollWidth=460 entries=7
+komy 472px (chromium): PASS scrollWidth=472 entries=7
+komy 479px (chromium): PASS scrollWidth=479 entries=7
+komy 480px (chromium): PASS scrollWidth=480 entries=7
+komy 600px (chromium): PASS scrollWidth=600 entries=7
+komy 800px (chromium): PASS scrollWidth=800 entries=7
+komy 1151px (chromium): PASS scrollWidth=1151 entries=7
+komy 1152px (chromium): PASS scrollWidth=1152 entries=7
+komy 1280px (chromium): PASS scrollWidth=1280 entries=7
+helper 320px (chromium): PASS scrollWidth=320 entries=7
+helper 360px (chromium): PASS scrollWidth=360 entries=7
+helper 420px (chromium): PASS scrollWidth=420 entries=7
+helper 421px (chromium): PASS scrollWidth=421 entries=7
+helper 428px (chromium): PASS scrollWidth=428 entries=7
+helper 430px (chromium): PASS scrollWidth=430 entries=7
+helper 440px (chromium): PASS scrollWidth=440 entries=7
+helper 460px (chromium): PASS scrollWidth=460 entries=7
+helper 472px (chromium): PASS scrollWidth=472 entries=7
+helper 479px (chromium): PASS scrollWidth=479 entries=7
+helper 480px (chromium): PASS scrollWidth=480 entries=7
+helper 600px (chromium): PASS scrollWidth=600 entries=7
+helper 800px (chromium): PASS scrollWidth=800 entries=7
+helper 1151px (chromium): PASS scrollWidth=1151 entries=7
+helper 1152px (chromium): PASS scrollWidth=1152 entries=7
+helper 1280px (chromium): PASS scrollWidth=1280 entries=7
+supplier 320px (chromium): PASS scrollWidth=320 entries=6
+supplier 360px (chromium): PASS scrollWidth=360 entries=6
+supplier 420px (chromium): PASS scrollWidth=420 entries=6
+supplier 421px (chromium): PASS scrollWidth=421 entries=6
+supplier 428px (chromium): PASS scrollWidth=428 entries=6
+supplier 430px (chromium): PASS scrollWidth=430 entries=6
+supplier 440px (chromium): PASS scrollWidth=440 entries=6
+supplier 460px (chromium): PASS scrollWidth=460 entries=6
+supplier 472px (chromium): PASS scrollWidth=472 entries=6
+supplier 479px (chromium): PASS scrollWidth=479 entries=6
+supplier 480px (chromium): PASS scrollWidth=480 entries=6
+supplier 600px (chromium): PASS scrollWidth=600 entries=6
+supplier 800px (chromium): PASS scrollWidth=800 entries=6
+supplier 1151px (chromium): PASS scrollWidth=1151 entries=6
+supplier 1152px (chromium): PASS scrollWidth=1152 entries=6
+supplier 1280px (chromium): PASS scrollWidth=1280 entries=6
+pickup 320px (chromium): PASS scrollWidth=320 entries=4
+pickup 360px (chromium): PASS scrollWidth=360 entries=4
+pickup 420px (chromium): PASS scrollWidth=420 entries=4
+pickup 421px (chromium): PASS scrollWidth=421 entries=4
+pickup 428px (chromium): PASS scrollWidth=428 entries=4
+pickup 430px (chromium): PASS scrollWidth=430 entries=4
+pickup 440px (chromium): PASS scrollWidth=440 entries=4
+pickup 460px (chromium): PASS scrollWidth=460 entries=4
+pickup 472px (chromium): PASS scrollWidth=472 entries=4
+pickup 479px (chromium): PASS scrollWidth=479 entries=4
+pickup 480px (chromium): PASS scrollWidth=480 entries=4
+pickup 600px (chromium): PASS scrollWidth=600 entries=4
+pickup 800px (chromium): PASS scrollWidth=800 entries=4
+pickup 1151px (chromium): PASS scrollWidth=1151 entries=4
+pickup 1152px (chromium): PASS scrollWidth=1152 entries=4
+pickup 1280px (chromium): PASS scrollWidth=1280 entries=4
+== AC2, switch on, firefox 155.0 ==
+front 320px (firefox): RECORDED (Q-110)  scrollWidth=320
+front 360px (firefox): PASS scrollWidth=360 entries=3
+front 420px (firefox): PASS scrollWidth=420 entries=3
+front 421px (firefox): PASS scrollWidth=421 entries=3
+front 428px (firefox): PASS scrollWidth=428 entries=3
+front 430px (firefox): PASS scrollWidth=430 entries=3
+front 440px (firefox): PASS scrollWidth=440 entries=3
+front 460px (firefox): PASS scrollWidth=460 entries=3
+front 472px (firefox): PASS scrollWidth=472 entries=3
+front 479px (firefox): PASS scrollWidth=479 entries=3
+front 480px (firefox): PASS scrollWidth=480 entries=3
+front 600px (firefox): PASS scrollWidth=600 entries=3
+front 800px (firefox): PASS scrollWidth=800 entries=3
+front 1151px (firefox): RECORDED (not an AC2 width) fits scrollWidth=1151
+front 1152px (firefox): RECORDED (not an AC2 width) fits scrollWidth=1152
+front 1280px (firefox): PASS scrollWidth=1280 entries=7
+== AC7, switch off against a clean checkout of original base (chromium) ==
+front 320px (chromium): PASS elements equal=true markers=0
+front 360px (chromium): PASS elements equal=true markers=0
+front 420px (chromium): PASS elements equal=true markers=0
+front 421px (chromium): PASS elements equal=true markers=0
+front 428px (chromium): PASS elements equal=true markers=0
+front 430px (chromium): PASS elements equal=true markers=0
+front 440px (chromium): PASS elements equal=true markers=0
+front 460px (chromium): PASS elements equal=true markers=0
+front 472px (chromium): PASS elements equal=true markers=0
+front 479px (chromium): PASS elements equal=true markers=0
+front 480px (chromium): PASS elements equal=true markers=0
+front 600px (chromium): PASS elements equal=true markers=0
+front 800px (chromium): PASS elements equal=true markers=0
+front 1151px (chromium): PASS elements equal=true markers=0
+front 1152px (chromium): PASS elements equal=true markers=0
+front 1280px (chromium): PASS elements equal=true markers=0
+komy 320px (chromium): PASS elements equal=true markers=0
+komy 360px (chromium): PASS elements equal=true markers=0
+komy 420px (chromium): PASS elements equal=true markers=0
+komy 421px (chromium): PASS elements equal=true markers=0
+komy 428px (chromium): PASS elements equal=true markers=0
+komy 430px (chromium): PASS elements equal=true markers=0
+komy 440px (chromium): PASS elements equal=true markers=0
+komy 460px (chromium): PASS elements equal=true markers=0
+komy 472px (chromium): PASS elements equal=true markers=0
+komy 479px (chromium): PASS elements equal=true markers=0
+komy 480px (chromium): PASS elements equal=true markers=0
+komy 600px (chromium): PASS elements equal=true markers=0
+komy 800px (chromium): PASS elements equal=true markers=0
+komy 1151px (chromium): PASS elements equal=true markers=0
+komy 1152px (chromium): PASS elements equal=true markers=0
+komy 1280px (chromium): PASS elements equal=true markers=0
+helper 320px (chromium): PASS elements equal=true markers=0
+helper 360px (chromium): PASS elements equal=true markers=0
+helper 420px (chromium): PASS elements equal=true markers=0
+helper 421px (chromium): PASS elements equal=true markers=0
+helper 428px (chromium): PASS elements equal=true markers=0
+helper 430px (chromium): PASS elements equal=true markers=0
+helper 440px (chromium): PASS elements equal=true markers=0
+helper 460px (chromium): PASS elements equal=true markers=0
+helper 472px (chromium): PASS elements equal=true markers=0
+helper 479px (chromium): PASS elements equal=true markers=0
+helper 480px (chromium): PASS elements equal=true markers=0
+helper 600px (chromium): PASS elements equal=true markers=0
+helper 800px (chromium): PASS elements equal=true markers=0
+helper 1151px (chromium): PASS elements equal=true markers=0
+helper 1152px (chromium): PASS elements equal=true markers=0
+helper 1280px (chromium): PASS elements equal=true markers=0
+supplier 320px (chromium): PASS elements equal=true markers=0
+supplier 360px (chromium): PASS elements equal=true markers=0
+supplier 420px (chromium): PASS elements equal=true markers=0
+supplier 421px (chromium): PASS elements equal=true markers=0
+supplier 428px (chromium): PASS elements equal=true markers=0
+supplier 430px (chromium): PASS elements equal=true markers=0
+supplier 440px (chromium): PASS elements equal=true markers=0
+supplier 460px (chromium): PASS elements equal=true markers=0
+supplier 472px (chromium): PASS elements equal=true markers=0
+supplier 479px (chromium): PASS elements equal=true markers=0
+supplier 480px (chromium): PASS elements equal=true markers=0
+supplier 600px (chromium): PASS elements equal=true markers=0
+supplier 800px (chromium): PASS elements equal=true markers=0
+supplier 1151px (chromium): PASS elements equal=true markers=0
+supplier 1152px (chromium): PASS elements equal=true markers=0
+supplier 1280px (chromium): PASS elements equal=true markers=0
+pickup 320px (chromium): PASS elements equal=true markers=0
+pickup 360px (chromium): PASS elements equal=true markers=0
+pickup 420px (chromium): PASS elements equal=true markers=0
+pickup 421px (chromium): PASS elements equal=true markers=0
+pickup 428px (chromium): PASS elements equal=true markers=0
+pickup 430px (chromium): PASS elements equal=true markers=0
+pickup 440px (chromium): PASS elements equal=true markers=0
+pickup 460px (chromium): PASS elements equal=true markers=0
+pickup 472px (chromium): PASS elements equal=true markers=0
+pickup 479px (chromium): PASS elements equal=true markers=0
+pickup 480px (chromium): PASS elements equal=true markers=0
+pickup 600px (chromium): PASS elements equal=true markers=0
+pickup 800px (chromium): PASS elements equal=true markers=0
+pickup 1151px (chromium): PASS elements equal=true markers=0
+pickup 1152px (chromium): PASS elements equal=true markers=0
+pickup 1280px (chromium): PASS elements equal=true markers=0
+== AC7, switch off against a clean checkout of original base (firefox) ==
+front 320px (firefox): PASS elements equal=true markers=0
+front 360px (firefox): PASS elements equal=true markers=0
+front 420px (firefox): PASS elements equal=true markers=0
+front 421px (firefox): PASS elements equal=true markers=0
+front 428px (firefox): PASS elements equal=true markers=0
+front 430px (firefox): PASS elements equal=true markers=0
+front 440px (firefox): PASS elements equal=true markers=0
+front 460px (firefox): PASS elements equal=true markers=0
+front 472px (firefox): PASS elements equal=true markers=0
+front 479px (firefox): PASS elements equal=true markers=0
+front 480px (firefox): PASS elements equal=true markers=0
+front 600px (firefox): PASS elements equal=true markers=0
+front 800px (firefox): PASS elements equal=true markers=0
+front 1151px (firefox): PASS elements equal=true markers=0
+front 1152px (firefox): PASS elements equal=true markers=0
+front 1280px (firefox): PASS elements equal=true markers=0
+RESULT: all checks pass

@@ -1,0 +1,25 @@
+........
+WEIGHT en form [no fixture: the empty form]: 10,495 bytes (10.5 KB)
+WEIGHT en step 1, largest mix [fixture t29.LARGEST_MIX largest_mix]: 9,950 bytes (9.9 KB)
+WEIGHT en step 1, far too small [fixture planner_step1_evidence.CASE3_LAND on BASE]: 8,048 bytes (8.0 KB)
+WEIGHT en step 2, largest_mix [fixture t29.LARGEST_MIX]: 23,576 bytes (23.6 KB); drawing 42,454 bytes (42.5 KB)
+WEIGHT en step 2, large_flock [fixture t29.LARGE_FLOCK]: 14,639 bytes (14.6 KB); drawing 17,250 bytes (17.2 KB)
+WEIGHT en step 2, short_land_and_money [fixture t29.LAND_SHORT]: 15,285 bytes (15.3 KB); drawing 15,524 bytes (15.5 KB)
+WEIGHT en step 2, short_mix_feet [fixture t29.LAND_SHORT]: 23,754 bytes (23.8 KB); drawing 36,300 bytes (36.3 KB)
+WEIGHT en step 2, three_types [fixture t29.FITTING]: 23,184 bytes (23.2 KB); drawing 35,841 bytes (35.8 KB)
+.
+WEIGHT sw form [no fixture: the empty form]: 10,864 bytes (10.9 KB)
+WEIGHT sw step 1, largest mix [fixture t29.LARGEST_MIX largest_mix]: 10,288 bytes (10.3 KB)
+WEIGHT sw step 1, far too small [fixture planner_step1_evidence.CASE3_LAND on BASE]: 8,314 bytes (8.3 KB)
+WEIGHT sw step 2, largest_mix [fixture t29.LARGEST_MIX]: 25,326 bytes (25.3 KB); drawing 43,162 bytes (43.2 KB)
+WEIGHT sw step 2, large_flock [fixture t29.LARGE_FLOCK]: 15,618 bytes (15.6 KB); drawing 17,500 bytes (17.5 KB)
+WEIGHT sw step 2, short_land_and_money [fixture t29.LAND_SHORT]: 16,256 bytes (16.3 KB); drawing 15,720 bytes (15.7 KB)
+WEIGHT sw step 2, short_mix_feet [fixture t29.LAND_SHORT]: 25,492 bytes (25.5 KB); drawing 36,993 bytes (37.0 KB)
+WEIGHT sw step 2, three_types [fixture t29.FITTING]: 24,940 bytes (24.9 KB); drawing 36,549 bytes (36.5 KB)
+..
+=============================== warnings summary ===============================
+tests/test_planner_task031.py::test_the_combined_reading_table_holds_every_new_line_as_shipped
+  /home/user/nakuru-poultry-platform:0: PytestWarning: Error when trying to teardown test databases: OperationalError('database "test_nakuru" is being accessed by other users\nDETAIL:  There is 1 other session using the database.')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+11 passed, 1 warning in 41.36s

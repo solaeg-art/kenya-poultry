@@ -1,0 +1,3 @@
+AC7 {"submits": 100, "delay_setting": "10-55", "delays_min_max": [10.3, 54.8], "cut": {"count": 50, "within_60s": 50, "share_within_60s": 1.0, "slowest_s": 55.4, "p95_s": 52.8}, "not cut": {"count": 50, "within_60s": 50, "share_within_60s": 1.0, "slowest_s": 54.6, "p95_s": 51.6}, "all": {"within_60s": 100, "share_within_60s": 1.0, "slowest_s": 55.4}}
+.
+1 passed, 18 deselected in 831.69s (0:13:51)
