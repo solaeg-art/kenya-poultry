@@ -231,3 +231,15 @@ shown to no farmer. None found to add. The lead may want to confirm that reading
   of the reading table).
 - This task adds no skipped test (the CI skip count stays 7) and the long runs are stand-alone scripts.
 - The held-server and Confirm runs delete nothing outside their own throwaway test databases.
+
+## Test run (tester)
+
+Tester pass 1, 2026-12-14. Head `2324840` (`23248400f5748e679f5224966533382eb7d00608`); `git status --porcelain` clean.
+
+- Full suite (`NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest tests -q -rs --create-db -o addopts=""`): **2738 passed, 0 failed, 5 skipped, 0 errors in 1797.50 s**. The 5 skips are the pre-existing opt-in long runs (`test_planner_concurrency.py:350` and `:394`, `test_planner_logs.py:409`, `test_planner_task023.py:344`, `test_planner_threads.py:199`); no new skip.
+- `tests/test_planner_task031.py -v -rA`: **11 passed** (8 Confirm no-outbound cases, 2 weight cases, 1 reading-table case), no skip.
+- CI head run `49226868364` (push, headSha 2324840): **success, 2736 passed, 7 skipped**; base run `49214194845` (main 983e92c): **success, 2725 passed, 7 skipped**. Skips equal (7 = 7); the 11 extra passes are the new test file; no new skipped test.
+- Diff `983e92c..HEAD`: 25 files, all new (`A`), only under `docs/evidence/` plus `tests/test_planner_task031.py`; no existing file changed. The 23 kept files are byte-identical to Base-sha `4aedfda` (independent `git diff --name-only 4aedfda HEAD -- <23 paths>`: empty) and pass in the full suite.
+- Recorded figures checked against the limits: weights every page ≤ 100 KB (max 25,492 B) and every drawing ≤ 300 KB (max 43,162 B), both languages; step 1 100/100 and Confirm 100/100 within 60 s (share 1.0); held run 4 slots held 60.2 s, pages ≤ 0.064 s of 2 s, 8 fifth requests busy in 0.041–0.093 s, `GUNICORN_CMD_ARGS` read back from `/proc/<pid>/environ` with the server command line; 68 width measurements, 0 over; `check-output.txt` 186 PASS / 0 FAIL / `RESULT: all checks pass`, with `chromium.json` and `firefox.json` in all three recording directories; inventory 23 kept files identical.
+- Per AC: AC1 pass (evidence) with komy's architect inspection **open**; AC2 pass (local + CI); AC3 pass; AC4 pass, reported not a stop; AC5 pass; AC6 pass (incl. the lead-added 360/320 px item); AC7 pass (tests) with komy's data-owner inspection **open**.
+- No failure to route, no flake. One environment-only pytest teardown warning in the 11-test run (test database still in use after the separate full-suite run), not a test failure.
