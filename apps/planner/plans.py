@@ -163,6 +163,21 @@ def discard(plan):
         Plan.objects.filter(pk=plan.pk).delete()
 
 
+def delete_now(plan):
+    """The farmer's own "Delete my plan now" (ADR-009): the plan row is
+    removed at once, by one conditional delete of that one row, and nothing
+    is written or counted about the farmer. A plan whose first attempt is
+    still running (state writing) is left alone, and a row already gone
+    changes nothing. A Confirm running on the plan then finds no row to
+    update and keeps nothing. Returns True when this call removed the row."""
+    with policy.system_scope("planner: a farmer deletes his plan now"):
+        removed, _ = Plan.objects.filter(
+            pk=plan.pk,
+            state__in=(Plan.STATE_PRELIMINARY, Plan.STATE_CONFIRMING, Plan.STATE_STEP2),
+        ).delete()
+    return removed == 1
+
+
 def fmt(value):
     """One rule number as the page shows it: no trailing zeros."""
     number = value if isinstance(value, Decimal) else Decimal(str(value))

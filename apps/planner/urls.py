@@ -1,7 +1,7 @@
 """Planner addresses (packet TASK-005): the two form roots and the fixed
 per-language submit address, which carries the token in its body, never
 in the address (ADR-005). TASK-008 adds the private link, the open and
-help addresses and the catch-all; TASK-027 adds confirm; delete is a later task.
+help addresses and the catch-all; TASK-027 adds confirm; TASK-030 adds delete.
 TASK-009 owns the front-page
 link and the komy planner route.
 """
@@ -24,6 +24,14 @@ urlpatterns = [
     # TASK-027: Confirm, a fixed POST address that carries the token in the body.
     path("sw/confirm/", views.confirm_plan, {"lang": "sw"}, name="planner-confirm-sw"),
     path("en/confirm/", views.confirm_plan, {"lang": "en"}, name="planner-confirm-en"),
+    # TASK-030: "Delete my plan now": ask for confirmation, then delete; both
+    # fixed POST addresses that carry the token in the body.
+    path("sw/delete/", views.delete_ask, {"lang": "sw"}, name="planner-delete-sw"),
+    path("en/delete/", views.delete_ask, {"lang": "en"}, name="planner-delete-en"),
+    path("sw/delete/confirm/", views.delete_confirmed, {"lang": "sw"},
+         name="planner-delete-confirm-sw"),
+    path("en/delete/confirm/", views.delete_confirmed, {"lang": "en"},
+         name="planner-delete-confirm-en"),
     # Every other path under /planner/ (including /planner/ itself), any
     # method, answers the same fixed page. Keep this entry last.
     re_path(r"^.*$", views.unmatched, name="planner-unmatched"),
