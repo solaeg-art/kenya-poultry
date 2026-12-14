@@ -2,7 +2,7 @@
 
 Generated from the final-head wording files (apps/planner/wording.json, apps/planner/step2_wording.json) against Base-sha 4aedfda, so it shows
 what ships, not an older copy. Every Swahili value is made up and unchecked until komy (or a Swahili
-speaker he trusts) has read it. Slots like {n} are filled by the planner from its tables.
+speaker komy trusts) has read it. Slots like {n} are filled by the planner from its tables.
 The last two columns are for komy: mark each line natural and the same, or wrong, with the date.
 
 ## Completeness check
@@ -173,6 +173,7 @@ The last two columns are for komy: mark each line natural and the same, or wrong
 - TASK-026: "up to about KES N more" stays without month or flag.
 - TASK-027: the materials table is new, made up and unchecked (item rules shown for later inspection); "first birds" is its own line outside the setup total; no timber posts (post spacing is forbidden, BR-003); equipment stays a cost line.
 - TASK-028: the comparison table is new and made up; house rent ships with no source (the page says no reliable figure was found); land lease is made up.
+  - The shipped roadmap line `roadmap.roadmap_few_home_chickens.a` says "what his day is like" (English). komy to say whether to make it neutral ("what their day is like") in a later task. The wording is not changed here.
 - TASK-029: with no published eave height the drawing dashes the roof, mesh walls, gable and everything at or above the eave line, shows no eave size and marks it not to scale; the wide 9 m "no eave height" test drawing looks flat and open at one end (check when inspecting the printed drawings).
 - TASK-030: the delete button also shows on the "Open for help" view; if deleting fails the farmer sees the busy message and the plan is never reported deleted; "What we keep" says it keeps "your answers, with the budget you typed, and your plan and its drawing" without listing each answer or the budget figure (komy to say whether that is enough); the privacy contact line stays the unapproved placeholder (SLICE-015 and SLICE-016 settle it).
 - Anything the lead decided under standing approval point 3 is on that file's end list.

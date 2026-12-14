@@ -3,7 +3,7 @@
     {
       "busy_message": true,
       "label": "fifth Confirm press",
-      "seconds": 0.044,
+      "seconds": 0.041,
       "status": 200
     },
     {
@@ -15,13 +15,13 @@
     {
       "busy_message": true,
       "label": "fifth Confirm press",
-      "seconds": 0.045,
+      "seconds": 0.048,
       "status": 200
     },
     {
       "busy_message": true,
       "label": "fifth step 1 submit",
-      "seconds": 0.088,
+      "seconds": 0.093,
       "status": 200
     },
     {
@@ -33,19 +33,19 @@
     {
       "busy_message": true,
       "label": "fifth step 1 submit",
-      "seconds": 0.086,
+      "seconds": 0.089,
       "status": 200
     },
     {
       "busy_message": true,
       "label": "fifth Confirm press",
-      "seconds": 0.052,
+      "seconds": 0.048,
       "status": 200
     },
     {
       "busy_message": true,
       "label": "fifth step 1 submit",
-      "seconds": 0.087,
+      "seconds": 0.093,
       "status": 200
     }
   ],
@@ -54,7 +54,7 @@
     60.2,
     60.2,
     60.2,
-    60.3
+    60.2
   ],
   "held_confirms_shown_step2": 4,
   "limits_met": true,
@@ -72,7 +72,7 @@
     },
     {
       "label": "POST /signin/ (phone step)",
-      "seconds": 0.034,
+      "seconds": 0.036,
       "status": 302
     },
     {
@@ -81,13 +81,73 @@
       "status": 200
     },
     {
-      "label": "GET /orders/6e0fc019-22a6-421b-a2e0-77046d4c9d86/ (helper signed in)",
-      "seconds": 0.067,
+      "label": "GET /orders/81b3db68-c8a8-4336-8e60-8b8f8347ca6e/ (helper signed in)",
+      "seconds": 0.057,
       "status": 200
     },
     {
       "label": "GET /signin/",
-      "seconds": 0.002,
+      "seconds": 0.003,
+      "status": 200
+    },
+    {
+      "label": "POST /signin/ (phone step)",
+      "seconds": 0.055,
+      "status": 302
+    },
+    {
+      "label": "GET /orders/ (helper signed in)",
+      "seconds": 0.049,
+      "status": 200
+    },
+    {
+      "label": "GET /orders/81b3db68-c8a8-4336-8e60-8b8f8347ca6e/ (helper signed in)",
+      "seconds": 0.06,
+      "status": 200
+    },
+    {
+      "label": "GET /signin/",
+      "seconds": 0.003,
+      "status": 200
+    },
+    {
+      "label": "POST /signin/ (phone step)",
+      "seconds": 0.036,
+      "status": 302
+    },
+    {
+      "label": "GET /orders/ (helper signed in)",
+      "seconds": 0.044,
+      "status": 200
+    },
+    {
+      "label": "GET /orders/81b3db68-c8a8-4336-8e60-8b8f8347ca6e/ (helper signed in)",
+      "seconds": 0.057,
+      "status": 200
+    },
+    {
+      "label": "GET /signin/",
+      "seconds": 0.003,
+      "status": 200
+    },
+    {
+      "label": "POST /signin/ (phone step)",
+      "seconds": 0.029,
+      "status": 302
+    },
+    {
+      "label": "GET /orders/ (helper signed in)",
+      "seconds": 0.039,
+      "status": 200
+    },
+    {
+      "label": "GET /orders/81b3db68-c8a8-4336-8e60-8b8f8347ca6e/ (helper signed in)",
+      "seconds": 0.064,
+      "status": 200
+    },
+    {
+      "label": "GET /signin/",
+      "seconds": 0.003,
       "status": 200
     },
     {
@@ -97,80 +157,29 @@
     },
     {
       "label": "GET /orders/ (helper signed in)",
-      "seconds": 0.043,
+      "seconds": 0.048,
       "status": 200
     },
     {
-      "label": "GET /orders/6e0fc019-22a6-421b-a2e0-77046d4c9d86/ (helper signed in)",
-      "seconds": 0.055,
-      "status": 200
-    },
-    {
-      "label": "GET /signin/",
-      "seconds": 0.003,
-      "status": 200
-    },
-    {
-      "label": "POST /signin/ (phone step)",
-      "seconds": 0.04,
-      "status": 302
-    },
-    {
-      "label": "GET /orders/ (helper signed in)",
-      "seconds": 0.049,
-      "status": 200
-    },
-    {
-      "label": "GET /orders/6e0fc019-22a6-421b-a2e0-77046d4c9d86/ (helper signed in)",
-      "seconds": 0.072,
-      "status": 200
-    },
-    {
-      "label": "GET /signin/",
-      "seconds": 0.003,
-      "status": 200
-    },
-    {
-      "label": "POST /signin/ (phone step)",
-      "seconds": 0.035,
-      "status": 302
-    },
-    {
-      "label": "GET /orders/ (helper signed in)",
-      "seconds": 0.05,
-      "status": 200
-    },
-    {
-      "label": "GET /orders/6e0fc019-22a6-421b-a2e0-77046d4c9d86/ (helper signed in)",
-      "seconds": 0.069,
-      "status": 200
-    },
-    {
-      "label": "GET /signin/",
-      "seconds": 0.003,
-      "status": 200
-    },
-    {
-      "label": "POST /signin/ (phone step)",
-      "seconds": 0.04,
-      "status": 302
-    },
-    {
-      "label": "GET /orders/ (helper signed in)",
-      "seconds": 0.05,
-      "status": 200
-    },
-    {
-      "label": "GET /orders/6e0fc019-22a6-421b-a2e0-77046d4c9d86/ (helper signed in)",
-      "seconds": 0.066,
+      "label": "GET /orders/81b3db68-c8a8-4336-8e60-8b8f8347ca6e/ (helper signed in)",
+      "seconds": 0.063,
       "status": 200
     }
   ],
   "plans_made": 6,
+  "server_command_line": [
+    "/tmp/claude-0/s/258303653202/scratchpad/venv/bin/python",
+    "/tmp/claude-0/s/258303653202/scratchpad/venv/bin/gunicorn",
+    "config.wsgi",
+    "--bind",
+    "0.0.0.0:53867",
+    "--workers",
+    "2"
+  ],
   "slots_in_use_after_finish": 0,
   "slots_in_use_after_probes": 4,
   "slots_in_use_while_held": 4,
-  "slowest_fifth_s": 0.088,
-  "slowest_page_s": 0.072,
+  "slowest_fifth_s": 0.093,
+  "slowest_page_s": 0.064,
   "stand_in_delay_s": 60.0
 }

@@ -19,9 +19,9 @@ proved at an earlier head, run again at the final head.
 | --- | --- | --- | --- |
 | AC1 | VER-219 | Inventory built; 23 kept files byte-identical and passing; komy's architect inspection is komy's own | section 1 |
 | AC2 | VER-013 | Full suite, local: 2738 passed, 0 failed, 5 skipped (2727 before the new file, plus its 11); CI skips stay 7 | section 2 |
-| AC3 | VER-010 | All limits met; largest figures: form 10.9 KB, step 1 result 10.4 KB, step 2 without drawing 25.5 KB, drawing 43.2 KB | section 3 |
+| AC3 | VER-010 | All limits met; largest figures: form 10.9 KB, step 1 result 10.3 KB, step 2 without drawing 25.5 KB, drawing 43.2 KB (KB = 1,000 bytes) | section 3 |
 | AC4 | VER-011 | 100 of 100 step 1 submits and 100 of 100 Confirm presses within 60 s (reported, not a stop) | section 4 |
-| AC5 | VER-202 | 4 Confirm requests held 60 s; sign-in and group-buying pages at most 0.072 s; fifth requests 0.088 s at most and busy | section 5 |
+| AC5 | VER-202 | 4 Confirm requests held 60 s; sign-in and group-buying pages at most 0.064 s; fifth requests 0.093 s at most and busy | section 5 |
 | AC6 | VER-211 | Switch off equals Base-sha recording element for element; switch on link and tab checks pass; 186 PASS, 0 FAIL. Lead-added 360 px and 320 px check: 68 measurements, 0 over | section 6 |
 | AC7 | VER-205 | Step 1 and Confirm make no outbound connection (8 + 8 cases); no settings module holds or defaults an AI key by name | section 7 |
 
@@ -51,7 +51,7 @@ kept-file proof and the function-level diff). Summary:
 | `tests/test_planner_counts.py` (allowed: add the step 2 monthly count to komy's page) | changed `_wipe`, `parse`; `FIELDS`, `EXPECTED`, `EXPECTED_DAYS` gain a seventh number (0) | komy's page shows the six counts as before plus one more column | `test_komys_page_shows_daily_and_monthly_counts_equal_to_the_scripted_run`; `test_planner_task027.py::test_ac3_*` |
 | `tests/test_planner_fit_tables.py` (allowed v020: house-parts table in the expected list) | `EXPECTED` gains `house_parts` (2 lines) | the shipped tables are exactly the ones the engine needs | `test_ac4_the_tables_are_the_ones_the_engine_needs`; the file's per-table checks |
 | `tests/test_planner_rules.py` (allowed: cases that test the old drawing code) | removed 10: `test_the_sketch_is_drawn_to_one_scale`, `test_the_drawing_changes_when_the_sizes_change`, `test_every_element_lies_inside_the_land_at_its_size`, `test_the_svg_carries_the_class_every_style_rule_targets`, `test_the_svg_has_no_fixed_size_so_it_fits_a_phone`, `test_no_two_labels_overlap_and_all_lie_inside_the_viewbox`, and helpers `_rects`, `_four_places`, `_drawing_cases`, `feed_rect`; 8 module names only they used | the old drawing (`sketch.py`, deleted by TASK-029) | the six covering tests below |
-| `tests/test_planner_step1.py` (allowed (iv): the Confirm button and the rights section) | changed `test_step_1_has_the_explaining_sections_the_warnings_and_the_link_and_nothing_more` (no Confirm marker; now exactly the Confirm form and the delete form, each by action address) and `test_every_number_on_step_1_is_an_output_a_step_number_or_the_farmers_own_answer` (the "What we keep" block taken out before numbers are scanned) | step 1 shows no drawing, picture or script, and every number is an output, a step number or his own answer | `test_planner_task030.py::test_ac1_the_section_adds_no_token_to_any_address_and_loads_nothing`, `test_ac1_what_we_keep_is_on_the_plan_page_with_every_line_and_the_date` |
+| `tests/test_planner_step1.py` (allowed (iv): the Confirm button and the rights section) | changed `test_step_1_has_the_explaining_sections_the_warnings_and_the_link_and_nothing_more` (no Confirm marker; now exactly the Confirm form and the delete form, each by action address) and `test_every_number_on_step_1_is_an_output_a_step_number_or_the_farmers_own_answer` (the "What we keep" block taken out before numbers are scanned) | step 1 shows no drawing, picture or script, and every number is an output, a step number or the farmer's own answer | `test_planner_task030.py::test_ac1_the_section_adds_no_token_to_any_address_and_loads_nothing`, `test_ac1_what_we_keep_is_on_the_plan_page_with_every_line_and_the_date` |
 
 The six removed old-drawing tests and their covering tests (TASK-029 evidence, "Changed and removed tests",
 re-checked: each covering test exists in the named file and passes in the full suite):
@@ -92,23 +92,23 @@ The wording-list diff is in `docs/evidence/TASK-031/slice-010-reading-table.md` 
 "without the drawing" is the page with the drawing block cut out; nothing loaded from outside (the kept tests
 `test_ac6_*` of `test_planner_task023.py` and the TASK-029 weight test also pass in the suite).
 
-| Page | English | Swahili | Limit |
+| Page (fixture) | English | Swahili | Limit |
 | --- | --- | --- | --- |
-| Form | 10,495 B (10.2 KB) | 10,864 B (10.6 KB) | 100 KB |
-| Step 1, largest mix | 10,052 B (9.8 KB) | 10,390 B (10.1 KB) | 100 KB |
-| Step 1, far too small | 8,048 B (7.9 KB) | 8,314 B (8.1 KB) | 100 KB |
-| Step 2 without drawing, largest mix | 23,576 B | 25,326 B | 100 KB |
-| Step 2 without drawing, large flock | 14,639 B | 15,618 B | 100 KB |
-| Step 2 without drawing, far too small (land and money short) | 15,285 B | 16,256 B | 100 KB |
-| Step 2 without drawing, short mix in feet | 23,754 B | 25,492 B | 100 KB |
-| Step 2 without drawing, three types | 23,184 B | 24,940 B | 100 KB |
-| Drawing, largest mix | 42,454 B | 43,162 B | 300 KB |
-| Drawing, large flock | 17,250 B | 17,500 B | 300 KB |
-| Drawing, far too small | 15,524 B | 15,720 B | 300 KB |
-| Drawing, short mix in feet | 36,300 B | 36,993 B | 300 KB |
-| Drawing, three types | 35,841 B | 36,549 B | 300 KB |
+| Form (the empty form) | 10,495 B (10.5 KB) | 10,864 B (10.9 KB) | 100 KB |
+| Step 1, largest mix (`t29.LARGEST_MIX`, key `largest_mix`) | 9,950 B (9.9 KB) | 10,288 B (10.3 KB) | 100 KB |
+| Step 1, far too small (`planner_step1_evidence.CASE3_LAND` on `BASE`) | 8,048 B (8.0 KB) | 8,314 B (8.3 KB) | 100 KB |
+| Step 2 without drawing, largest mix (`t29.LARGEST_MIX`) | 23,576 B (23.6 KB) | 25,326 B (25.3 KB) | 100 KB |
+| Step 2 without drawing, large flock (`t29.LARGE_FLOCK`) | 14,639 B (14.6 KB) | 15,618 B (15.6 KB) | 100 KB |
+| Step 2 without drawing, far too small, land and money short (`t29.LAND_SHORT`, key `short_land_and_money`) | 15,285 B (15.3 KB) | 16,256 B (16.3 KB) | 100 KB |
+| Step 2 without drawing, short mix in feet (`t29.LAND_SHORT`, key `short_mix_feet`) | 23,754 B (23.8 KB) | 25,492 B (25.5 KB) | 100 KB |
+| Step 2 without drawing, three types (`t29.FITTING`, key `three_types`) | 23,184 B (23.2 KB) | 24,940 B (24.9 KB) | 100 KB |
+| Drawing, largest mix (`t29.LARGEST_MIX`) | 42,454 B (42.5 KB) | 43,162 B (43.2 KB) | 300 KB |
+| Drawing, large flock (`t29.LARGE_FLOCK`) | 17,250 B (17.3 KB) | 17,500 B (17.5 KB) | 300 KB |
+| Drawing, far too small (`t29.LAND_SHORT`, `short_land_and_money`) | 15,524 B (15.5 KB) | 15,720 B (15.7 KB) | 300 KB |
+| Drawing, short mix in feet (`t29.LAND_SHORT`, `short_mix_feet`) | 36,300 B (36.3 KB) | 36,993 B (37.0 KB) | 300 KB |
+| Drawing, three types (`t29.FITTING`, `three_types`) | 35,841 B (35.8 KB) | 36,549 B (36.5 KB) | 300 KB |
 
-All within limits (largest: 25.5 KB without drawing, 42.2 KB drawing). Status: built (printed table) plus
+Unit: B = bytes, KB = 1,000 bytes (the limits are 100,000 and 300,000 bytes, and the test asserts those). `t29` is `tests/planner_task029_fixtures.py`. The step 1 "largest mix" row now uses the same named `t29.LARGEST_MIX` fixture as the step 2 largest-mix rows, so they are comparable (pass 2 finding 3; the first run computed a different mix from the top of the bird range, 10,052 and 10,390 B). All within limits (largest: 25.5 KB without drawing, 43.2 KB drawing). The test also asserts that the cut drawing region holds the `<svg` and the rest of the page holds none (finding 2). Status: built (printed table) plus
 re-run of the kept asserts.
 
 ## 4. AC4: reply time (VER-011), reported, not a stop (Q-025)
@@ -149,17 +149,17 @@ the stand-in spread is the lead-confirmed one.
 
 Built: stand-alone `docs/evidence/TASK-031/run_held_server.py`; report `held-server-report.json`. Setup: the
 unchanged compose web command (two workers) with the hosted web thread settings in the environment
-(`GUNICORN_CMD_ARGS="--threads 8 --timeout 120"`), the stand-in delayed 60 s, six made-up plans, a made-up
+(`GUNICORN_CMD_ARGS="--threads 8 --timeout 120"`, set by the harness `Server` of `tests/test_planner_concurrency.py`; the report records the value read back from the running server process's environment in `/proc`, plus its command line, not a typed string), the stand-in delayed 60 s, six made-up plans, a made-up
 helper signed in (as the kept mixed run does). Addresses named (question 6): the sign-in page `GET /signin/`
 and its phone step `POST /signin/`; the group-buying pages `GET /orders/` and `GET /orders/<id>/`, signed in.
 
 - Four Confirm requests held: exactly 4 slots in use while held (read from the database).
 - While held, 5 rounds of each page on fresh connections (so both workers were reached): 20 timings;
-  statuses 200 (sign-in page, orders list, order page) and 302 (phone step, as normal); slowest 0.072 s
+  statuses 200 (sign-in page, orders list, order page) and 302 (phone step, as normal); slowest 0.064 s
   against the 2 s limit.
-- Fifth planner request, 4 Confirm presses and 4 step 1 submits: every one got the busy message at once, 0.045 to
-  0.088 s (limit 2 s).
-- The four held Confirm requests finished after 60.2 to 60.3 s, all four showed step 2, slots in use afterwards 0.
+- Fifth planner request, 4 Confirm presses and 4 step 1 submits: every one got the busy message at once, 0.041 to
+  0.093 s (limit 2 s).
+- The four held Confirm requests finished after 60.2 s, all four showed step 2, slots in use afterwards 0.
 - Server log search: Traceback 0, WORKER TIMEOUT 0, SIGKILL 0, CRITICAL 0.
 
 ## 6. AC6: shared pages unchanged and responsive (VER-211)
@@ -226,7 +226,7 @@ shown to no farmer. None found to add. The lead may want to confirm that reading
 ## 9. Things for the lead
 
 - No limit failed; nothing routed back to an owning task.
-- Open for komy at the one sitting (his own record): AC1 architect inspection of section 1; AC7 data-owner
+- Open for komy at the one sitting (komy's own record): AC1 architect inspection of section 1; AC7 data-owner
   inspection of section 7; the reading table; TASK-028 AC2 and AC4; TASK-029 AC4; the end-list items (listed at the end
   of the reading table).
 - This task adds no skipped test (the CI skip count stays 7) and the long runs are stand-alone scripts.

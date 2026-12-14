@@ -24,7 +24,7 @@ from apps.planner import limits, standin, wording
 from apps.planner.models import OutcomeCount, Plan, Step2Count
 from tests import planner_task029_fixtures as t29
 from tests.planner_plan_fixtures import BASE, case_by_name
-from tests.planner_step1_evidence import BIG, CASE3_LAND
+from tests.planner_step1_evidence import CASE3_LAND
 
 pytestmark = pytest.mark.django_db(databases=["default", "audit", "planner"])
 
@@ -109,45 +109,42 @@ def _without_drawing(page):
     return page[:start] + page[end:], page[start:end]
 
 
-def _largest_step1():
-    low, high = __import__("apps.planner.step1", fromlist=["x"]).bird_range(
-        __import__("apps.planner.fit_tables", fromlist=["x"]).TableSet())
-    top = str(high)
-    return {**BASE, **BIG, "type_layers": "on", "layers": top, "flock_start_layers": "day_old_chicks",
-            "type_broilers": "on", "broilers": top, "type_kienyeji": "on", "kienyeji": top,
-            "flock_start_kienyeji": "day_old_chicks"}
-
-
 STEP2_FIXTURES = {**t29.LARGEST_MIX, **t29.LARGE_FLOCK,
                   "short_land_and_money": t29.LAND_SHORT["short_land_and_money"],
                   "short_mix_feet": t29.LAND_SHORT["short_mix_feet"],
                   "three_types": t29.FITTING["three_types"]}
 
 
+FIXTURE_SOURCE = {"largest_mix": "t29.LARGEST_MIX", "large_flock": "t29.LARGE_FLOCK",
+                  "short_land_and_money": "t29.LAND_SHORT", "short_mix_feet": "t29.LAND_SHORT",
+                  "three_types": "t29.FITTING"}
+
+
 @pytest.mark.parametrize("lang", LANGS)
 def test_ac3_the_weights_at_the_final_head_are_within_the_limits(lang, capsys):
     rows = []
     form = len(Client().get(f"/planner/{lang}/").content)
-    assert form <= 100 * 1024
-    rows.append((lang, "form", form, None))
-    for name, values in (("step 1, largest mix", _largest_step1()),
-                         ("step 1, far too small", {**BASE, **CASE3_LAND})):
+    assert form <= 100_000
+    rows.append((lang, "form [no fixture: the empty form]", form, None))
+    for name, values in (("step 1, largest mix [fixture t29.LARGEST_MIX largest_mix]", t29.LARGEST_MIX["largest_mix"]),
+                         ("step 1, far too small [fixture planner_step1_evidence.CASE3_LAND on BASE]", {**BASE, **CASE3_LAND})):
         page = Client().post(f"/planner/{lang}/submit/", {**values, "form_token": _token(lang)}).content
         assert wording.text("plan_title", lang) in _plain(page.decode())
-        assert len(page) <= 100 * 1024, (lang, name, len(page))
+        assert len(page) <= 100_000, (lang, name, len(page))
         rows.append((lang, name, len(page), None))
     for name, values in STEP2_FIXTURES.items():
         _, page = _confirmed(lang, values)
         rest, drawing = _without_drawing(page)
         assert drawing, (lang, name)
+        assert "<svg" in drawing and "<svg" not in rest, (lang, name)
         rest_bytes, drawing_bytes = len(rest.encode()), len(drawing.encode())
-        assert rest_bytes <= 100 * 1024 and drawing_bytes <= 300 * 1024, (lang, name, rest_bytes, drawing_bytes)
-        rows.append((lang, f"step 2, {name}", rest_bytes, drawing_bytes))
+        assert rest_bytes <= 100_000 and drawing_bytes <= 300_000, (lang, name, rest_bytes, drawing_bytes)
+        rows.append((lang, f"step 2, {name} [fixture {FIXTURE_SOURCE[name]}]", rest_bytes, drawing_bytes))
     with capsys.disabled():
         print()
         for lang_, name, size, drawing in rows:
-            extra = "" if drawing is None else f"; drawing {drawing:,} bytes ({drawing / 1024:.1f} KB)"
-            print(f"WEIGHT {lang_} {name}: {size:,} bytes ({size / 1024:.1f} KB){extra}")
+            extra = "" if drawing is None else f"; drawing {drawing:,} bytes ({drawing / 1000:.1f} KB)"
+            print(f"WEIGHT {lang_} {name}: {size:,} bytes ({size / 1000:.1f} KB){extra}")
 
 
 # ------------------------------------------------------------ the reading table matches what ships

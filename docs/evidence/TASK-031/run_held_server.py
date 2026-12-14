@@ -55,10 +55,17 @@ try:
 
     tokens = [new_plan() for _ in range(6)]  # four to hold, one for the fifth Confirm, one spare
     busy_text = wording.text("message_busy", "en")
-    report = {"stand_in_delay_s": float(delay), "gunicorn_cmd_args": "--threads 8 --timeout 120",
-              "plans_made": len(tokens)}
+    report = {"stand_in_delay_s": float(delay), "plans_made": len(tokens)}
     held = {}
     with Server(NAKURU_PLANNER_STANDIN_DELAY=delay) as server:
+        # the thread setting actually used: what the harness Server put in the environment of the
+        # running server process (read back from /proc, not typed here), and its command line
+        with open(f"/proc/{server.process.pid}/environ", "rb") as handle:
+            process_env = dict(item.split(b"=", 1) for item in handle.read().split(b"\0") if b"=" in item)
+        report["gunicorn_cmd_args"] = process_env[b"GUNICORN_CMD_ARGS"].decode()
+        assert report["gunicorn_cmd_args"] == server.env["GUNICORN_CMD_ARGS"]
+        with open(f"/proc/{server.process.pid}/cmdline", "rb") as handle:
+            report["server_command_line"] = [a.decode() for a in handle.read().split(b"\0") if a]
         browser = Browser(server)
         sign_in(browser, phone, lambda *a: None)  # the made-up helper signs in before the load
         status, _ = browser.request("GET", order_path)
