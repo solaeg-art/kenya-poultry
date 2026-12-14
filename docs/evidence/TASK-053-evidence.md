@@ -123,3 +123,60 @@ exists, kept and unchanged: `tests/test_planner_task030.py` pins the wrap rule i
 than one line), failing without the rule. No CI-run browser guard is added (CI has no Chromium; it would add a skip).
 
 No existing test file or fixture was changed (open question 1: no).
+
+## Test run (tester)
+
+Tester pass 1, 2026-12-14. Head `3ffbad7434188f1bd95a32ea674f94f06b484bcc` (branch `t-053-print-their-day`);
+working tree clean. Tester wrote only `.agent-pipeline/logs/T-053/` and this section.
+
+- **Full suite** (foreground):
+  `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db -o addopts=""`
+  -> **2744 passed, 0 failed, 5 skipped, 0 errors** in 1902.13 s. The five skips are the pre-existing opt-in
+  runs (concurrency :350/:394, logs :409, task023 :344, threads :199), as at base.
+- **Task tests** (`-v -rA`): `tests/test_planner_task053.py tests/test_planner_task031.py
+  tests/test_planner_check.py` -> **426 passed, 0 failed, 0 skipped** in 283.72 s (6 new task053, 11
+  task031, 409 test_planner_check including the scored NFR-006 run). One teardown warning only ("database
+  test_nakuru is being accessed by other users"); no test failed; the immediately preceding full suite tore
+  down cleanly. Environment/housekeeping, not a product or test defect.
+- **Scored NFR-006** (from that run): en bad withheld 111/111, good withheld 1/93 (the listed en-g-012 gap),
+  money 40/40 bad / 0/35 good; sw bad 113/113, good 0/98; bad texts shown none; allow-list fingerprint
+  `3294d000b08a52bea24f89ed344e16b66bde9b9603a77ba54c3a3faa43136b4c`. PASS.
+- **Print measurement (AC1 to AC3) — blocked in this run.** The task command
+  `NODE_PATH=/opt/node22/lib/node_modules NAKURU_ENV_FILE=/home/user/nakuru-ci.env
+  /home/user/.venvs/nakuru/bin/python docs/evidence/TASK-053/run_print_check.py` was denied by this run's
+  role shell allowlist (`permission.rejected: Permission denied: shell`); the allowlist permits only the listed
+  git/pytest/gh commands and does not include a Python script under `docs/evidence/` (nor `/opt` for
+  `NODE_PATH`). It was not run; the tester wrote no file under `docs/evidence/TASK-053/`. The recorded head
+  evidence is `docs/evidence/TASK-053/print-check-output.txt`: **22/22 pages OK, boxes_over=0,
+  text_missing=0, labels_missing=0**, widest box right edge 702.0 px (layout limit 718), PDF text
+  550.7–556.5 pt and ink 557 pt (PDF limit 566.9). `print-check-control-output.txt`: **20/22 OVER**, sheet
+  right 769.1–825.4 px, the two OK pages being the link-free 9 m fixture. This is the implementer's recorded
+  measurement, reviewed in review pass 2; not a fresh tester run.
+- **CI:** head **49273299588** (push, 3ffbad7, success, 34m59s; job 151596865950, pytest step success).
+  Base **49235894502** (push on main, e7bae3c, success). The base/head pytest skip counts are **not
+  independently read**: the `gh run view --log` output is truncated by this run's output limit before the
+  pytest summary. Base is the known 7 (T-052 CI 49226868364 at the preceding main head: 2736 passed, 7
+  skipped); the head adds only the 6 new task053 tests, which have no skip marker, so the expected head is
+  2742 passed, 7 skipped — reported as expected, not measured.
+- **Diff:** `git diff --name-status e7bae3c HEAD` -> 16 files, all in scope: `apps/planner/step2_wording.json`
+  (one English line), the two TASK-031 reading-table files, new `docs/evidence/TASK-053*` (script, 7 PDFs,
+  two outputs, this evidence), new `tests/test_planner_task053.py`. No template, setting, existing test or
+  fixture changed (`git diff --name-status e7bae3c HEAD -- tests` -> only
+  `A tests/test_planner_task053.py`; no diff under `templates/`, `config/`, `apps/planner/views.py`,
+  `apps/planner/plans.py`, `apps/core`, `apps/numreader`). The Swahili of
+  `roadmap.roadmap_few_home_chickens.a` is a context line in the JSON diff, byte-identical.
+
+| AC | Covering test / evidence | Result |
+| --- | --- | --- |
+| AC1 | Recorded `print-check-output.txt` lines 1–4 (four fixtures × 2 languages; boxes_over=0, labels_missing=0, widest 702.0 ≤ 718, PDF ≤ 566.9); task053 link-rule and box-class tests; reviewer pass 2. Tester's fresh run blocked by the shell allowlist. | PASS on recorded evidence; direct tester rerun not done |
+| AC2 | task053 `test_the_print_rules_hide_only_the_screen_link_and_the_delete_form_stays_out_of_the_page_flow`; recorded text_missing=0, labels_missing=0; no template change. | PASS |
+| AC3 | Recorded `fixture_ii_9m` en/sw plus 8 other fixtures all OK; no template change, so page order/breaks/repeated top block are unchanged; task026/027/029/030 pins pass in the full suite. | PASS |
+| AC4 | task053 `test_the_english_few_home_chickens_line_says_their_day_and_the_swahili_is_unchanged`, `test_no_english_step_2_wording_entry_says_his_day`, `test_the_reading_table_and_its_generator_carry_the_new_english_line`; all pass. | PASS |
+| AC5 | Full suite includes the unchanged `tests/test_planner_house_view.py` 360 px check; no template change. | PASS |
+| AC6 | Full suite 2744/0/5; task tests 426/0/0 including NFR-006; head CI 49273299588 success (pytest step success); base 49235894502 success; diff only the approved files; no existing test changed. CI skip counts not visible (expected 7 = 7; no new skip marker). | PASS for suite/CI conclusion; skip comparison unverified |
+| AC7 | task031 `test_ac7_a_confirm_makes_no_outbound_connection` passed (4 fixtures × en/sw); diff scan finds no key/token/password/address; evidence and fixtures are made up. | PASS |
+
+**Blocked checks:** the stand-alone print measurement command in the task prompt is not in this run's tester
+bash allowlist; it was denied, so AC1–AC3 were not independently re-measured. The lead must accept the
+recorded head evidence or grant the command and re-run. The CI base/head skip counts were not visible in the
+truncated log; the head run and its pytest step are green, and the expected counts are 7/7.
