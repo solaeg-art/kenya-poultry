@@ -1,0 +1,23 @@
+short_single_metres-en             pages=7 sheet.right=807.1px widest_box.right=807.1px (limit 755.9) boxes=13 boxes_over=15 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+short_single_metres-sw             pages=8 sheet.right=808.6px widest_box.right=808.6px (limit 755.9) boxes=13 boxes_over=15 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+three_types-en                     pages=13 sheet.right=791.5px widest_box.right=791.5px (limit 755.9) boxes=10 boxes_over=14 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+three_types-sw                     pages=13 sheet.right=776.5px widest_box.right=776.5px (limit 755.9) boxes=10 boxes_over=14 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+fixture_ii_9m-en                   pages=6 sheet.right=702.0px widest_box.right=702.0px (limit 755.9) boxes=5 boxes_over=0 text_missing=0 pdf_text_right=552.1pt pdf_ink_right=557pt (limit 566.9) OK
+fixture_ii_9m-sw                   pages=6 sheet.right=702.0px widest_box.right=702.0px (limit 755.9) boxes=5 boxes_over=0 text_missing=0 pdf_text_right=550.7pt pdf_ink_right=557pt (limit 566.9) OK
+fr002_example-en                   pages=7 sheet.right=790.2px widest_box.right=790.2px (limit 755.9) boxes=10 boxes_over=12 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+fr002_example-sw                   pages=9 sheet.right=781.7px widest_box.right=781.7px (limit 755.9) boxes=10 boxes_over=12 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+layers_and_broilers-en             pages=11 sheet.right=792.6px widest_box.right=792.6px (limit 755.9) boxes=10 boxes_over=12 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+layers_and_broilers-sw             pages=11 sheet.right=806.8px widest_box.right=806.8px (limit 755.9) boxes=10 boxes_over=12 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+feet_answer-en                     pages=7 sheet.right=793.8px widest_box.right=793.8px (limit 755.9) boxes=10 boxes_over=12 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+feet_answer-sw                     pages=9 sheet.right=793.1px widest_box.right=793.1px (limit 755.9) boxes=10 boxes_over=12 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+wide_house-en                      pages=8 sheet.right=794.9px widest_box.right=794.9px (limit 755.9) boxes=10 boxes_over=12 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+wide_house-sw                      pages=9 sheet.right=797.7px widest_box.right=797.7px (limit 755.9) boxes=10 boxes_over=12 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+short_single_feet-en               pages=8 sheet.right=797.5px widest_box.right=797.5px (limit 755.9) boxes=13 boxes_over=15 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+short_single_feet-sw               pages=9 sheet.right=795.1px widest_box.right=795.1px (limit 755.9) boxes=13 boxes_over=15 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+short_mix_metres-en                pages=14 sheet.right=798.1px widest_box.right=798.1px (limit 755.9) boxes=13 boxes_over=17 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+short_mix_metres-sw                pages=14 sheet.right=788.2px widest_box.right=788.2px (limit 755.9) boxes=13 boxes_over=17 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+short_land_and_money-en            pages=8 sheet.right=788.3px widest_box.right=788.3px (limit 755.9) boxes=13 boxes_over=15 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+short_land_and_money-sw            pages=9 sheet.right=796.0px widest_box.right=796.0px (limit 755.9) boxes=13 boxes_over=15 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+large_flock-en                     pages=7 sheet.right=796.2px widest_box.right=796.2px (limit 755.9) boxes=10 boxes_over=12 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+large_flock-sw                     pages=9 sheet.right=785.8px widest_box.right=785.8px (limit 755.9) boxes=10 boxes_over=12 text_missing=0 pdf_text_right=568.5pt pdf_ink_right=568pt (limit 566.9) OVER
+RESULT: 20 page(s) run past the right margin
