@@ -1,0 +1,26 @@
+Got an error creating the test database: database "test_nakuru" already exists
+Got an error creating the test database: database "test_nakuru_planner" already exists
+
+WEIGHT en form: 10,495 bytes (10.2 KB)
+WEIGHT en step 1, largest mix: 10,052 bytes (9.8 KB)
+WEIGHT en step 1, far too small: 8,048 bytes (7.9 KB)
+WEIGHT en step 2, largest_mix: 23,576 bytes (23.0 KB); drawing 42,454 bytes (41.5 KB)
+WEIGHT en step 2, large_flock: 14,639 bytes (14.3 KB); drawing 17,250 bytes (16.8 KB)
+WEIGHT en step 2, short_land_and_money: 15,285 bytes (14.9 KB); drawing 15,524 bytes (15.2 KB)
+WEIGHT en step 2, short_mix_feet: 23,754 bytes (23.2 KB); drawing 36,300 bytes (35.4 KB)
+WEIGHT en step 2, three_types: 23,184 bytes (22.6 KB); drawing 35,841 bytes (35.0 KB)
+.
+WEIGHT sw form: 10,864 bytes (10.6 KB)
+WEIGHT sw step 1, largest mix: 10,390 bytes (10.1 KB)
+WEIGHT sw step 1, far too small: 8,314 bytes (8.1 KB)
+WEIGHT sw step 2, largest_mix: 25,326 bytes (24.7 KB); drawing 43,162 bytes (42.2 KB)
+WEIGHT sw step 2, large_flock: 15,618 bytes (15.3 KB); drawing 17,500 bytes (17.1 KB)
+WEIGHT sw step 2, short_land_and_money: 16,256 bytes (15.9 KB); drawing 15,720 bytes (15.4 KB)
+WEIGHT sw step 2, short_mix_feet: 25,492 bytes (24.9 KB); drawing 36,993 bytes (36.1 KB)
+WEIGHT sw step 2, three_types: 24,940 bytes (24.4 KB); drawing 36,549 bytes (35.7 KB)
+.
+=============================== warnings summary ===============================
+tests/test_planner_task031.py::test_ac3_the_weights_at_the_final_head_are_within_the_limits[sw]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2 passed, 9 deselected, 1 warning in 35.02s

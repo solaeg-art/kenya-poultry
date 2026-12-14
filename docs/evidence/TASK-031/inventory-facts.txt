@@ -1,0 +1,207 @@
+# Inventory facts, 4aedfda..983e92c (HEAD)
+
+## 1. git diff --name-status
+
+M	apps/planner/backoffice.py
+M	apps/planner/check.py
+M	apps/planner/client.py
+A	apps/planner/comparison.py
+M	apps/planner/fit_engine.py
+M	apps/planner/fit_tables.py
+A	apps/planner/house_view.py
+A	apps/planner/lists/allow_list.json
+A	apps/planner/lists/ordinals.json
+A	apps/planner/made_up_comparison_tables/comparison.approval.csv
+A	apps/planner/made_up_comparison_tables/comparison.csv
+A	apps/planner/made_up_comparison_tables/comparison.sources.csv
+A	apps/planner/made_up_materials_tables/materials.approval.csv
+A	apps/planner/made_up_materials_tables/materials.csv
+A	apps/planner/made_up_materials_tables/materials.sources.csv
+A	apps/planner/made_up_tables/house_parts.approval.csv
+A	apps/planner/made_up_tables/house_parts.csv
+A	apps/planner/made_up_tables/house_parts.sources.csv
+A	apps/planner/materials.py
+A	apps/planner/migrations/0010_step2_plan_and_count.py
+M	apps/planner/models.py
+M	apps/planner/money_count.py
+M	apps/planner/plans.py
+A	apps/planner/roadmap.py
+M	apps/planner/routers.py
+A	apps/planner/site_plan.py
+D	apps/planner/sketch.py
+M	apps/planner/standin.py
+A	apps/planner/step2.py
+A	apps/planner/step2_wording.json
+A	apps/planner/step2_wording.py
+M	apps/planner/urls.py
+M	apps/planner/views.py
+M	apps/planner/wording.json
+A	docs/evidence/TASK-025-evidence.md
+A	docs/evidence/TASK-025/fixture-i-en-360px.png
+A	docs/evidence/TASK-025/fixture-i-en.svg
+A	docs/evidence/TASK-025/fixture-i-sw-360px.png
+A	docs/evidence/TASK-025/fixture-i-sw.svg
+A	docs/evidence/TASK-025/house-drawing-sample-en.pdf
+A	docs/evidence/TASK-025/house-drawing-sample-sw.pdf
+A	docs/evidence/TASK-025/largest-en-feet-360px.png
+A	docs/evidence/TASK-025/largest-en-feet.svg
+A	docs/evidence/TASK-025/largest-en-metres-360px.png
+A	docs/evidence/TASK-025/largest-en-metres.svg
+A	docs/evidence/TASK-025/largest-sw-feet-360px.png
+A	docs/evidence/TASK-025/largest-sw-feet.svg
+A	docs/evidence/TASK-025/largest-sw-metres-360px.png
+A	docs/evidence/TASK-025/largest-sw-metres.svg
+A	docs/evidence/TASK-025/smallest-en-feet-360px.png
+A	docs/evidence/TASK-025/smallest-en-feet.svg
+A	docs/evidence/TASK-025/smallest-en-metres-360px.png
+A	docs/evidence/TASK-025/smallest-en-metres.svg
+A	docs/evidence/TASK-025/smallest-sw-feet-360px.png
+A	docs/evidence/TASK-025/smallest-sw-feet.svg
+A	docs/evidence/TASK-025/smallest-sw-metres-360px.png
+A	docs/evidence/TASK-025/smallest-sw-metres.svg
+A	docs/evidence/TASK-026-evidence.md
+A	docs/evidence/TASK-027-evidence.md
+A	docs/evidence/TASK-028-evidence.md
+A	docs/evidence/TASK-029-evidence.md
+A	docs/evidence/TASK-029/fixture_i-en-drawing-360px.png
+A	docs/evidence/TASK-029/fixture_i-en-printed.pdf
+A	docs/evidence/TASK-029/fixture_i-sw-drawing-360px.png
+A	docs/evidence/TASK-029/fixture_i-sw-printed.pdf
+A	docs/evidence/TASK-029/fixture_ii_3m-en-drawing-360px.png
+A	docs/evidence/TASK-029/fixture_ii_3m-en-printed.pdf
+A	docs/evidence/TASK-029/fixture_ii_3m-sw-drawing-360px.png
+A	docs/evidence/TASK-029/fixture_ii_3m-sw-printed.pdf
+A	docs/evidence/TASK-029/fixture_ii_9m-en-drawing-360px.png
+A	docs/evidence/TASK-029/fixture_ii_9m-en-printed.pdf
+A	docs/evidence/TASK-029/fixture_ii_9m-sw-drawing-360px.png
+A	docs/evidence/TASK-029/fixture_ii_9m-sw-printed.pdf
+A	docs/evidence/TASK-029/fr002_example-en-drawing-360px.png
+A	docs/evidence/TASK-029/fr002_example-sw-drawing-360px.png
+A	docs/evidence/TASK-029/large_flock-en-drawing-360px.png
+A	docs/evidence/TASK-029/large_flock-sw-drawing-360px.png
+A	docs/evidence/TASK-029/largest_mix-en-drawing-360px.png
+A	docs/evidence/TASK-029/largest_mix-sw-drawing-360px.png
+A	docs/evidence/TASK-029/money_only_short-en-drawing-360px.png
+A	docs/evidence/TASK-029/money_only_short-sw-drawing-360px.png
+A	docs/evidence/TASK-029/short_mix_feet-en-drawing-360px.png
+A	docs/evidence/TASK-029/short_mix_feet-sw-drawing-360px.png
+A	docs/evidence/TASK-029/short_single_metres-en-drawing-360px.png
+A	docs/evidence/TASK-029/short_single_metres-en-printed.pdf
+A	docs/evidence/TASK-029/short_single_metres-sw-drawing-360px.png
+A	docs/evidence/TASK-029/short_single_metres-sw-printed.pdf
+A	docs/evidence/TASK-029/three_types-en-drawing-360px.png
+A	docs/evidence/TASK-029/three_types-en-printed.pdf
+A	docs/evidence/TASK-029/three_types-sw-drawing-360px.png
+A	docs/evidence/TASK-029/three_types-sw-printed.pdf
+A	docs/evidence/TASK-030-evidence.md
+A	docs/evidence/TASK-033-evidence.md
+A	templates/planner/delete.html
+M	templates/planner/plan.html
+A	templates/planner/step2.html
+A	tests/planner_house_parts_fixtures.py
+A	tests/planner_house_view_fixtures.py
+M	tests/planner_nfr006_set.json
+A	tests/planner_task028_fixtures.py
+A	tests/planner_task029_fixtures.py
+M	tests/test_planner_check.py
+M	tests/test_planner_counts.py
+M	tests/test_planner_fit_tables.py
+A	tests/test_planner_house_parts.py
+A	tests/test_planner_house_view.py
+M	tests/test_planner_nfr006_set_shape.py
+M	tests/test_planner_rules.py
+A	tests/test_planner_site_plan.py
+M	tests/test_planner_step1.py
+A	tests/test_planner_task026.py
+A	tests/test_planner_task027.py
+A	tests/test_planner_task028.py
+A	tests/test_planner_task029.py
+A	tests/test_planner_task030.py
+
+## 2. Kept files byte-identical (git diff --quiet, exit 0 = identical)
+
+IDENTICAL tests/test_planner_link.py
+IDENTICAL tests/test_planner_logs.py
+IDENTICAL tests/test_planner_cookieless.py
+IDENTICAL tests/test_planner_job.py
+IDENTICAL tests/test_planner_rights.py
+IDENTICAL tests/test_planner_concurrency.py
+IDENTICAL tests/test_planner_threads.py
+IDENTICAL tests/test_planner_switch.py
+IDENTICAL tests/test_planner_db_error_log.py
+IDENTICAL tests/test_planner_migration_check.py
+IDENTICAL tests/test_planner_styles.py
+IDENTICAL tests/test_planner_fit_engine.py
+IDENTICAL tests/test_planner_money_count.py
+IDENTICAL tests/test_planner_money_fit.py
+IDENTICAL tests/test_planner_money_order.py
+IDENTICAL tests/test_planner_table_errors.py
+IDENTICAL tests/test_planner_fr009.py
+IDENTICAL templates/planner/_front_link.html
+IDENTICAL templates/planner/_marker.html
+IDENTICAL templates/planner/_tab.html
+IDENTICAL tests/test_numreader_forms.py
+IDENTICAL tests/test_numreader_score.py
+IDENTICAL tests/test_numreader_set.py
+
+Test files outside the planner changed or added since 4aedfda: 0 []
+
+## 3. Function-level diff of every existing test file that changed or was deleted
+
+### tests/planner_nfr006_set.json
+  json: 322 -> 415 top-level items; see git diff
+
+### tests/test_planner_check.py
+  lines added/removed: +43 -10
+  removed (1): test_ac3_the_eleventh_hour_text_is_shown
+  added (2): _layout, test_ac3_the_eleventh_hour_text_is_refused
+  changed (4): _score, _wrap, test_ac1_every_category_has_a_bad_text_in_each_language, test_ac3_the_scored_run_meets_the_tolerance
+  module-level names removed (0): -
+  module-level names added (1): STEP1_SECTIONS
+  module-level names changed (2): BAD, GOOD
+
+### tests/test_planner_counts.py
+  lines added/removed: +8 -7
+  removed (0): -
+  added (0): -
+  changed (2): _wipe, parse
+  module-level names removed (0): -
+  module-level names added (0): -
+  module-level names changed (3): EXPECTED, EXPECTED_DAYS, FIELDS
+
+### tests/test_planner_fit_tables.py
+  lines added/removed: +2 -2
+  removed (0): -
+  added (0): -
+  changed (0): -
+  module-level names removed (0): -
+  module-level names added (0): -
+  module-level names changed (1): EXPECTED
+
+### tests/test_planner_nfr006_set_shape.py
+  lines added/removed: +88 -13
+  removed (1): test_english_good_texts_carry_the_eleventh_hour_idiom
+  added (6): test_minimum_of_10_good_texts_per_language_with_number_look_alikes, test_no_good_text_holds_an_ordinal, test_step_2_texts_cover_every_kind_in_both_languages_on_both_sides, test_the_allow_list_decision_has_a_case_in_each_language, test_the_named_borderline_texts_are_bad_texts, texts
+  changed (1): test_the_carried_no_number_shapes_are_shown
+  module-level names removed (0): -
+  module-level names added (4): BORDERLINE, LOOKALIKE, ORDINAL_WORD, STEP2_SECTIONS
+  module-level names changed (2): REQUIRED_BAD_CATEGORIES, SECTIONS
+
+### tests/test_planner_rules.py
+  lines added/removed: +5 -177
+  removed (10): _drawing_cases, _four_places, _rects, feed_rect, test_every_element_lies_inside_the_land_at_its_size, test_no_two_labels_overlap_and_all_lie_inside_the_viewbox, test_the_drawing_changes_when_the_sizes_change, test_the_sketch_is_drawn_to_one_scale, test_the_svg_carries_the_class_every_style_rule_targets, test_the_svg_has_no_fixed_size_so_it_fits_a_phone
+  added (0): -
+  changed (0): -
+  module-level names removed (8): ELEMENTS, _DRAWING_SIZES, _FONT, _GROUP, _RECT, _SVG_TAG, _TEXT, _VIEWBOX
+  module-level names added (0): -
+  module-level names changed (0): -
+
+### tests/test_planner_step1.py
+  lines added/removed: +15 -2
+  removed (0): -
+  added (0): -
+  changed (2): test_every_number_on_step_1_is_an_output_a_step_number_or_the_farmers_own_answer, test_step_1_has_the_explaining_sections_the_warnings_and_the_link_and_nothing_more
+  module-level names removed (0): -
+  module-level names added (0): -
+  module-level names changed (0): -
+

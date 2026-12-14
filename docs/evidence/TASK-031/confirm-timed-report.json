@@ -1,0 +1,90 @@
+{
+  "all": {
+    "count": 100,
+    "p95_s": 51.7,
+    "share_within_60s": 1.0,
+    "slowest_s": 57.9,
+    "within_60s": 100
+  },
+  "by_kind": {
+    "broilers": {
+      "count": 13,
+      "p95_s": 52.8,
+      "share_within_60s": 1.0,
+      "slowest_s": 52.8,
+      "within_60s": 13
+    },
+    "cut_land": {
+      "count": 12,
+      "p95_s": 48.0,
+      "share_within_60s": 1.0,
+      "slowest_s": 48.0,
+      "within_60s": 12
+    },
+    "cut_money": {
+      "count": 12,
+      "p95_s": 51.4,
+      "share_within_60s": 1.0,
+      "slowest_s": 51.4,
+      "within_60s": 12
+    },
+    "far_too_small": {
+      "count": 12,
+      "p95_s": 57.9,
+      "share_within_60s": 1.0,
+      "slowest_s": 57.9,
+      "within_60s": 12
+    },
+    "kienyeji": {
+      "count": 13,
+      "p95_s": 48.4,
+      "share_within_60s": 1.0,
+      "slowest_s": 48.4,
+      "within_60s": 13
+    },
+    "layers": {
+      "count": 13,
+      "p95_s": 51.7,
+      "share_within_60s": 1.0,
+      "slowest_s": 51.7,
+      "within_60s": 13
+    },
+    "layers_and_broilers": {
+      "count": 13,
+      "p95_s": 55.0,
+      "share_within_60s": 1.0,
+      "slowest_s": 55.0,
+      "within_60s": 13
+    },
+    "three_types": {
+      "count": 12,
+      "p95_s": 54.9,
+      "share_within_60s": 1.0,
+      "slowest_s": 54.9,
+      "within_60s": 12
+    }
+  },
+  "delay_setting": "10-55",
+  "plans_in_step2_state": 100,
+  "plans_made_by_kind": {
+    "broilers": 13,
+    "cut_land": 12,
+    "cut_money": 12,
+    "far_too_small": 12,
+    "kienyeji": 13,
+    "layers": 13,
+    "layers_and_broilers": 13,
+    "three_types": 12
+  },
+  "presses": 100,
+  "seed": "20261212",
+  "slots_in_use_after": 0,
+  "stand_in_calls": 100,
+  "stand_in_delays_min_max_s": [
+    10.3,
+    54.8
+  ],
+  "step2_page_shown": 100,
+  "wall_clock_s": 836,
+  "workers_at_a_time": 4
+}

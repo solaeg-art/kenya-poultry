@@ -1,0 +1,176 @@
+{
+  "fifth_requests": [
+    {
+      "busy_message": true,
+      "label": "fifth Confirm press",
+      "seconds": 0.044,
+      "status": 200
+    },
+    {
+      "busy_message": true,
+      "label": "fifth step 1 submit",
+      "seconds": 0.083,
+      "status": 200
+    },
+    {
+      "busy_message": true,
+      "label": "fifth Confirm press",
+      "seconds": 0.045,
+      "status": 200
+    },
+    {
+      "busy_message": true,
+      "label": "fifth step 1 submit",
+      "seconds": 0.088,
+      "status": 200
+    },
+    {
+      "busy_message": true,
+      "label": "fifth Confirm press",
+      "seconds": 0.045,
+      "status": 200
+    },
+    {
+      "busy_message": true,
+      "label": "fifth step 1 submit",
+      "seconds": 0.086,
+      "status": 200
+    },
+    {
+      "busy_message": true,
+      "label": "fifth Confirm press",
+      "seconds": 0.052,
+      "status": 200
+    },
+    {
+      "busy_message": true,
+      "label": "fifth step 1 submit",
+      "seconds": 0.087,
+      "status": 200
+    }
+  ],
+  "gunicorn_cmd_args": "--threads 8 --timeout 120",
+  "held_confirm_seconds": [
+    60.2,
+    60.2,
+    60.2,
+    60.3
+  ],
+  "held_confirms_shown_step2": 4,
+  "limits_met": true,
+  "log_search": {
+    "SIGKILL": 0,
+    "Traceback": 0,
+    "WORKER TIMEOUT": 0,
+    "\\bCRITICAL\\b": 0
+  },
+  "pages_while_held": [
+    {
+      "label": "GET /signin/",
+      "seconds": 0.004,
+      "status": 200
+    },
+    {
+      "label": "POST /signin/ (phone step)",
+      "seconds": 0.034,
+      "status": 302
+    },
+    {
+      "label": "GET /orders/ (helper signed in)",
+      "seconds": 0.049,
+      "status": 200
+    },
+    {
+      "label": "GET /orders/6e0fc019-22a6-421b-a2e0-77046d4c9d86/ (helper signed in)",
+      "seconds": 0.067,
+      "status": 200
+    },
+    {
+      "label": "GET /signin/",
+      "seconds": 0.002,
+      "status": 200
+    },
+    {
+      "label": "POST /signin/ (phone step)",
+      "seconds": 0.037,
+      "status": 302
+    },
+    {
+      "label": "GET /orders/ (helper signed in)",
+      "seconds": 0.043,
+      "status": 200
+    },
+    {
+      "label": "GET /orders/6e0fc019-22a6-421b-a2e0-77046d4c9d86/ (helper signed in)",
+      "seconds": 0.055,
+      "status": 200
+    },
+    {
+      "label": "GET /signin/",
+      "seconds": 0.003,
+      "status": 200
+    },
+    {
+      "label": "POST /signin/ (phone step)",
+      "seconds": 0.04,
+      "status": 302
+    },
+    {
+      "label": "GET /orders/ (helper signed in)",
+      "seconds": 0.049,
+      "status": 200
+    },
+    {
+      "label": "GET /orders/6e0fc019-22a6-421b-a2e0-77046d4c9d86/ (helper signed in)",
+      "seconds": 0.072,
+      "status": 200
+    },
+    {
+      "label": "GET /signin/",
+      "seconds": 0.003,
+      "status": 200
+    },
+    {
+      "label": "POST /signin/ (phone step)",
+      "seconds": 0.035,
+      "status": 302
+    },
+    {
+      "label": "GET /orders/ (helper signed in)",
+      "seconds": 0.05,
+      "status": 200
+    },
+    {
+      "label": "GET /orders/6e0fc019-22a6-421b-a2e0-77046d4c9d86/ (helper signed in)",
+      "seconds": 0.069,
+      "status": 200
+    },
+    {
+      "label": "GET /signin/",
+      "seconds": 0.003,
+      "status": 200
+    },
+    {
+      "label": "POST /signin/ (phone step)",
+      "seconds": 0.04,
+      "status": 302
+    },
+    {
+      "label": "GET /orders/ (helper signed in)",
+      "seconds": 0.05,
+      "status": 200
+    },
+    {
+      "label": "GET /orders/6e0fc019-22a6-421b-a2e0-77046d4c9d86/ (helper signed in)",
+      "seconds": 0.066,
+      "status": 200
+    }
+  ],
+  "plans_made": 6,
+  "slots_in_use_after_finish": 0,
+  "slots_in_use_after_probes": 4,
+  "slots_in_use_while_held": 4,
+  "slowest_fifth_s": 0.088,
+  "slowest_page_s": 0.072,
+  "stand_in_delay_s": 60.0
+}
