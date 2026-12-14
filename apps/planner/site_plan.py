@@ -28,12 +28,13 @@ from fractions import Fraction
 from xml.sax.saxutils import escape
 
 from apps.planner import wording
-from apps.planner.house_view import FONT, LINE, WIDTH, _num, _wrap, display, scoped
+from apps.planner.house_view import (BAGS_NAME_KEY, CHAR, FONT, LINE, NTS_CHAR, ROOF_TILE, SYMBOL_KEY, TANK_NAME_KEY, TEXTURES_KEY,
+                                     WIDTH, _fixed, _num, _wrap, bags_symbol, display, scoped, tank_symbol)
 
-LEFT = 22                      # room for the land width's dimension line and its text
+LEFT = 26                      # room for the land width's dimension line and its text
 RIGHT = 8
 TOP = 28                       # room for the land length's dimension line and its text
-RADIUS = 6.5                   # a marker's radius
+RADIUS = 9                     # a marker's radius
 METRE_PER_FOOT = Fraction(3048, 10000)
 NICE = (1, 2, 5)               # the round scale bar lengths: 1, 2, 5, 10, 20, 50, ...
 
@@ -49,16 +50,23 @@ HOUSE_KEY = "drawing.house_site"       # slot [type]
 STRIP_KEY = "drawing.drain_strip"
 
 SCOPE = "svg.site-plan "
+ROOF_ID = "sp-roof"            # the one pattern: the same iron-sheet texture, at the same tile size, as the house view's roof
+# TASK-034 (ADR-011 (8a)): the land green, the houses iron-roof grey with the roof texture, the places in their own
+# tone. Each face carries its own tone as its `fill` attribute (FILL); no style rule sets a fill, so none can hide one.
+FILL = {"land": "#a9c291", "house": f"url(#{ROOF_ID})", "place": "#e6e0cc", "strip": "#dfe6d2"}
 STYLE = (
-    "text{font:%dpx sans-serif;fill:#1d2b24}.nm{font-weight:bold}"
-    ".land{fill:#f4f8f1;stroke:#26352c;stroke-width:1.6}"
-    ".house{fill:#cdbf9f;stroke:#26352c;stroke-width:1}.place{fill:#d9e8ef;stroke:#26352c;stroke-width:1}"
-    ".strip{fill:#eef0ea;stroke:#26352c;stroke-width:.8;stroke-dasharray:3 2}"
-    ".dim{fill:none;stroke:#a23a12;stroke-width:1}.bar{fill:none;stroke:#26352c;stroke-width:2}"
-    ".ln{fill:none;stroke:#6b7a72;stroke-width:.6}"
-    ".mk{fill:#fff;stroke:#26352c;stroke-width:.8}.mkt{text-anchor:middle;font-weight:bold;font-size:9px}"
+    "text{font:%dpx sans-serif;stroke:#fff;stroke-width:4px;stroke-linejoin:round;paint-order:stroke}"     # a label's fill is the default black
+    ".nm{font-weight:bold}.note{font-style:italic}"
+    ".land{stroke:#16211b;stroke-width:2}.house,.place{stroke:#16211b;stroke-width:2}"
+    ".strip{stroke:#16211b;stroke-width:1.6;stroke-dasharray:4 3}"
+    ".dim{fill:none;stroke:#a3260b;stroke-width:1.8}.bar{fill:none;stroke:#16211b;stroke-width:3}"
+    ".ln{fill:none;stroke:#3c4a43;stroke-width:1.2}.sy{stroke:#22272b;stroke-width:1.2}"
+    ".mk{fill:#fff;stroke:#16211b;stroke-width:1.2}.mkt{text-anchor:middle;font-weight:bold}"
     % FONT)
 STYLE = scoped(STYLE, SCOPE)
+DEFS = (f'<defs><pattern id="{ROOF_ID}" width="{ROOF_TILE}" height="{ROOF_TILE}" patternUnits="userSpaceOnUse">'
+        f'<rect width="{ROOF_TILE}" height="{ROOF_TILE}" fill="#353c43"/><path d="M1.5 0V6" stroke="#22282d" stroke-width="1.6"/>'
+        '<path d="M4.3 0V6" stroke="#5d6872" stroke-width="1.1"/></pattern></defs>')
 
 
 def _text(key, lang):
@@ -142,9 +150,9 @@ def render(design, unit, land_length, land_width, lang):
             x, y, w, h = y, x, h, w
         return (LEFT + float(x) * scale, TOP + float(y) * scale, float(w) * scale, float(h) * scale)
 
-    out, shapes = [], []
+    out, shapes, symbols = [DEFS], [], []
     land_x, land_y, land_w, land_h = LEFT, TOP, float(long_side) * scale, float(short_side) * scale
-    out.append(f'<rect class="land" x="{LEFT}" y="{TOP}" width="{_num(land_w)}" height="{_num(land_h)}" '
+    out.append(f'<rect class="land" fill="{FILL["land"]}" x="{LEFT}" y="{TOP}" width="{_num(land_w)}" height="{_num(land_h)}" '
                f'data-land-long-m="{float(long_side):g}" data-land-short-m="{float(short_side):g}"/>')
     # the strip beside the band, then the houses and places on top of it
     strip_rect = None
@@ -153,15 +161,19 @@ def render(design, unit, land_length, land_width, lang):
         strip_rect = _Rect("strip", "drain_strip", "drain_strip", band_end, Fraction(0), strip, cross,
                            strip, cross)
         x, y, w, h = px(strip_rect.x, strip_rect.y, strip_rect.w, strip_rect.h)
-        out.append(f'<rect class="strip" data-kind="drain_strip" data-width-m="{_num(float(strip))}" '
+        out.append(f'<rect class="strip" fill="{FILL["strip"]}" data-kind="drain_strip" data-width-m="{_num(float(strip))}" '
                    f'x="{_num(x)}" y="{_num(y)}" width="{_num(w)}" height="{_num(h)}"/>')
     for r in rects:
         x, y, w, h = px(r.x, r.y, r.w, r.h)
-        out.append(f'<rect class="{r.css}" data-kind="{r.kind}" data-x-m="{_num(float(r.x))}" '
+        out.append(f'<rect class="{r.css}" fill="{FILL[r.css]}" data-kind="{r.kind}" data-x-m="{_num(float(r.x))}" '
                    f'data-y-m="{_num(float(r.y))}" data-length-m="{float(r.length):g}" '
                    f'data-width-m="{float(r.width):g}" x="{_num(x)}" y="{_num(y)}" '
                    f'width="{_num(w)}" height="{_num(h)}"/>')
         shapes.append((r, (x + w / 2, y + h / 2)))
+        glyph = _symbol_in(r.kind, x, y, w, h)
+        if glyph:
+            symbols.append(glyph)
+    out.extend(symbols)           # on top of their rectangles, inside them
     overrun = foot_h > long_side or foot_v > short_side       # the layout runs past the outline
 
     # ---- the land's dimensions: the length across the top, the width down the left
@@ -217,7 +229,7 @@ def render(design, unit, land_length, land_width, lang):
 
     # ---- the scale bar below the plan
     # below the plan, and below the land width's text, which runs down the left edge (estimated 6.8 units a character)
-    bottom = TOP + max(float(extent_v) * scale, land_h, len(down_text) * 6.8)
+    bottom = TOP + max(float(extent_v) * scale, land_h, len(down_text) * CHAR)
     number, bar_m = _bar_length(float(extent_h) * 0.4, unit)
     bar_y = bottom + 16
     bar_w = float(bar_m) * scale
@@ -241,6 +253,14 @@ def render(design, unit, land_length, land_width, lang):
         rows.append(f'<text class="label legend" data-group="{number}" data-count="{count}" '
                     f'data-size="{escape(size)}" x="{LEFT + 8}" y="{_num(y)}">{spans}</text>')
         y += LINE * len(lines) + 5
+    # the fixed lines: the textures line once, and the symbol line once when a symbol is drawn
+    for key in ((TEXTURES_KEY, SYMBOL_KEY) if symbols else (TEXTURES_KEY,)):
+        y += 6
+        row = _wrap(_fixed(key, lang), WIDTH - 2 * 24, NTS_CHAR)
+        spans = "".join(f'<tspan x="{WIDTH // 2}" dy="{13 if i == 0 else LINE}">{escape(t)}</tspan>' for i, t in enumerate(row))
+        rows.append(f'<text class="note" data-fixed="{"textures" if key == TEXTURES_KEY else "symbol"}" x="{WIDTH // 2}" '
+                    f'y="{_num(y)}" text-anchor="middle">{spans}</text>')
+        y += 13 + LINE * (len(row) - 1) + 4
     height = y + 4
     title = escape(_text(TITLE_KEY, lang))
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" class="site-plan" viewBox="0 0 {WIDTH} {_num(height)}" '
@@ -250,6 +270,25 @@ def render(design, unit, land_length, land_width, lang):
             f'data-extent-v-m="{float(extent_v):g}">'
             f'<title>{title}</title><style>{STYLE}</style>')
     return head + "".join(out) + "".join(markers) + out_bar + "".join(rows) + "</svg>"
+
+
+SYMBOL_OF = {"water_point": "tank", "water_storage": "tank", "feed_store": "bags"}
+SYMBOL_BOX = {"tank": (5, 3, 44, 79), "bags": (2, 34, 58, 39)}      # the drawn extent of each symbol's artwork (x, y, w, h)
+
+
+def _symbol_in(kind, x, y, w, h):
+    """A small symbol (the water tank, the feed bags) inside the sized rectangle of a water point, water
+    tank or feed store, scaled to fit it with a margin; it adds no size and no number (ADR-011 (8a), (8f))."""
+    which = SYMBOL_OF.get(kind)
+    if which is None:
+        return ""
+    bx, by, bw, bh = SYMBOL_BOX[which]
+    k = min(w * 0.8 / bw, h * 0.8 / bh)
+    if min(bw * k, bh * k) < 4:
+        return ""
+    tx, ty = x + w / 2 - (bx + bw / 2) * k, y + h / 2 - (by + bh / 2) * k
+    transform = f"translate({_num(tx)} {_num(ty)}) scale({k:.3f})"
+    return (tank_symbol(transform) if which == "tank" else bags_symbol(transform))
 
 
 def _name(rect, lang):

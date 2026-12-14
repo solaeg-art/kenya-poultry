@@ -206,7 +206,11 @@ def test_the_site_plan_is_small_standalone_scoped_and_names_nothing_structural(n
     assert len(markup.encode()) <= 300 * 1024
     assert root.get("class") == "site-plan" and root.get("viewBox") and root.get("role") == "img"
     assert "<image" not in markup and "@import" not in markup and "@font-face" not in markup
-    assert "<script" not in markup and not re.search(r"(href|src)\s*=", markup) and "url(" not in markup
+    assert "<script" not in markup and not re.search(r"(href|src)\s*=", markup)
+    # TASK-034: the roof texture is an inline pattern of this same svg; every url(...) points to a pattern defined here
+    defined = set(re.findall(r'<pattern id="([^"]+)"', markup))
+    assert defined == {"sp-roof"} and set(re.findall(r"url\(#([^)]*)\)", markup)) <= defined
+    assert markup.count("url(") == len(re.findall(r"url\(#([^)]*)\)", markup))
     assert re.findall(r"https?://[^\"' <>]+", markup) == ["http://www.w3.org/2000/svg"]
     style = root.find(f"{SVG}style").text
     rules = [r for r in style.split("}") if r]
@@ -315,8 +319,9 @@ def test_fixture_ii_a_no_source_eave_is_drawn_dashed_between_the_solid_door_top_
     assert len(dashed) == 4 and all(p.get("fill") == "none" for p in dashed)   # the two mesh-wall faces, the gable and the roof
     ridge_line = [e for e in root.iter(f"{SVG}line") if e.get("class") == "fr" and e.get("x1") != e.get("x2")][0]
     assert ridge_line is not None
-    assert not [p for p in root.iter(f"{SVG}polygon") if p.get("fill") == "#c98f4f"]           # no roof fill
-    assert [p for p in root.iter(f"{SVG}polygon") if p.get("fill") in ("#cdbf9f", "#bfb08f")]  # the dwarf wall: solid, filled
+    # TASK-034: the restyle's tones are the face classes (a face's fill comes from its class only)
+    assert not [p for p in root.iter(f"{SVG}polygon") if {"roof", "sh"} & set(p.get("class", "").split())]   # no roof fill
+    assert [p for p in root.iter(f"{SVG}polygon") if {"blk", "blkd"} & set(p.get("class", "").split())]      # the dwarf wall: solid, filled
     # no dimension line and no number for the eave; the other six keep their stored labels
     assert sorted(g.get("data-item") for g in root.iter(f"{SVG}g") if g.get("class") == "dimension") == sorted(
         i for i in ITEMS if i != "eave_height_m")
@@ -423,11 +428,17 @@ def test_the_views_style_is_scoped_to_its_own_svg_and_its_pattern_id_can_be_made
     one = house_view.render(parts, house["length_m"], house["width_m"], "en", "metres", uid="layers")
     two = house_view.render(parts, house["length_m"], house["width_m"], "en", "metres", uid="broilers")
     assert 'id="hv-mesh"' in plain and 'id="hv-mesh-layers"' in one and 'id="hv-mesh-broilers"' in two
+    # TASK-034: the restyle's inline defs (six patterns, the shadow filter, the shading gradient), each id made unique by its uid
+    names = ("roof", "mesh", "meshd", "door", "block", "blockd", "soft", "shade")
     ids = re.findall(r'id="([^"]+)"', one + two)
-    assert len(ids) == len(set(ids)) == 2
-    assert re.findall(r"url\(([^)]*)\)", one) == ["#hv-mesh-layers"] * one.count("url(")
-    # only the id differs: every label, size and drawn length is the same
-    assert one.replace("hv-mesh-layers", "hv-mesh") == plain
+    assert len(ids) == len(set(ids)) == 2 * len(names)
+    assert set(ids) == {f"hv-{n}-{u}" for n in names for u in ("layers", "broilers")}
+    assert sorted(re.findall(r'id="([^"]+)"', plain)) == sorted(f"hv-{n}" for n in names)
+    defined = set(ids)
+    assert set(re.findall(r"url\(#([^)]*)\)", one)) <= {i for i in defined if i.endswith("-layers")}
+    assert one.count("url(") == len(re.findall(r"url\(#([^)]*)\)", one))
+    # only the ids differ: every label, size and drawn length is the same
+    assert one.replace("-layers", "") == plain
 
 
 # ---------------------------------------------------------------- AC5: the old code is gone

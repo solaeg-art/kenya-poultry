@@ -1,0 +1,4 @@
+fixtures measured: 84 (42 pages, 42 drawing samples); drawings in them: 148
+house-view rows: 184; failures: 0
+pattern tiles: [('block', [('12', '8')]), ('blockd', [('12', '8')]), ('door', [('7', '7')]), ('mesh', [('7', '7')]), ('meshd', [('7', '7')]), ('roof', [('6', '6')])]
+symbol drawn sizes (drawing units): [('feed_bags', [(68.0, 45.0)]), ('water_tank', [(52.0, 84.5)])]
