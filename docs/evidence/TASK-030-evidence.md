@@ -108,3 +108,15 @@ Note for the reading: the confirmation page also shows the Anthropic sentence be
 3. The browser test now measures the link's box height against its line height (`linkHeight > 1.5 * lineHeight`), so the wrap itself is asserted.
 
 Pass 2 runs: test_planner_task030.py, test_planner_task027.py (inside the full suite) and test_planner_house_view.py pass; full suite 2727 passed, 5 skipped, 0 failed (28 min 32 s).
+
+## Test run (tester)
+
+Independent tester run, 2026-12-14, pass 1. Head c8df7e3f640b918cc14db95805f1993dd100e9f2, working tree clean; base 88ae0a940c2457f085cc5d0c6bb9b6c249137c81.
+
+- Full suite: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db -o addopts=""` -> **2727 passed, 5 skipped, 0 failed, 0 errors** in 1567.45 s (26:07). The 5 skips are the pre-existing opt-in long runs (concurrency x2, logs, task023, threads); the house-view browser test ran here (not skipped), so no new skip.
+- Task files with `-v -rA` (test_planner_task030, test_planner_task027, test_planner_step1, test_planner_link, test_planner_house_view) -> **320 passed, 0 failed, 0 skipped** in 483.62 s. The new file is 62 tests (`--collect-only`: 62 collected). The timing test's five cases passed, including the later press after `del settings.PLANNER_BUDGET_SECONDS`. The house-view browser test passed with the 360 px private-link measurement.
+- Routed reviewer check: `test_planner_rules.py::test_every_wording_entry_formats_with_the_plan_slots` and `test_planner_form.py::test_wording_list_is_made_up_and_marked_unapproved` -> **2 passed**. `keep.due` uses the `[date]` bracket form (no brace slot); the list's one `"approval": {"status": "unapproved"}` covers the nine `keep.*` entries.
+- CI: head run **49205862200** (attempt 1, c8df7e3, success): **2725 passed, 7 skipped**. Base run **49194665236** (attempt 1, 88ae0a9, success): **2663 passed, 7 skipped**. Skips equal (7 = 7); the 62-test difference is the new test file, which has no skip markers, so no new skipped test. The AC4 forced-error test (one admin email) passed in CI, so it works under the CI settings with ADMINS set at runtime.
+- Diff 88ae0a9..HEAD: 12 files, all in the spec's Files in scope. `apps/numreader/` and `apps/core/` untouched. Test files touched are only test_planner_step1.py, test_planner_task027.py, test_planner_house_view.py (three forced changes, each named above) plus new test_planner_task030.py; every other test file present at the packet Base-sha 4aedfda is byte-identical to 88ae0a9.
+- AC4: no token, answer, request object or private link in any captured planner log line or any locmem email, switch on and off and on forced errors (0 matches; tests passed).
+- AC1-AC6 pass; AC7 is OPEN (the product-owner reading is still due at the one SLICE-010 sitting; this is not a failure).
