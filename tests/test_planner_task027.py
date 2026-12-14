@@ -635,6 +635,9 @@ def test_ac2_a_withheld_or_failed_reply_shows_the_busy_message_keeps_nothing_and
     expected_kind = "withheld" if how in ("bad_text", "no_layout") else "not_made"
     assert counts[expected_kind] == 1
     standin.reset()
+    # TASK-030, extra item (b): only the failing press needs the short budget (the "silent" case
+    # ends by it); the later press runs under the normal one, so a slow machine cannot time it out
+    del settings.PLANNER_BUDGET_SECONDS
     assert "Your full plan" in _plain(_confirm("en", token))
     assert Step2Count.objects.get().count == 1
 

@@ -275,6 +275,17 @@ function analyse(svg) {
   fs.mkdirSync(shotsDir, { recursive: true });
   for (const item of items) {
     const page = await ctx.newPage();
+    if (item.link) {          // TASK-030: a whole plan page with the private link and the keep section: no sideways scroll
+      await page.setContent(item.link);
+      const measured = await page.evaluate(() => {
+        const a = document.querySelector('a.private'), box = a.getBoundingClientRect();
+        return { scrollWidth: document.documentElement.scrollWidth, linkRight: box.right, linkHeight: box.height, lineHeight: parseFloat(getComputedStyle(a).lineHeight),
+                 linkText: a.textContent, keep: !!document.querySelector('section.keep') };
+      });
+      report.push({ name: item.name, kind: 'link', ...measured });
+      await page.close();
+      continue;
+    }
     if (item.html) {          // a whole step 2 page: its drawing block at 360 px, then printed
       await page.setContent(item.html);
       const screen = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth }));
@@ -310,18 +321,20 @@ function analyse(svg) {
 """
 
 
-def browser_check(samples, work, pages=()):
+def browser_check(samples, work, pages=(), links=()):
     """Render each sample at 360 pixels wide (device scale factor 2) in
     Chromium through Playwright, keep a PNG screenshot of each in `work`/shots
     and return the report: per sample the text boxes, overlaps, clipped
     labels and leader ends inside a label. Each page of `pages` ((name,
     html, top lines) triples, a step 2 page) is measured the same way for every drawing in
     it (with the top lines it must carry), checked for sideways scroll at 360 pixels, and printed to a PDF in
-    `work`/shots/pdf (TASK-029, ADR-011 (5))."""
+    `work`/shots/pdf (TASK-029, ADR-011 (5)). Each of `links` ((name, html) pairs, a step 1 or a step 2
+    plan page with its private link) is measured at 360 pixels for sideways scroll (TASK-030)."""
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
     listing = [{"name": s["name"], "svg": s["svg"]} for s in samples] + [
-        {"name": name, "html": html, "top": top} for name, html, top in pages]
+        {"name": name, "html": html, "top": top} for name, html, top in pages] + [
+        {"name": name, "link": html} for name, html in links]
     (work / "list.json").write_text(json.dumps(listing))
     (work / "measure.js").write_text(MEASURE_JS)
     run = subprocess.run(["node", str(work / "measure.js"), str(work / "list.json"), str(work / "report.json"),
@@ -329,6 +342,47 @@ def browser_check(samples, work, pages=()):
     if run.returncode:
         raise RuntimeError(run.stderr[-2000:])
     return json.loads((work / "report.json").read_text())
+
+
+LINK_TOKEN = "0123456789abcdef" * 4
+
+
+def _plan_pages_with_link():
+    """TASK-030: a step 1 and a step 2 plan page per language, laid out by the views' own helpers
+    with the real private link (a long unbroken address) and the "What we keep" section, for the
+    sideways-scroll check at 360 pixels. No database: the arrangement is fixed to the standard one."""
+    from types import SimpleNamespace
+    from unittest import mock
+
+    from django.template import loader
+
+    from apps.core import clock
+    from apps.planner import plans, views
+    from apps.planner.models import Arrangement
+    from tests import planner_task029_fixtures as t29
+
+    out = []
+    clock.reset()
+    s2 = t29.outputs(t29.FITTING["three_types"])
+    plan = SimpleNamespace(last_visit=clock.now())
+    with mock.patch.object(plans, "arrangement_value", lambda: Arrangement.STANDARD):
+        for lang in ("en", "sw"):
+            link = {"link_line": wording.text("plan_link_line", lang),
+                    "private_path": f"/planner/{lang}/p/{LINK_TOKEN}/",
+                    "private_text": f"testserver.example.invalid/planner/{lang}/p/{LINK_TOKEN}/"}
+            keep = views._keep_context(lang, plan, LINK_TOKEN)
+            two = {**t29.drawing_context(s2, lang), **link, **keep}
+            out.append((f"link-step2-{lang}", loader.render_to_string(views.STEP2_TEMPLATE, two)))
+            one = {"lang": lang, "page_title": wording.text("page_title", lang),
+                   "heading": wording.text("plan_title", lang), "other_lang": "en" if lang == "sw" else "sw",
+                   "other_link_text": wording.text("link_to_" + ("en" if lang == "sw" else "sw"), lang),
+                   "warning": wording.text("warning", lang),
+                   "confirm_action": f"/planner/{lang}/confirm/", "token": LINK_TOKEN,
+                   "confirm_note": wording.text("step2.confirm_note", lang),
+                   "confirm_label": wording.text("step2.confirm_button", lang),
+                   **views._step1_sections(lang, s2["base"]), **link, **keep}
+            out.append((f"link-step1-{lang}", loader.render_to_string(views.PLAN_TEMPLATE, one)))
+    return out
 
 
 @pytest.fixture(scope="module")
@@ -357,7 +411,7 @@ def browser_report(tmp_path_factory):
                           t29.top_lines(s2, lang) if s2["base"]["case"] == 3 else []))
     try:
         return browser_check(SAMPLES + FIXTURE_II + fx.site_plan_samples() + fx.fallback_samples(),
-                             tmp_path_factory.mktemp("house_view"), pages)
+                             tmp_path_factory.mktemp("house_view"), pages, _plan_pages_with_link())
     except RuntimeError as error:
         if "Cannot find module" in str(error) or "Executable doesn't exist" in str(error):
             pytest.skip("Playwright or its Chromium is not installed here")
@@ -371,9 +425,17 @@ def test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels_and_a_screenshot_o
     scroll at 360 pixels, every drawing the page's width and free of overlaps, then printed: black
     on white, dashed parts dashed, and, where `pdftotext` is here, the drawing's fixed texts and
     the top line on one page that carries no other section)."""
-    svgs = [e for e in browser_report if e.get("kind") != "page"]
+    svgs = [e for e in browser_report if e.get("kind") not in ("page", "link")]
     pages = [e for e in browser_report if e.get("kind") == "page"]
+    links = [e for e in browser_report if e.get("kind") == "link"]
     assert len(svgs) == 12 + 4 + 14 and len(pages) == 10
+    # TASK-030: the long private link wraps at 360 pixels on step 1 and step 2 pages, both
+    # languages: no sideways scroll, the link ends inside the page, and it wraps (its box is taller than one line)
+    assert sorted(e["name"] for e in links) == ["link-step1-en", "link-step1-sw", "link-step2-en", "link-step2-sw"]
+    for entry in links:
+        assert entry["scrollWidth"] <= 360 and entry["linkRight"] <= 360, entry["name"]
+        assert entry["linkHeight"] > 1.5 * entry["lineHeight"] and entry["keep"] is True, entry["name"]
+        assert entry["linkText"].endswith(f"/planner/{entry['name'][-2:]}/p/{LINK_TOKEN}/"), entry["name"]
     for entry in svgs:
         assert entry["width"] == pytest.approx(360), entry["name"]
         assert entry["overlaps"] == [], entry["name"]

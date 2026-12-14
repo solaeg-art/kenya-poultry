@@ -415,7 +415,11 @@ def test_step_1_has_the_explaining_sections_the_warnings_and_the_link_and_nothin
     lowered = page.lower()
     for marker in ("<svg", "<img", "<canvas", "<script"):
         assert marker not in lowered, marker
-    assert lowered.count("<form") == 1 and lowered.count("<button") == 1
+    # TASK-030 (allowed change (iv), the rights section): the delete form and its button now stand
+    # beside the Confirm form, so the forms are counted by their action addresses
+    assert lowered.count("<form") == 2 and lowered.count("<button") == 2
+    assert page.count(f'action="/planner/{lang}/confirm/"') == 1
+    assert page.count(f'action="/planner/{lang}/delete/"') == 1
     assert f'action="/planner/{lang}/confirm/"' in page and 'method="post"' in lowered
     assert re.search(r'<input type="hidden" name="form_token" value="[0-9a-f]{64}">', page)
     assert wording.text("step2.confirm_button", lang) in _plain(page)
@@ -595,6 +599,10 @@ def test_every_number_on_step_1_is_an_output_a_step_number_or_the_farmers_own_an
     values = {k: v for k, v in values.items() if v != ""}
     page = _submit(lang, **changes)
     token_free = re.sub(r"[0-9a-f]{64}", "", page)
+    # TASK-030 (allowed change (iv), the rights section): "What we keep" carries the keeping
+    # periods (30, 31 days, 2 years) and the due date, which are not step 1's outputs; the
+    # section is taken out here and its figures are checked in tests/test_planner_task030.py
+    token_free = re.sub(r'<section class="keep">.*?</section>', " ", token_free, flags=re.S)
     text = _plain(token_free)
     # the count's own English sentences (TASK-018), taken out
     answers = _answers(**changes)

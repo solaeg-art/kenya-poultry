@@ -30,6 +30,7 @@ the busy message while the first attempt runs. Answers that are missing
 or cannot be read (FR-009) get the heading line and one line each, no
 plan and no request to the AI.
 """
+import logging
 import os
 import secrets
 import time
@@ -502,6 +503,34 @@ def _step1_sections(lang, outputs):
     }
 
 
+def _keep_context(lang, plan, token):
+    """The "What we keep" section and the "Delete my plan now" button
+    (TASK-030, ADR-009), the same on every plan page after "Open my plan",
+    step 1 and step 2, and on the help view. The due date is the East Africa
+    calendar day of the last visit as stored, plus 30 days (a plan that was
+    just opened is read after its visit moved). The 31-day line, the
+    Anthropic sentence of the recorded arrangement and the privacy contact
+    are the form notice's own entries, not copies. Page context only: it is
+    no part of any step's outputs."""
+    due = plan.last_visit.astimezone(clock.EAT).date() + plans.KEEP_FOR
+    date_text = f"{due.day} {wording.text('month_' + str(due.month), lang)} {due.year}"
+    anthropic = wording.ANTHROPIC_SENTENCE_KEY[plans.arrangement_value()]
+    return {
+        "keep_heading": wording.text("keep.heading", lang),
+        "keep_lines": [
+            wording.text("keep.answers", lang),
+            wording.text("keep.due", lang).replace("[date]", date_text),
+            wording.text("notice_no_copy", lang),
+            wording.text(anthropic, lang),
+            wording.text("notice_privacy_contact", lang),
+        ],
+        "delete_lead": wording.text("keep.delete_lead", lang),
+        "delete_label": wording.text("keep.delete_button", lang),
+        "delete_action": f"/planner/{lang}/delete/",
+        "token": token,
+    }
+
+
 def _plan_page(request, lang, plan, token, help_note=False):
     """Step 1: the space check, the budget check, the rough money figures,
     Claude's two explaining sections (slot-only, checked), the fixed notes
@@ -542,6 +571,7 @@ def _plan_page(request, lang, plan, token, help_note=False):
         "token": token,
     }
     context.update(_step1_sections(lang, outputs))
+    context.update(_keep_context(lang, plan, token))
     if help_note:
         context["help_note"] = wording.text("help_note", lang)
     return _respond(request, loader.render_to_string(PLAN_TEMPLATE, context))
@@ -651,11 +681,16 @@ def _shown(request, lang, helping):
         if not helping:
             plans.clear_if_stale(plan)
         return _busy(request, lang)
-    if not helping and not plans.record_visit(plan):
-        return _expired(request)
+    if not helping:
+        if not plans.record_visit(plan):
+            return _expired(request)
+        opened = plan                   # the object as at base: the count takes this one
+        plan = plans.lookup(token)      # read again: the page shows the moved visit
+        if plan is None:
+            return _expired(request)
     if plan.state == plan.STATE_STEP2:
         if not helping:
-            plans.count_step2(plan)  # a count a crash left unraised is raised once
+            plans.count_step2(opened)  # a count a crash left unraised is raised once
         return _step2_page(request, lang, plan, token, help_note=helping)
     return _plan_page(request, lang, plan, token, help_note=helping)
 
@@ -929,6 +964,7 @@ def _step2_page(request, lang, plan, token, help_note=False):
         "private_text": f"{request.get_host()}/planner/{lang}/p/{token}/",
     }
     context.update(_step2_sections(lang, s2))
+    context.update(_keep_context(lang, plan, token))
     if grown:
         today = clock.today_eat()
         context.update({
@@ -1024,7 +1060,11 @@ def confirm_plan(request, lang):
     if plan.state == plan.STATE_STEP2:
         if not plans.record_visit(plan):
             return _expired(request)
-        plans.count_step2(plan)
+        counted = plan                  # the object as at base: the count takes this one
+        plan = plans.lookup(token)      # read again: the page shows the moved visit
+        if plan is None:
+            return _expired(request)
+        plans.count_step2(counted)
         return _step2_page(request, lang, plan, token)
     if plan.state != plan.STATE_PRELIMINARY:
         # writing, or a Confirm attempt running: busy, and a press clears
@@ -1032,6 +1072,84 @@ def confirm_plan(request, lang):
         plans.clear_if_stale(plan)
         return _busy(request, lang)
     return _make_step2(request, lang, plan, token, started)
+
+
+# ------------------------------------------------------ delete now (TASK-030)
+
+DELETE_TEMPLATE = "planner/delete.html"
+
+
+def _failed(request, lang):
+    """Something went wrong inside a delete address: the busy page (200),
+    never a claim that the plan is deleted or expired. The error is logged
+    on Django's request logger with the request, so the planner's own log
+    filter keeps only the error's class and where it happened (no address,
+    no token, no answer, no error text) and the admin email holds no more."""
+    logging.getLogger("django.request").error(
+        "Error on a planner address", exc_info=True, extra={"request": request})
+    return _busy(request, lang)
+
+
+def _delete_plan_of(request, lang):
+    """The plan behind the POSTed token, or the page that answers instead:
+    returns (plan, None) or (None, response)."""
+    token = _token_of(request)
+    plan = plans.lookup(token) if token else None
+    if plan is None:
+        return None, _expired(request)
+    if plan.state not in (plan.STATE_PRELIMINARY, plan.STATE_CONFIRMING, plan.STATE_STEP2):
+        return None, _busy(request, lang)      # a first attempt still running: nothing to delete yet
+    return plan, None
+
+
+@csrf_exempt
+def delete_ask(request, lang):
+    """POST /planner/<lang>/delete/ with the token in the body: the
+    confirmation page. It writes nothing and moves no visit."""
+    if not public_on():
+        return _not_available(request)
+    if request.method != "POST":
+        return _expired(request)
+    try:
+        plan, answer = _delete_plan_of(request, lang)
+        if answer is not None:
+            return answer
+        token = _token_of(request)
+        html = loader.render_to_string(DELETE_TEMPLATE, {
+            "lang": lang,
+            "page_title": wording.text("page_title", lang),
+            "heading": wording.text("keep.confirm_heading", lang),
+            "text": wording.text("keep.confirm_text", lang),
+            "anthropic": wording.text(
+                wording.ANTHROPIC_SENTENCE_KEY[plans.arrangement_value()], lang),
+            "token": token,
+            "yes_action": f"/planner/{lang}/delete/confirm/",
+            "yes_label": wording.text("keep.confirm_yes", lang),
+            "no_action": f"/planner/{lang}/open/",
+            "no_label": wording.text("keep.confirm_no", lang),
+        })
+        return _respond(request, html)
+    except Exception:  # noqa: BLE001 - AC4: a failure here answers the busy page, 200
+        return _failed(request, lang)
+
+
+@csrf_exempt
+def delete_confirmed(request, lang):
+    """POST /planner/<lang>/delete/confirm/ with the token in the body: the
+    plan row is deleted at once and the expired page answers. The delete
+    counts nothing and logs nothing about the farmer."""
+    if not public_on():
+        return _not_available(request)
+    if request.method != "POST":
+        return _expired(request)
+    try:
+        plan, answer = _delete_plan_of(request, lang)
+        if answer is not None:
+            return answer
+        plans.delete_now(plan)
+        return _expired(request)
+    except Exception:  # noqa: BLE001 - AC4: a failure here answers the busy page, 200
+        return _failed(request, lang)
 
 
 @csrf_exempt

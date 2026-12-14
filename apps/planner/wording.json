@@ -819,6 +819,42 @@
     "step2.standin_money_meaning": {
       "en": "These figures are rough. They are for the {birds} birds your land and your budget of KES {budget} can carry. Prices and results change, so check each figure with your fundi and a registered vet before you spend.",
       "sw": "Takwimu hizi ni za makadirio. Ni za ndege {birds} ambao eneo lako na bajeti yako ya KES {budget} vinaweza kubeba. Bei na matokeo hubadilika, kwa hiyo hakiki kila takwimu na fundi wako na daktari wa mifugo aliyesajiliwa kabla ya kutumia pesa."
+    },
+    "keep.heading": {
+      "en": "What we keep",
+      "sw": "Tunachohifadhi"
+    },
+    "keep.answers": {
+      "en": "Your answers, with the budget you typed, and your plan and its drawing.",
+      "sw": "Majibu yako, pamoja na bajeti uliyoandika, na mpango wako na mchoro wake."
+    },
+    "keep.due": {
+      "en": "Your plan is due for deletion on [date], 30 days after your last visit.",
+      "sw": "Mpango wako utafutwa tarehe [date], siku 30 baada ya ulipotembelea mara ya mwisho."
+    },
+    "keep.delete_lead": {
+      "en": "You can delete your plan now. It is removed at once and cannot be brought back.",
+      "sw": "Unaweza kufuta mpango wako sasa. Unaondolewa mara moja na hauwezi kurudishwa."
+    },
+    "keep.delete_button": {
+      "en": "Delete my plan now",
+      "sw": "Futa mpango wangu sasa"
+    },
+    "keep.confirm_heading": {
+      "en": "Delete your plan?",
+      "sw": "Futa mpango wako?"
+    },
+    "keep.confirm_text": {
+      "en": "Your answers and your plan will be removed at once. We keep no copy, so it cannot be brought back.",
+      "sw": "Majibu yako na mpango wako vitaondolewa mara moja. Hatuhifadhi nakala, kwa hiyo hauwezi kurudishwa."
+    },
+    "keep.confirm_yes": {
+      "en": "Yes, delete my plan now",
+      "sw": "Ndiyo, futa mpango wangu sasa"
+    },
+    "keep.confirm_no": {
+      "en": "No, keep my plan",
+      "sw": "Hapana, uache mpango wangu"
     }
   }
 }
