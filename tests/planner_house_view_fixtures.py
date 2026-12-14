@@ -59,3 +59,45 @@ def fallback_samples():
     return [{"name": f"fallback-{lang}", "lang": lang, "unit": "metres", "parts": parts, "house": house,
              "svg": house_view.render(parts, house["length_m"], house["width_m"], lang, "metres", fallback=True)}
             for lang in LANGS]
+
+
+# ADR-011 (7)(ii): a test-only made-up house table version giving layers a
+# width of 3 m or 9 m, with the eave recorded "no source" (the dwarf wall 0.5,
+# the door 2.0, the ridge 3.0 at 3 m and 4.0 at 9 m). The eave is drawn at its
+# fixed placeholder: 2.15 m at 3 m (the default 1.5 raised), 3.55 m at 9 m
+# (the default 4.5 lowered).
+FIXTURE_II = {"3": ("3.0", "2.15"), "9": ("4.0", "3.55")}
+
+
+def eave_no_source_tables(width, root=None):
+    root = root or tempfile.mkdtemp()
+    ridge, _ = FIXTURE_II[width]
+    return TableSet(parts_fx.version(root, parts_fx.fixture_two(width, ridge), house_width=("layers", width)))
+
+
+def fixture_ii_samples():
+    """The fixture (ii) samples: width 3 m and 9 m, English and Swahili, metres."""
+    out = []
+    for width in FIXTURE_II:
+        parts, house = stored("layers", 100, eave_no_source_tables(width))
+        for lang in LANGS:
+            out.append({"name": f"fixture-ii-{width}m-{lang}", "design": "smallest", "lang": lang,
+                        "unit": "metres", "parts": parts, "house": house, "fixture_ii": width,
+                        "svg": house_view.render(parts, house["length_m"], house["width_m"], lang, "metres")})
+    return out
+
+
+def site_plan_samples():
+    """The site plan of made-up confirmed plans (a fitting mix, a land-short far-too-small plan, the
+    large flock), English and Swahili, for the 360-pixel browser check (TASK-029)."""
+    from apps.planner import site_plan
+    from tests import planner_task029_fixtures as t29
+
+    out = []
+    for name, values in {**t29.LAND_SHORT, **t29.LARGE_FLOCK, "three_types": t29.FITTING["three_types"]}.items():
+        s2 = t29.outputs(values)
+        for lang in LANGS:
+            out.append({"name": f"site-{name}-{lang}", "lang": lang,
+                        "svg": site_plan.render(s2["design"], s2["base"]["unit"], s2["base"]["land_length"],
+                                                s2["base"]["land_width"], lang)})
+    return out

@@ -26,6 +26,7 @@ SAMPLES = fx.samples()
 BY_NAME = {s["name"]: s for s in SAMPLES}
 EIGHT = [s for s in SAMPLES if not s["fixture_i"]]
 FIXTURE_I = [s for s in SAMPLES if s["fixture_i"]]
+FIXTURE_II = fx.fixture_ii_samples()
 ITEMS = ("eave_height_m", "ridge_height_m", "dwarfwall_height_m", "door_width_m", "door_height_m",
          "footbath_length_m", "footbath_width_m")
 PARTS = ("roof", "ridge", "frame", "mesh_walls", "dwarf_wall", "mesh_door", "footbath")
@@ -139,12 +140,13 @@ def test_ac1_the_drawing_has_no_input_for_a_structural_size_or_a_table():
     source = inspect.getsource(house_view)
     assert "TableSet" not in source and "house_sizes" not in source
     assert tuple(inspect.signature(house_view.render).parameters) == (
-        "house_parts", "length_m", "width_m", "lang", "unit", "fallback")
+        "house_parts", "length_m", "width_m", "lang", "unit", "fallback", "uid")   # uid: keyword-only, added by TASK-029
     stored = dict(fx.stored("layers", 20)[0])
     with pytest.raises(ValueError):
         house_view.render({**stored, "post_spacing_m": 2}, 2, 3, "en", "metres")      # an item outside the seven
-    with pytest.raises(ValueError):
-        house_view.render({**stored, "eave_height_m": "no source"}, 2, 3, "en", "metres")  # only the ridge may be
+    for item in ("dwarfwall_height_m", "door_height_m"):   # TASK-029: any part with no source is drawn by (3a)
+        house_view.render({**stored, item: "no source"}, 2, 3, "en", "metres")
+    house_view.render({**stored, "eave_height_m": "no source"}, 2, 3, "en", "metres")     # TASK-029: the eave is drawn (ADR-011 (7)(ii))
 
 
 @pytest.mark.parametrize("sample", FIXTURE_I, ids=lambda s: s["name"])
@@ -243,37 +245,63 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const [, , listFile, outFile, shotsDir] = process.argv;
 const items = JSON.parse(fs.readFileSync(listFile, 'utf8'));
+
+// the text boxes, overlaps, clipped labels and leader ends inside a label of one svg element
+function analyse(svg) {
+  const box = svg.getBoundingClientRect();
+  const rect = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
+  const texts = [...svg.querySelectorAll('text')].map((e) => ({ id: e.getAttribute('data-item') || e.getAttribute('data-part') || e.getAttribute('data-side') || e.getAttribute('data-group') || e.textContent, ...rect(e) }));
+  const leaders = [...svg.querySelectorAll('line.ld')].map((e) => {
+    const m = e.getScreenCTM();
+    const p = (x, y) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
+    return [p(+e.getAttribute('x1'), +e.getAttribute('y1')), p(+e.getAttribute('x2'), +e.getAttribute('y2'))];
+  });
+  const eps = 0.5, hit = (b, p) => p.x > b.l + eps && p.x < b.r - eps && p.y > b.t + eps && p.y < b.b - eps;
+  const overlaps = [], clipped = [], leaderInText = [];
+  texts.forEach((a, i) => {
+    if (a.l < box.left - 0.01 || a.t < box.top - 0.01 || a.r > box.right + 0.01 || a.b > box.bottom + 0.01) clipped.push(a.id);
+    texts.slice(i + 1).forEach((b) => {
+      if (a.l < b.r - eps && b.l < a.r - eps && a.t < b.b - eps && b.t < a.b - eps) overlaps.push([a.id, b.id]);
+    });
+  });
+  leaders.forEach((ends, k) => ends.forEach((p) => texts.forEach((t) => { if (hit(t, p)) leaderInText.push([k, t.id]); })));
+  return { width: box.width, height: box.height, texts: texts.length, leaders: leaders.length, overlaps, clipped, leaderInText };
+}
+
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 2 });
   const report = [];
+  fs.mkdirSync(shotsDir, { recursive: true });
   for (const item of items) {
     const page = await ctx.newPage();
+    if (item.html) {          // a whole step 2 page: its drawing block at 360 px, then printed
+      await page.setContent(item.html);
+      const screen = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth }));
+      const svgs = await page.$$eval('.drawing svg', (els) => els.map((e) => e.getAttribute('class')));
+      const parts = [];
+      for (const handle of await page.$$('.drawing svg')) parts.push(await handle.evaluate(analyse));
+      await page.screenshot({ path: path.join(shotsDir, item.name + '.png'), fullPage: true });
+      await page.emulateMedia({ media: 'print' });
+      const printed = await page.evaluate(() => {
+        const cs = (e) => getComputedStyle(e);
+        const text = document.querySelector('.drawing svg text');
+        return { page: cs(document.body).backgroundColor, ink: cs(document.querySelector('.drawing .build-from')).color,
+                 svgInk: cs(text).fill, dim: cs(document.querySelector('.drawing svg .dim')).stroke,
+                 dashCount: document.querySelectorAll('.drawing svg .dash').length,
+                 dashed: [...document.querySelectorAll('.drawing svg .dash')].every((e) => cs(e).strokeDasharray !== 'none') };
+      });
+      fs.mkdirSync(path.join(shotsDir, 'pdf'), { recursive: true });
+      await page.pdf({ path: path.join(shotsDir, 'pdf', item.name + '.pdf'), format: 'A4', margin: { top: '1cm', bottom: '1cm', left: '1cm', right: '1cm' } });
+      report.push({ name: item.name, kind: 'page', scrollWidth: screen.scrollWidth, svgs, parts, printed,
+                    top: item.top, pdf: path.join(shotsDir, 'pdf', item.name + '.pdf') });
+      await page.close();
+      continue;
+    }
     await page.setContent('<!doctype html><meta name="viewport" content="width=360"><body style="margin:0">' + item.svg);
-    const r = await page.evaluate(() => {
-      const svg = document.querySelector('svg');
-      const box = svg.getBoundingClientRect();
-      const rect = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
-      const texts = [...svg.querySelectorAll('text')].map((e) => ({ id: e.getAttribute('data-item') || e.getAttribute('data-part') || e.textContent, ...rect(e) }));
-      const leaders = [...svg.querySelectorAll('line.ld')].map((e) => {
-        const b = e.getBoundingClientRect(); const m = e.getScreenCTM();
-        const p = (x, y) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
-        return [p(+e.getAttribute('x1'), +e.getAttribute('y1')), p(+e.getAttribute('x2'), +e.getAttribute('y2'))];
-      });
-      return { width: box.width, height: box.height, texts, leaders };
-    });
-    const eps = 0.5, hit = (b, p) => p.x > b.l + eps && p.x < b.r - eps && p.y > b.t + eps && p.y < b.b - eps;
-    const overlaps = [], clipped = [], leaderInText = [];
-    r.texts.forEach((a, i) => {
-      if (a.l < 0 || a.t < 0 || a.r > r.width + 0.01 || a.b > r.height + 0.01) clipped.push(a.id);
-      r.texts.slice(i + 1).forEach((b) => {
-        if (a.l < b.r - eps && b.l < a.r - eps && a.t < b.b - eps && b.t < a.b - eps) overlaps.push([a.id, b.id]);
-      });
-    });
-    r.leaders.forEach((ends, k) => ends.forEach((p) => r.texts.forEach((t) => { if (hit(t, p)) leaderInText.push([k, t.id]); })));
-    fs.mkdirSync(shotsDir, { recursive: true });
+    const r = await (await page.$('svg')).evaluate(analyse);
     await page.screenshot({ path: path.join(shotsDir, item.name + '.png'), fullPage: true });
-    report.push({ name: item.name, width: r.width, height: r.height, texts: r.texts.length, leaders: r.leaders.length, overlaps, clipped, leaderInText });
+    report.push({ name: item.name, ...r });
     await page.close();
   }
   await browser.close();
@@ -282,14 +310,19 @@ const items = JSON.parse(fs.readFileSync(listFile, 'utf8'));
 """
 
 
-def browser_check(samples, work):
+def browser_check(samples, work, pages=()):
     """Render each sample at 360 pixels wide (device scale factor 2) in
     Chromium through Playwright, keep a PNG screenshot of each in `work`/shots
     and return the report: per sample the text boxes, overlaps, clipped
-    labels and leader ends inside a label."""
+    labels and leader ends inside a label. Each page of `pages` ((name,
+    html, top lines) triples, a step 2 page) is measured the same way for every drawing in
+    it (with the top lines it must carry), checked for sideways scroll at 360 pixels, and printed to a PDF in
+    `work`/shots/pdf (TASK-029, ADR-011 (5))."""
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
-    (work / "list.json").write_text(json.dumps([{"name": s["name"], "svg": s["svg"]} for s in samples]))
+    listing = [{"name": s["name"], "svg": s["svg"]} for s in samples] + [
+        {"name": name, "html": html, "top": top} for name, html, top in pages]
+    (work / "list.json").write_text(json.dumps(listing))
     (work / "measure.js").write_text(MEASURE_JS)
     run = subprocess.run(["node", str(work / "measure.js"), str(work / "list.json"), str(work / "report.json"),
                           str(work / "shots")], capture_output=True, text=True, timeout=300)
@@ -302,8 +335,29 @@ def browser_check(samples, work):
 def browser_report(tmp_path_factory):
     if not shutil.which("node"):
         pytest.skip("no Node here")
+    from tests import planner_task029_fixtures as t29
+
+    pages = []
+    from apps.planner.fit_tables import NO_SOURCE
+    from tests import planner_house_parts_fixtures as hp
+    from tests.planner_plan_fixtures import BASE
+
+    wide = {**BASE, "length": "80", "width": "40"}
+    cases = [("short_single_metres", t29.LAND_SHORT["short_single_metres"], None),
+             ("three_types", t29.FITTING["three_types"], None)]
+    for tag, rows, house_width, values in (    # ADR-011 (7) fixtures (i) and (ii): shown and printed
+            ("fixture_i", hp.rows_of(**{"layers|3|ridge_height_m": NO_SOURCE}), None, BASE),
+            ("fixture_ii_3m", hp.fixture_two("3", "3.0"), ("layers", "3"), wide),
+            ("fixture_ii_9m", hp.fixture_two("9", "4.0"), ("layers", "9"), wide)):
+        cases.append((tag, values, hp.version(tmp_path_factory.mktemp(tag), rows, house_width=house_width)))
+    for name, values, directory in cases:
+        s2 = t29.outputs(values, directory)
+        for lang in ("en", "sw"):
+            pages.append((f"page-{name}-{lang}", t29.partial_page(s2, lang),
+                          t29.top_lines(s2, lang) if s2["base"]["case"] == 3 else []))
     try:
-        return browser_check(SAMPLES + fx.fallback_samples(), tmp_path_factory.mktemp("house_view"))
+        return browser_check(SAMPLES + FIXTURE_II + fx.site_plan_samples() + fx.fallback_samples(),
+                             tmp_path_factory.mktemp("house_view"), pages)
     except RuntimeError as error:
         if "Cannot find module" in str(error) or "Executable doesn't exist" in str(error):
             pytest.skip("Playwright or its Chromium is not installed here")
@@ -311,9 +365,16 @@ def browser_report(tmp_path_factory):
 
 
 def test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels_and_a_screenshot_of_each(browser_report):
-    """One test, so a missing browser is exactly one skip (T-045 F-2)."""
-    assert len(browser_report) == 12
-    for entry in browser_report:
+    """One test, so a missing browser is exactly one skip (T-045 F-2). TASK-029 folds its browser
+    checks in here (it adds no skipped test): the fixture (ii) views and the site plans at 360
+    pixels (no overlap, none clipped), and four step 2 pages with their drawing block (no sideways
+    scroll at 360 pixels, every drawing the page's width and free of overlaps, then printed: black
+    on white, dashed parts dashed, and, where `pdftotext` is here, the drawing's fixed texts and
+    the top line on one page that carries no other section)."""
+    svgs = [e for e in browser_report if e.get("kind") != "page"]
+    pages = [e for e in browser_report if e.get("kind") == "page"]
+    assert len(svgs) == 12 + 4 + 14 and len(pages) == 10
+    for entry in svgs:
         assert entry["width"] == pytest.approx(360), entry["name"]
         assert entry["overlaps"] == [], entry["name"]
         assert entry["clipped"] == [], entry["name"]
@@ -324,6 +385,43 @@ def test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels_and_a_screenshot_o
     assert seven["smallest-en-metres"]["texts"] == 14 and seven["smallest-en-metres"]["leaders"] == 14
     assert seven["largest-en-metres"]["texts"] == 15          # the shortened-length note
     assert seven["fixture-i-en"]["texts"] == 13
+    # fixture (ii): six size labels and the eave named, with the not-to-scale line
+    assert seven["fixture-ii-3m-en"]["leaders"] == 14 - 1 + 1 and seven["fixture-ii-9m-sw"]["texts"] >= 14
+    for entry in pages:
+        assert entry["scrollWidth"] <= 360, entry["name"]
+        assert entry["svgs"][0] == "site-plan" and all(c.startswith("house-view") for c in entry["svgs"][1:])
+        for part in entry["parts"]:
+            assert part["width"] == pytest.approx(360), entry["name"]
+            assert part["overlaps"] == [] and part["clipped"] == [] and part["leaderInText"] == [], entry["name"]
+        printed = entry["printed"]
+        assert printed["page"] in ("rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"), entry["name"]
+        assert printed["ink"] == "rgb(0, 0, 0)" and printed["svgInk"] == "rgb(0, 0, 0)", entry["name"]
+        assert printed["dim"] == "rgb(0, 0, 0)" and printed["dashed"] is True, entry["name"]
+        if "fixture" in entry["name"]:           # a no-source page has dashed parts, and they print dashed (not vacuous)
+            assert printed["dashCount"] > 0, entry["name"]
+        else:
+            assert printed["dashCount"] == 0, entry["name"]
+        pdf = Path(entry["pdf"])
+        assert pdf.exists() and pdf.stat().st_size > 1000
+        if shutil.which("pdftotext"):
+            drawn = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True).stdout
+            lang = "sw" if entry["name"].endswith("-sw") else "en"
+            by_page = [re.sub(r"\s+", " ", p) for p in drawn.split("\f")]
+            mine = [p for p in by_page if wording.text("drawing.build_from", lang) in p]
+            assert len(mine) == 1, entry["name"]
+            for key in ("warning", "structure_note", "county_note"):
+                assert re.sub(r"\s+", " ", wording.text(key, lang)) in mine[0], (entry["name"], key)
+            if "short_single" in entry["name"]:            # a land-short case 3 plan: the drawing line on it
+                assert wording.text("drawing.land_short", lang) in mine[0], entry["name"]
+            if "fixture" in entry["name"]:           # the not-to-scale line prints on the drawing page; the
+                assert wording.text("drawing.part_not_to_scale", lang).split(".")[0].split()[0] in mine[0], entry["name"]
+                everything = re.sub(r"\s+", " ", drawn)      # no-figure line prints in the materials list
+                assert wording.text("no_figure", lang) in everything, entry["name"]
+            assert wording.text("step2.materials_heading", lang) not in mine[0], entry["name"]
+            assert wording.text("step2.setup_heading", lang) not in mine[0], entry["name"]
+            if "short_single" in entry["name"]:            # case 3: the top line is on this page too
+                assert any(line in mine[0] for line in [re.sub(r"\s+", " ", w) for w in entry.get("top", [])]), \
+                    entry["name"]
 
 
 # ---------------------------------------------------------------- the shortened-length note (F-1)
@@ -366,15 +464,12 @@ def test_the_samples_carry_the_note_exactly_when_the_drawn_length_is_less_than_t
 # ---------------------------------------------------------------- AC6
 
 def test_ac6_the_drawing_is_reached_from_no_page_or_address():
-    """No module, template or address names it, and the resolver lists no
-    route to it."""
+    """No address names it and the resolver lists no route to it. (TASK-029 wires the view into
+    the step 2 page, so the old scan that no module or template names it is gone; the new test
+    that the step 2 page is the only place it is reached from is in tests/test_planner_task029.py.)"""
     from django.urls import get_resolver
 
     here = Path(__file__).resolve()
-    for folder in ("apps", "templates", "config"):
-        for path in (ROOT / folder).rglob("*"):
-            if path.is_file() and path.suffix in (".py", ".html", ".txt", ".json") and path.name != "house_view.py":
-                assert "house_view" not in path.read_text(encoding="utf-8", errors="ignore"), path
     names = []
 
     def walk(patterns, prefix=""):

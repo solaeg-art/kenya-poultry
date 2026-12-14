@@ -33,6 +33,7 @@ plan and no request to the AI.
 import os
 import secrets
 import time
+from fractions import Fraction
 
 from django.conf import settings
 from django.http import HttpResponse
@@ -42,8 +43,8 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    check, client, fields, limits, plans, step1, step2, step2_wording, tableerror, validate,
-    wording,
+    check, client, fields, house_view, limits, plans, site_plan, step1, step2, step2_wording,
+    tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
 from apps.planner.fit_tables import TableSet
@@ -833,6 +834,53 @@ def _roadmap_blocks(lang, roadmap):
     return groups
 
 
+def _drawing_block(lang, s2, top_lines=()):
+    """The drawing block (TASK-029, ADR-011 (4)): the build-from line, the
+    site plan to scale, one 3D-style view per bird type's house design, the
+    warning, the structure note and the county note (the existing fixed
+    texts), and, on a land-short case 3 plan, the drawing line. Drawn only
+    from the stored design (shape 3 on): a plan stored under an older shape
+    has no layout positions and shows no block and no error. The view draws
+    the type's longest house (a type's houses share one design, and their
+    lengths differ by a step at most); the site plan carries every house at
+    its true size. `top_lines` are step 2's top lines (the "not enough" line on a case 3
+    plan): the printed drawing page carries its own copy, because a printed page does not
+    repeat the top box in every browser."""
+    design, base = s2.get("design"), s2["base"]
+    if s2.get("shape", 1) < 3 or not design or "houses" not in design:
+        return None
+    unit = base["unit"]
+    try:
+        site = mark_safe(site_plan.render(design, unit, base["land_length"], base["land_width"], lang))
+    except ValueError:
+        return None      # stored positions that cannot be drawn: no drawing block, the rest of step 2 is shown
+    views = []
+    for kind in s2["kinds"]:
+        laid = design["types"][kind]
+        house = max(laid["houses"], key=lambda h: Fraction(h["length_m"]))
+        title = wording.text("drawing.house_design", lang).replace(
+            "[type]", wording.text("type_" + kind, lang))
+        try:
+            svg = mark_safe(house_view.render(laid["house_parts"], house["length_m"],
+                                              house["width_m"], lang, unit, uid=kind))
+        except ValueError:
+            # a stored value the view cannot draw: no view for this design, the no-figure line in its place
+            svg = None
+        views.append({"title": title, "svg": svg, "no_figure": wording.text("no_figure", lang)})
+    land_short = base["case"] == 3 and base["land_more"] is not None
+    return {
+        "heading": wording.text("drawing.heading", lang),
+        "top_lines": list(top_lines),
+        "build_from": wording.text("drawing.build_from", lang),
+        "land_short": wording.text("drawing.land_short", lang) if land_short else None,
+        "site": site,
+        "views": views,
+        "warning": wording.text("warning", lang),
+        "structure_note": wording.text("structure_note", lang),
+        "county_note": wording.text("county_note", lang),
+    }
+
+
 def _step2_page(request, lang, plan, token, help_note=False):
     """Step 2: the full mini business plan of a confirmed plan. Every money
     figure is laid out by the planner from step 2's stored outputs; Claude's
@@ -895,6 +943,7 @@ def _step2_page(request, lang, plan, token, help_note=False):
         for group in context["roadmap_types"]:
             group["meaning"] = explain("roadmap_" + group["type"],
                                        step2_wording.text("roadmap.standin", lang))
+    context["drawing"] = _drawing_block(lang, s2, context["top_lines"])
     if help_note:
         context["help_note"] = wording.text("help_note", lang)
     return _respond(request, loader.render_to_string(STEP2_TEMPLATE, context))
