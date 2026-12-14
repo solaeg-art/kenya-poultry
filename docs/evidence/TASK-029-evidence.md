@@ -95,3 +95,33 @@ Pass 2 full suite at the head, local, `--create-db`: 2664 passed, 5 skipped, 0 f
 - Finding 13: forced change to `tests/test_planner_house_view.py::test_ac1_the_drawing_has_no_input_for_a_structural_size_or_a_table`. Property: the drawing takes no input for a structural size or a table (the `render` parameter tuple, an item outside the seven refused). Changes: the tuple gains the keyword-only `uid`; the old "a no-source eave is refused" expectation is replaced by "a no-source dwarf wall or door height renders" (ADR-011 (3a), komy's Q-192; the eave since pass 1). Covering tests: `test_planner_site_plan.py::test_fixture_ii_a_no_source_eave_is_drawn_dashed...`, `::test_a_no_source_dwarf_wall_door_or_footbath_is_drawn_dashed_by_the_fixed_placeholder_not_refused` and `::test_the_placeholder_extents_of_a_no_source_door_and_footbath_follow_adr_011_3a`.
 
 Pass 3 full suite at the head, local: 2665 passed, 5 skipped, 0 failed (28 min).
+
+## Test run (tester)
+
+Tester pass 1, 2026-12-14. Head `8c2f6ce05b6c06389411ad7072203db278158a0b`, tree clean
+(`git status --porcelain` empty). Task base `eb3463f15aa0741274a975271117e769a62eab92`.
+
+Commands and results (all foreground, local, PostgreSQL running):
+
+- Full suite: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db -o addopts=""` -> **2665 passed, 5 skipped, 0 failed, 0 errors** in 1563.04 s. The 5 skips are the pre-existing opt-in ones in `test_planner_concurrency.py` (2), `test_planner_logs.py`, `test_planner_task023.py` and `test_planner_threads.py`; no new skipped test.
+- Task tests: `pytest tests/test_planner_house_view.py tests/test_planner_site_plan.py tests/test_planner_task029.py tests/test_planner_rules.py tests/test_planner_task028.py -v -rA --create-db -o addopts=""` -> **495 passed, 1 warning, 0 failed, 0 skipped** in 344.79 s.
+- CI: head run **49187441251** (`t-050-drawing`, push, pass 3) **success** (19m9s). Base run **49142684680** latest attempt is **attempt 2, success** (the first attempt failed one timing test in `tests/test_planner_task027.py`, `test_ac2_a_withheld_or_failed_reply...[no_layout]`, and was re-run). Base skips 7; head skip count 7 is derived from the unchanged skip set (no new skip site; local 5 because the browser test runs here and the non-root logrotate test does not run in CI). The captured `gh run view --log` tail ends in the Postgres service dump, so the pytest summary line itself was not visible in the tail returned to the tester.
+- Diff: `git diff --stat eb3463f HEAD` -> 45 files, 1850 insertions, 472 deletions. Only the spec's Files in scope. `apps/numreader/` and `apps/core/` untouched. `apps/planner/sketch.py` deleted; no import of it remains (only the removal assertions name it). The only changed test file present at packet Base-sha 4aedfda is `tests/test_planner_rules.py` (allowed); every other 4aedfda test file outside the allowed list is byte-identical to eb3463f. `tests/test_planner_link.py` untouched (lines 183 and 200 pass).
+- Pictures: `fixture_ii_9m-en-drawing-360px.png` and `three_types-en-drawing-360px.png` were opened and read. No label overlap or clipping in either; site-plan markers/legend and every house-view label and leader line are inside the image, and the shortened-length and not-to-scale notes are fully visible.
+- Printed top line: **not checked**. `pdftotext` cannot be executed from the tester's shell (the command and a throwaway extraction helper outside the repo tests were both rejected), and this model cannot read PDF input. The evidence PDF is Chromium's; the code emits one off-screen print-only copy of the case-3 top line and Chromium does not repeat the header at base. `three_types` is a fitting plan and has no top line; the lead's finding 5 check applies to the case-3 `short_single_metres` printed page. Remains OPEN for the lead / a run with pdftotext permission.
+
+Tests authored by: implementer this task (`test_planner_task029.py`, `test_planner_site_plan.py`, and the forced changes/additions in `test_planner_house_view.py`, `planner_house_view_fixtures.py`, `test_planner_task028.py`); `test_planner_rules.py` is pre-existing with the allowed sketch-test removal.
+
+Acceptance-criteria coverage:
+
+| AC | Covering test / evidence | Result |
+| --- | --- | --- |
+| AC1 | `test_planner_task029.py` (stored labels/lengths, one view per design, fixed texts, joint materials fixture); `test_planner_site_plan.py` (one scale, scale bar, outline labels, positions, overrun, fixtures (i)/(ii), placeholder extents); `test_planner_house_view.py` view label/height tests | PASS (automated) |
+| AC2 | `test_planner_site_plan.py::test_a_fitting_plan_lies_inside_the_outline_and_a_land_short_plan_runs_past_it`; `test_planner_task029.py::test_the_drawing_line_is_on_a_land_short_plan_in_metres_and_feet_single_and_mix_and_not_otherwise` | PASS (automated) |
+| AC3 | `test_planner_task029.py::test_the_drawing_is_at_most_300_kb_the_page_without_it_at_most_100_kb_and_nothing_is_loaded_from_outside`; weights table above | PASS (automated) |
+| AC4 | `test_planner_task029.py::test_the_print_rules_put_the_drawing_on_its_own_page_in_black_on_white_and_the_shared_partials_are_untouched`; folded browser print check in `test_planner_house_view.py::test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels_and_a_screenshot_of_each`; evidence PDFs/PNGs. komy inspection | PASS automated / **OPEN owner item** |
+| AC5 | `test_planner_site_plan.py::test_the_old_drawing_code_is_gone_and_nothing_imports_it`; removed-test inventory above; diff; full suite. komy architect inspection | PASS automated / **OPEN owner item** |
+| AC6 | full suite 2665 passed / 5 skipped / 0 failed; head CI 49187441251 success; diff scope check | PASS |
+| AC7 | Reading table above (12 new lines, en/sw) and `test_planner_site_plan.py::test_the_new_wording_lines_are_there_in_both_languages_made_up_and_without_a_slot_the_rules_test_cannot_fill`. komy reading | PASS automated / **OPEN owner item** |
+
+Failures: none. AC4's and AC5's komy inspections and AC7's reading are OPEN owner items for the one SLICE-010 sitting, not failures.
