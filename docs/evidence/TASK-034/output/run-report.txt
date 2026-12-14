@@ -1,4 +1,15 @@
-fixtures measured: 84 (42 pages, 42 drawing samples); drawings in them: 148
-house-view rows: 184; failures: 0
+fixtures measured: 88 (46 pages, 42 drawing samples); drawings in them: 156
+house-view rows: 192; failures: 0
 pattern tiles: [('block', [('12', '8')]), ('blockd', [('12', '8')]), ('door', [('7', '7')]), ('mesh', [('7', '7')]), ('meshd', [('7', '7')]), ('roof', [('6', '6')])]
 symbol drawn sizes (drawing units): [('feed_bags', [(68.0, 45.0)]), ('water_tank', [(52.0, 84.5)])]
+screen house-view (96): SVG box / content width 1.000 to 1.000; viewBox as drawn / content width 1.000 to 1.000; ink width / content width 0.956 to 0.970
+screen site-plan (60): SVG box / content width 1.000 to 1.000; viewBox as drawn / content width 1.000 to 1.000; ink width / content width 0.975 to 0.975
+print house-view (96): SVG box / content width 1.000 to 1.000; viewBox as drawn / content width 0.490 to 0.643; ink width / content width 0.476 to 0.622
+print site-plan (60): SVG box / content width 1.000 to 1.000; viewBox as drawn / content width 0.843 to 1.000; ink width / content width 0.822 to 0.975
+printed grey dwarf_wall: 40.1 to 41.1 (base tone 45.9 to 45.9), 96 printed views
+printed grey dwarf_wall (far): 34.6 to 35.8 (base tone 39.6 to 39.6), 96 printed views
+printed grey end_wall: 76.6 to 77.8 (base tone 87.5 to 87.5), 88 printed views
+printed grey ground: 53.8 to 58.0 (base tone 57.8 to 57.8), 96 printed views
+printed grey roof: 22.6 to 23.2 (base tone 12.5 to 12.5), 84 printed views
+printed grey side_wall: 89.6 to 90.7 (base tone 98.3 to 98.3), 88 printed views
+printed grey, nearest pair over all views: 11.4 (('largest-en-feet', 'dwarf_wall (far)', 'roof')); threshold 10

@@ -72,6 +72,38 @@ def test_the_suite_holds_no_drawing_fixture_the_checks_do_not_take():
     assert t29.SPIKE_013_MIX["spike_013_mix"] == t29.FITTING["three_types"]
 
 
+# Fixture modules of tests/ and why each is in or out of the guard (review finding 4): a module "can hold a drawing" when
+# it makes one (imports a drawing maker) or holds plan answers a test sends through Confirm to a step 2 page.
+FIXTURE_MODULES_WITH_DRAWINGS = {"planner_house_view_fixtures", "planner_task029_fixtures", "planner_task034_fixtures"}
+FIXTURE_MODULES_WITHOUT = {
+    "planner_fit_fixtures": "land, floor and far-too-small inputs of the fit engine's own tests: no test sends them through Confirm",
+    "planner_house_parts_fixtures": "test-only house-parts tables: used as tables by the drawing fixtures, never a drawing itself",
+    "planner_money_fixtures": "money-count arithmetic: no drawing",
+    "planner_plan_fixtures": "the plan answer sets: covered by the name scan below (every name a Confirm-reaching test file uses)",
+    "planner_task028_fixtures": "comparison-table helpers: no drawing",
+}
+# plan names a Confirm-reaching test file mentions that do not reach a step 2 page
+NOT_A_STEP2_PAGE = {"flock_start_day_old_chicks": "test_planner_task028 line 771 calls the engine (step1.plan), no page"}
+
+
+def test_every_fixture_module_that_can_hold_a_drawing_is_taken_by_the_guard():
+    modules = {p.stem for p in (ROOT / "tests").glob("planner_*fixtures.py")}
+    assert modules == FIXTURE_MODULES_WITH_DRAWINGS | set(FIXTURE_MODULES_WITHOUT)
+    makers = re.compile(r"house_view|site_plan|_drawing_block|partial_page|drawing_context")
+    drawing = {m for m in modules if makers.search((ROOT / "tests" / f"{m}.py").read_text(encoding="utf-8"))}
+    assert drawing == FIXTURE_MODULES_WITH_DRAWINGS, drawing
+    # every plan a test that sends plans through Confirm names is one of the plans the checks and the measurements take
+    from tests import planner_plan_fixtures as plans
+    names = {c["name"] for c in plans.AC1_FIXTURES + plans.AC2_FIXTURES + plans.AC3_FIXTURES}
+    taken = {name for name, _, _ in fixtures.plan_cases()}
+    for path in sorted((ROOT / "tests").glob("test_planner_*.py")):
+        source = path.read_text(encoding="utf-8")
+        if "/confirm/" not in source or path.name == "test_planner_task034.py":
+            continue
+        used = {n for n in names if re.search(r"[\"']" + re.escape(n) + r"[\"']", source)}
+        assert used - taken - set(NOT_A_STEP2_PAGE) == set(), (path.name, used - taken)
+
+
 def test_spike_013s_mixed_plan_has_the_sample_houses():
     """The SPIKE-013 sample's layers house (17.0 m real length, 3.0 m wide, ridge 3.0, eave 2.2, dwarf wall 0.6, door
     0.9 by 1.8, footbath 1.5 by 0.9) is in the made-up mixed plan of three types."""
@@ -233,7 +265,7 @@ def test_viii_every_solid_face_has_its_own_tone_in_effect_and_no_outline_line_or
         value, setters = fill_in_effect(face, rules)
         assert value and value not in ("none", "transparent") and not value.startswith("rgba"), (face.get("class"), value)
         assert setters == [], (face.get("class"), setters)           # each face's tone is its own `fill`; no style rule touches a face fill
-        assert "fill-opacity:0" not in d["svg"].replace(" ", "")
+        assert face.get("fill-opacity") in (None, "1") and "fill-opacity:0" not in face.get("style", "").replace(" ", "")
     # the control: SPIKE-013's `.ol{fill:none}` fault hides every face fill, and this check sees it
     control = rules + [([".ol"], {"fill": "none"}), ([".house"], {"fill": "none"})]
     hidden = [f for f in faces(root, d["kind"]) if fill_in_effect(f, control)[0] == "none"]
@@ -260,6 +292,8 @@ def tones(root):
 
 
 def test_ix_the_grey_values_of_the_five_tones_differ_by_at_least_ten():
+    """The BASE tones (each pattern's base colour). The packet's (ix) is read on the printed greyscale pixels: that is gated by the
+    browser run (docs/evidence/TASK-034/run_task034_checks.py), which reports both values (review finding 3)."""
     t = tones(parse(HOUSES[0]))
     grey = {"roof": luma(t["roof"]), "side wall": luma(t["mesh"]), "end wall": luma(t["meshd"]),
             "dwarf wall lit": luma(t["block"]), "dwarf wall far": luma(t["blockd"]), "ground": luma(t["ground"])}
@@ -433,4 +467,12 @@ def test_xiii_the_no_source_part_and_every_edge_depending_on_it_have_no_fill_pat
     # no timber style on a dashed edge, and every dashed element carries the (3a) dash rule
     css = root.find(f"{SVG}style").text
     assert re.search(r"\.dash\{fill:none;[^}]*stroke-dasharray:[^}]+\}", css)
+    assert re.search(r"\.dash\{[^}]*stroke-dasharray:5 3\}", css)           # the delivered dash pattern (3a), pinned: 5 on, 3 off
+    assert re.search(r"\.ext\{[^}]*stroke-dasharray:1\.5 2\}", css)         # the delivered extension-line dash, pinned
     assert not [p for p in dashed if p.get("class") != "dash"]
+
+
+def test_the_site_plans_footbath_strip_keeps_the_delivered_dash_pattern():
+    """The strip's dash pattern (3 on, 2 off) is as delivered at Base-sha; the restyle changed its colour and weight only."""
+    css = parse(SITES[0]).find(f"{SVG}style").text
+    assert re.search(r"\.strip\{[^}]*stroke-dasharray:3 2\}", css)

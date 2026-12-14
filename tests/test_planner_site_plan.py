@@ -321,7 +321,8 @@ def test_fixture_ii_a_no_source_eave_is_drawn_dashed_between_the_solid_door_top_
     assert ridge_line is not None
     # TASK-034: the restyle's tones are the face classes (a face's fill comes from its class only)
     assert not [p for p in root.iter(f"{SVG}polygon") if {"roof", "sh"} & set(p.get("class", "").split())]   # no roof fill
-    assert [p for p in root.iter(f"{SVG}polygon") if {"blk", "blkd"} & set(p.get("class", "").split())]      # the dwarf wall: solid, filled
+    walls = [p for p in root.iter(f"{SVG}polygon") if {"blk", "blkd"} & set(p.get("class", "").split())]
+    assert walls and all(p.get("fill") not in (None, "none") for p in walls)                 # the dwarf wall: solid, filled
     # no dimension line and no number for the eave; the other six keep their stored labels
     assert sorted(g.get("data-item") for g in root.iter(f"{SVG}g") if g.get("class") == "dimension") == sorted(
         i for i in ITEMS if i != "eave_height_m")

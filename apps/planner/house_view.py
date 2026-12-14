@@ -59,7 +59,7 @@ from apps.planner.fit_tables import NO_SOURCE, PART_ITEMS, placeholders
 
 WIDTH = 360                    # the viewBox width (drawing units = CSS pixels at 360)
 EDGE = 4                       # the margin a label keeps from the drawing's edge
-FONT = 14                      # label font size (13 for the italic lines)
+FONT = 14                      # label font size
 NTS_FONT = 14                  # the italic not-to-scale lines
 FIRST = 13                     # the first baseline below a label's top
 LINE = 16                      # label line height
@@ -132,9 +132,9 @@ def _style():
         ".fr{fill:none;stroke:#7a4516;stroke-width:4;stroke-linecap:round}"
         ".tb{fill:none;stroke:#7a4516;stroke-width:3.4;stroke-linejoin:round}"
         ".dim{fill:none;stroke:#a3260b;stroke-width:1.8}"
-        ".ext{fill:none;stroke:#a3260b;stroke-width:1;stroke-dasharray:2 2.5}"
+        ".ext{fill:none;stroke:#a3260b;stroke-width:1;stroke-dasharray:1.5 2}"
         ".ld,.ln{fill:none;stroke:#3c4a43;stroke-width:1.2}.dot{fill:#16211b;stroke:#fff;stroke-width:1}"
-        ".dash{fill:none;stroke:#16211b;stroke-width:2.2;stroke-dasharray:6 4}"
+        ".dash{fill:none;stroke:#16211b;stroke-width:2.2;stroke-dasharray:5 3}"
         ".sy{stroke:#22272b;stroke-width:1.2}"
         ".mk{fill:#fff;stroke:#16211b;stroke-width:1.2}.mkt{text-anchor:middle;font-weight:bold}")
 
@@ -163,7 +163,7 @@ def defs(uid=""):
         f'<linearGradient id="{pid("shade")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/>'
         '<stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>'
         f'<pattern id="{pid("roof")}" width="{ROOF_TILE}" height="{ROOF_TILE}" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">'
-        f'<rect width="{ROOF_TILE}" height="{ROOF_TILE}" fill="#353c43"/><path d="M1.5 0V6" stroke="#22282d" stroke-width="1.6"/>'
+        f'<rect width="{ROOF_TILE}" height="{ROOF_TILE}" fill="#1c2125"/><path d="M1.5 0V6" stroke="#12161a" stroke-width="1.6"/>'
         '<path d="M4.3 0V6" stroke="#5d6872" stroke-width="1.1"/></pattern>'
         f'<pattern id="{pid("mesh")}" width="{MESH_TILE}" height="{MESH_TILE}" patternUnits="userSpaceOnUse">'
         f'<rect width="{MESH_TILE}" height="{MESH_TILE}" fill="#fdfbf4"/>'

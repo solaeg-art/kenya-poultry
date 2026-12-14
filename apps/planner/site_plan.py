@@ -58,14 +58,14 @@ STYLE = (
     "text{font:%dpx sans-serif;stroke:#fff;stroke-width:4px;stroke-linejoin:round;paint-order:stroke}"     # a label's fill is the default black
     ".nm{font-weight:bold}.note{font-style:italic}"
     ".land{stroke:#16211b;stroke-width:2}.house,.place{stroke:#16211b;stroke-width:2}"
-    ".strip{stroke:#16211b;stroke-width:1.6;stroke-dasharray:4 3}"
+    ".strip{stroke:#16211b;stroke-width:1.6;stroke-dasharray:3 2}"
     ".dim{fill:none;stroke:#a3260b;stroke-width:1.8}.bar{fill:none;stroke:#16211b;stroke-width:3}"
     ".ln{fill:none;stroke:#3c4a43;stroke-width:1.2}.sy{stroke:#22272b;stroke-width:1.2}"
     ".mk{fill:#fff;stroke:#16211b;stroke-width:1.2}.mkt{text-anchor:middle;font-weight:bold}"
     % FONT)
 STYLE = scoped(STYLE, SCOPE)
 DEFS = (f'<defs><pattern id="{ROOF_ID}" width="{ROOF_TILE}" height="{ROOF_TILE}" patternUnits="userSpaceOnUse">'
-        f'<rect width="{ROOF_TILE}" height="{ROOF_TILE}" fill="#353c43"/><path d="M1.5 0V6" stroke="#22282d" stroke-width="1.6"/>'
+        f'<rect width="{ROOF_TILE}" height="{ROOF_TILE}" fill="#1c2125"/><path d="M1.5 0V6" stroke="#12161a" stroke-width="1.6"/>'
         '<path d="M4.3 0V6" stroke="#5d6872" stroke-width="1.1"/></pattern></defs>')
 
 

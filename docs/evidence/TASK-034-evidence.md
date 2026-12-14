@@ -1,6 +1,7 @@
 # TASK-034 evidence (T-054, I-002): the drawing restyle
 
-Made-up data only (CON-004). Base-sha b44fb93. Work by the implementer; every figure below is from the implementer's own run and is
+Made-up data only (CON-004). Base-sha b44fb93. Pass 2 (review pass 1, findings 1 to 11) is folded in below; where a figure changed it is the pass-2 figure.
+Work by the implementer; every figure below is from the implementer's own run and is
 informational: the tester, or the lead in the tester's place (S13), runs the AC2 to AC4 measurements fresh at the task head
 (`docs/evidence/TASK-034/run_task034_checks.py`, below), and only the lead ticks outcomes.
 
@@ -18,6 +19,11 @@ the look komy found right in SPIKE-013 (`docs/previews/spike-013/bold/`, `5-page
 * bold part names, 14 px labels (the italic lines too), face outlines 2.2, timber 4 and 3.4, labels in bands above and below the house on
   leader lines (no two overlap), the drawing across the whole width; `drawing.textures_material_only` once per drawing;
 * no bird, feeder or drinker; no input, size, position, dimension, label text or threshold changed;
+* **every delivered dash pattern is as delivered** (review finding 1, and the lead's ruling after it): `.dash` (3a) `5 3`, the extension lines `.ext` `1.5 2` and the site plan's footbath
+  strip `.strip` `3 2`, each as at Base-sha. Pass 1 had `6 4`, `2 2.5` and `4 3` and said no rule changed. Pinned: `test_xiii_...` asserts `.dash` `5 3` and `.ext` `1.5 2` (with `6 4` put back it
+  fails on 12 fixtures), and `test_the_site_plans_footbath_strip_keeps_the_delivered_dash_pattern` asserts `.strip` `3 2`. The colour and weight of the dashed lines are the restyle's, which ADR-011 (8) allows;
+* **the roof tone is darker than at pass 1** (`#1c2125` base, strokes `#12161a`; the shared roof pattern of the house views and the site plan; pass 1 had `#353c43`), so that the printed greys of the roof and the
+  dwarf wall's far face are at least 10 apart (section 6). Still the iron-sheet grey of (8a); no other tone, shading or texture changed;
 * the step 2 print layout: one column; the 3D views first, then the site plan (see section 9).
 
 Three new made-up, unapproved wording entries in `apps/planner/wording.json` (section 8).
@@ -25,15 +31,25 @@ Three new made-up, unapproved wording entries in `apps/planner/wording.json` (se
 ## 2. The fixtures measured (AC3's list)
 
 `tests/planner_task034_fixtures.py` lists every made-up drawing fixture the suite holds; the new checks
-(`tests/test_planner_task034.py`) and the browser script take that list, and a guard test fails if a fixture module holds a fixture that is
-not in it.
+(`tests/test_planner_task034.py`) and the browser script take that list, and guard tests fail if the suite holds a fixture that is not in it.
 
-* 21 plans, each as a whole step 2 page in English and Swahili (42 pages), and the drawing samples below: 148 drawings in all (56 site plans, 92 house views): `fr002_example`, `broilers_only`, `kienyeji_only`, `layers_and_broilers`, `three_types`,
+The guard (review finding 4) covers every fixture module of `tests/` that can hold a drawing, and lists the rest with the reason
+(`test_every_fixture_module_that_can_hold_a_drawing_is_taken_by_the_guard`): in the guard are `planner_house_view_fixtures`,
+`planner_task029_fixtures` and `planner_task034_fixtures` (the three that make or list drawings; the first two are checked by
+`test_the_suite_holds_no_drawing_fixture_the_checks_do_not_take`); out of it, each with its reason in the test: `planner_fit_fixtures` (fit-engine land and
+floor inputs, never sent through Confirm), `planner_house_parts_fixtures` (house-parts tables, used by the drawing fixtures), `planner_money_fixtures`
+(money arithmetic), `planner_task028_fixtures` (comparison tables) and `planner_plan_fixtures` (the plan answer sets). The last is covered by a name
+scan: for every `tests/test_planner_*.py` that contains a Confirm address, every plan name of the plan fixtures it mentions must be one of the plans
+measured. That scan found `small_flock` and `land_too_small` (now added); the one other name it meets, `flock_start_day_old_chicks`, is an engine call in
+`test_planner_task028.py` (no page) and is excluded in the test with that reason. A new module that makes a drawing, or a new unlisted module, fails the guard.
+
+* 23 plans, each as a whole step 2 page in English and Swahili (46 pages), and the drawing samples below: 156 drawings in all (60 site plans, 96 house views): `fr002_example`, `broilers_only`, `kienyeji_only`, `layers_and_broilers`, `three_types`,
   `feet_answer`, `broilers_in_feet`, `wide_house`, `water_none_a` (TASK-029 fitting plans); `short_single_metres`, `short_single_feet`,
   `short_mix_metres`, `short_mix_feet`, `short_land_and_money` (land-short far-too-small plans); `money_only_short`; `large_flock`;
   `largest_mix`; `spike_013_mix` (SPIKE-013's mixed plan of three types: 200 layers in a 17 m by 3 m house, 200 broilers, 100 kienyeji; it is the
   `three_types` plan, whose layers house is the SPIKE-013 sample's house, checked by `test_spike_013s_mixed_plan_has_the_sample_houses`);
-  `fixture_i` (ADR-011 (7) (i), the layers ridge "no source"); `fixture_ii_3m`, `fixture_ii_9m` ((ii), the eave "no source" at 3 m and 9 m).
+  `fixture_i` (ADR-011 (7) (i), the layers ridge "no source"); `fixture_ii_3m`, `fixture_ii_9m` ((ii), the eave "no source" at 3 m and 9 m);
+  `small_flock` and `land_too_small` (pass 2, review finding 4: plans that other kept test files send through Confirm to a step 2 page, TASK-028 and TASK-030).
 * 42 drawing samples of their own (the house-view samples of T-045: the eight smallest and largest by language and unit; fixture (i); fixture
   (ii) at 3 m and 9 m; the two fallback forms; the smallest and the largest house of each of the three types in both languages; the site
   plans of TASK-029), each wrapped in the step 2 page's own stylesheet and drawing block for the browser run.
@@ -44,10 +60,10 @@ not in it.
 ## 3. AC1: geometry equals Base-sha
 
 `tests/fixtures/task034_base_geometry.json` holds what the drawing at Base-sha b44fb93 says, recorded by `record_base_geometry.py` from a
-`git archive` of Base-sha (the drawing code at Base-sha; the fixture lists are the head's). `test_iv_...` takes each of the 148 drawings and compares: every label's
+`git archive` of Base-sha (the drawing code at Base-sha; the fixture lists are the head's). `test_iv_...` takes each of the 156 drawings (148 at pass 1, plus the 8 of the two new plans) and compares: every label's
 words (all size labels, part names, legend rows, scale text), every dimension's text and its drawn length divided by the drawing's stated scale,
 every face outline and timber/dashed line length divided by the scale, every site-plan rectangle's stored position and size, the land outline,
-the scale bar; the tolerance is the existing VER-034 one (0.02 drawing units, plus a coordinate's rounding) converted to metres. Result: 148 of 148 equal.
+the scale bar; the tolerance is the existing VER-034 one (0.02 drawing units, plus a coordinate's rounding) converted to metres. Result: 156 of 156 equal (the 148 recordings of pass 1 are unchanged in the JSON; the 8 new ones were recorded the same way).
 `test_v_...` checks the only drawn objects the look adds (a ground and its shadow, shading and the door frame's timber on a shape already drawn, the two symbols;
 on the site plan symbols inside their sized rectangles), `test_vi_...` the two fixed lines once, in the page's language, `test_vii_...` no bird, feeder or drinker.
 The drawing's stated scale is larger than at Base-sha (bigger); no size changes, because every length is compared divided by it.
@@ -55,10 +71,11 @@ The drawing's stated scale is larger than at Base-sha (bigger); no size changes,
 ## 4. AC2: the fill in effect (browser, computed style) and its control run
 
 `measure.js` reads `getComputedStyle(face).fill` for every `polygon[data-face]` of every house view and every land, house and place of every site
-plan, on screen and in print media: **0 faces with fill none or transparent** in 296 drawing measurements (148 drawings, screen and print). It
+plan, on screen and in print media: **0 faces with fill none or transparent** in 312 drawing measurements (156 drawings, screen and print). It
 reads every stylesheet rule that sets a fill: none matches a face, none matches a label or an outline. The control run adds the rule `svg.house-view .ol{fill:none}` (SPIKE-013's
-fault) and re-reads: it hides **5 faces or more on every one of the 184 house-view measurements** (the check is therefore not vacuous: the control run fails it).
-`test_viii_...` repeats the check from the SVG text for all 148 drawings (the fill attribute, no stylesheet rule on a face, the control rule hides every `.ol` face).
+fault) and re-reads: it hides **5 faces or more on every one of the 192 house-view measurements** (the check is therefore not vacuous: the control run fails it).
+`test_viii_...` repeats the check from the SVG text for all 156 drawings (the fill attribute, no stylesheet rule on a face, the control rule hides every `.ol` face; review finding 6: the
+`fill-opacity:0` line, which could never match the SVG's attribute syntax, now reads each face's own `fill-opacity` attribute and `style`, and fails on 0).
 Patterns (`test_xi_...`, and the browser run): each pattern is defined once per drawing, holds no text or number, and has the same tile size in every
 drawing, whatever the scale (roof 6 x 6, mesh and door 7 x 7, block 12 x 8; the site plan's roof 6 x 6). Symbols (browser run): the tank is 52.0 x 84.5 and the bags
 68.0 x 45.0 drawing units in every house view (one size), carry no text or line of their own, and overlap neither the house, a dimension line nor a label (0 clashes).
@@ -67,7 +84,7 @@ drawing, whatever the scale (roof 6 x 6, mesh and door 7 x 7, block 12 x 8; the 
 
 | Measure | Result over all fixtures (screen, 360 px) |
 | --- | --- |
-| drawings measured | 148 (92 house views, 56 site plans) in 84 fixtures (42 pages, 42 samples), English and Swahili |
+| drawings measured | 156 (96 house views, 60 site plans) in 88 fixtures (46 pages, 42 samples), English and Swahili |
 | label overlaps, clipped labels, leader ends inside a label | 0 / 0 / 0 |
 | sideways scroll (page scroll width) | 360 (never wider) |
 | house view across the content width | every house view's box is 360 px of 360 (ratio 1.00) |
@@ -76,45 +93,58 @@ drawing, whatever the scale (roof 6 x 6, mesh and door 7 x 7, block 12 x 8; the 
 | smallest face outline / smallest timber line (rendered px) | 2.20 / 3.40 |
 | fixtures not measured | 0 (the run fails on one; `test_the_suite_holds_no_drawing_fixture_the_checks_do_not_take`) |
 
-The drawing block of each page and a screenshot of each fixture are produced by the run (`shots/`, 84 JPEGs); 16 of them for komy are in
+The drawing block of each page and a screenshot of each fixture are produced by the run (`shots/`, 88 JPEGs); 16 of them for komy are in
 `docs/evidence/TASK-034/screenshots/` (the six chosen plans and the smallest layers and largest kienyeji house, English and Swahili).
 
 ## 6. AC4: A4 print with 1 cm margins
 
 | Measure | Result over all fixtures (print) |
 | --- | --- |
-| drawings measured in print media at the printable width (718 px) | 148 |
+| drawings measured in print media at the printable width (718 px) | 156 |
 | label overlaps, clipped labels, leader ends in a label | 0 / 0 / 0 |
-| house-view box width against the content width | ratio 1.00 for every house view (the SVG's box is the whole content width) |
-| the drawing as drawn (ink) within that box | 336 to 441 px wide (the box's height is limited to 22.6 cm, so a view taller than wide is drawn at the height that fits a page; see section 9) |
+| (xiv) **box check**: house-view SVG box against the content width | ratio 1.00 for every house view. This is a check of the SVG element's box, which the print CSS (`width:100%`) makes the content width; it cannot fail, and it is not a measure of the picture (review finding 2) |
+| (xiv) **ink**: the painted drawing's width over the content width (named figure, measured, not gated) | house views **0.476 to 0.622** (mean 0.590): 326 to 426 px of the 686 px the figures column spans (the printable 718 px less the page's 1 rem side padding); the viewBox as drawn is 0.490 to 0.643 of it. Site plans 0.822 to 0.975. On screen, for comparison: house views 0.956 to 0.970, site plans 0.975 |
 | smallest label (rendered px, scale included) | 13.08 |
 | smallest face outline / smallest timber line | 2.06 / 3.18 |
 | boxes or drawings past the printable width | 0 |
 | black labels on a white halo | every label (computed fill rgb(0,0,0), stroke rgb(255,255,255)) |
 | dim, extension, site dimension strokes | black; every dashed part dashed |
-| the printed PDF (84 of them): the build-from line on exactly one page, with the warning, the structure note and the county note, no other section, and the case 3 top line (and the land-short line) | all as required |
+| the printed PDF (88 of them): the build-from line on exactly one page, with the warning, the structure note and the county note, no other section, and the case 3 top line (and the land-short line) | all as required |
 
-(ix) The grey values (formula below) of the five tones, on the rendered faces (the fill in effect, read from the pattern each face points to):
+The lead's ruling (task file, Decisions log) keeps the literal reading of (xiv) in print: the house view's SVG spans the content width. The ink figure above is what the
+reader sees: the house view is about twice as tall as wide, A4 portrait with the fixed texts holds it at most 22.6 cm high, so the picture is about 60 per cent of the width
+at best. komy sees the printed pages at the look confirmation and can refuse under S12.
 
-| Tone | Base colour | Grey (0 to 100) |
-| --- | --- | --- |
-| roof | #353c43 | 23.0 |
-| dwarf wall, far face | #69655b | 39.6 |
-| dwarf wall, lit face | #7a7569 | 45.9 |
-| ground | #86a170 | 57.8 |
-| end wall | #dde2d6 | 87.5 |
-| side wall | #fdfbf4 | 98.4 |
+**(ix) The grey values, on the printed greyscale (review finding 3): the rule holds.** The run probes, in Chromium's print layout, the points inside each face of each house view where that face
+is the topmost thing (at least 3 px from the face's edges and from any other face's edge, 3 px clear of every line and leader dot; the face's own shading counts), finds the printed page from the view's own words in the printed PDF
+(`pdftotext -bbox`, at least 18 words agreeing), refines the offset to where each face's pixels agree best (at most 3 px across and 24 px down; found 0 to 3 and 0 to 10, because the words' boxes sit above the glyphs by a few pixels), and reads
+the grey value of the greyscale rendering of that PDF page (`pdftoppm -gray`, 96 dpi, 1 pixel per CSS pixel) at each point. The kept PNGs in `grey/` are the same pages at 45 dpi. Formula for the base tones (and poppler's own for the pixels):
+`grey = (0.299 R + 0.587 G + 0.114 B) / 255 x 100`. An alignment is accepted only if at least 90 per cent of a view's points land on printed ink (in the run: all of them). The value of a face is the mean of its pixels (the median is in
+`output/run-results.json` beside it). "The dwarf wall" is both its faces: the lit face and the far face are each compared with every other tone, and only with each other not (they are the two faces of one wall; far is darker than lit).
 
-Formula, applied unchanged to the fill actually in effect: `grey = (0.299 R + 0.587 G + 0.114 B) / 255 x 100`. The nearest pair of the five
-tones (the two faces of the one dwarf wall are one tone, 6.3 apart, and are not compared) is the end wall and the side wall, 10.9 apart; every
-other pair is at least 11.9 apart (threshold 10). A greyscale rendering of the printed drawing page of 12 fixtures is in `docs/evidence/TASK-034/grey/` (all 42 in the run).
-Per-measurement figures: `docs/evidence/TASK-034/output/measurements.json` (296 rows) and `run-results.json`.
+| Tone | Base colour | Base grey | Printed grey, range over the printed house views (mean) | Printed views |
+| --- | --- | --- | --- | --- |
+| roof | #1c2125 | 12.5 | 22.6 to 23.2 (23.1) | 84 |
+| dwarf wall, far face | #69655b | 39.6 | 34.6 to 35.8 (35.0) | 96 |
+| dwarf wall, lit face | #7a7569 | 45.9 | 40.1 to 41.1 (40.4) | 96 |
+| ground | #86a170 | 57.8 | 53.8 to 58.0 (57.7) | 96 |
+| end wall | #dde2d6 | 87.5 | 76.6 to 77.8 (77.6) | 88 |
+| side wall | #fdfbf4 | 98.4 | 89.6 to 90.7 (90.3) | 88 |
+
+Nearest printed pairs over all 96 printed views (threshold 10; every other pair is further apart): **dwarf wall far face and roof 11.4**, end wall and side wall 12.5, dwarf wall lit and ground 12.9, ground and
+dwarf wall far face 18.1. **0 of 96 printed views have a pair under 10.** On base tones the nearest pair is 10.8 (end wall and side wall). The fixture (i) and (ii) views have fewer tones (the no-source parts have no fill).
+Gate: `run_task034_checks.py` fails a view with any pair of its solid faces under 10 on the printed values; the run reports 0 failures. History: pass 2's first measurement used an offset that was a few pixels out and read the
+neighbouring outlines into the faces, which wrongly showed 88 of 96 views failing; the refinement above corrects it. On the right offset only the roof against the far face of the dwarf wall was close (5.1 to 5.6 apart), and the roof tone was darkened
+within (8a) to fix that. `tests/test_planner_task034.py::test_ix_...` (base tones) says in its docstring that the printed values are gated by the run.
+
+A greyscale rendering of the printed drawing page of 12 fixtures is in `docs/evidence/TASK-034/grey/` (the run writes all pages of all 88 PDFs).
+Per-measurement figures: `docs/evidence/TASK-034/output/measurements.json` (312 rows, the ink figure and the base greys in each) and `run-results.json` (`printed_grey`: every printed view's values, medians and pixel counts; `ink`).
 
 ## 7. AC5: weight
 
 Every drawing is at most 300 KB (largest: the Swahili fixture (ii) 3 m house view, 15,148 bytes; the largest site plan 14,498 bytes) and loads nothing
 outside (`test_ac2_each_sample...`, `test_the_site_plan_is_small...`, and the resource scan of `test_planner_task029`/`031`). Weights beside Base-sha
-(`output/drawing-weights-base.json`, `drawing-weights-head.json`, all 148 drawings): house views 5,011 to 10,780 bytes at Base-sha, 9,640 to 15,148 at the head; site plans 4,843 to 12,574
+(`output/drawing-weights-base.json`, `drawing-weights-head.json`, all 156 drawings): house views 5,011 to 10,780 bytes at Base-sha, 9,640 to 15,148 at the head; site plans 4,843 to 12,574
 at Base-sha, 6,352 to 14,498 at the head.
 
 The step 2 page without its drawing (at most 100 KB), the real pages through Confirm (`test_planner_task031.py`'s WEIGHT lines), English / Swahili:
@@ -144,7 +174,9 @@ trusts, reads each Swahili line beside its English line, the first two seen in p
 The English lines are the ones the design gives (ADR-011 (8b), (8f); the band line is the one komy read in Q-193's answer). The symbols are named by lines
 already in the list: `drawing.water_tank` ("Water storage tank") and `element_feed_store` ("Feed store"). The automated page check
 (`tests/test_planner_task034_band.py`): no step 1 form, no step 1 plan page and no step 2 page, in either language, holds the band line; no template or
-module names its key. The existing TASK-031 reading table (`docs/slice-010-reading-table.md` and its generator, and its 118 rows) is unchanged.
+module names its key. **For komy's look confirmation (review finding 11):** on the site plan the symbol line `drawing.symbol_not_to_scale` shows once, under the legend, for
+the symbols in its sized rectangles, not once beside each symbol; each house view has it beside each of its two symbols. If AC1 (vi)'s "once beside each symbol" is meant to cover the site plan too,
+that is a change for the lead to rule on. The existing TASK-031 reading table (`docs/slice-010-reading-table.md` and its generator, and its 118 rows) is unchanged.
 
 ## 9. Findings the lead should know
 
@@ -152,7 +184,8 @@ module names its key. The existing TASK-031 reading table (`docs/slice-010-readi
    (kept test `test_ac3_...`). A4 portrait cannot hold a 19 cm wide view of that height (about 38 cm) on a page with the fixed texts. The print rule is
    `.drawing svg{max-height:22.6cm}` with the SVG box at the whole content width: the box spans the content width (the measured ratio is 1.00),
    the view inside it is drawn at the largest size that fits a page, 336 to 441 px wide, so every label is at least 13.08 px and every outline and timber
-   line at least 2.06 and 3.18 px, but the drawing itself does not fill the content width in print (about 49 to 64 per cent). If komy or the reviewer reads (xiv) as the
+   line at least 2.06 and 3.18 px, but the drawing itself does not fill the content width in print (the ink figure of section 6: 0.476 to 0.622 of the figures column; the lead keeps the
+   literal reading, and the run's check is called a box check). If komy or the reviewer reads (xiv) as the
    drawn picture spanning the content width in print, it cannot be met on A4 portrait without the drawing leaving its page (S12): a return to the lead.
 2. **Print order.** In print the 3D views come before the site plan (`order` on the site plan's cell), so the first view sits on the page with the fixed texts (the kept test
    needs a house-view label on that page) and the site plan follows on its own page. Screen order is unchanged.
@@ -168,13 +201,14 @@ module names its key. The existing TASK-031 reading table (`docs/slice-010-readi
 | `tests/test_planner_house_view.py::test_ac2_each_sample_is_at_most_300_kb_and_loads_nothing_outside` | the "only url() is #hv-mesh" line lists the restyle's inline defs | every `url(...)` points to a pattern, filter or gradient defined in the same SVG | the same test; `test_xi_...` |
 | `...::test_ac1_fixture_i_a_no_source_ridge_...` | the `#c98f4f` line names the roof and shading classes | the no-source part's faces carry no face fill | the same test; `test_xiii_...` |
 | `...::test_ac3_no_two_labels_overlap_...` (with `MEASURE_JS`, its sample list, its count) | helper counts the symbols' labels and fixed lines apart (`extraTexts`) and still measures them for overlap; the type samples are added; `12 + 4 + 14` becomes `12 + 4 + 14 + 12` | no overlap, none clipped, no leader end in a label, at 360 px, for the new fixtures too | the same test; the stand-alone run |
-| `tests/test_planner_site_plan.py::test_fixture_ii_a_no_source_eave_...` | the two colour lines name the face classes (`roof`, `sh`; `blk`, `blkd`) | no-source parts carry no face fill; the dwarf wall is solid and filled | the same test; `test_xiii_...` |
+| `tests/test_planner_site_plan.py::test_fixture_ii_a_no_source_eave_...` | the two colour lines name the face classes (`roof`, `sh`; `blk`, `blkd`); the dwarf-wall line also asserts every dwarf-wall polygon carries a fill that is not `none` (pass 2, finding 5) | no-source parts carry no face fill; the dwarf wall is solid and filled | the same test; `test_xiii_...` |
 | `...::test_the_views_style_is_scoped_to_its_own_svg_and_its_pattern_id_can_be_made_unique` | the id assertions list the eight inline defs | every id made unique by its `uid`; two views differ only in their ids; every rule scoped | the same test; `test_xi_...` |
 | `...::test_the_site_plan_is_small_standalone_scoped_and_names_nothing_structural` | `"url(" not in markup` becomes: every `url(...)` points to the site plan's own pattern | standalone, no outside resource | the same test |
 | `tests/test_planner_task029.py::test_the_print_rules_put_the_drawing_on_its_own_page_...` | the `grid-template-columns:1fr 1fr` line and the `max-width:360px` line | one full-width column in print; the drawing's width is the content width on screen | the same test |
 
 Not changed: the `hv-mesh-` id count of `test_three_views_on_one_page_...` (the restyle's other ids use other prefixes, so it still counts 3). Fixture helpers
-gained `type_samples()` (`tests/planner_house_view_fixtures.py`) and `SPIKE_013_MIX` (`tests/planner_task029_fixtures.py`); no existing fixture name or value changed.
+gained `type_samples()` (`tests/planner_house_view_fixtures.py`) and `SPIKE_013_MIX` (`tests/planner_task029_fixtures.py`); no existing fixture name or value changed. The new fixture list
+`tests/planner_task034_fixtures.py` gained `OTHER_STEP2_PLANS` (`small_flock`, `land_too_small`) in pass 2.
 New files: `tests/test_planner_task034.py`, `tests/test_planner_task034_band.py`, `tests/planner_task034_fixtures.py`, `tests/planner_task034_geometry.py`,
 `tests/fixtures/task034_base_geometry.json`, and this folder.
 
@@ -183,9 +217,12 @@ New files: `tests/test_planner_task034.py`, `tests/test_planner_task034_band.py`
 ```
 NAKURU_ENV_FILE=... NODE_PATH=/opt/node22/lib/node_modules python docs/evidence/TASK-034/run_task034_checks.py OUTDIR
 ```
-Exit 0 and `failures: 0` in `OUTDIR/report.txt` is a pass; any failed check or unmeasured fixture exits 1. The implementer's run: 84 fixtures, 148 drawings, 0 failures
-(`output/run-report.txt`). `record_base_geometry.py` and `drawing_weights.py` are the Base-sha recorders.
+Needs Node with Playwright and Chromium, and poppler's `pdftoppm` and `pdftotext` (the pass-1 run used both). Exit 0 and `failures: 0` in `OUTDIR/report.txt` is a pass; any failed check or unmeasured fixture exits 1.
+The implementer's pass-2 run, fresh: 88 fixtures, 156 drawings, **0 failures** (`output/run-report.txt`).
+`report.txt` also prints the ink figures and the printed grey ranges; `OUTDIR/grey/` holds the 45 dpi PNGs of every printed page, `OUTDIR/grey_measured/` the 96 dpi pages the values are read from.
+`record_base_geometry.py` and `drawing_weights.py` are the Base-sha recorders.
 
 ## 12. Full suite
 
-`NAKURU_ENV_FILE=/home/user/nakuru-ci.env python -m pytest tests -q --create-db -o addopts=""` at the task head (implementer's own run, informational): **3677 passed, 5 skipped** in 22.5 minutes (this environment has Node and Chromium, so the one browser test runs; no new skipped test). Before the final wording and layout adjustments the same run had two failures, both in `test_planner_task028.py` (the new Swahili line used the dose word "kipimo"; the new keys could not sit in `step2_wording.json`), fixed as the task file's Decisions log (first row) says.
+`NAKURU_ENV_FILE=/home/user/nakuru-ci.env python -m pytest tests -q --create-db -o addopts=""` at the pass-2 head (implementer's own run, informational): **3727 passed, 5 skipped** in 22.6 minutes (pass 1: 3677 passed, 5 skipped; the 50 more
+tests are the two new plans' parametrised cases, the new guard and the strip's dash pin; this environment has Node and Chromium, so the one browser test runs; no new skipped test). The browser run of section 11 is not part of the suite (CI has no Chromium); it passes (exit 0, 0 failures).

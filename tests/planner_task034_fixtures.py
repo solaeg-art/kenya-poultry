@@ -10,11 +10,13 @@ from apps.planner.fit_tables import NO_SOURCE
 from tests import planner_house_parts_fixtures as hp
 from tests import planner_house_view_fixtures as hvx
 from tests import planner_task029_fixtures as t29
-from tests.planner_plan_fixtures import BASE
+from tests.planner_plan_fixtures import BASE, case_by_name
 
 LANGS = ("en", "sw")
+# Plans other test files confirm to reach step 2 (TASK-028's and TASK-030's pages): small_flock and land_too_small.
+OTHER_STEP2_PLANS = {name: case_by_name(name) for name in ("small_flock", "land_too_small")}
 ALL_PLANS = {**t29.FITTING, **t29.LAND_SHORT, **t29.MONEY_ONLY_SHORT, **t29.LARGE_FLOCK, **t29.LARGEST_MIX,
-             **t29.SPIKE_013_MIX}
+             **t29.SPIKE_013_MIX, **OTHER_STEP2_PLANS}
 _CACHE = {}
 
 

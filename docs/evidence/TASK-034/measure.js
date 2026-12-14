@@ -101,7 +101,16 @@ function measureDrawings() {
       const symbolLabels = texts.filter((t) => t.extra);
       symbolLabels.forEach((a) => symbols.forEach((s) => { if (a.l < s.r - eps && s.l < a.r - eps && a.t < s.b - eps && s.t < a.b - eps) symbolClash.push([a.id, s.symbol]); }));
     }
+    // the ink: the union of everything the drawing paints (patterns, defs and filters excluded), against the box and the content width
+    let inkLeft = Infinity, inkRight = -Infinity;
+    for (const e of svg.querySelectorAll('polygon, line, rect, text, circle, ellipse, path')) {
+      if (e.closest('pattern, defs, filter, linearGradient, clipPath, mask')) continue;
+      const b = e.getBoundingClientRect();
+      if (b.width === 0 && b.height === 0) continue;
+      inkLeft = Math.min(inkLeft, b.left); inkRight = Math.max(inkRight, b.right);
+    }
     result.drawings.push({
+      inkLeft, inkRight, inkWidth: inkRight - inkLeft, viewBoxWidth: svg.viewBox.baseVal.width * k,
       kind, width: box.width, height: box.height, left: box.left, right: box.right, scale: k,
       texts: texts.filter((t) => !t.extra).length, extraTexts: texts.filter((t) => t.extra).length,
       minLabelPx: Math.min(...texts.map((t) => t.fontPx), ...tspanSizes), minNamePx: Math.min(...texts.filter((t) => !t.extra).map((t) => t.fontPx)),
@@ -112,6 +121,73 @@ function measureDrawings() {
     });
   }
   return result;
+}
+
+// ---- run inside the page, print media, the viewport as tall as the document: for every face of every house view the points
+// inside it (at least EDGE px from the polygon's edges) where it is the topmost face and nothing but its own shading lies over it.
+// The driver reads the printed greyscale rendering at these points.
+function sampleFaces() {
+  const EDGE = 3, NEIGHBOUR = 3, CAP = 1500;
+  const out = [];
+  for (const svg of document.querySelectorAll('.drawing svg.house-view')) {
+    const faces = [];
+    // lines (dimension, extension, leader, timber) and leader dots: a probe point stays CLEAR px away from each, whether or not the line's dash is on there
+    const CLEAR = 3;
+    const segs = [...svg.querySelectorAll('line')].filter((e) => !e.closest('pattern, defs, g.symbol')).map((e) => {
+      const m = e.getScreenCTM();
+      const p = (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+      return [...p(+e.getAttribute('x1'), +e.getAttribute('y1')), ...p(+e.getAttribute('x2'), +e.getAttribute('y2'))];
+    });
+    const dots = [...svg.querySelectorAll('circle')].filter((e) => !e.closest('pattern, defs, g.symbol')).map((e) => {
+      const m = e.getScreenCTM();
+      return [m.a * +e.getAttribute('cx') + m.c * +e.getAttribute('cy') + m.e, m.b * +e.getAttribute('cx') + m.d * +e.getAttribute('cy') + m.f, +e.getAttribute('r') * m.a];
+    });
+    const nearLine = (x, y) => segs.some(([ax, ay, bx, by]) => {
+      const dx = bx - ax, dy = by - ay;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(x - (ax + t * dx), y - (ay + t * dy)) < CLEAR;
+    }) || dots.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) < r + CLEAR);
+    for (const poly of svg.querySelectorAll('polygon[data-face]')) {
+      const m = poly.getScreenCTM();
+      const pts = [...poly.points].map((q) => [m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f]);
+      const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const step = Math.max(1.5, Math.sqrt(((x1 - x0) * (y1 - y0)) / 4000));
+      const inside = (x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        if ((pts[i][1] > y) !== (pts[j][1] > y) && x < ((pts[j][0] - pts[i][0]) * (y - pts[i][1])) / (pts[j][1] - pts[i][1]) + pts[i][0]) c = !c; } return c; };
+      const edge = (x, y) => { let best = Infinity; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const [ax, ay] = pts[j], [bx, by] = pts[i], dx = bx - ax, dy = by - ay;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+        best = Math.min(best, Math.hypot(x - (ax + t * dx), y - (ay + t * dy))); } return best; };
+      const got = [];
+      for (let y = y0 + step / 2; y < y1; y += step) for (let x = x0 + step / 2; x < x1; x += step) {
+        if (!inside(x, y) || edge(x, y) < EDGE || nearLine(x, y)) continue;
+        const topmost = (px, py) => {
+          for (const e of document.elementsFromPoint(px, py)) {
+            if (e === poly) return true;
+            if (!(e.tagName === 'polygon' && e.classList.contains('sh'))) return false;       // only the face's own shading may lie over it
+          }
+          return false;
+        };
+        // the point and its four neighbours NEIGHBOUR px away are all this face (clear of another face's outline and of a label or line)
+        const ok = topmost(x, y) && topmost(x - NEIGHBOUR, y) && topmost(x + NEIGHBOUR, y) && topmost(x, y - NEIGHBOUR) && topmost(x, y + NEIGHBOUR);
+        if (ok) got.push([x, y]);
+      }
+      const stride = Math.max(1, Math.ceil(got.length / CAP));
+      faces.push({ face: poly.getAttribute('data-face'), cls: poly.getAttribute('class'), n: got.length, pts: got.filter((_, i) => i % stride === 0) });
+    }
+    // the view's own words and where they sit: the driver finds the printed page and offset from these (they are in the PDF's text)
+    const words = [];
+    for (const e of svg.querySelectorAll('tspan, text')) {
+      if (e.tagName === 'text' && e.querySelector('tspan')) continue;
+      const w = e.textContent.trim().split(/\s+/)[0];
+      if (w.length < 2) continue;
+      const b = e.getBoundingClientRect();
+      words.push({ w, l: b.left, t: b.top });
+    }
+    out.push({ faces, words });
+  }
+  return out;
 }
 
 (async () => {
@@ -147,6 +223,10 @@ function measureDrawings() {
                dashCount: document.querySelectorAll('.drawing svg .dash').length,
                dashed: [...document.querySelectorAll('.drawing svg .dash')].every((e) => cs(e).strokeDasharray !== 'none') };
     });
+    const docHeight = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
+    await page.setViewportSize({ width: PRINT_W, height: docHeight + 20 });        // so every face can be probed in place
+    entry.printSamples = await page.evaluate(sampleFaces);
+    await page.setViewportSize({ width: PRINT_W, height: 1000 });
     const pdf = path.join(pdfDir, item.name + '.pdf');
     await page.pdf({ path: pdf, format: 'A4', margin: { top: '1cm', bottom: '1cm', left: '1cm', right: '1cm' } });
     entry.pdf = pdf;
