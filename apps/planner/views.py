@@ -684,12 +684,13 @@ def _shown(request, lang, helping):
     if not helping:
         if not plans.record_visit(plan):
             return _expired(request)
+        opened = plan                   # the object as at base: the count takes this one
         plan = plans.lookup(token)      # read again: the page shows the moved visit
         if plan is None:
             return _expired(request)
     if plan.state == plan.STATE_STEP2:
         if not helping:
-            plans.count_step2(plan)  # a count a crash left unraised is raised once
+            plans.count_step2(opened)  # a count a crash left unraised is raised once
         return _step2_page(request, lang, plan, token, help_note=helping)
     return _plan_page(request, lang, plan, token, help_note=helping)
 
@@ -1059,10 +1060,11 @@ def confirm_plan(request, lang):
     if plan.state == plan.STATE_STEP2:
         if not plans.record_visit(plan):
             return _expired(request)
+        counted = plan                  # the object as at base: the count takes this one
         plan = plans.lookup(token)      # read again: the page shows the moved visit
         if plan is None:
             return _expired(request)
-        plans.count_step2(plan)
+        plans.count_step2(counted)
         return _step2_page(request, lang, plan, token)
     if plan.state != plan.STATE_PRELIMINARY:
         # writing, or a Confirm attempt running: busy, and a press clears

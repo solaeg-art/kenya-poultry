@@ -279,7 +279,7 @@ function analyse(svg) {
       await page.setContent(item.link);
       const measured = await page.evaluate(() => {
         const a = document.querySelector('a.private'), box = a.getBoundingClientRect();
-        return { scrollWidth: document.documentElement.scrollWidth, linkRight: box.right, linkLines: a.getClientRects().length,
+        return { scrollWidth: document.documentElement.scrollWidth, linkRight: box.right, linkHeight: box.height, lineHeight: parseFloat(getComputedStyle(a).lineHeight),
                  linkText: a.textContent, keep: !!document.querySelector('section.keep') };
       });
       report.push({ name: item.name, kind: 'link', ...measured });
@@ -430,11 +430,11 @@ def test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels_and_a_screenshot_o
     links = [e for e in browser_report if e.get("kind") == "link"]
     assert len(svgs) == 12 + 4 + 14 and len(pages) == 10
     # TASK-030: the long private link wraps at 360 pixels on step 1 and step 2 pages, both
-    # languages: no sideways scroll, the link ends inside the page, and it runs over more than one line
+    # languages: no sideways scroll, the link ends inside the page, and it wraps (its box is taller than one line)
     assert sorted(e["name"] for e in links) == ["link-step1-en", "link-step1-sw", "link-step2-en", "link-step2-sw"]
     for entry in links:
         assert entry["scrollWidth"] <= 360 and entry["linkRight"] <= 360, entry["name"]
-        assert entry["linkLines"] >= 1 and entry["keep"] is True, entry["name"]
+        assert entry["linkHeight"] > 1.5 * entry["lineHeight"] and entry["keep"] is True, entry["name"]
         assert entry["linkText"].endswith(f"/planner/{entry['name'][-2:]}/p/{LINK_TOKEN}/"), entry["name"]
     for entry in svgs:
         assert entry["width"] == pytest.approx(360), entry["name"]

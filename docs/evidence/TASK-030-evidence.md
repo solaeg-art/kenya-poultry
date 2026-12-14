@@ -52,7 +52,7 @@ New test files: `tests/test_planner_task030.py` (62 test cases).
 
 - New file alone: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env python -m pytest tests/test_planner_task030.py -q --create-db -o addopts=""`: 62 passed.
 - Timing test, its five cases: 5 passed. House-view browser test (`-k ac3`): 1 passed (not skipped; Node, Playwright and Chromium are here).
-- Full suite (`NAKURU_ENV_FILE=/home/user/nakuru-ci.env python -m pytest tests -q --create-db -o addopts=""`, 30 min 56 s): 2727 passed, 5 skipped, 0 failed. The 5 skips are the opt-in long runs (`NAKURU_PLANNER_TIMED_RUNS`, `NAKURU_PLANNER_LOG_RUN`, `NAKURU_PLANNER_MIXED_RUN`); the house-view browser test ran here (not skipped), so no new skip was added.
+- Pass 1 full suite (`NAKURU_ENV_FILE=/home/user/nakuru-ci.env python -m pytest tests -q --create-db -o addopts=""`, 30 min 56 s): 2727 passed, 5 skipped, 0 failed. The 5 skips are the opt-in long runs (`NAKURU_PLANNER_TIMED_RUNS`, `NAKURU_PLANNER_LOG_RUN`, `NAKURU_PLANNER_MIXED_RUN`); the house-view browser test ran here (not skipped), so no new skip was added.
 
 ## The 360 px link check (extra item (a))
 
@@ -85,7 +85,7 @@ Every new line, English beside Swahili, made up and unapproved, for komy's one S
 | --- | --- | --- |
 | keep.heading | What we keep | Tunachohifadhi |
 | keep.answers | Your answers, with the budget you typed, and your plan and its drawing. | Majibu yako, pamoja na bajeti uliyoandika, na mpango wako na mchoro wake. |
-| keep.due | Your plan is due for deletion on [date], 30 days after your last visit. ([date] is a day, a month name and a year, for example 30 April 2026) | Mpango wako utafutwa tarehe [date], siku 30 baada ya ulipotembelea mara ya mwisho. |
+| keep.due | Your plan is due for deletion on [date], 30 days after your last visit. | Mpango wako utafutwa tarehe [date], siku 30 baada ya ulipotembelea mara ya mwisho. |
 | keep.delete_lead | You can delete your plan now. It is removed at once and cannot be brought back. | Unaweza kufuta mpango wako sasa. Unaondolewa mara moja na hauwezi kurudishwa. |
 | keep.delete_button | Delete my plan now | Futa mpango wangu sasa |
 | keep.confirm_heading | Delete your plan? | Futa mpango wako? |
@@ -93,8 +93,18 @@ Every new line, English beside Swahili, made up and unapproved, for komy's one S
 | keep.confirm_yes | Yes, delete my plan now | Ndiyo, futa mpango wangu sasa |
 | keep.confirm_no | No, keep my plan | Hapana, uache mpango wangu |
 
+Note on keep.due: [date] is replaced by a day, a month name and a year, for example 30 April 2026.
+
 Note for the reading: the confirmation page also shows the Anthropic sentence beside the buttons, so the farmer sees that deletion does not reach Anthropic's copy (ADR-009). The privacy contact stays the existing unapproved placeholder.
 
 ## Unsettled for the lead
 
 - "No, keep my plan" posts to "Open my plan", so a "No" counts as a visit and moves the last visit (as decided in question 1).
+
+## Pass 2 (review pass 1 findings 1 to 3)
+
+1. `views._shown` and `views.confirm_plan` now pass `plans.count_step2` the same plan object as at base (captured before the re-read); only the page uses the re-read row. The counted day is read from the clock inside `count_step2`, so it cannot change. Chosen: pass the base object, no extra test.
+2. The reading table shows the shipped `keep.due` entry verbatim; the [date] note is on its own line.
+3. The browser test now measures the link's box height against its line height (`linkHeight > 1.5 * lineHeight`), so the wrap itself is asserted.
+
+Pass 2 runs: test_planner_task030.py, test_planner_task027.py (inside the full suite) and test_planner_house_view.py pass; full suite 2727 passed, 5 skipped, 0 failed (28 min 32 s).
