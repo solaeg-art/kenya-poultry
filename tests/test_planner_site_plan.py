@@ -359,7 +359,7 @@ NAME = {"dwarfwall_height_m": ("dwarf_wall", ("mesh_walls",)), "door_height_m": 
 @pytest.mark.parametrize("item", list(NAME))
 def test_a_no_source_dwarf_wall_door_or_footbath_is_drawn_dashed_by_the_fixed_placeholder_not_refused(item, lang):
     """ADR-011 (3a) (komy's Q-192): dwarf wall below the door top, door width 0.25 W, footbath width the
-    drawn door width, footbath length 0.15 W; dashed, no dimension, no number, labelled not to scale."""
+    footbath width 0.25 W and length 0.15 W; dashed, no dimension, no number, labelled not to scale."""
     parts, house = hvx.stored("layers", 100)
     root = ET.fromstring(house_view.render({**parts, item: "no source"}, house["length_m"], house["width_m"], lang, "metres"))
     width = float(house["width_m"])
@@ -381,16 +381,27 @@ def test_a_no_source_dwarf_wall_door_or_footbath_is_drawn_dashed_by_the_fixed_pl
         assert width / 4 > 0
 
 
-def test_the_placeholder_extents_of_a_no_source_door_width_and_footbath_follow_the_rule():
+@pytest.mark.parametrize("door_source", (True, False))
+def test_the_placeholder_extents_of_a_no_source_door_and_footbath_follow_adr_011_3a(door_source):
+    """(3a): door width 0.25 W; footbath width 0.25 W and length 0.15 W, whatever the door width is."""
     parts, house = hvx.stored("layers", 100)
     width = float(house["width_m"])
-    base = ET.fromstring(house_view.render(parts, house["length_m"], house["width_m"], "en", "metres"))
-    scale = float(base.get("data-scale"))
-    # a stored door width drawn, then the same house with the door width and footbath length no source:
-    both = ET.fromstring(house_view.render({**parts, "door_width_m": "no source", "footbath_length_m": "no source"},
-                                           house["length_m"], house["width_m"], "en", "metres"))
-    assert float(both.get("data-scale")) > 0 and both.get("data-not-to-scale") == "door_width footbath_length"
-    assert 0.25 * width > 0 and 0.15 * width > 0 and scale > 0
+    stored_door = float(parts["door_width_m"])
+    changed = {**parts, "footbath_width_m": "no source", "footbath_length_m": "no source"}
+    if not door_source:
+        changed["door_width_m"] = "no source"
+    root = ET.fromstring(house_view.render(changed, house["length_m"], house["width_m"], "en", "metres"))
+    assert float(root.get("data-footbath-width-m")) == pytest.approx(0.25 * width)
+    assert float(root.get("data-footbath-length-m")) == pytest.approx(0.15 * width)
+    assert float(root.get("data-door-width-m")) == pytest.approx(stored_door if door_source else 0.25 * width)
+    assert stored_door != pytest.approx(0.25 * width)            # so a footbath tied to the door width would fail above
+    # the drawn tray: the stored sizes are untouched and a no-source footbath is drawn dashed
+    assert root.get("data-not-to-scale") == ("footbath_length footbath_width" if door_source
+                                              else "door_width footbath_length footbath_width")
+    # a stored footbath keeps its stored extent
+    plain = ET.fromstring(house_view.render(parts, house["length_m"], house["width_m"], "en", "metres"))
+    assert float(plain.get("data-footbath-width-m")) == float(parts["footbath_width_m"])
+    assert float(plain.get("data-footbath-length-m")) == float(parts["footbath_length_m"])
 
 
 def test_the_fallback_names_a_no_source_eave_without_a_size():

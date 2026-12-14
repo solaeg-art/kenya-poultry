@@ -28,8 +28,8 @@ A part stored as "no source" follows ADR-011 (3a): a plain dashed outline,
 no fill, every dependent edge dashed, no dimension line, no number, labelled
 with the part's name and the wording entry `drawing.part_not_to_scale`; its
 drawn extent is the fixed placeholder (`fit_tables.placeholders` for the
-four heights; door width 0.25 W, footbath width the drawn door width and
-footbath length 0.15 W for the rest). Any of the seven parts may be "no
+four heights; door width 0.25 W, footbath width 0.25 W and footbath
+length 0.15 W for the rest). Any of the seven parts may be "no
 source": a ridge (the roof and the gable's edges depend on it); an eave (the
 roof, the mesh walls, the gable and every edge at or above the eave line, the
 upper part of each corner upright and the eave rails); a dwarf wall (itself
@@ -198,9 +198,9 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False, *, uid=""
         raise ValueError("; ".join(reasons))
     ridge, eave = drawn["ridge_height_m"], drawn["eave_height_m"]    # a "no source" height: its fixed placeholder
     dwarf, door_h = drawn["dwarfwall_height_m"], drawn["door_height_m"]
-    # widths (ADR-011 (3a)): door width 0.25 W; footbath width the drawn door width; footbath length 0.15 W
+    # widths (ADR-011 (3a)): door width 0.25 W; footbath width 0.25 W and length 0.15 W, whatever the door width
     door_w = Fraction(width) / 4 if no_door_w else parts["door_width_m"]
-    foot_w = door_w if no_foot_w else parts["footbath_width_m"]
+    foot_w = Fraction(width) / 4 if no_foot_w else parts["footbath_width_m"]
     foot_l = Fraction(width) * Fraction(15, 100) if no_foot_l else parts["footbath_length_m"]
     nots = [name for name, flag in (("eave", no_eave), ("ridge", no_ridge), ("dwarf_wall", no_dwarf),
                                     ("door_height", no_door_h), ("door_width", no_door_w),
@@ -443,7 +443,9 @@ def render(house_parts, length_m, width_m, lang, unit, fallback=False, *, uid=""
             f'data-unit="{unit}" data-not-to-scale="{" ".join(nots)}" '
             f'data-length-shortened="{"yes" if shortened else "no"}" data-drawn-length-m="{float(length):g}" '
             f'data-ridge-drawn="{_num(round(float(ridge) * scale, 2))}" '
-            f'data-eave-drawn="{_num(round(float(eave) * scale, 2))}">'
+            f'data-eave-drawn="{_num(round(float(eave) * scale, 2))}" '
+            f'data-door-width-m="{float(door_w):g}" data-footbath-width-m="{float(foot_w):g}" '
+            f'data-footbath-length-m="{float(foot_l):g}">'
             f'<title>{title}</title><style>{STYLE}</style>')
     return head + "".join(out) + note_svg + "".join(body) + "</svg>"
 
