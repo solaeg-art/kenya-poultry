@@ -20,6 +20,7 @@ const PAGE_W = 793.7, MARGIN = 37.8;          // A4 width and 1 cm in CSS pixels
       const pick = (sel) => [...document.querySelectorAll(sel)].map((e) => ({ sel, text: e.textContent.replace(/\s+/g, ' ').trim(), ...r(e) }));
       return { scrollWidth: document.documentElement.scrollWidth, sheet: r(document.querySelector('.sheet')),
                main: r(document.querySelector('main')),
+               labels: [...document.querySelectorAll('.drawing svg text')].map((t) => t.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean),
                boxes: [...pick('p.note'), ...pick('.flag'), ...pick('.top'), ...pick('.drawing .figs>div'), ...pick('.drawing svg')] };
     });
     const pdf = path.join(pdfDir, item.name + '.pdf');
