@@ -74,6 +74,11 @@ class Plan(models.Model):
     tables_used = models.JSONField(default=list)
     attempt = models.PositiveIntegerField(default=1)
     attempt_started_at = models.DateTimeField(null=True)
+    # TASK-036 (ADR-007 (6)): the plan's first step 1 start, a copy of the
+    # fact the Claude money ledger holds as the set-aside's release time
+    # (the ledger is the source of truth for money; this copy serves the
+    # restore runbook). Nullable: a plan made before this column has none.
+    first_start_at = models.DateTimeField(null=True)
     objects = GuardedManager()
 
     class Meta:
@@ -144,3 +149,78 @@ class PlanTimeBucket(models.Model):
 
     second = models.PositiveIntegerField(primary_key=True)
     count = models.PositiveIntegerField(default=0)
+
+
+# ------------------------------------------------- the Claude money ledger
+# TASK-036 (ADR-007, DEC-017 Option A). Every model below lives in the
+# platform database (the router) and holds only random references, kinds,
+# amounts, times, states and rates: never a token, a token hash, a plan id,
+# an answer, an address or a text (RISK-211). The planner database keeps
+# only the plan table. Amounts of open entries are US dollars and are
+# converted at komy's current rate at every check, so a rate change
+# re-values every open amount at once.
+
+class ClaudeMonth(models.Model):
+    """One East Africa Time month of Claude cost: the first day of the
+    month and the Claude cost recorded so far in KES. The row is made by
+    the first check after 00:00 on the 1st and locked by every admission
+    (the one lock of ADR-007 (1))."""
+
+    month = models.DateField(primary_key=True)
+    recorded_kes = models.DecimalField(max_digits=18, decimal_places=6, default=0)
+
+
+class ClaudeRate(models.Model):
+    """The exchange rate history: komy's rate in KES for one US dollar and
+    when it was set. The latest row is the rate: the row with the highest
+    `id`, a number the database counts up on every insert, so "latest" is
+    one row even when several rows share one `set_at`."""
+
+    id = models.BigAutoField(primary_key=True)
+    kes_per_usd = models.DecimalField(max_digits=12, decimal_places=4)
+    set_at = models.DateTimeField(default=clock.now)
+
+
+class ClaudeSettings(models.Model):
+    """The recorded money-settings fingerprint (ADR-007 (1) step (1)): one
+    row. Every admission compares the running process's fingerprint with
+    it; the re-sizing step that changes it is a later task."""
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    fingerprint = models.CharField(max_length=64)
+    recorded_at = models.DateTimeField(default=clock.now)
+
+
+class ClaudeEntry(models.Model):
+    """One hold or set-aside of the Claude pot, in US dollars, under a
+    random reference. `release_at` is the set-aside's release time (the
+    plan's first start plus 7 days); a hold has none."""
+
+    HOLD = "hold"
+    SET_ASIDE = "set_aside"
+    KINDS = [(HOLD, "hold"), (SET_ASIDE, "set aside")]
+    OPEN = "open"
+    SETTLED = "settled"
+    RELEASED = "released"
+    STATES = [(OPEN, "open"), (SETTLED, "settled"), (RELEASED, "released")]
+
+    ref = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kind = models.CharField(max_length=12, choices=KINDS)
+    state = models.CharField(max_length=12, choices=STATES, default=OPEN)
+    usd = models.DecimalField(max_digits=14, decimal_places=6)
+    release_at = models.DateTimeField(null=True)
+    created_at = models.DateTimeField(default=clock.now)
+    closed_at = models.DateTimeField(null=True)
+
+
+class ClaudeCost(models.Model):
+    """One recorded Claude cost, kept with the rate it was converted at
+    (FR-008 oracle (8)): dollars, rate, KES, the month it was recorded in
+    and when."""
+
+    ref = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    month = models.DateField()
+    usd = models.DecimalField(max_digits=14, decimal_places=6)
+    kes_per_usd = models.DecimalField(max_digits=12, decimal_places=4)
+    kes = models.DecimalField(max_digits=18, decimal_places=6)
+    recorded_at = models.DateTimeField(default=clock.now)

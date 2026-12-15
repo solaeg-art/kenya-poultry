@@ -205,7 +205,7 @@ def test_ac1_the_planner_wording_is_not_read_for_any_removed_key():
 # ------------------------------------------------- AC3: the upgrade run
 
 OLD_RELEASE = "0006_limits_check_and_counts"   # the last planner migration at 1756d3c
-FINAL = "0009_drop_limits_models"
+FINAL = "0011_claude_money_ledger"
 
 
 def _executor(alias):
@@ -270,6 +270,8 @@ def test_ac3_a_copy_upgraded_from_the_old_release_holds_no_old_shape_plan():
             assert wording.text("expired_text", "en") in page
             assert wording.text("expired_text", "sw") in page
             assert "<form" not in response.content.decode().lower()
+    from apps.planner.models import ClaudeRate
+    ClaudeRate.objects.create(kes_per_usd=100)
     new_token = _token("en")
     response = Client().post("/planner/en/submit/", {**BASE, "form_token": new_token})
     assert response.status_code == 200

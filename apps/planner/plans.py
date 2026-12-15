@@ -74,10 +74,23 @@ def claim(token, inputs):
         return plan, False
 
 
+def record_first_start(plan, moment):
+    """TASK-036 (ADR-007 (6)): the plan row's copy of its first step 1
+    start, written after the ledger's own transaction has committed."""
+    with policy.system_scope("planner: the plan's first start time is copied"):
+        Plan.objects.filter(pk=plan.pk).update(first_start_at=moment)
+    plan.first_start_at = moment
+
+
 def find(token):
-    """The plan of this token if one exists, else None (no row is made)."""
+    """The plan of this token if one exists, else None (no row is made).
+    The copy of the first start time (TASK-036) is left out of this read,
+    which never needs it, so a plan can still be read while the planner
+    database is at an older migration (TASK-023's upgrade test); a caller
+    that wants the copy reads `plan.first_start_at`, which loads it."""
     with policy.system_scope("planner: a repeated submit of a matching token"):
-        return Plan.objects.filter(token_hash=token_hash(token)).first()
+        return (Plan.objects.filter(token_hash=token_hash(token))
+                .defer("first_start_at").first())
 
 
 def clear_if_stale(plan):

@@ -62,7 +62,7 @@ button{color:#000;border:1px solid #000}
 <p class="note">{{ warning }}</p>
 <p class="note">{{ money_warning }}</p>
 <div class="notice">{% for paragraph in notice %}<p>{{ paragraph }}</p>{% endfor %}</div>
-<button type="submit">{{ submit_label }}</button>
+{% if pause_message %}<p class="note">{{ pause_message }}</p>{% else %}<button type="submit">{{ submit_label }}</button>{% endif %}
 </form>
 </main>
 </body></html>

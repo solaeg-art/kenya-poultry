@@ -34,6 +34,7 @@ import logging
 import os
 import secrets
 import time
+from decimal import Decimal
 from fractions import Fraction
 
 from django.conf import settings
@@ -44,7 +45,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    check, client, fields, house_view, limits, plans, site_plan, step1, step2, step2_wording,
+    check, claude_money, client, fields, house_view, limits, plans, site_plan, step1, step2, step2_wording,
     tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
@@ -186,6 +187,10 @@ def _form_context(lang, token):
         "token": token,
         "submit_label": wording.text("submit", lang),
         "action": f"/planner/{lang}/submit/",
+        # TASK-036: while the Claude pot is full the shared pause message
+        # takes the place of the submit button (the same check as the submit's).
+        "pause_message": (wording.text("message_pause", lang)
+                          if claude_money.fast_verdict() == claude_money.PAUSED else ""),
     }
 
 
@@ -258,6 +263,11 @@ def submit(request, lang):
         )
     inputs = step1.allowed_inputs(values, answers)
     plan = _make_plan(token, inputs, lang, outputs, started)
+    if plan is PAUSED:
+        return _message_page(
+            request, lang, wording.text("page_title", lang),
+            wording.text("message_pause", lang), link_to_form=True,
+        )
     if plan is not None and plan.state == plan.STATE_PRELIMINARY:
         return _plan_page(request, lang, plan, token)
     if plan is not None and plan.state == plan.STATE_STEP2:
@@ -268,14 +278,33 @@ def submit(request, lang):
     )
 
 
+# What _make_plan returns when the Claude month has no room for a new start:
+# the submit shows the shared pause message (a plan, or None for busy, otherwise).
+PAUSED = object()
+
+
 def _make_plan(token, values, lang, outputs, started):
     """Flow 2b to 3: at most four calls at once across the whole site (a
     fifth is turned away at once, with no row and no request), the token
     claimed once, the AI asked once inside the budget, its text checked,
     and only a checked text becomes a plan. Every other end leaves no row
     and counts once as withheld (failed check) or not made (no answer,
-    error, refusal). Returns the plan to show, or None for the busy
-    message. The slot is freed on every exit (ADR-006)."""
+    error, refusal). Returns the plan to show, PAUSED for the shared pause
+    message, or None for the busy message. The slot is freed on every exit
+    (ADR-006).
+
+    TASK-036 (FR-008, ADR-007): before the AI is asked, the locked step
+    holds the most this step 1 can cost and sets aside the most its step 2
+    can cost; a start that does not fit makes no request and leaves no row
+    and no entry. The request is settled on every exit, and a start that
+    shows nothing gives back its set-aside at once."""
+    verdict = claude_money.fast_verdict()
+    if verdict != claude_money.OK:
+        # A repeat of a token whose plan exists makes no request of its own.
+        existing = plans.find(token)
+        if existing is not None:
+            return existing
+        return PAUSED if verdict == claude_money.PAUSED else None
     slot = limits.try_acquire()
     if slot is None:
         # A repeat of a token whose plan exists makes no call of its own,
@@ -286,6 +315,12 @@ def _make_plan(token, values, lang, outputs, started):
         limits.count(limits.TURNED_AWAY)
         return None
     claimed = None
+    admission = None
+    asked = False
+    # What the request ends as, once known: (actual cost or None, keep the
+    # set-aside). The one settle runs in `finally`, after the slot is freed,
+    # and the admission is dropped only once settle has succeeded.
+    outcome = None
     try:
         plan, created = plans.claim(token, values)
         if not created:
@@ -293,6 +328,10 @@ def _make_plan(token, values, lang, outputs, started):
             # own (TASK-005 AC6): the plan once preliminary, else busy.
             return plan
         claimed = plan
+        verdict, admission = claude_money.admit()
+        if verdict != claude_money.OK:
+            return PAUSED if verdict == claude_money.PAUSED else None
+        plans.record_first_start(plan, admission.at)
         limits.count(limits.REQUESTED)
         if outputs.get("case_order_failed"):
             # cases out of order: step 1 shows the no-figure line; one count
@@ -300,23 +339,44 @@ def _make_plan(token, values, lang, outputs, started):
             tableerror.record(tableerror.ORDER)
         slots = step1.claude_outputs(outputs)
         try:
+            asked = True
             reply = client.ask(values, lang, slots, started)
         except client.Failure:
             limits.count(limits.NOT_MADE)
+            outcome = (None, False)
             return None
+        cost = getattr(reply, "usd", None)
         try:
             filled = check.check_reply(reply, values, slots, lang)
         except (check.Unparsed, check.Withheld):
             limits.count(limits.WITHHELD)
+            outcome = (cost, False)
             return None
         plans.finish(plan, outputs, check.result_text(filled))
         limits.record_time(time.monotonic() - started)
         claimed = None
+        outcome = (cost, True)
         return plan
     finally:
-        if claimed is not None:
-            plans.discard(claimed)
-        limits.release(slot)
+        try:
+            try:
+                if claimed is not None:
+                    plans.discard(claimed)
+            finally:
+                limits.release(slot)
+        finally:
+            if admission is not None:
+                # No outcome yet means any other end: nothing is shown. The
+                # most-cost when a request may have gone out; nothing when
+                # none did.
+                cost, keep = outcome or (None if asked else Decimal(0), False)
+                try:
+                    claude_money.settle(admission, cost, keep=keep)
+                except Exception:
+                    # Never leave the hold open (it has no release time):
+                    # give it back, and the set-aside unless a plan was made.
+                    claude_money.release(admission, keep=keep)
+                    raise
 
 
 def _ai_line(plan, section, fallback_key, lang):
