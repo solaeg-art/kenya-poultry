@@ -147,3 +147,116 @@ The 48 new tests of `tests/test_planner_task036.py` all pass, including the two-
 Pass 2 head, same command: **3781 passed, 0 failed, 5 skipped** in 22 min 42 s (the kept concurrency slot test passed in the full run; 5 skips, none added by this task). `test_planner_task036.py` now holds 55 tests.
 
 Pass 2 continued head (finding 7 built, komy's answer to open question 7): same command, **3782 passed, 0 failed, 5 skipped** in 21 min 40 s; `test_planner_task036.py` now runs 55 tests (including the added month-of-a-cost test).
+
+## Test run (tester)
+
+Tester pass 1 (fresh conversation), 2026-12-15. Head `8e749266a59f58ffb7175cba4e537c197332ec92`
+(t-055-claude-money), base `6e2c3a8`; `git rev-parse HEAD` returned that head and
+`git status --porcelain` was empty (clean).
+
+### Local runs — BLOCKED by the environment (PostgreSQL refused connections)
+
+PostgreSQL was not accepting connections in this session: every database test
+errored at setup of the session fixture `ledger_databases` (tests/conftest.py:26)
+with `psycopg.OperationalError: connection failed: connection to server at
+"127.0.0.1", port 5432 failed: Connection refused`. I did not stop PostgreSQL; it
+was unreachable on the first run, and the tester's allowed commands do not include
+starting it. The implementation's own runs above are the only local figures; the
+fresh local run at the head could not be obtained.
+
+- Full suite (`NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db -o addopts=""`):
+  `65 passed, 5 skipped, 3717 errors in 90.35s`, exit 1. All 3717 errors are the
+  connection refused at `ledger_databases`; the 65 passes are non-database tests.
+- Task tests (`... -v -rA -o addopts=""` on tests/test_planner_task036.py,
+  test_planner_task023.py, test_planner_concurrency.py, test_planner_job.py,
+  test_planner_counts.py, test_planner_migration_check.py):
+  `3 skipped, 122 errors in 1.30s`, exit 1 (0 passed; all errors the same
+  connection refused at `ledger_databases`).
+- `tests/test_planner_migration_check.py` alone, retried: 12 errors, same cause.
+
+### CI at the head
+
+Run `49492258117` (check, t-055-claude-money): conclusion **success**; head_sha
+`8e749266a59f58ffb7175cba4e537c197332ec92`; job `152361548002` "test" success;
+step "Run python -m pytest --create-db" success. Job log:
+`3780 passed, 7 skipped in 1389.89s (0:23:09)`. Base run `49443710216` (6e2c3a8):
+success, `3725 passed, 7 skipped`. Head passed +55 = the 55 tests of
+tests/test_planner_task036.py; skips 7 = base 7, so no new skipped test. (The
+implementer's local skip count of 5 is 2 below CI's 7 as recorded above; that
+difference is an environment matter present at the base too.)
+
+### Diff and scope (6e2c3a8..8e74926)
+
+15 files changed (1548 insertions, 18 deletions): apps/planner/{backoffice.py,
+claude_money.py (new), jobs.py, migrations/0011_claude_money_ledger.py (new),
+models.py, plans.py, routers.py, standin.py, views.py, wording.json},
+templates/planner/form.html, tests/conftest.py, tests/test_planner_task023.py,
+tests/test_planner_task036.py (new), docs/evidence/TASK-036-evidence.md (new).
+All are within the spec's Files in scope plus the allowance komy gave for
+tests/test_planner_task023.py ("Allow the 2 lines", recorded in the task's
+Decisions log). config/, apps/core, apps/numreader, apps/ledger and the shared
+templates are untouched (only templates/planner/form.html changes among
+templates); migrations 0001 to 0010 are byte-identical (only 0011 is added).
+tests/conftest.py has added lines only (the autouse
+`planner_made_up_exchange_rate` fixture, 22 added lines, no line changed or
+moved). tests/test_planner_task023.py changes only line 208 `FINAL` ->
+`"0011_claude_money_ledger"` and the two added source lines allowed for the
+made-up rate (`from apps.planner.models import ClaudeRate` and
+`ClaudeRate.objects.create(kes_per_usd=100)`); every other kept test is
+byte-identical. No key, token, password or address was added; made-up data only.
+
+### Reviewer routings
+
+- **Pass 1 finding 9 (info), confirmed by reading:** apps/web/backoffice.py has
+  `page` (32), `form` (41), `field` (45) and `_post` (53), all used by
+  apps/planner/backoffice.py; `request.actor` is set by
+  apps/parties/middleware.py and used by the page; `policy.system_scope` is at
+  apps/core/policy.py:56; `_message_page(request, lang, title, body,
+  link_to_form=False)` is at apps/planner/views.py:640 and called with
+  `link_to_form=True`; `clock` is imported in tests/conftest.py:10; pytest-django's
+  `_django_db_helper` (pytest_django/fixtures.py:207) takes transactionality from
+  the `django_db` marker and `transactional_db`, and both `db` (380) and
+  `transactional_db` (397) depend on it, so `request.getfixturevalue("db")` is
+  valid for transaction=True tests too (also exercised green in CI).
+- **Pass 2 findings 1 to 5, known behaviour (recorded for the risk owner where
+  noted):**
+  1. A settle failure on a shown plan releases the hold and writes no ClaudeCost
+     row, so that one billed request is not in the ledger; this is the deliberate
+     trade-off that keeps the cap exact and never leaves a hold open (holds have
+     no release time).
+  2. `set_rate` does not force `set_at` later than the previous row, so with a
+     clock moved backwards the displayed history times can be non-monotonic
+     although the order by `id` is the set order (cosmetic).
+  3. RISK-211 wording: the rate table's key is the counted `id`, not a random
+     reference (unlike the other four money tables); it links to nothing. Passed
+     to komy as risk owner via the lead's end list.
+  4. A settle failure inside `finally` re-raises the settle error and can mask an
+     original exception when both fail; the money stays safe and the request
+     still fails.
+  5. A cost admitted in one month and settled in the next is charged to the
+     admitting month, so that month's recorded_kes can rise after the month
+     ended (narrow); the cap is checked only at admission, so no admission is
+     refused wrongly.
+
+### AC coverage (tester)
+
+Tests are the 55 in tests/test_planner_task036.py (authored by the implementer
+this task). Local execution of every row below was blocked by the PostgreSQL
+connection refusal; the CI run at the head is green and includes all 55.
+
+| AC | Covering test or evidence | Result |
+| --- | --- | --- |
+| AC1 | test_ac1_a_new_submit_with_no_room_..., test_ac1_the_form_shows_the_pause_message_..., test_ac1_the_form_keeps_its_submit_button_..., test_ac1_a_start_that_fits_holds_four_and_sets_six_aside_..., test_ac1_exactly_at_the_cap_passes_..., test_ac1_a_repeat_of_a_token_... | Local run blocked (DB refused); CI head passed |
+| AC2 | test_ac2_a_start_with_no_reply_...[refusing,error,no answer], test_ac2_a_text_that_fails_the_check_..., test_ac2_a_start_that_ends_in_an_unexpected_error_..., test_ac2_a_start_turned_away_because_the_stand_in_is_busy_... | Local run blocked; CI head passed |
+| AC3 | test_ac3_komy_sets_the_rate_..., ..._without_a_valid_form_protection_token_..., ..._by_another_role_or_without_the_second_factor_..., ..._a_rate_that_cannot_be_used_... (9 cases), ..._a_rate_change_re_values_..., ..._straight_after_a_raise_..., ..._with_no_rate_set_..., ..._with_a_rate_set_the_sweep_sends_no_rate_alert_... | Local run blocked; CI head passed |
+| AC4 | test_ac4_the_first_check_after_midnight_..., test_a_cost_belongs_to_the_month_whose_cap_admitted_the_start, test_ac4_new_plans_resume_at_the_month_change_..., test_ac4_open_set_asides_carry_..., test_ac4_new_plans_resume_earlier_..., test_ac4_the_pause_message_names_no_end_date_..., test_the_fast_check_and_the_locked_step_... (5 cases), test_ac4_two_first_requests_of_a_month_racing_make_one_month_row | Local run blocked; CI head passed |
+| AC5 | test_ac5_two_submits_for_the_last_room_give_exactly_one_start, test_ac5_two_submits_with_one_form_token_..., test_ac5_many_locked_steps_together_never_pass_the_cap, test_ac5_two_web_processes_against_one_platform_database_... | Local run blocked; CI head passed |
+| AC6 | test_ac6_the_new_platform_tables_hold_no_plan_linked_column, ..._are_on_the_platform_database_only_..., ..._a_settled_run_leaves_no_token_hash_or_plan_id_..., ..._the_pause_message_is_one_unapproved_wording_entry_..., test_the_money_step_uses_no_network_...; tests/test_build_checks.py unchanged; komy read the Swahili line on 2026-12-15 and recorded "All good" (task Decisions log) | Local run blocked; CI head passed; reading done by the owner |
+| AC7 | CI head run 49492258117 success, 3780 passed, 7 skipped (base 49443710216: 3725 passed, 7 skipped; no new skipped test); diff scope and kept tests checked | CI head passed; local full suite blocked by PostgreSQL |
+
+Tester verdict for T-055 pass 1: **BLOCKED** — the fresh local full suite and
+task tests could not run because PostgreSQL was not accepting connections on
+127.0.0.1:5432. No product or test failure was observed, CI at the head is green,
+and the diff/scope checks above pass; a re-run of the local suite is needed once
+PostgreSQL is running.
+
