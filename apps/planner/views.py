@@ -1130,8 +1130,12 @@ def _make_step2(request, lang, plan, token, started):
                 try:
                     claude_money.settle_step2(admission, cost, shown=done)
                 except Exception:
-                    # Never leave the draw open (it has no release time).
-                    claude_money.release(admission, keep=True)
+                    # Never release the draw unrecorded: the hold stays open so
+                    # the pot keeps counting it, the set-aside is restored.
+                    try:
+                        claude_money.keep_draw_open(admission)
+                    except Exception:  # noqa: BLE001 - the first error is the one to show
+                        pass
                     raise
 
 

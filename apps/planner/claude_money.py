@@ -144,12 +144,13 @@ class Admission:
     set-aside, `kept_at` the time it was kept and `created` whether this
     press made the set-aside."""
 
-    def __init__(self, hold, set_aside, at, kept_at=None, created=False):
+    def __init__(self, hold, set_aside, at, kept_at=None, created=False, drew=Decimal(0)):
         self.hold = hold
         self.set_aside = set_aside
         self.at = at
         self.kept_at = kept_at
         self.created = created
+        self.drew = drew        # what the set-aside itself gave to the draw (dollars)
 
 
 def _event(entry_ref, kind, now, release_at=None):
@@ -303,8 +304,11 @@ def confirm_admit(set_aside_ref):
         created = entry is None
         kept_at = None
         if created:
+            # the new kept set-aside is written at the step 2 most-cost (open
+            # question 5), then the draw below takes it
             entry = ClaudeEntry.objects.create(
-                kind=ClaudeEntry.SET_ASIDE, usd=Decimal(0), created_at=now)
+                kind=ClaudeEntry.SET_ASIDE, usd=most, created_at=now)
+            have = most
             ClaudeEvent.objects.create(entry_ref=entry.ref, kind=ClaudeEvent.KEPT, at=now)
             kept_at = now
         elif entry.release_at is not None:
@@ -314,9 +318,10 @@ def confirm_admit(set_aside_ref):
         else:
             kept_at = _kept_time(entry.ref) or now
         hold = ClaudeEntry.objects.create(kind=ClaudeEntry.HOLD, usd=most, created_at=now)
-        entry.usd = have - min(have, most)
+        drew = min(have, most)
+        entry.usd = have - drew
         entry.save(update_fields=["usd", "release_at"])
-    return OK, Admission(hold.ref, entry.ref, now, kept_at=kept_at, created=created)
+    return OK, Admission(hold.ref, entry.ref, now, kept_at=kept_at, created=created, drew=drew)
 
 
 def settle_step2(admission, usd=None, shown=False):
@@ -342,9 +347,27 @@ def settle_step2(admission, usd=None, shown=False):
                 aside.save(update_fields=["state", "closed_at"])
                 ClaudeEvent.objects.create(entry_ref=aside.ref, kind=ClaudeEvent.BY_SHOWN, at=now)
             else:
-                aside.usd = aside.usd + (hold.usd - cost)
+                # only what the set-aside itself gave is given back to it; the
+                # free-room part of the draw returns to the free room
+                aside.usd = aside.usd + max(Decimal(0), admission.drew - min(cost, admission.drew))
                 aside.save(update_fields=["usd"])
     return True
+
+
+def keep_draw_open(admission):
+    """`settle_step2` itself failed: never release the draw unrecorded. The
+    hold stays OPEN, so the pot keeps accounting for the attempt (its
+    most-cost, until TASK-038's tidy-up of stopped attempts records it), and
+    the set-aside is restored to its pre-draw amount, so the cap is never
+    under-counted. A set-aside that is no longer open is left as it is."""
+    with transaction.atomic(using="default"):
+        _lock_month(clock.now())
+        aside = ClaudeEntry.objects.select_for_update().filter(
+            ref=admission.set_aside, state=ClaudeEntry.OPEN).first()
+        hold = ClaudeEntry.objects.filter(ref=admission.hold, state=ClaudeEntry.OPEN).exists()
+        if aside is not None and hold:
+            aside.usd = aside.usd + admission.drew
+            aside.save(update_fields=["usd"])
 
 
 def undo_confirm(admission):
@@ -363,7 +386,7 @@ def undo_confirm(admission):
             hold.closed_at = now
             hold.save(update_fields=["state", "closed_at"])
             if aside is not None and not admission.created:
-                aside.usd = aside.usd + hold.usd
+                aside.usd = aside.usd + admission.drew
                 aside.save(update_fields=["usd"])
         if aside is not None and admission.created:
             aside.state = ClaudeEntry.RELEASED

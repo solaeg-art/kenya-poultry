@@ -32,8 +32,27 @@ here is from the implementer's own run and is informational. The tester runs the
 * Views: `_make_step2` takes the money step before the request, shows `message_late` for a late check that fails (plan stays step 1, nothing written), keeps the busy
   message for a second press, and settles on every exit after the slot is freed.
 
-Known residual (design note): a process killed in the instant between the platform commit and the plan-row write of a late press leaves a kept set-aside with no
-link; an exception there is handled (the entry is released), a hard kill is not. Production holds no plans, and no ledger record can name the plan (RISK-211).
+Known residual (design note): a process killed in the instant between the platform commit and the plan-row write of a Confirm press leaves what that press
+wrote: the draw's hold (open, at the step 2 most-cost, KES 6 in the fixture; it has no release time) and, for a late press, a new kept set-aside that rests at KES 0
+after the draw. So the stranded money is the hold, not the set-aside. An exception there is handled (the draw is given back, a late press's new set-aside is
+released); only a hard kill is not. The hold stays counted by the cap, so the cap is never under-counted; TASK-038's tidy-up of stopped attempts is expected to
+record or release it. Production holds no plans, and no ledger record can name the plan (RISK-211).
+
+Pass 2 (review findings):
+* Finding 1: if `settle_step2` itself fails, the draw is never released unrecorded. `claude_money.keep_draw_open()` leaves the hold OPEN (the pot keeps counting its
+  most-cost) and restores the set-aside to its pre-draw amount; the error then goes on. Test: `test_ac1_a_settle_that_fails_never_lowers_what_the_pot_counts`
+  (recorded plus open after is not less than before). What this leaves for TASK-038's tidy-up: one open hold with no release time, at the step 2 most-cost, and a
+  set-aside back at its pre-draw amount (released when the plan is deleted); neither is recorded as a cost until that tidy-up does so.
+* Finding 2: the give-back is bounded to what the set-aside itself gave (`drew = min(have, most)`; give back `drew - min(cost, drew)`; `undo_confirm` gives back `drew`).
+  Test: `test_ac1_a_repeat_failure_credits_the_set_aside_only_with_what_it_gave` (set-aside 3, most 6, cost 4 ends at 0).
+* Finding 3: a late press writes its new kept set-aside at the step 2 most-cost before the draw (open question 5). Test:
+  `test_ac4_a_late_press_writes_its_new_kept_set_aside_at_the_step_2_most_cost_before_the_draw`. For the tester: check the cap amounts (recorded plus open at every
+  step) and that the entry made by a late press that fails after the draw holds the most-cost minus the cost; at rest after a successful step 2 it is released.
+* Finding 4 (for the next design reopen): a late-refused Confirm writes nothing, so it does not move the plan's last visit, while design v024 flow 4 says a Confirm counts
+  as a visit. The packet's AC2 says "nothing is written", so the code follows the criterion.
+* Finding 5 (for TASK-039): releases made by `undo_confirm` (a draw given back after a failed plan-row write, a late press's new set-aside released) write no release fact,
+  so the "by path" counts do not show them.
+* Finding 7: `apps/planner/plans.py` imports `datetime as dt` (line 15, unchanged since the base); `copy_back_kept_times` uses it.
 
 ## 2. The one changed kept-test line
 
@@ -73,7 +92,7 @@ naturally and means the same; record "natural and the same" or name the line.
 
 The no-fee and money-path build checks (`tests/test_build_checks.py`) run unchanged over the new text.
 
-## 5. Criteria and covering tests (`tests/test_planner_task037.py`, 21 tests)
+## 5. Criteria and covering tests (`tests/test_planner_task037.py`, 24 tests)
 
 | AC | Tests |
 | --- | --- |

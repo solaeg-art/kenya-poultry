@@ -160,6 +160,55 @@ def test_ac1_a_failed_attempt_keeps_the_set_aside_kept_and_gives_back_what_it_dr
     assert recorded(clock.now().date().replace(day=1)) == 3 + 3 + 3
 
 
+def test_ac1_a_settle_that_fails_never_lowers_what_the_pot_counts(monkeypatch):
+    state(0)
+    token, _ = submit()
+    month = clock.now().date().replace(day=1)
+    before = recorded(month) + open_kes()                      # 3 recorded + 6 set aside
+    clock.advance(days=2)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("the settle could not be written")
+
+    monkeypatch.setattr(claude_money, "settle_step2", broken)
+    with pytest.raises(RuntimeError):
+        confirm(token)
+    monkeypatch.undo()
+    after = recorded(month) + open_kes()
+    assert after >= before and after <= 100
+    holds = ClaudeEntry.objects.filter(kind=ClaudeEntry.HOLD, state=ClaudeEntry.OPEN)
+    assert holds.count() == 1 and kes(holds.get()) == 6        # the hold stays open: still counted
+    assert kes(aside(token)) == 6 and aside(token).release_at is None   # restored to its pre-draw amount
+    assert row(token).state == Plan.STATE_STEP2             # step 2 was written; only the money record failed
+
+
+def test_ac1_a_repeat_failure_credits_the_set_aside_only_with_what_it_gave():
+    state(0)
+    token, _ = submit()
+    month = clock.now().date().replace(day=1)
+    standin.script("[money_meaning]\nYou will make 5000 shillings.")
+    confirm(token)                                           # cost 3: the set-aside is back to 3 of 6
+    assert kes(aside(token)) == 3
+    standin.reset()
+    standin.usage("0.04")
+    standin.script("[money_meaning]\nYou will make 5000 shillings.")
+    confirm(token)                                           # set-aside 3 gave 3, free room 3, cost 4
+    assert kes(aside(token)) == 0                            # not 2: the free-room part is not credited to it
+    assert recorded(month) == 3 + 3 + 4 and open_kes() == 0
+    assert row(token).state == Plan.STATE_PRELIMINARY
+
+
+def test_ac4_a_late_press_writes_its_new_kept_set_aside_at_the_step_2_most_cost_before_the_draw():
+    state(0)
+    token, _ = submit()
+    clock.advance(days=8)
+    standin.script("[money_meaning]\nYou will make 5000 shillings.")
+    confirm(token)                                           # withheld, cost 3
+    new = aside(token)
+    assert new.release_at is None and kes(new) == 3          # 6 written, 6 drawn, 3 given back
+    assert row(token).state == Plan.STATE_PRELIMINARY
+
+
 def test_ac1_another_attempt_starts_only_when_its_check_passes():
     state(0)
     token, _ = submit()
