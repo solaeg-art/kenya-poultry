@@ -140,3 +140,65 @@ Full suite at the working tree on f088577 (`pytest tests -q --create-db`, about 
 
 Pass 2 (working tree on 1253e9c): `tests/test_planner_task038.py` now holds 31 test functions; the three planner task files together 112 passed; full suite
 (`pytest tests -q --create-db`, no other pytest running): **3839 passed, 5 skipped, 0 failed** (1670.82 s). No existing test line changed in pass 2 and no new skip.
+
+## Test run (tester)
+
+Tester pass 1, 2026-12-15, at head `26b679b2e86acb898d105a42767dd9b5d9a4ded1` (branch `t-057-money-tidy`; base `f088577`); `git status --porcelain` clean.
+
+- Task tests (foreground, `--create-db`, `-v -rA`): `test_planner_task038.py`, `test_planner_task037.py`, `test_planner_task036.py`,
+  `test_planner_task023.py`, `test_planner_job.py`, `test_planner_migration_check.py`, `test_build_checks.py`:
+  **177 passed, 1 skipped, 0 failed, 0 errors** (35.17 s). The one skip is the pre-existing long timed run
+  `test_planner_task023.py::test_timed_ac7_100_step1_submits_with_the_standin_delayed_like_the_service` (needs `NAKURU_PLANNER_TIMED_RUNS=1`).
+  A second run of `test_planner_task038.py` alone: **33 passed**.
+- CI at the head: run `49658245214` (job `152949461348`, conclusion `success`, completed 2026-12-15T22:31:32Z); pytest summary from the job log:
+  **3837 passed, 7 skipped** in 1771.45 s, 0 failed. Base-sha skips were 7; head skips are 7 — no new skipped test.
+  The full suite locally is the lead's run (not run by the tester).
+- Diff scope: `git diff --stat f088577 HEAD` touches only the spec's files (12 files): `apps/planner/{claude_money,jobs,models,plans,routers,views}.py`,
+  new `apps/planner/management/commands/resize_claude_money.py`, new migrations `0013_claude_tidy_run.py` and `0014_claude_draw_link.py`,
+  new `docs/evidence/TASK-038-evidence.md`, new `tests/test_planner_task038.py`, and `tests/test_planner_task036.py` (only lines 737, 738, 753 —
+  komy's allowance). Migrations 0001 to 0012 are byte-identical; 0013 and 0014 are additive `CreateModel` new tables only. `config/`, `apps/core`,
+  `apps/numreader`, `templates/`, `deploy/`, `docs/runbooks/` untouched; no key, token, password or address in the diff.
+- Routed checks (pass 1 finding 7): `test_planner_task023.py` line 208 `FINAL = "0012_plan_set_aside_link_and_release_facts"` and its upgrade walk
+  (walk to 0012, then a real submit) PASSED against migrations 0013 and 0014; a normal submit/open/Confirm never touches `ClaudeTidyRun`
+  (only `jobs.sweep` writes it) or `ClaudeDrawLink` (only the Confirm path's step-2 settle-failure branch writes it, which the walk never reaches).
+  Migration/model parity: `test_planner_migrations_match_the_models` and `test_every_app_migrations_match_the_models` PASSED.
+  `plans.finish` now uses a conditional `QuerySet.update()`: `Plan` has no `save()` override in `apps/planner` (the only `save()` in `views.py`
+  is `_FrozenSession`) and the only `post_save` signal in `apps/` is on `LogEntry` in `apps/web/admin_apps.py`, so no override or signal is bypassed.
+  Build checks over the new alert text: `test_build_checks.py` all PASSED, including `test_no_fee_commission_or_subscription_anywhere` and
+  `test_no_money_path_or_payment_integration`.
+- Pass 2 new finding 2 recorded: after a failed step 2 settle, `_take_back_draw` leaves the restored set-aside OPEN at 0 (kept, no release time);
+  no tidy-up step releases it until the plan shows step 2 or is deleted. Harmless for the cap; komy's page (TASK-039) will show a 0 set-aside.
+- Pass 2 new finding 3 recorded: a `ClaudeDrawLink` is pruned only when its hold is no longer open; `record_stopped_holds` returns early while
+  no exchange rate is set, so a link can wait while no ratio is set. No cap effect.
+- Tests authored by: implementer this task (`tests/test_planner_task038.py`; the three allowed assertion lines in `tests/test_planner_task036.py`);
+  all other kept tests pre-existing and unchanged.
+- Acceptance-criteria coverage:
+  - AC1 — `test_planner_task038.py`: `test_ac1_a_stopped_first_attempt_is_cleared_and_its_hold_recorded_at_its_most_cost_once[press,job]`,
+    `test_ac1_a_stopped_confirm_goes_back_to_step_1_with_its_set_aside_kept_and_a_further_confirm_runs[press,job]`,
+    `test_ac1_a_process_killed_between_the_reply_and_the_settle_leaves_a_hold_the_job_records_once`,
+    `test_ac1_a_confirm_killed_between_the_reply_and_the_settle_is_recorded_and_released_by_the_job`,
+    `test_ac1_a_slowed_first_request_past_5_minutes_settles_only_its_own_hold_and_its_result_is_never_shown`,
+    `test_ac1_a_request_slowed_past_the_job_settles_nothing_more`,
+    `test_ac1_a_slowed_confirm_past_5_minutes_settles_only_its_own_hold_and_stores_nothing` — all PASSED.
+  - AC2 — `test_ac2_delete_now_during_a_step_2_request_releases_at_once_and_the_request_settles_its_own_hold`,
+    `test_ac2_the_30_day_deletion_during_a_step_2_request_does_the_same`,
+    `test_ac2_the_30_day_deletion_during_a_step_1_request_stores_and_shows_nothing_and_settles_its_own_hold` — PASSED.
+  - AC3 — `test_ac3_a_kill_between_the_money_step_and_the_plan_step_leaves_nothing_after_the_next_runs`,
+    `test_ac3_a_kill_between_the_deletion_and_the_release_leaves_no_open_set_aside`,
+    `test_ac3_a_kill_after_step_2_is_shown_and_before_its_release_is_repaired_by_the_job`,
+    `test_ac3_a_kill_between_a_confirms_money_step_and_its_plan_write_is_repaired_by_the_job`,
+    `test_a_settle_that_failed_leaves_a_hold_the_job_records_at_its_most_cost`,
+    `test_the_hold_of_a_stopped_attempt_is_recorded_in_the_month_of_its_admission`, and the four
+    `test_finding_1_*` cases (over-reserve repaired: 15 before, 9 after) — PASSED.
+  - AC4 — `test_ac4_a_lost_planner_database_releases_nothing_for_lack_of_a_plan_but_holds_and_due_set_asides_still_go`,
+    `test_ac4_recreated_empty_its_set_asides_are_released_by_the_first_run_older_than_2_hours`,
+    `test_finding_2_a_platform_database_error_is_not_recorded_as_a_failed_planner_reach` — PASSED.
+  - AC5 — `test_ac5_higher_most_costs_that_fit_resize_untouched_set_asides_and_each_waiting_plans_confirm_then_starts`,
+    `test_ac5_higher_most_costs_that_would_not_fit_change_nothing_and_the_step_refuses`,
+    `test_ac5_lower_most_costs_shrink_untouched_set_asides`, `test_the_resizing_step_with_no_rate_changes_nothing`,
+    `test_finding_3_a_set_aside_already_due_is_not_counted_when_the_resizing_step_checks_the_fit` — PASSED.
+  - AC6 — `test_ac6_a_process_with_other_settings_gives_the_busy_message_starts_nothing_and_alerts_komy`,
+    `test_ac6_a_process_still_on_the_old_settings_is_refused_after_the_resizing_step_and_writes_nothing_at_old_amounts` — PASSED;
+    `total_kes() <= 100` asserted after every case of AC1 to AC6.
+  - AC7 — diff scope verified above; CI run `49658245214` success with 3837 passed, 7 skipped (same 7 as base); `test_build_checks.py`
+    PASSED; full suite locally: lead's run (pending).
