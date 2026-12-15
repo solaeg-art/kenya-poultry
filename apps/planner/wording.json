@@ -216,6 +216,10 @@
       "en": "New plans are paused for now, so the planner cannot make yours just yet. Please try again later.",
       "sw": "Mipango mipya imesimamishwa kwa sasa, kwa hiyo mpangaji hawezi kutengeneza wako sasa hivi. Tafadhali jaribu tena baadaye."
     },
+    "message_late": {
+      "en": "Your full plan cannot be made just now. Please press Confirm again in a few days; if it still cannot be made, press it again early next month.",
+      "sw": "Mpango wako kamili hauwezi kutengenezwa kwa sasa. Tafadhali bonyeza Thibitisha tena baada ya siku chache; kama bado hauwezi kutengenezwa, ubonyeze tena mapema mwezi ujao."
+    },
     "message_post_only": {
       "en": "Open the planner form to get a plan.",
       "sw": "Fungua fomu ya mpangaji kupata mpango."

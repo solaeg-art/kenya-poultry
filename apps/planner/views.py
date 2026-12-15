@@ -331,7 +331,7 @@ def _make_plan(token, values, lang, outputs, started):
         verdict, admission = claude_money.admit()
         if verdict != claude_money.OK:
             return PAUSED if verdict == claude_money.PAUSED else None
-        plans.record_first_start(plan, admission.at)
+        plans.record_first_start(plan, admission.at, admission.set_aside)
         limits.count(limits.REQUESTED)
         if outputs.get("case_order_failed"):
             # cases out of order: step 1 shows the no-figure line; one count
@@ -1060,6 +1060,11 @@ def _make_step2(request, lang, plan, token, started):
         limits.count(limits.TURNED_AWAY)
         return _busy(request, lang)
     attempt = None
+    admission = None
+    asked = False
+    # What the attempt ends as, once known: (actual cost or None, step 2
+    # shown). The one settle runs last, after the slot is freed (TASK-037).
+    outcome = None
     try:
         try:
             outputs = step2.build(plan.inputs)
@@ -1069,36 +1074,65 @@ def _make_step2(request, lang, plan, token, started):
                 request, lang, wording.text("page_title", lang),
                 wording.text("message_not_planned", lang), link_to_form=True,
             )
-        attempt = plans.begin_confirm(plan)
+        try:
+            attempt, verdict, admission = plans.begin_confirm_money(plan)
+        except Exception:  # noqa: BLE001 - the money step or the plan write failed: nothing is kept
+            return _failed(request, lang)
         if attempt is None:
-            # another press holds the plan, or it is gone: this one starts nothing
+            if verdict == claude_money.LATE:
+                # no room for step 2 at this press: nothing written, the plan
+                # stays step 1 with its link; a later press is a new check
+                return _message_page(
+                    request, lang, wording.text("page_title", lang),
+                    wording.text("message_late", lang),
+                )
+            # another press holds the plan, or it is gone, or the money step
+            # cannot run (no rate, settings changed): this one starts nothing
             return _busy(request, lang)
         limits.count(limits.REQUESTED)
         slots = step1.claude_outputs(outputs["base"])
         layout = check.step2_layout(outputs["kinds"])
         try:
+            asked = True
             reply = client.ask(plan.inputs, lang, slots, started, layout="step2",
                                kinds=outputs["kinds"])
         except client.Failure:
             limits.count(limits.NOT_MADE)
+            outcome = (None, False)
             return _busy(request, lang)
+        cost = getattr(reply, "usd", None)
         try:
             filled = check.check_reply(reply, plan.inputs, slots, lang, layout)
         except (check.Unparsed, check.Withheld):
             limits.count(limits.WITHHELD)
+            outcome = (cost, False)
             return _busy(request, lang)
         result = check.result_text(filled, layout)
+        outcome = (cost, False)
         if not plans.finish_step2(plan, attempt, outputs, result):
             return _busy(request, lang)
         attempt = None
+        outcome = (cost, True)
         shown = plans.lookup(token)
         if shown is None or shown.state != shown.STATE_STEP2:
             return _busy(request, lang)
         return _step2_page(request, lang, shown, token)
     finally:
-        if attempt is not None:
-            plans.abandon_confirm(plan, attempt)
-        limits.release(slot)
+        try:
+            try:
+                if attempt is not None:
+                    plans.abandon_confirm(plan, attempt)
+            finally:
+                limits.release(slot)
+        finally:
+            if admission is not None:
+                cost, done = outcome or (None if asked else Decimal(0), False)
+                try:
+                    claude_money.settle_step2(admission, cost, shown=done)
+                except Exception:
+                    # Never leave the draw open (it has no release time).
+                    claude_money.release(admission, keep=True)
+                    raise
 
 
 @csrf_exempt

@@ -9,7 +9,7 @@ on the call slots and never waits for a running request.
 
 The sweep runs no other check (TASK-023 removed the daily limits list
 check, ADR-016 (5)) except the daily alert while no exchange rate is set
-(TASK-036); its run record holds only the two numbers.
+(TASK-036) and the hourly release of due Claude set-asides (TASK-037); its run record holds only the two numbers.
 """
 from apps.planner import claude_money, plans
 
@@ -22,4 +22,9 @@ def sweep():
     # through the existing alert function; the return and the run record
     # keep exactly the two numbers.
     claude_money.rate_alert()
+    # TASK-037: every Claude set-aside past its release time is released,
+    # and a plan's missing kept time is copied back from the ledger. Neither
+    # adds a key to the return or the run record.
+    claude_money.release_due()
+    plans.copy_back_kept_times()
     return {"deleted": deleted, "cleared": cleared}

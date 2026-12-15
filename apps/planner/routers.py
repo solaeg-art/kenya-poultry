@@ -15,7 +15,9 @@ class PlannerRouter:
         "arrangement", "invalidinputcount", "outcomecount", "plantimebucket",
         "limitscheckstatus", "limitscount", "tableerrorcount", "step2count",
         # TASK-036: the Claude money ledger (ADR-007), platform database only.
-        "claudemonth", "clauderate", "claudesettings", "claudeentry", "claudecost"})
+        "claudemonth", "clauderate", "claudesettings", "claudeentry", "claudecost",
+        # TASK-037: the release facts (kept, released by which path, how late).
+        "claudeevent"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

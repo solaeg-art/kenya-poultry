@@ -21,8 +21,8 @@ from django.db import IntegrityError, transaction
 from django.db.models import F
 
 from apps.core import clock, policy
-from apps.planner import limits
-from apps.planner.models import Arrangement, InvalidInputCount, Plan, Step2Count
+from apps.planner import claude_money, limits
+from apps.planner.models import Arrangement, ClaudeEvent, InvalidInputCount, Plan, Step2Count
 
 
 # A "writing" attempt older than this is stuck and is cleared (TASK-008).
@@ -74,12 +74,23 @@ def claim(token, inputs):
         return plan, False
 
 
-def record_first_start(plan, moment):
+def record_first_start(plan, moment, set_aside_ref=None):
     """TASK-036 (ADR-007 (6)): the plan row's copy of its first step 1
-    start, written after the ledger's own transaction has committed."""
+    start, written after the ledger's own transaction has committed. Under
+    the plan-row lock (TASK-037, T-055 review finding 10). TASK-037 also
+    records the random reference of the plan's own set-aside, so a Confirm
+    finds it; the ledger itself holds no reference to the plan."""
+    changes = {"first_start_at": moment}
+    if set_aside_ref is not None:
+        changes["set_aside_ref"] = set_aside_ref
     with policy.system_scope("planner: the plan's first start time is copied"):
-        Plan.objects.filter(pk=plan.pk).update(first_start_at=moment)
+        with transaction.atomic(using="planner"):
+            row = Plan.objects.select_for_update().filter(pk=plan.pk).first()
+            if row is not None:
+                Plan.objects.filter(pk=plan.pk).update(**changes)
     plan.first_start_at = moment
+    if set_aside_ref is not None:
+        plan.set_aside_ref = set_aside_ref
 
 
 def find(token):
@@ -87,10 +98,11 @@ def find(token):
     The copy of the first start time (TASK-036) is left out of this read,
     which never needs it, so a plan can still be read while the planner
     database is at an older migration (TASK-023's upgrade test); a caller
-    that wants the copy reads `plan.first_start_at`, which loads it."""
+    that wants the copy reads `plan.first_start_at`, which loads it. The
+    TASK-037 set-aside link and kept time are left out the same way."""
     with policy.system_scope("planner: a repeated submit of a matching token"):
         return (Plan.objects.filter(token_hash=token_hash(token))
-                .defer("first_start_at").first())
+                .defer("first_start_at", "set_aside_ref", "kept_at").first())
 
 
 def clear_if_stale(plan):
@@ -151,10 +163,14 @@ def delete_expired():
     total = 0
     with policy.system_scope("planner: plans past 30 days after the last visit"):
         while True:
-            ids = list(Plan.objects.filter(last_visit__lt=cutoff)
-                       .values_list("pk", flat=True)[:BATCH])
-            if not ids:
+            found = list(Plan.objects.filter(last_visit__lt=cutoff)
+                         .values_list("pk", "set_aside_ref")[:BATCH])
+            if not found:
                 return total
+            ids = [pk for pk, _ in found]
+            # The set-asides go first: a failure leaves the plan, never an
+            # open entry that nothing could release (TASK-037).
+            claude_money.release_refs([ref for _, ref in found], ClaudeEvent.BY_DELETE)
             total += Plan.objects.filter(pk__in=ids, last_visit__lt=cutoff).delete()[0]
 
 
@@ -184,10 +200,17 @@ def delete_now(plan):
     changes nothing. A Confirm running on the plan then finds no row to
     update and keeps nothing. Returns True when this call removed the row."""
     with policy.system_scope("planner: a farmer deletes his plan now"):
-        removed, _ = Plan.objects.filter(
-            pk=plan.pk,
-            state__in=(Plan.STATE_PRELIMINARY, Plan.STATE_CONFIRMING, Plan.STATE_STEP2),
-        ).delete()
+        with transaction.atomic(using="planner"):
+            row = Plan.objects.select_for_update().filter(
+                pk=plan.pk,
+                state__in=(Plan.STATE_PRELIMINARY, Plan.STATE_CONFIRMING, Plan.STATE_STEP2),
+            ).first()
+            if row is None:
+                return False
+            # TASK-037: the plan's set-aside is released at once, before the
+            # row goes (a failure leaves the plan, never an unreleasable entry).
+            claude_money.release_refs([row.set_aside_ref], ClaudeEvent.BY_DELETE)
+            removed, _ = Plan.objects.filter(pk=row.pk).delete()
     return removed == 1
 
 
@@ -280,6 +303,65 @@ def begin_confirm(plan):
         if changed != 1:
             return None
         return Plan.objects.filter(pk=plan.pk).values_list("attempt", flat=True).first()
+
+
+def _write_confirm(row, moment, admission):
+    """The plan row's side of a Confirm let through: the state, the visit,
+    the attempt and, with them, the set-aside link and its kept time. A
+    separate step so the write order (platform commit first) can be tested
+    with a failure here."""
+    return Plan.objects.filter(pk=row.pk, state=Plan.STATE_PRELIMINARY).update(
+        state=Plan.STATE_CONFIRMING, last_visit=moment, attempt_started_at=moment,
+        attempt=F("attempt") + 1, set_aside_ref=admission.set_aside,
+        kept_at=admission.kept_at)
+
+
+def begin_confirm_money(plan):
+    """Flow 4 with money (ADR-007): under the plan-row lock, then the month-row
+    lock, the Confirm keeps the plan's set-aside or is checked for room
+    (`claude_money.confirm_admit`); the platform transaction commits first,
+    then the plan row records the confirming state, the link and the kept
+    time. Returns (attempt, verdict, admission): attempt None with verdict
+    None when another press holds the plan, the plan is not step 1 or it is
+    gone (nothing touched); attempt None with a verdict when the money step
+    refused (nothing written). If the plan-row write fails, the draw is
+    given back, a kept set-aside stays kept, and the error is raised."""
+    moment = clock.now()
+    with policy.system_scope("planner: a plan is confirmed by its farmer"):
+        with transaction.atomic(using="planner"):
+            row = Plan.objects.select_for_update().filter(
+                pk=plan.pk, state=Plan.STATE_PRELIMINARY).first()
+            if row is None:
+                return None, None, None
+            verdict, admission = claude_money.confirm_admit(row.set_aside_ref)
+            if verdict != claude_money.OK:
+                return None, verdict, None
+            try:
+                if _write_confirm(row, moment, admission) != 1:
+                    raise RuntimeError("the plan row changed under its lock")
+            except Exception:
+                claude_money.undo_confirm(admission)
+                raise
+            attempt = Plan.objects.filter(pk=plan.pk).values_list("attempt", flat=True).first()
+    return attempt, claude_money.OK, admission
+
+
+def copy_back_kept_times():
+    """The hourly tidy-up (ADR-007 (6)): a plan whose kept time was not
+    written after the platform commit gets it copied back from the ledger,
+    the source of truth. Reads the ledger's kept facts of the last 31 days,
+    then only the plans they name. Returns how many plans were repaired."""
+    repaired = 0
+    since = clock.now() - KEEP_FOR - dt.timedelta(days=1)
+    for pairs in claude_money.kept_times(since):
+        times = dict(pairs)
+        with policy.system_scope("planner: a missing kept time is copied back"):
+            for ref in list(Plan.objects.filter(
+                    set_aside_ref__in=list(times), kept_at__isnull=True,
+            ).values_list("set_aside_ref", flat=True)):
+                repaired += Plan.objects.filter(
+                    set_aside_ref=ref, kept_at__isnull=True).update(kept_at=times[ref])
+    return repaired
 
 
 def finish_step2(plan, attempt, outputs, result):
