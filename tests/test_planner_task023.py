@@ -205,7 +205,7 @@ def test_ac1_the_planner_wording_is_not_read_for_any_removed_key():
 # ------------------------------------------------- AC3: the upgrade run
 
 OLD_RELEASE = "0006_limits_check_and_counts"   # the last planner migration at 1756d3c
-FINAL = "0011_claude_money_ledger"
+FINAL = "0012_plan_set_aside_link_and_release_facts"
 
 
 def _executor(alias):

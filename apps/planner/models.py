@@ -79,6 +79,13 @@ class Plan(models.Model):
     # (the ledger is the source of truth for money; this copy serves the
     # restore runbook). Nullable: a plan made before this column has none.
     first_start_at = models.DateTimeField(null=True)
+    # TASK-037 (ADR-007 (6), komy's answer to open question 1): the random
+    # reference of the plan's own set-aside entry (it means nothing outside
+    # the ledger) and a copy of the time the plan's first Confirm kept it.
+    # The ledger is the source of truth; the hourly tidy-up copies a missing
+    # kept time back. Both are left out of `plans.find`'s read.
+    set_aside_ref = models.UUIDField(null=True)
+    kept_at = models.DateTimeField(null=True)
     objects = GuardedManager()
 
     class Meta:
@@ -224,3 +231,28 @@ class ClaudeCost(models.Model):
     kes_per_usd = models.DecimalField(max_digits=12, decimal_places=4)
     kes = models.DecimalField(max_digits=18, decimal_places=6)
     recorded_at = models.DateTimeField(default=clock.now)
+
+
+class ClaudeEvent(models.Model):
+    """One release fact of a set-aside (TASK-037): that it was kept by a
+    Confirm, or released by the locked step, the hourly job, a delete or a
+    shown step 2, with the time and how many seconds past its release time
+    the release came (a kept set-aside has none). Platform database; random
+    references, a kind, a time and a number only (RISK-211): no plan data.
+    It is the source of the kept time the plan row copies, and of the
+    building team's release counts and latest lateness."""
+
+    KEPT = "kept"
+    BY_LOCKED_STEP = "released_locked_step"
+    BY_JOB = "released_job"
+    BY_DELETE = "released_delete"
+    BY_SHOWN = "released_shown"
+    KINDS = [(KEPT, "kept"), (BY_LOCKED_STEP, "released by a locked step"),
+             (BY_JOB, "released by the hourly job"), (BY_DELETE, "released by a delete"),
+             (BY_SHOWN, "released once step 2 was shown")]
+
+    ref = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    entry_ref = models.UUIDField(db_index=True)
+    kind = models.CharField(max_length=24, choices=KINDS)
+    at = models.DateTimeField(default=clock.now)
+    late_seconds = models.PositiveIntegerField(null=True)
