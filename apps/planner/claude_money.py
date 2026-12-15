@@ -45,7 +45,8 @@ from django.db.models import Q, Sum
 from apps.core import alerts, audit, clock
 from apps.planner import client
 from apps.planner.models import (
-    ClaudeCost, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate, ClaudeSettings,
+    ClaudeCost, ClaudeDrawLink, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate,
+    ClaudeSettings,
 )
 
 # What a verdict can be. The same function decides the fast check and the
@@ -246,6 +247,8 @@ def _admit():
             recorded = ClaudeSettings.objects.create(fingerprint=fingerprint(), recorded_at=now)
         settings_ok = recorded is None or recorded.fingerprint == fingerprint()
         verdict = _decide(month.recorded_kes, _open_usd(now, include_due=True), rate, settings_ok)
+        # (`include_due` only matters before `_release_due`: it has just closed
+        # every set-aside due at `now`, and a closed entry is never counted.)
         if verdict != OK:
             return verdict, None
         hold = ClaudeEntry.objects.create(
@@ -420,7 +423,12 @@ def keep_draw_open(admission):
     hold stays OPEN, so the pot keeps accounting for the attempt (its
     most-cost, until the hourly tidy-up of stopped attempts records it), and
     the set-aside is restored to its pre-draw amount, so the cap is never
-    under-counted. A set-aside that is no longer open is left as it is."""
+    under-counted. A set-aside that is no longer open is left as it is.
+    The link from the hold to the set-aside it drew from (and what it gave)
+    is written with the restore, so that the hourly tidy-up, when it records
+    the hold at its most-cost, takes the drawn amount off the restored
+    set-aside again (TASK-038 pass 2, finding 1): recorded plus open is then
+    the true commitment, not one step 2 most-cost more."""
     with transaction.atomic(using="default"):
         _lock_month(clock.now())
         aside = ClaudeEntry.objects.select_for_update().filter(
@@ -429,6 +437,10 @@ def keep_draw_open(admission):
         if aside is not None and hold:
             aside.usd = aside.usd + admission.drew
             aside.save(update_fields=["usd"])
+            if admission.drew > 0:
+                ClaudeDrawLink.objects.update_or_create(
+                    hold_ref=admission.hold,
+                    defaults={"set_aside_ref": admission.set_aside, "usd": admission.drew})
 
 
 def undo_confirm(admission):
@@ -551,8 +563,28 @@ def record_stopped_holds():
                     kind=ClaudeEntry.HOLD, state=ClaudeEntry.OPEN, created_at__lt=cutoff):
                 if this_month(hold.created_at) == first_of_month:
                     _record_cost(month, hold, None, now)
+                    _take_back_draw(hold.ref)
                     recorded += 1
+    # a link whose hold is no longer open has nothing left to repair
+    ClaudeDrawLink.objects.exclude(hold_ref__in=ClaudeEntry.objects.filter(
+        kind=ClaudeEntry.HOLD, state=ClaudeEntry.OPEN).values("ref")).delete()
     return recorded
+
+
+def _take_back_draw(hold_ref):
+    """The hold of a failed step 2 settle was just recorded at its most-cost,
+    which pays for what the attempt drew: take that amount off the restored
+    set-aside, if it is still open (never below zero). Call inside the month
+    lock."""
+    link = ClaudeDrawLink.objects.filter(hold_ref=hold_ref).first()
+    if link is None:
+        return
+    aside = ClaudeEntry.objects.select_for_update().filter(
+        ref=link.set_aside_ref, state=ClaudeEntry.OPEN).first()
+    if aside is not None:
+        aside.usd = max(Decimal(0), aside.usd - link.usd)
+        aside.save(update_fields=["usd"])
+    link.delete()
 
 
 def open_set_aside_refs(created_before=None):

@@ -19,7 +19,9 @@ class PlannerRouter:
         # TASK-037: the release facts (kept, released by which path, how late).
         "claudeevent",
         # TASK-038: each hourly run's money tidy-up counts and failed reach.
-        "claudetidyrun"})
+        "claudetidyrun",
+        # TASK-038 pass 2: a failed step 2 settle's link from its hold to the set-aside it drew from.
+        "claudedrawlink"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

@@ -274,3 +274,17 @@ class ClaudeTidyRun(models.Model):
     entries_deleted = models.PositiveIntegerField(default=0)
     cleared = models.PositiveIntegerField(default=0)
     deleted = models.PositiveIntegerField(default=0)
+
+
+class ClaudeDrawLink(models.Model):
+    """The draw of a step 2 attempt whose settle failed (TASK-038 pass 2,
+    review finding 1): from the hold left open to the set-aside it drew from,
+    and what the set-aside itself gave (dollars). Written only when
+    `keep_draw_open` restores the set-aside, read and removed only by the
+    hourly tidy-up, which takes the drawn amount off the restored set-aside
+    when it records the hold, so the pot is not over-reserved. Platform
+    database; two random references and an amount (RISK-211): no plan data."""
+
+    hold_ref = models.UUIDField(primary_key=True, editable=False)
+    set_aside_ref = models.UUIDField(editable=False)
+    usd = models.DecimalField(max_digits=14, decimal_places=6)

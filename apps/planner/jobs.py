@@ -12,9 +12,20 @@ check, ADR-016 (5)) except the daily alert while no exchange rate is set
 (TASK-036) and the hourly release of due Claude set-asides (TASK-037); its run record holds only the two numbers.
 """
 from django.db import Error as DatabaseFailure
+from django.db import connections
 
 from apps.planner import claude_money, plans
 from apps.planner.models import ClaudeTidyRun
+
+
+def _planner_answers():
+    """Does the planner database answer right now?"""
+    try:
+        with connections["planner"].cursor() as cursor:
+            cursor.execute("SELECT 1")
+        return True
+    except DatabaseFailure:
+        return False
 
 
 def sweep():
@@ -44,7 +55,10 @@ def sweep():
             run.shown_released = claude_money.release_shown(plans.set_asides_of_shown_plans)
             plans.copy_back_kept_times()
         except DatabaseFailure as error:
-            run.planner_reached = False
+            # a failed planner reach only when the planner database does not
+            # answer; a platform-database error is raised the same way but is
+            # not recorded as a failed planner reach (review finding 2)
+            run.planner_reached = _planner_answers()
             failure = error
         run.entries_deleted = claude_money.delete_released()
     finally:

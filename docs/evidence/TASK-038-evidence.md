@@ -68,10 +68,51 @@ All amounts KES, cap 100; "total" is recorded cost plus every open amount.
 | AC6 | process with other settings | busy message, no plan, nothing written, one alert for two presses | `test_ac6_a_process_with_other_settings_gives_the_busy_message_starts_nothing_and_alerts_komy` |
 | AC6 | old process after the re-sizing step | refused at the locked step (new start and Confirm), no entry at old amounts, new process then runs the Confirm | `test_ac6_a_process_still_on_the_old_settings_is_refused_after_the_resizing_step_and_writes_nothing_at_old_amounts` |
 
-Every case above also asserts `total <= 100` after each step (AC6's last sentence). The job's own return and counts: `test_the_job_keeps_its_return_and_writes_its_counts_to_the_platform_database_without_plan_data`.
+Every case above asserts `total <= 100` after each step (AC6's last sentence), including the two delete-during-request step 2 cases (assertion added in pass 2, review finding 4); the pass-2 cases below assert the cap of their own made-up setting. The job's own return and counts: `test_the_job_keeps_its_return_and_writes_its_counts_to_the_platform_database_without_plan_data`.
 
-Finding A's window (open question 10): after a failed settle the pot over-reserves one most-cost until the first run after the hold is older than budget plus 10 minutes
-(at most about 71 minutes, the safe side); the repair records the most-cost, not the actual cost.
+### Pass 2 cases (review findings 1 to 3)
+
+| Finding | Case | Amounts | Covering test |
+| --- | --- | --- | --- |
+| 1 | failed step 2 settle, plan back at step 1 | before the tidy-up: open hold 6 and restored set-aside 6; recorded 3 plus open 12 = **15**. After the run (hold older than 12 minutes): hold recorded at 6, set-aside 0; recorded 9 plus open 0 = **9** (the step 1 cost 3 plus one step 2 most-cost 6); a second run changes nothing | `test_finding_1_a_failed_step_2_settle_is_not_over_reserved_after_the_tidy_up_the_plan_back_in_step_1` |
+| 1 | the same with step 2 shown (the kept TASK-037 test's state) | 15 before; 9 after (hold recorded 6, shown plan's set-aside released) | `test_finding_1_the_same_state_with_step_2_shown_is_9_after_the_tidy_up` |
+| 1 | the set-aside gave only part of the draw (3 of 6, free room 3) | before: recorded 6, open 3 + 6; after: recorded 12, set-aside 0, open 0 | `test_finding_1_a_set_aside_drawn_only_in_part_gives_back_only_what_it_gave` |
+| 1 | plan deleted before the tidy-up | set-aside already released, link removed, nothing open | `test_finding_1_a_link_left_by_a_released_hold_is_removed_and_a_released_set_aside_is_left_alone` |
+| 2 | platform-database error inside a planner step | the run raises, the run record says the planner database was reached | `test_finding_2_a_platform_database_error_is_not_recorded_as_a_failed_planner_reach` |
+| 3 | re-sizing step with a due set-aside (cap 18, step 2 KES 6 to 8) | due one released first; recorded 6 plus open 8 = 14 fits (counting the due one would give 20 and refuse); one re-sized | `test_finding_3_a_set_aside_already_due_is_not_counted_when_the_resizing_step_checks_the_fit` |
+
+Finding 1 (TASK-037 finding A, repaired in pass 2): after a failed `settle_step2`, `keep_draw_open` leaves the draw's hold open at the step 2 most-cost and restores
+the set-aside, so recorded plus open is one most-cost more than the true commitment (15 against 9 above). The fix is platform-only and changes no kept test line:
+`keep_draw_open` also writes one row in the new platform table `ClaudeDrawLink` (migration `0014_claude_draw_link`, additive; a hold reference, a set-aside
+reference and an amount, RISK-211: no plan data), in the same transaction as the restore. The hourly `record_stopped_holds` records the hold at its most-cost and,
+in the same locked step, takes the linked amount off the restored set-aside if it is still open (never below zero), then removes the link; a link whose hold is
+no longer open is removed too. The table is written only on that failure path and read only by the hourly job, so a normal submit, open or Confirm never touches it
+(the kept TASK-023 upgrade walk stops at 0012). The over-reserve lasts until the first run after the hold is older than budget plus 10 minutes (at most about 71
+minutes, the safe side), and the hold is recorded at its most-cost, not the actual cost.
+
+Meaning of `_open_usd(now, include_due=True)` (finding 3): `include_due` only decides whether open set-asides whose release time has passed are counted. In `_admit`,
+`_confirm_admit` and `resize()` it is called right after `_release_due` has closed every set-aside due at that same `now`, and a closed entry is never counted, so
+it never re-adds a released entry; the count after the release is the open total. The new test proves it with a due set-aside.
+
+Finding 5, callers of the removed `claude_money.release()` (whole repository searched at the working tree, all file types, `grep -rn` for `claude_money.release`, `release(`,
+`from apps.planner.claude_money import` and every `claude_money` import): the only call was `apps/planner/views.py` `_make_plan` (replaced by `keep_hold_open` in pass 1).
+`apps/planner/jobs.py`, `plans.py`, `backoffice.py`, the new management command and the three planner test files import the module and call other functions only
+(`release_refs`, `release_due`, `history`, `set_rate`, `resize`, ...). The remaining text mentions of `claude_money.release()` are in `docs/evidence/TASK-036-evidence.md`
+(existing, byte-identical, a record of pass 2 of TASK-036) and this file. No other caller exists.
+
+Reading of AC3's "no released entry is left": after the next hourly run (a released entry is deleted by the first run that finds it closed an hour earlier). One run
+may still leave a set-aside no plan names that is younger than 2 hours: the design's rule.
+
+### Known deviation for the next design reopen (review finding 6)
+
+`ClaudeTidyRun` rows are not pruned in this task (about 8 760 rows a year); design v024 keeps other planner records 3 years and deletes them in the daily job, which is
+in `apps/core` (prohibited here). Recorded for komy's next design reopen; no code change.
+
+### For the tester (review finding 7)
+
+Please verify at the task head: `tests/test_planner_task023.py` line 208 (`FINAL = "0012_..."`) against migrations 0013 and 0014 (the walk stops at 0012; neither new
+table is touched by a submit); migrations match the models (`tests/test_planner_migration_check.py`); `plans.finish` uses a conditional `QuerySet.update()` instead of `save()`
+(no `save()` override or signal on `Plan` is relied on); the build checks (no-fee, money-path) over the alert text.
 
 ## 3. Changed lines in existing tests (komy's question 9 allowance, `tests/test_planner_task036.py`)
 
@@ -96,3 +137,6 @@ Covering tests of the new state: `test_a_settle_that_failed_leaves_a_hold_the_jo
 Full suite at the working tree on f088577 (`pytest tests -q --create-db`, about 27 minutes): **3833 passed, 5 skipped, 0 failed** (1633.86 s). The new file
 `tests/test_planner_task038.py` holds 27 tests and no skip. The kept files named in the spec (`test_planner_task036.py` with the three lines above,
 `test_planner_task037.py`, `test_planner_job.py`, `test_planner_task030.py`, `test_planner_task023.py`, `test_planner_migration_check.py`) pass.
+
+Pass 2 (working tree on 1253e9c): `tests/test_planner_task038.py` now holds 31 test functions; the three planner task files together 112 passed; full suite
+(`pytest tests -q --create-db`, no other pytest running): **3839 passed, 5 skipped, 0 failed** (1670.82 s). No existing test line changed in pass 2 and no new skip.

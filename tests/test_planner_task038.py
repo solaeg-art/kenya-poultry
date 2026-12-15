@@ -25,7 +25,7 @@ from apps.core import clock, policy
 from apps.core.models import Alert
 from apps.planner import claude_money, client, jobs, limits, plans, standin
 from apps.planner.models import (
-    ClaudeCost, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeSettings, ClaudeTidyRun, Plan,
+    ClaudeCost, ClaudeDrawLink, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeSettings, ClaudeTidyRun, Plan,
     Step2Count,
 )
 from tests.test_planner_task036 import (
@@ -265,7 +265,7 @@ def test_ac2_delete_now_during_a_step_2_request_releases_at_once_and_the_request
     released = entry(aside_ref)
     assert released.state == ClaudeEntry.RELEASED and released.usd == 0     # nothing given back to it
     assert ClaudeEvent.objects.filter(entry_ref=aside_ref, kind=ClaudeEvent.BY_DELETE).count() == 1
-    assert costs() == [Decimal(3), Decimal(3)] and open_kes() == 0
+    assert costs() == [Decimal(3), Decimal(3)] and open_kes() == 0 and total_kes() <= 100
     assert not Step2Count.objects.exists()
 
 
@@ -283,7 +283,7 @@ def test_ac2_the_30_day_deletion_during_a_step_2_request_does_the_same(monkeypat
     page = confirm(token)
     assert busy(page) and not exists(token)
     assert entry(aside_ref).state == ClaudeEntry.RELEASED and entry(aside_ref).usd == 0
-    assert costs() == [Decimal(3), Decimal(3)] and open_kes() == 0
+    assert costs() == [Decimal(3), Decimal(3)] and open_kes() == 0 and total_kes() <= 100
     assert not Step2Count.objects.exists()
 
 
@@ -587,3 +587,117 @@ def test_the_resizing_step_with_no_rate_changes_nothing(settings):
     settings.PLANNER_CLAUDE_STEP2_MOST_USD = "0.07"
     assert claude_money.resize() == (claude_money.NO_RATE, 0)
     assert sizes() == before
+
+
+# ------------------------------------------- pass 2 (review findings 1 to 3)
+
+def broken_settle_step2(monkeypatch):
+    def broken(*args, **kwargs):
+        raise RuntimeError("made-up: the step 2 settle could not be written")
+
+    monkeypatch.setattr(claude_money, "settle_step2", broken)
+
+
+def test_finding_1_a_failed_step_2_settle_is_not_over_reserved_after_the_tidy_up_the_plan_back_in_step_1(
+        monkeypatch):
+    state(0)
+    token = make_plan()                                    # recorded 3, set-aside 6
+    standin.behave(standin.ERROR)                          # step 2 shows nothing: the plan goes back to step 1
+    broken_settle_step2(monkeypatch)
+    with pytest.raises(RuntimeError):
+        confirm(token)
+    monkeypatch.undo()
+    standin.reset()
+    standin.usage("0.03")
+    holds = ClaudeEntry.objects.filter(kind=ClaudeEntry.HOLD, state=ClaudeEntry.OPEN)
+    aside = entry(row(token).set_aside_ref)
+    assert holds.count() == 1 and holds.get().usd == Decimal("0.06")      # the hold stays open at its most-cost
+    assert aside.usd == Decimal("0.06") and aside.release_at is None      # the set-aside restored
+    assert recorded(JAN) + open_kes() == 3 + 12             # before the tidy-up: one step 2 most-cost more
+    clock.advance(minutes=12)
+    jobs.sweep()
+    assert recorded(JAN) == 3 + 6 and open_kes() == 0       # after: recorded cost plus nothing more reserved
+    assert entry(row(token).set_aside_ref).usd == 0
+    assert recorded(JAN) + open_kes() == 9 and total_kes() <= 100
+    jobs.sweep()
+    assert recorded(JAN) + open_kes() == 9                  # a second run changes nothing
+    assert not ClaudeDrawLink.objects.exists()
+
+
+def test_finding_1_the_same_state_with_step_2_shown_is_9_after_the_tidy_up(monkeypatch):
+    state(0)
+    token = make_plan()
+    broken_settle_step2(monkeypatch)
+    with pytest.raises(RuntimeError):
+        confirm(token)
+    monkeypatch.undo()
+    assert is_step2(token) and recorded(JAN) + open_kes() == 3 + 12
+    clock.advance(minutes=12)
+    jobs.sweep()
+    assert recorded(JAN) + open_kes() == 9 and open_kes() == 0 and total_kes() <= 100
+
+
+def test_finding_1_a_set_aside_drawn_only_in_part_gives_back_only_what_it_gave(monkeypatch):
+    state(0)
+    token = make_plan()
+    standin.script("[money_meaning]\nYou will make 5000 shillings.")
+    confirm(token)                                          # cost 3: the set-aside is back to 3 of 6
+    standin.reset()
+    standin.usage("0.03")
+    ref = row(token).set_aside_ref
+    assert entry(ref).usd == Decimal("0.03") and recorded(JAN) == 3 + 3
+    broken_settle_step2(monkeypatch)
+    with pytest.raises(RuntimeError):
+        confirm(token)                                      # the set-aside gives 3, free room 3
+    monkeypatch.undo()
+    assert entry(ref).usd == Decimal("0.03")                # restored
+    assert recorded(JAN) + open_kes() == 6 + 3 + 6
+    clock.advance(minutes=12)
+    jobs.sweep()
+    assert entry(ref).usd == 0 and recorded(JAN) == 6 + 6 and open_kes() == 0
+    assert recorded(JAN) + open_kes() == 12 and total_kes() <= 100
+
+
+def test_finding_1_a_link_left_by_a_released_hold_is_removed_and_a_released_set_aside_is_left_alone(monkeypatch):
+    state(0)
+    token = make_plan()
+    ref = row(token).set_aside_ref
+    standin.behave(standin.ERROR)
+    broken_settle_step2(monkeypatch)
+    with pytest.raises(RuntimeError):
+        confirm(token)
+    monkeypatch.undo()
+    standin.reset()
+    assert plans.delete_now(row(token))                     # the plan goes: its set-aside is released at once
+    assert entry(ref).state == ClaudeEntry.RELEASED
+    clock.advance(minutes=12)
+    jobs.sweep()
+    assert entry(ref).state == ClaudeEntry.RELEASED and recorded(JAN) == 3 + 6
+    assert not ClaudeDrawLink.objects.exists() and open_kes() == 0 and total_kes() <= 100
+
+
+def test_finding_2_a_platform_database_error_is_not_recorded_as_a_failed_planner_reach(monkeypatch):
+    state(0)
+
+    def platform_failure(*args, **kwargs):
+        raise OperationalError("made-up: the platform database failed")
+
+    monkeypatch.setattr(claude_money, "release_without_plan", platform_failure)
+    with pytest.raises(OperationalError):
+        jobs.sweep()
+    monkeypatch.undo()
+    assert ClaudeTidyRun.objects.get().planner_reached is True
+
+
+def test_finding_3_a_set_aside_already_due_is_not_counted_when_the_resizing_step_checks_the_fit(settings):
+    state(0)
+    due_token, waiting = make_plan(), make_plan()           # recorded 3 + 3, set-asides 6 + 6
+    due = row(due_token).set_aside_ref
+    ClaudeEntry.objects.filter(ref=due).update(release_at=clock.now() - dt.timedelta(minutes=1))
+    settings.PLANNER_CLAUDE_CAP_KES = "18"                  # 6 + (6 -> 8) = 14 fits; 6 + 6 + 6 + 2 = 20 would not
+    settings.PLANNER_CLAUDE_STEP2_MOST_USD = "0.08"
+    assert claude_money.resize() == (claude_money.RESIZED, 1)
+    assert entry(due).state == ClaudeEntry.RELEASED
+    assert ClaudeEvent.objects.filter(entry_ref=due, kind=ClaudeEvent.BY_LOCKED_STEP).count() == 1
+    assert entry(row(waiting).set_aside_ref).usd == Decimal("0.08")
+    assert recorded(JAN) + open_kes() == 6 + 8 and total_kes() <= 18
