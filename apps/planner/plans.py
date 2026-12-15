@@ -120,9 +120,18 @@ def clear_if_stale(plan):
         return False
     with policy.system_scope("planner: a stuck attempt is cleared"):
         if plan.state == Plan.STATE_WRITING:
-            removed, _ = Plan.objects.filter(
-                pk=plan.pk, state=Plan.STATE_WRITING, attempt_started_at__lt=cutoff,
-            ).delete()
+            # TASK-038: the stopped first attempt's set-aside goes with its
+            # row, under the row lock so a press that finished the row in
+            # between keeps its set-aside; released first, so a failure
+            # leaves the row, never an entry nothing could release.
+            with transaction.atomic(using="planner"):
+                row = Plan.objects.select_for_update().filter(
+                    pk=plan.pk, state=Plan.STATE_WRITING, attempt_started_at__lt=cutoff,
+                ).first()
+                removed = 0
+                if row is not None:
+                    claude_money.release_refs([row.set_aside_ref], ClaudeEvent.BY_JOB)
+                    removed, _ = Plan.objects.filter(pk=row.pk).delete()
         else:
             removed = Plan.objects.filter(
                 pk=plan.pk, state=Plan.STATE_CONFIRMING, attempt_started_at__lt=cutoff,
@@ -183,6 +192,31 @@ def clear_stale_attempts():
             state__in=(Plan.STATE_WRITING, Plan.STATE_CONFIRMING),
             attempt_started_at__lt=cutoff))
     return sum(1 for plan in stale if clear_if_stale(plan))
+
+
+def set_asides_with_a_plan(refs):
+    """Of these set-aside references, the ones a plan row names (the
+    hourly tidy-up, TASK-038). Raises when the planner database cannot be
+    read: the caller then releases nothing for lack of a plan."""
+    refs = list(refs)
+    found = set()
+    with policy.system_scope("planner: which set-asides have a live plan"):
+        for start in range(0, len(refs), BATCH):
+            found.update(Plan.objects.filter(set_aside_ref__in=refs[start:start + BATCH])
+                         .values_list("set_aside_ref", flat=True))
+    return found
+
+
+def set_asides_of_shown_plans(refs):
+    """Of these set-aside references, the ones whose plan shows step 2."""
+    refs = list(refs)
+    found = set()
+    with policy.system_scope("planner: which set-asides belong to a shown step 2"):
+        for start in range(0, len(refs), BATCH):
+            found.update(Plan.objects.filter(
+                set_aside_ref__in=refs[start:start + BATCH], state=Plan.STATE_STEP2,
+            ).values_list("set_aside_ref", flat=True))
+    return found
 
 
 def discard(plan):
@@ -275,13 +309,23 @@ def fill(text, outputs, lang):
 def finish(plan, outputs, result):
     """The stand-in answered: the row moves to preliminary with the rule
     outputs and the filled result text; outputs["tables_used"] carries
-    the version and fingerprint of every table used (ADR-003)."""
+    the version and fingerprint of every table used (ADR-003). One
+    conditional update (TASK-038): a row cleared or deleted meanwhile is
+    never revived, and then nothing is stored. Returns the plan, or None
+    when the row was no longer this writing attempt."""
+    moment = clock.now()
+    with policy.system_scope("planner: a plan became step 1"):
+        changed = Plan.objects.filter(
+            pk=plan.pk, state=Plan.STATE_WRITING, attempt=plan.attempt,
+        ).update(state=Plan.STATE_PRELIMINARY, outputs=outputs, result=result,
+                 tables_used=outputs.get("tables_used", []), updated_at=moment)
+    if changed != 1:
+        return None
     plan.state = Plan.STATE_PRELIMINARY
     plan.outputs = outputs
     plan.result = result
     plan.tables_used = outputs.get("tables_used", [])
-    plan.updated_at = clock.now()
-    plan.save(update_fields=["state", "outputs", "result", "tables_used", "updated_at"])
+    plan.updated_at = moment
     return plan
 
 

@@ -11,20 +11,59 @@ The sweep runs no other check (TASK-023 removed the daily limits list
 check, ADR-016 (5)) except the daily alert while no exchange rate is set
 (TASK-036) and the hourly release of due Claude set-asides (TASK-037); its run record holds only the two numbers.
 """
+from django.db import Error as DatabaseFailure
+from django.db import connections
+
 from apps.planner import claude_money, plans
+from apps.planner.models import ClaudeTidyRun
+
+
+def _planner_answers():
+    """Does the planner database answer right now?"""
+    try:
+        with connections["planner"].cursor() as cursor:
+            cursor.execute("SELECT 1")
+        return True
+    except DatabaseFailure:
+        return False
 
 
 def sweep():
-    """The body of the job; the numbers go into the run row."""
-    cleared = plans.clear_stale_attempts()
-    deleted = plans.delete_expired()
-    # TASK-036: the daily alert while no exchange rate is set. A side effect
-    # through the existing alert function; the return and the run record
-    # keep exactly the two numbers.
-    claude_money.rate_alert()
-    # TASK-037: every Claude set-aside past its release time is released,
-    # and a plan's missing kept time is copied back from the ledger. Neither
-    # adds a key to the return or the run record.
-    claude_money.release_due()
-    plans.copy_back_kept_times()
+    """The body of the job; the numbers go into the run row.
+
+    TASK-038: the steps that need no planner read run first and always (due
+    set-asides, holds past their budget plus 10 minutes, released entries,
+    the daily rate alert), so a lost planner database never stops them. The
+    planner-reading steps (stopped-attempt clearing, 30-day deletion, set-asides
+    without a live plan, set-asides of shown plans, kept-time copy-back) run
+    next; when the planner database cannot be read they are skipped, the
+    failed reach is recorded in the platform database and the error is raised
+    again, so the job's own failure record and the 3-hour heartbeat alert
+    still fire. The return and the run row keep exactly the two numbers; the
+    other counts go to `ClaudeTidyRun`."""
+    run = ClaudeTidyRun(planner_reached=True)
+    cleared = deleted = 0
+    failure = None
+    try:
+        claude_money.rate_alert()
+        run.due_released = claude_money.release_due()
+        run.holds_recorded = claude_money.record_stopped_holds()
+        try:
+            cleared = plans.clear_stale_attempts()
+            deleted = plans.delete_expired()
+            run.orphans_released = claude_money.release_without_plan(plans.set_asides_with_a_plan)
+            run.shown_released = claude_money.release_shown(plans.set_asides_of_shown_plans)
+            plans.copy_back_kept_times()
+        except DatabaseFailure as error:
+            # a failed planner reach only when the planner database does not
+            # answer; a platform-database error is raised the same way but is
+            # not recorded as a failed planner reach (review finding 2)
+            run.planner_reached = _planner_answers()
+            failure = error
+        run.entries_deleted = claude_money.delete_released()
+    finally:
+        run.cleared, run.deleted = cleared, deleted
+        run.save()
+    if failure is not None:
+        raise failure
     return {"deleted": deleted, "cleared": cleared}

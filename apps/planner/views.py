@@ -352,7 +352,14 @@ def _make_plan(token, values, lang, outputs, started):
             limits.count(limits.WITHHELD)
             outcome = (cost, False)
             return None
-        plans.finish(plan, outputs, check.result_text(filled))
+        if plans.finish(plan, outputs, check.result_text(filled)) is None:
+            # The attempt was stopped or its plan deleted while this request
+            # ran: the result is never stored or shown; only this request's
+            # own hold is settled, and the set-aside (released with the row)
+            # is not given anything back.
+            claimed = None
+            outcome = (cost, False)
+            return None
         limits.record_time(time.monotonic() - started)
         claimed = None
         outcome = (cost, True)
@@ -373,9 +380,14 @@ def _make_plan(token, values, lang, outputs, started):
                 try:
                     claude_money.settle(admission, cost, keep=keep)
                 except Exception:
-                    # Never leave the hold open (it has no release time):
-                    # give it back, and the set-aside unless a plan was made.
-                    claude_money.release(admission, keep=keep)
+                    # Never release the hold unrecorded (TASK-038): it stays
+                    # open so the pot keeps counting it, and the hourly
+                    # tidy-up records it at its most-cost. The set-aside goes
+                    # back unless a plan was made.
+                    try:
+                        claude_money.keep_hold_open(admission, keep=keep)
+                    except Exception:  # noqa: BLE001 - the first error is the one to show
+                        pass
                     raise
 
 
