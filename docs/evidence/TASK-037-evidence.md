@@ -109,3 +109,33 @@ The write-order failure is injected by replacing `plans._write_confirm` (the pla
 ## 6. Runs by the implementer
 
 See the task file's latest handoff for the full-suite figures.
+
+## Test run (tester)
+
+Tester pass 1 (fresh conversation), 2026-12-15. Head `376077a105f0e24cca73d5657bf72a128301ca74` (376077a) on `t-056-confirm-money`, base 077ba04; `git status --porcelain` clean at start.
+
+- Task tests command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests/test_planner_task037.py /home/user/nakuru-poultry-platform/tests/test_planner_task036.py /home/user/nakuru-poultry-platform/tests/test_planner_task023.py /home/user/nakuru-poultry-platform/tests/test_planner_job.py /home/user/nakuru-poultry-platform/tests/test_planner_migration_check.py -v -rA --create-db -o addopts=""`
+- Result: **125 passed, 1 skipped, 0 failed, 0 errors** (126 collected, 26.00s). The skip is the existing `tests/test_planner_task023.py::test_timed_ac7_100_step1_submits_with_the_standin_delayed_like_the_service` (needs `NAKURU_PLANNER_TIMED_RUNS=1`), not a new skip. New `tests/test_planner_task037.py`: 24/24 passed; kept files: test_planner_task036.py 62/62, test_planner_task023.py 17 passed + 1 skipped, test_planner_job.py 16/16, test_planner_migration_check.py 12/12.
+- **Tests authored by:** implementer this task (24 tests in `tests/test_planner_task037.py`); kept tests pre-existing.
+- Diff: `git diff --stat 077ba04 HEAD` = 11 files changed, +1151/-41: `apps/planner/` files (claude_money.py, jobs.py, models.py, plans.py, routers.py [registers `claudeevent` in the platform set], views.py, wording.json, new additive migration 0012), new `docs/evidence/TASK-037-evidence.md`, `tests/test_planner_task023.py` line 208 only (komy's allowance), new `tests/test_planner_task037.py`. Migrations 0001-0011 byte-identical; `tests/conftest.py` and every other existing test byte-identical; `config/`, `apps/core/`, `apps/numreader/`, `templates/` and shared templates untouched; no key, token, password or address added.
+- CI at head: run 49623366615 on `t-056-confirm-money` (head 376077a), conclusion **success**; job 152824412860 (`test`) step `Run python -m pytest --create-db` success; pytest summary **3804 passed, 7 skipped in 1417.10s (0:23:37)**; head skips 7 = base skips 7 (no new skipped test).
+
+Acceptance-criteria coverage (task tests; all passed):
+
+| AC | Covering test(s) / evidence | Result |
+| --- | --- | --- |
+| AC1 | `test_ac1_the_first_confirm_keeps_the_set_aside_and_step_2_draws_on_it_while_new_plans_are_paused`; `test_ac1_a_failed_attempt_keeps_the_set_aside_kept_and_gives_back_what_it_drew_beyond_its_cost`; `test_ac1_a_settle_that_fails_never_lowers_what_the_pot_counts`; `test_ac1_a_repeat_failure_credits_the_set_aside_only_with_what_it_gave`; `test_ac1_another_attempt_starts_only_when_its_check_passes`; `test_ac1_delete_now_releases_the_set_aside_at_once_and_so_does_the_30_day_deletion`; `test_ac1_a_cost_belongs_to_the_month_of_the_confirm_press_that_admitted_it` | pass |
+| AC2 | `test_ac2_the_7_day_fixture_amounts_at_every_step` (all VER-008 amounts/checks, every step <= 100) | pass |
+| AC3 | `test_ac3_a_release_time_belongs_to_the_entry_not_the_plans_state`; `test_ac3_a_new_start_just_after_the_release_time_finds_the_due_set_asides_released_with_the_job_stopped`; `test_ac3_the_sweep_return_and_run_record_keep_exactly_the_two_numbers` | pass |
+| AC4 | `test_ac4_a_late_press_writes_its_new_kept_set_aside_at_the_step_2_most_cost_before_the_draw`; `test_ac4_on_day_8_with_room_a_confirm_writes_a_new_kept_set_aside_and_step_2_is_made`; `test_ac4_without_room_a_late_confirm_writes_nothing_makes_no_request_and_a_later_press_passes`; `test_ac4_a_plan_with_no_ledger_entry_is_checked_the_same_way_at_its_press`; `test_ac4_a_confirm_just_before_the_release_time_is_kept_and_at_it_is_late_checked`; `test_ac4_a_confirm_racing_the_release_is_either_kept_or_late_checked_never_both` | pass |
+| AC5 | `test_ac5_a_failed_plan_row_write_leaves_the_entries_kept_and_the_next_press_continues`; `test_ac5_the_next_press_continues_even_before_the_tidy_up_has_run`; `test_ac5_a_late_set_aside_made_by_a_press_whose_plan_write_failed_is_released` | pass |
+| AC6 | `test_ac6_a_second_confirm_while_one_runs_gets_the_busy_message_and_touches_no_money`; `test_ac6_a_confirm_and_a_new_submit_competing_for_the_last_room_never_pass_the_cap` (two connections modelled by threads with barrier, as in TASK-036) | pass |
+| AC7 | `test_ac7_the_late_confirmer_line_is_a_new_unapproved_entry_in_both_languages`; `test_ac7_the_new_platform_table_holds_only_references_kinds_times_and_numbers`; owner komy's reading recorded 2026-12-15 ("All good"); diff checks above; CI run 49623366615 success (3804 passed, 7 skipped); full suite is the lead's run | pass (reading done by owner; CI summary above) |
+
+Reviewer routings:
+- Pass 1 finding 7 confirmed: `apps/planner/plans.py` line 15 is `import datetime as dt` (unchanged from base); `copy_back_kept_times` uses `dt.timedelta`.
+- Pass 2 finding A (known behaviour, routed to TASK-038): `keep_draw_open` leaves the draw's hold OPEN (KES 6 in the fixture) and restores the set-aside to its pre-draw amount (KES 6), so after a failed `settle_step2` the pot over-reserves one step 2 most-cost (test: 3 recorded + 12 open = 15 vs true commitment 9). It is in the safe direction (money is neither lost nor double-spent; the cap cannot be exceeded) and is repaired by TASK-038's tidy-up. Covered by `test_ac1_a_settle_that_fails_never_lowers_what_the_pot_counts` (asserts after >= before and after <= 100, one open hold of KES 6, set-aside restored to KES 6, plan in STEP2).
+- Pass 2 docs note 1 (known behaviour, routed to TASK-038): TASK-038's tidy-up releases the set-aside of a plan whose step 2 is shown (not only when the plan is deleted); in the failed-settle case step 2 may already be written as shown.
+- Pass 2 docs note 2 (known behaviour, routed to TASK-038): finding A is unfixed at this head; the over-count (one step 2 most-cost), its safe direction and repair by TASK-038's tidy-up are named above.
+
+AC7 reading: komy read `message_late` Swahili beside its English line on 2026-12-15 and said "All good" (natural and the same), as recorded in the task's Decisions log; done by the owner, not re-read by the tester. Full suite: lead's run (tester ran only the task test files above). No failures; no isolation rerun needed.
