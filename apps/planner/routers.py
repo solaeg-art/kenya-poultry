@@ -13,7 +13,9 @@ class PlannerRouter:
     # The planner models that live in the platform database (ADR-002).
     PLATFORM_MODELS = frozenset({
         "arrangement", "invalidinputcount", "outcomecount", "plantimebucket",
-        "limitscheckstatus", "limitscount", "tableerrorcount", "step2count"})
+        "limitscheckstatus", "limitscount", "tableerrorcount", "step2count",
+        # TASK-036: the Claude money ledger (ADR-007), platform database only.
+        "claudemonth", "clauderate", "claudesettings", "claudeentry", "claudecost"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

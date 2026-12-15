@@ -73,3 +73,25 @@ def at(*args):
 
 def days(n):
     return dt.timedelta(days=n)
+
+
+@pytest.fixture(autouse=True)
+def planner_made_up_exchange_rate(request):
+    """TASK-036: komy's Claude limit starts no plan until a rate is set, so
+    every test that can reach the database starts with one made-up rate
+    (KES 100 for one US dollar); the tests of the unset-rate behaviour delete
+    it inside themselves. The fixture sets nothing else, holds no key and
+    makes no outbound connection."""
+    marker = request.node.get_closest_marker("django_db")
+    wants_db = marker is not None or {"db", "transactional_db"} & set(request.fixturenames)
+    databases = marker.kwargs.get("databases") if marker is not None else None
+    if not wants_db or (databases not in (None, "__all__") and "default" not in databases):
+        yield
+        return
+    from decimal import Decimal
+
+    from apps.planner.models import ClaudeRate
+
+    request.getfixturevalue("db")
+    ClaudeRate.objects.create(kes_per_usd=Decimal("100"), set_at=clock.now())
+    yield

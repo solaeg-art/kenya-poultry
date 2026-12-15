@@ -17,6 +17,7 @@ all in every worker, which the timed runs need (AC6, AC7).
 import os
 import random
 import threading
+from decimal import Decimal
 
 from apps.planner import check, fields, step2_wording, wording
 
@@ -27,8 +28,19 @@ REFUSE = "refuse"
 ERROR = "error"
 MODES = (GOOD, TEXT, SILENT, REFUSE, ERROR)
 
+# TASK-036: the made-up cost, in US dollars, the stand-in reports for every
+# reply (a test copy has no bill); a test sets another with usage().
+DEFAULT_USAGE_USD = Decimal("0.01")
+
 # The longest a silent stand-in waits (a stand-in that never answers).
 SILENT_LIMIT_SECONDS = 3600.0
+
+
+class Reply(str):
+    """A reply text that also carries the made-up cost of the request in
+    US dollars (`usd`); it is an ordinary text everywhere else."""
+
+    usd = DEFAULT_USAGE_USD
 
 
 class Refused(Exception):
@@ -47,10 +59,26 @@ _mode = GOOD
 _scripted = None
 _stop = threading.Event()
 _rng = None
+_usage_usd = DEFAULT_USAGE_USD
+
+
+def usage(usd):
+    """Make every later reply report this made-up cost in US dollars."""
+    global _usage_usd
+    with _LOCK:
+        _usage_usd = Decimal(str(usd))
+
+
+def _reply(value, usd):
+    if not isinstance(value, str):
+        return value
+    reply = Reply(value)
+    reply.usd = usd
+    return reply
 
 
 def reset():
-    global _delay_seconds, _mode, _scripted, _stop, _rng
+    global _delay_seconds, _mode, _scripted, _stop, _rng, _usage_usd
     with _LOCK:
         _stop.set()  # lets any call still waiting end
         _stop = threading.Event()
@@ -60,6 +88,7 @@ def reset():
         _mode = GOOD
         _scripted = None
         _rng = None
+        _usage_usd = DEFAULT_USAGE_USD
 
 
 def slow(seconds):
@@ -151,6 +180,7 @@ def record(inputs, lang, rules=None, layout="step1", kinds=None):
         mode = _mode
         scripted = _scripted
         stop = _stop
+        usd = _usage_usd
         _delays.append(delay)
     if mode == GOOD:
         mode = os.environ.get("NAKURU_PLANNER_STANDIN_MODE", "").strip() or GOOD
@@ -164,8 +194,8 @@ def record(inputs, lang, rules=None, layout="step1", kinds=None):
     if mode == ERROR:
         raise Failed("error")
     if mode == TEXT:
-        return scripted(request) if callable(scripted) else scripted
-    return text(lang, layout, kinds if kinds else _kinds_of(inputs))
+        return _reply(scripted(request) if callable(scripted) else scripted, usd)
+    return _reply(text(lang, layout, kinds if kinds else _kinds_of(inputs)), usd)
 
 
 def requests():

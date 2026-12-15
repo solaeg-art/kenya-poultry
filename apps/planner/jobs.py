@@ -8,13 +8,18 @@ It is idempotent: a second run finds nothing more to do. It takes no lock
 on the call slots and never waits for a running request.
 
 The sweep runs no other check (TASK-023 removed the daily limits list
-check, ADR-016 (5)); its run record holds only the two numbers.
+check, ADR-016 (5)) except the daily alert while no exchange rate is set
+(TASK-036); its run record holds only the two numbers.
 """
-from apps.planner import plans
+from apps.planner import claude_money, plans
 
 
 def sweep():
     """The body of the job; the numbers go into the run row."""
     cleared = plans.clear_stale_attempts()
     deleted = plans.delete_expired()
+    # TASK-036: the daily alert while no exchange rate is set. A side effect
+    # through the existing alert function; the return and the run record
+    # keep exactly the two numbers.
+    claude_money.rate_alert()
     return {"deleted": deleted, "cleared": cleared}

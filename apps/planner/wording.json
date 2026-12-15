@@ -212,6 +212,10 @@
       "en": "The planner is busy, please try again later",
       "sw": "Mpangaji ana shughuli, tafadhali jaribu tena baadaye"
     },
+    "message_pause": {
+      "en": "New plans are paused for now, so the planner cannot make yours just yet. Please try again later.",
+      "sw": "Mipango mipya imesimamishwa kwa sasa, kwa hiyo mpangaji hawezi kutengeneza wako sasa hivi. Tafadhali jaribu tena baadaye."
+    },
     "message_post_only": {
       "en": "Open the planner form to get a plan.",
       "sw": "Fungua fomu ya mpangaji kupata mpango."
