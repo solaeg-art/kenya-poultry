@@ -734,8 +734,8 @@ def test_a_failing_settle_gives_the_hold_back_and_keeps_no_slot(monkeypatch):
     monkeypatch.setattr(claude_money, "settle", broken)
     with pytest.raises(RuntimeError):
         submit(Client(raise_request_exception=True))
-    assert not ClaudeEntry.objects.filter(kind=ClaudeEntry.HOLD, state=ClaudeEntry.OPEN).exists()
-    assert open_kes() == 12 + 6      # the earlier set-aside, and the shown plan's own set-aside
+    assert ClaudeEntry.objects.filter(kind=ClaudeEntry.HOLD, state=ClaudeEntry.OPEN).count() == 1
+    assert open_kes() == 12 + 6 + 4  # the earlier set-aside, the shown plan's own set-aside, and the hold left open
     assert limits.in_use() == 0
     assert total_kes() <= 100
 
@@ -750,7 +750,7 @@ def test_a_failing_settle_on_a_start_that_shows_nothing_gives_back_hold_and_set_
     monkeypatch.setattr(claude_money, "settle", broken)
     with pytest.raises(RuntimeError):
         submit(Client(raise_request_exception=True))
-    assert open_kes() == 12 and plan_rows() == 0
+    assert open_kes() == 12 + 4 and plan_rows() == 0   # the hold stays open; the set-aside is given back
     assert limits.in_use() == 0
 
 

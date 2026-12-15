@@ -17,7 +17,9 @@ class PlannerRouter:
         # TASK-036: the Claude money ledger (ADR-007), platform database only.
         "claudemonth", "clauderate", "claudesettings", "claudeentry", "claudecost",
         # TASK-037: the release facts (kept, released by which path, how late).
-        "claudeevent"})
+        "claudeevent",
+        # TASK-038: each hourly run's money tidy-up counts and failed reach.
+        "claudetidyrun"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

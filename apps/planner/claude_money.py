@@ -23,8 +23,16 @@ inside the next locked step or by the hourly job. A Confirm with no usable
 set-aside (a late confirmer, a plan made before the ledger) is checked for
 room at that press (`confirm_admit`); each press is a new check.
 
-Out of scope here (other tasks): stopped attempts, deletions and the re-sizing step (TASK-038),
-the page's money sections (TASK-039).
+TASK-038 adds the tidy-up of every failure: the hourly job records a hold
+older than its budget plus 10 minutes at its most-cost (a stopped attempt,
+or a settle that failed), releases set-asides no plan names after 2 hours
+(only when the planner database answered) and of plans that show step 2,
+and deletes released entries; the re-sizing step (`resize`) sizes untouched
+set-asides to a new step 2 most-cost before the new web process starts; a
+running copy whose settings differ from the recorded ones alerts komy.
+
+Out of scope here (other tasks): the restore (TASK-040), the page's money
+sections (TASK-039).
 """
 import datetime as dt
 import hashlib
@@ -35,6 +43,7 @@ from django.db import transaction
 from django.db.models import Q, Sum
 
 from apps.core import alerts, audit, clock
+from apps.planner import client
 from apps.planner.models import (
     ClaudeCost, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate, ClaudeSettings,
 )
@@ -53,6 +62,16 @@ CAP_KES = Decimal("25000")
 STEP1_MOST_USD = Decimal("0.04")
 STEP2_MOST_USD = Decimal("0.07")
 RELEASE_AFTER = dt.timedelta(days=7)
+
+# The hourly tidy-up (TASK-038, ADR-007 (6), design flow 7).
+HOLD_GRACE = dt.timedelta(minutes=10)     # a hold is stopped when older than its budget plus this
+NO_PLAN_AFTER = dt.timedelta(hours=2)     # a set-aside no plan names is released after this
+RELEASED_KEPT_FOR = dt.timedelta(hours=1)  # a released entry is deleted by the first run after this
+
+# What the re-sizing step can end as.
+RESIZED = "resized"
+UNCHANGED = "unchanged"
+REFUSED = "refused"      # the higher most-costs would not fit: nothing changed
 
 RATE_MAX = Decimal("10000")
 KES_STEP = Decimal("0.000001")
@@ -127,7 +146,10 @@ def fast_verdict():
     settings_ok = row is None or row.fingerprint == fingerprint()
     month = ClaudeMonth.objects.filter(month=this_month(now)).first()
     recorded = Decimal(0) if month is None else month.recorded_kes
-    return _decide(recorded, _open_usd(now), rate, settings_ok)
+    verdict = _decide(recorded, _open_usd(now), rate, settings_ok)
+    if verdict == SETTINGS_CHANGED:
+        settings_alert()
+    return verdict
 
 
 def _lock_month(moment=None):
@@ -183,7 +205,31 @@ def release_due():
         return _release_due(now, ClaudeEvent.BY_JOB)
 
 
+def settings_alert():
+    """The running copy's money settings differ from the recorded ones: komy
+    gets one alert a day. The text holds no count and no plan data, and a
+    failure to send never changes the farmer's answer (the busy message)."""
+    try:
+        return alerts.send(
+            "planner_settings_changed",
+            "A running copy of the planner has Claude money settings that differ from the "
+            "recorded ones, so it starts nothing new. Run the re-sizing step, or restart "
+            "that copy with the recorded settings.",
+            dedupe_key="planner-settings-changed", dedupe_hours=24)
+    except Exception:  # noqa: BLE001 - the busy message stands whatever the alert does
+        return None
+
+
 def admit():
+    """The locked step for a new step 1 (see `_admit`); a settings mismatch
+    also alerts komy, after the locked step has ended."""
+    verdict, admission = _admit()
+    if verdict == SETTINGS_CHANGED:
+        settings_alert()
+    return verdict, admission
+
+
+def _admit():
     """The locked step for a new step 1 (ADR-007 (1)): in one transaction on
     the current month row, (0) release every open set-aside whose release
     time has passed, (1) check the money-settings fingerprint, (4) check
@@ -251,13 +297,19 @@ def settle(admission, usd=None, keep=True):
     return True
 
 
-def release(admission, keep=False):
-    """Give the hold back unrecorded, and the set-aside too unless `keep`:
-    the way out when settle itself fails, so nothing stays open for ever."""
+def keep_hold_open(admission, keep=False):
+    """`settle` itself failed (TASK-038, komy's answer to question 9): never
+    release the hold unrecorded, since a billed request would then be missing
+    from the recorded cost. The hold stays OPEN, so the pot keeps counting
+    it and the hourly tidy-up records it at its most-cost once it is older
+    than its budget plus 10 minutes. The set-aside goes back at once unless
+    a plan was made (`keep`)."""
+    if keep:
+        return
     now = clock.now()
-    refs = [admission.hold] if keep else [admission.hold, admission.set_aside]
     with transaction.atomic(using="default"):
-        ClaudeEntry.objects.filter(ref__in=refs, state=ClaudeEntry.OPEN).update(
+        _lock_month(now)
+        ClaudeEntry.objects.filter(ref=admission.set_aside, state=ClaudeEntry.OPEN).update(
             state=ClaudeEntry.RELEASED, closed_at=now)
 
 
@@ -267,6 +319,15 @@ def _kept_time(entry_ref):
 
 
 def confirm_admit(set_aside_ref):
+    """The locked step for a Confirm (see `_confirm_admit`); a settings
+    mismatch also alerts komy, after the locked step has ended."""
+    verdict, admission = _confirm_admit(set_aside_ref)
+    if verdict == SETTINGS_CHANGED:
+        settings_alert()
+    return verdict, admission
+
+
+def _confirm_admit(set_aside_ref):
     """The locked step for a Confirm (ADR-007 (2), (3), design "The 7-day
     release"): in one transaction on the current month row, (0) release
     every due set-aside, (1) check the settings, then decide:
@@ -357,7 +418,7 @@ def settle_step2(admission, usd=None, shown=False):
 def keep_draw_open(admission):
     """`settle_step2` itself failed: never release the draw unrecorded. The
     hold stays OPEN, so the pot keeps accounting for the attempt (its
-    most-cost, until TASK-038's tidy-up of stopped attempts records it), and
+    most-cost, until the hourly tidy-up of stopped attempts records it), and
     the set-aside is restored to its pre-draw amount, so the cap is never
     under-counted. A set-aside that is no longer open is left as it is."""
     with transaction.atomic(using="default"):
@@ -460,3 +521,113 @@ def rate_alert():
         "No exchange rate is set for the planner's Claude limit, so no new plan starts. "
         "Set it on the planner page in the back office.",
         dedupe_key="planner-rate-missing", dedupe_hours=24)
+
+
+# ------------------------------------------------- the hourly money tidy-up
+# TASK-038 (ADR-007 (6), design flow 7). `release_due` above is the first
+# step; the steps below never need the planner database except where a
+# function takes plan answers as an argument.
+
+def record_stopped_holds():
+    """Every hold still open after its budget plus 10 minutes belongs to an
+    attempt that was stopped (a killed process) or whose settle failed: it
+    is recorded at its most-cost, once, in the month of its own admission
+    (komy, 2026-12-15), valued as `settle` values it. Needs a rate; with
+    none nothing is recorded (no start can happen then either). Returns how
+    many holds were recorded."""
+    now = clock.now()
+    cutoff = now - dt.timedelta(seconds=client.budget_seconds()) - HOLD_GRACE
+    if current_rate() is None:
+        return 0
+    stale = list(ClaudeEntry.objects.filter(
+        kind=ClaudeEntry.HOLD, state=ClaudeEntry.OPEN, created_at__lt=cutoff
+    ).values_list("created_at", flat=True))
+    recorded = 0
+    for first_of_month in sorted({this_month(created) for created in stale}):
+        with transaction.atomic(using="default"):
+            month = _lock_month(dt.datetime.combine(
+                first_of_month, dt.time(12, 0), tzinfo=clock.EAT))
+            for hold in ClaudeEntry.objects.select_for_update().filter(
+                    kind=ClaudeEntry.HOLD, state=ClaudeEntry.OPEN, created_at__lt=cutoff):
+                if this_month(hold.created_at) == first_of_month:
+                    _record_cost(month, hold, None, now)
+                    recorded += 1
+    return recorded
+
+
+def open_set_aside_refs(created_before=None):
+    """References of the open set-asides (made before `created_before`, when
+    given): the hourly tidy-up asks the planner database which have a plan."""
+    rows = ClaudeEntry.objects.filter(kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN)
+    if created_before is not None:
+        rows = rows.filter(created_at__lt=created_before)
+    return list(rows.values_list("ref", flat=True))
+
+
+def release_without_plan(has_plan):
+    """Release every open set-aside older than 2 hours that no plan names.
+    `has_plan` answers, for a list of references, the set that a plan names;
+    it raises when the planner database is unreachable, and then nothing is
+    released for lack of a plan. Returns how many were released."""
+    refs = open_set_aside_refs(clock.now() - NO_PLAN_AFTER)
+    if not refs:
+        return 0
+    named = has_plan(refs)
+    return release_refs([ref for ref in refs if ref not in named], ClaudeEvent.BY_JOB)
+
+
+def release_shown(shown_refs):
+    """Release every open set-aside whose plan shows step 2 (a release that
+    was lost to a failure or a kill). `shown_refs` answers, for a list of
+    references, the set whose plan shows step 2. Returns how many."""
+    refs = open_set_aside_refs()
+    if not refs:
+        return 0
+    return release_refs(list(shown_refs(refs)), ClaudeEvent.BY_SHOWN)
+
+
+def delete_released():
+    """Released entries are deleted by the first run that finds them closed
+    at least an hour earlier. Costs and release facts stay. Returns how many."""
+    cutoff = clock.now() - RELEASED_KEPT_FOR
+    return ClaudeEntry.objects.filter(state=ClaudeEntry.RELEASED, closed_at__lte=cutoff).delete()[0]
+
+
+def resize():
+    """The re-sizing step (ADR-007, design flow 17), run by hand before the
+    new web process starts, with the new settings in force. When the
+    recorded fingerprint differs from this process's: in one locked step,
+    every untouched set-aside (open, still carrying a release time, so never
+    drawn on) is sized to the new step 2 most-cost; a set-aside drawn on and
+    every hold stay as they are. Higher most-costs must fit the cap (recorded
+    plus open plus the increase) or nothing changes and the step is refused,
+    the old settings staying in use. On success the new fingerprint is
+    recorded, so a process still on the old settings is refused at its next
+    locked step. Returns (verdict, how many set-asides were re-sized)."""
+    now = clock.now()
+    with transaction.atomic(using="default"):
+        month = _lock_month(now)
+        _release_due(now, ClaudeEvent.BY_LOCKED_STEP)
+        rate = current_rate()
+        if rate is None:
+            return NO_RATE, 0
+        recorded = ClaudeSettings.objects.filter(id=1).first()
+        if recorded is not None and recorded.fingerprint == fingerprint():
+            return UNCHANGED, 0
+        most = step2_most_usd()
+        untouched = list(ClaudeEntry.objects.select_for_update().filter(
+            kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN, release_at__isnull=False))
+        increase = sum((max(Decimal(0), most - row.usd) for row in untouched), Decimal(0))
+        if increase > 0 and month.recorded_kes + (
+                _open_usd(now, include_due=True) + increase) * rate > cap_kes():
+            return REFUSED, 0
+        for row in untouched:
+            row.usd = most
+            row.save(update_fields=["usd"])
+        if recorded is None:
+            ClaudeSettings.objects.create(fingerprint=fingerprint(), recorded_at=now)
+        else:
+            recorded.fingerprint = fingerprint()
+            recorded.recorded_at = now
+            recorded.save(update_fields=["fingerprint", "recorded_at"])
+    return RESIZED, len(untouched)
