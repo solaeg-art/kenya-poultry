@@ -101,3 +101,20 @@ def site_plan_samples():
                         "svg": site_plan.render(s2["design"], s2["base"]["unit"], s2["base"]["land_length"],
                                                 s2["base"]["land_width"], lang)})
     return out
+
+
+TYPES = ("layers", "broilers", "kienyeji")
+
+
+def type_samples():
+    """TASK-034 (ADR-011 (7) (x), AC3): the smallest (20 birds) and the largest (5,000 birds) house of each
+    of the three types, English and Swahili, metres; every part sized from the committed made-up tables."""
+    out = []
+    for kind in TYPES:
+        for design, birds in (("smallest", 20), ("largest", 5000)):
+            parts, house = stored(kind, birds)
+            for lang in LANGS:
+                out.append({"name": f"type-{kind}-{design}-{lang}", "design": design, "lang": lang, "unit": "metres",
+                            "type": kind, "parts": parts, "house": house,
+                            "svg": house_view.render(parts, house["length_m"], house["width_m"], lang, "metres")})
+    return out

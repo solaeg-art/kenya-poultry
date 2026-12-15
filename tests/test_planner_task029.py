@@ -426,9 +426,9 @@ def test_the_print_rules_put_the_drawing_on_its_own_page_in_black_on_white_and_t
     printed = template[template.rindex("@media print{"):template.index("</style>")]
     assert ".drawing{break-before:page;break-after:page;break-inside:avoid}" in printed
     assert ".drawing .print-top{position:static;width:auto;height:auto;overflow:visible}" in printed
-    assert "grid-template-columns:1fr 1fr" in printed
+    assert "grid-template-columns:1fr;" in printed and "grid-template-columns:1fr 1fr" not in printed   # TASK-034: one column, the full content width
     assert "stroke:#000" in printed and "fill:#000" in printed
-    assert ".drawing svg{display:block;width:100%;max-width:360px" in template          # fits a 360 pixel phone on screen
+    assert ".drawing svg{display:block;width:100%;height:auto" in template and "max-width:360px" not in template   # TASK-034: the whole content width, which fits a 360 pixel phone
     assert ".print-top{position:absolute;left:-9999px" in template and "display:none" not in template.split("@media print{")[-1]
     for name in ("_front_link.html", "_marker.html", "_tab.html"):
         assert (ROOT / "templates" / "planner" / name).exists()

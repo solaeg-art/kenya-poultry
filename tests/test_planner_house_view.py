@@ -162,7 +162,8 @@ def test_ac1_fixture_i_a_no_source_ridge_is_drawn_dashed_and_marked_not_to_scale
     dashed = [p for p in root.iter(f"{SVG}polygon") if p.get("class") == "dash"]
     assert len(dashed) == 2 and all(p.get("fill") == "none" for p in dashed)   # the roof and the gable edge
     assert len(by_class(root, "line", "dash")) == 1                             # the ridge line
-    filled = [p for p in root.iter(f"{SVG}polygon") if p.get("class") == "ol" and p.get("fill") == "#c98f4f"]
+    # TASK-034: the restyle's roof tone is the roof class (and its shading); the no-source roof has neither
+    filled = [p for p in root.iter(f"{SVG}polygon") if {"roof", "sh"} & set(p.get("class", "").split())]
     assert not filled                                                           # no roof fill
     # the ridge's drawn height equals the placeholder
     frame = by_class(root, "line", "fr")
@@ -233,7 +234,11 @@ def test_ac2_each_sample_is_at_most_300_kb_and_loads_nothing_outside(sample):
     assert len(svg.encode("utf-8")) <= 300 * 1024
     assert "<image" not in svg and "@import" not in svg and "@font-face" not in svg and "<script" not in svg
     assert not re.search(r"(href|src)\s*=", svg)
-    assert re.findall(r"url\(([^)]*)\)", svg) == ["#hv-mesh"] * svg.count("url(")      # only the inline pattern
+    # TASK-034: every url(...) points to a pattern (or the soft-shadow filter and shading gradient) defined in this same svg
+    defined = set(re.findall(r'<(?:pattern|filter|linearGradient) id="([^"]+)"', svg))
+    assert {"hv-roof", "hv-mesh", "hv-meshd", "hv-door", "hv-block", "hv-blockd", "hv-soft", "hv-shade"} == defined
+    assert re.findall(r"url\(#([^)]*)\)", svg) and svg.count("url(") == len(re.findall(r"url\(#([^)]*)\)", svg))
+    assert set(re.findall(r"url\(#([^)]*)\)", svg)) <= defined
     assert re.findall(r"https?://[^\"' <>]+", svg) == ["http://www.w3.org/2000/svg"]   # the namespace, no fetch
     assert "font-family" not in svg and "sans-serif" in svg                            # a generic stack, no file
 
@@ -250,7 +255,9 @@ const items = JSON.parse(fs.readFileSync(listFile, 'utf8'));
 function analyse(svg) {
   const box = svg.getBoundingClientRect();
   const rect = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
-  const texts = [...svg.querySelectorAll('text')].map((e) => ({ id: e.getAttribute('data-item') || e.getAttribute('data-part') || e.getAttribute('data-side') || e.getAttribute('data-group') || e.textContent, ...rect(e) }));
+  // TASK-034: the symbols' labels and the fixed textures and symbol lines are extra texts: they are measured for overlap and
+  // clipping with every other text, and counted apart so the counts of the labels of the exact drawing stay as they were
+  const texts = [...svg.querySelectorAll('text')].map((e) => ({ id: e.getAttribute('data-item') || e.getAttribute('data-part') || e.getAttribute('data-side') || e.getAttribute('data-group') || e.getAttribute('data-symbol') || e.getAttribute('data-fixed') || e.textContent, extra: e.hasAttribute('data-symbol') || e.hasAttribute('data-fixed'), ...rect(e) }));
   const leaders = [...svg.querySelectorAll('line.ld')].map((e) => {
     const m = e.getScreenCTM();
     const p = (x, y) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
@@ -265,7 +272,8 @@ function analyse(svg) {
     });
   });
   leaders.forEach((ends, k) => ends.forEach((p) => texts.forEach((t) => { if (hit(t, p)) leaderInText.push([k, t.id]); })));
-  return { width: box.width, height: box.height, texts: texts.length, leaders: leaders.length, overlaps, clipped, leaderInText };
+  return { width: box.width, height: box.height, texts: texts.filter((t) => !t.extra).length, extraTexts: texts.filter((t) => t.extra).length,
+           leaders: leaders.length, overlaps, clipped, leaderInText };
 }
 
 (async () => {
@@ -410,7 +418,7 @@ def browser_report(tmp_path_factory):
             pages.append((f"page-{name}-{lang}", t29.partial_page(s2, lang),
                           t29.top_lines(s2, lang) if s2["base"]["case"] == 3 else []))
     try:
-        return browser_check(SAMPLES + FIXTURE_II + fx.site_plan_samples() + fx.fallback_samples(),
+        return browser_check(SAMPLES + FIXTURE_II + fx.site_plan_samples() + fx.fallback_samples() + fx.type_samples(),
                              tmp_path_factory.mktemp("house_view"), pages, _plan_pages_with_link())
     except RuntimeError as error:
         if "Cannot find module" in str(error) or "Executable doesn't exist" in str(error):
@@ -428,7 +436,7 @@ def test_ac3_no_two_labels_overlap_none_clipped_at_360_pixels_and_a_screenshot_o
     svgs = [e for e in browser_report if e.get("kind") not in ("page", "link")]
     pages = [e for e in browser_report if e.get("kind") == "page"]
     links = [e for e in browser_report if e.get("kind") == "link"]
-    assert len(svgs) == 12 + 4 + 14 and len(pages) == 10
+    assert len(svgs) == 12 + 4 + 14 + 12 and len(pages) == 10      # TASK-034: and the smallest and largest house of each type, both languages
     # TASK-030: the long private link wraps at 360 pixels on step 1 and step 2 pages, both
     # languages: no sideways scroll, the link ends inside the page, and it wraps (its box is taller than one line)
     assert sorted(e["name"] for e in links) == ["link-step1-en", "link-step1-sw", "link-step2-en", "link-step2-sw"]

@@ -32,7 +32,7 @@ h4{margin:0.6rem 0 0.1rem;font-size:0.95rem}
 .print-top{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .drawing p.build-from{font-weight:bold;font-size:1.05rem}
 .drawing .figs{margin:0 -1rem}
-.drawing svg{display:block;width:100%;max-width:360px;height:auto;margin:0 auto}
+.drawing svg{display:block;width:100%;height:auto;margin:0 auto}
 .drawing h3{margin:0.8rem 1rem 0.2rem}
 :root{color-scheme:light;--bg:#f4f6f2;--surface:#fff;--brand:#2e7d4f;--soft:#e3f1e8;--line:#cfd8cf;--ink:#18211b;--muted:#5c6860;--warn:#9a5b0b;--warn-soft:#fbefdc;--bad:#a8322a;--bad-soft:#fbe6e3}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -55,10 +55,13 @@ h2{border-bottom:none}
 .flag,p.note,.reason{border-color:#000;border-radius:0}
 .drawing{break-before:page;break-after:page;break-inside:avoid}
 .drawing .print-top{position:static;width:auto;height:auto;overflow:visible}
-.drawing .figs{display:grid;grid-template-columns:1fr 1fr;column-gap:0.6cm;align-items:start;margin:0}
+.drawing .figs{display:grid;grid-template-columns:1fr;row-gap:0.5cm;align-items:start;margin:0}
 .drawing .figs>div{min-width:0;break-inside:avoid}
+.drawing .figs>div.site{order:2}
 .drawing h3{margin:0.2rem 0}
-.drawing svg{max-width:none;margin:0}
+.drawing svg{max-width:none;max-height:22.6cm;margin:0}
+.drawing p.note,.drawing p.build-from{font-size:.8rem;line-height:1.25;padding:.1rem .4rem;margin:.15rem 0}
+.drawing h2{margin:0 0 .1rem}
 .drawing svg.house-view .dim,.drawing svg.house-view .ext,.drawing svg.site-plan .dim{stroke:#000}
 .drawing svg.house-view text,.drawing svg.site-plan text{fill:#000}
 }

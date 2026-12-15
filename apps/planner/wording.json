@@ -700,6 +700,18 @@
       "en": "House drawing: [type]",
       "sw": "Mchoro wa banda: [type]"
     },
+    "drawing.textures_material_only": {
+      "en": "Textures show the material only, not sizes or counts.",
+      "sw": "Michoro ya uso inaonyesha aina ya kifaa tu, si vipimo wala idadi."
+    },
+    "drawing.symbol_not_to_scale": {
+      "en": "Symbol only, not to scale.",
+      "sw": "Alama tu, si ukubwa halisi."
+    },
+    "picture.band_not_your_size": {
+      "en": "Picture only: not your size or number of birds. Build from the measured drawing below.",
+      "sw": "Picha tu: si ukubwa wako wala idadi ya ndege wako. Jenga kutoka kwenye mchoro uliopimwa hapa chini."
+    },
     "step2.confirm_note": {
       "en": "Happy with this? Press Confirm to get your full plan: the costs item by item, the profit, the first-year figure, when your setup money comes back, and the materials list.",
       "sw": "Umeridhika? Bonyeza Thibitisha upate mpango wako kamili: gharama moja moja, faida, takwimu ya mwaka wa kwanza, lini pesa za kuanzisha zitarudi, na orodha ya vifaa."

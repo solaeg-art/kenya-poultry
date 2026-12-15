@@ -40,6 +40,10 @@ LARGE_FLOCK = {"large_flock": {**BASE, "length": "80", "width": "40", "budget": 
 LARGEST_MIX = {"largest_mix": {**BASE, "length": "300", "width": "200", "budget": BIG_MONEY, "layers": "5000",
                                "type_broilers": "on", "broilers": "5000", "type_kienyeji": "on",
                                "kienyeji": "5000", "flock_start_kienyeji": "day_old_chicks"}}
+# TASK-034 (AC3): SPIKE-013's mixed plan of three types. Its made-up plan is the layers, broilers and kienyeji
+# plan of `three_types` (200 layers in a 17 m by 3 m house, 200 broilers, 100 kienyeji, 60 m by 30 m of land):
+# the SPIKE-013 sample's layers house is that house (17.0 m real length, 3.0 m ridge, 2.2 m eave, 0.6 m dwarf wall).
+SPIKE_013_MIX = {"spike_013_mix": dict(FITTING["three_types"])}
 LANGS = ("en", "sw")
 
 
