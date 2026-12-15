@@ -226,3 +226,28 @@ The implementer's pass-2 run, fresh: 88 fixtures, 156 drawings, **0 failures** (
 
 `NAKURU_ENV_FILE=/home/user/nakuru-ci.env python -m pytest tests -q --create-db -o addopts=""` at the pass-2 head (implementer's own run, informational): **3727 passed, 5 skipped** in 22.6 minutes (pass 1: 3677 passed, 5 skipped; the 50 more
 tests are the two new plans' parametrised cases, the new guard and the strip's dash pin; this environment has Node and Chromium, so the one browser test runs; no new skipped test). The browser run of section 11 is not part of the suite (CI has no Chromium); it passes (exit 0, 0 failures).
+
+## Test run (tester)
+
+### Run 1 — 2026-12-15 (tester pass 1, head 0372ec06920142253929b48e5c2a2961a51659b4)
+
+- Clone `/home/user/nakuru-poultry-platform`, branch `t-054-drawing-restyle`; `git rev-parse HEAD` = `0372ec06920142253929b48e5c2a2961a51659b4`; `git status --porcelain` empty (clean).
+- Full suite: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest /home/user/nakuru-poultry-platform/tests -q -rs --create-db -o addopts=""` → **3727 passed, 0 failed, 5 skipped, 0 errors** in 1321.57 s (0:22:01). The 5 skips are the pre-existing opt-in/timed runs; the one browser test ran and passed locally.
+- S13 fresh browser run: `cd /home/user/nakuru-poultry-platform && NAKURU_ENV_FILE=/home/user/nakuru-ci.env NODE_PATH=/opt/node22/lib/node_modules /home/user/.venvs/nakuru/bin/python docs/evidence/TASK-034/run_task034_checks.py /home/user/claude30/.agent-pipeline/logs/T-054/fresh-run` → **BLOCKED**: shell refused it (`Permission denied: shell`, permission.rejected); no `fresh-run` output was produced. The implementer's recorded run of section 11 remains informational and does not pass AC2 to AC4 (S13).
+- CI: `gh run list --repo solaeg-art/kenya-poultry --branch t-054-drawing-restyle` head run **49420002058** (push, headSha `0372ec06920142253929b48e5c2a2961a51659b4`), conclusion **success**, job 152117611476; log summary **3725 passed, 7 skipped in 1620.23s (0:27:00)**. Base CI run 49287580205 skipped 7; head skipped 7: no new skipped test.
+- Diff: `git -C /home/user/nakuru-poultry-platform diff --stat b44fb93 HEAD` → 52 files, all in the spec's files in scope; `apps/core`, `apps/numreader`, models and migrations untouched; no dependency/config/CI change; no key, token, password or address. Changed existing test lines only the allowed ones: `tests/test_planner_house_view.py` (i)–(iii), `tests/test_planner_site_plan.py` (i)–(iii), `tests/test_planner_task029.py` (ii); fixture helpers gained only new names (`type_samples()`, `SPIKE_013_MIX`); kept tests otherwise unchanged.
+- Reviewer routings: pass 1 finding 10 (reviewer's patch omitted the Base-sha geometry JSON and measurements.json; fresh AC2–AC4 run and CI are the tester's, S13) — `test_planner_task034.py::test_iv...` ran and passed over all 156 drawings against the recordings; CI and full suite recorded above; fresh browser run BLOCKED as above. Pass 2 finding 14 (accepted known limit): the guard's plan-name scan in `test_every_fixture_module_that_can_hold_a_drawing_is_taken_by_the_guard` sees only quoted literal names from `planner_plan_fixtures`' AC1/AC2/AC3 lists in Confirm-reaching `test_planner_*.py` files; names via variables, dynamic construction or other lists would not be seen. Noted as a known limit per the lead.
+- **Tests authored by:** implementer this task (`tests/test_planner_task034.py`, `tests/test_planner_task034_band.py`, new fixture/geometry helpers); kept tests pre-existing.
+- Failures with reproduction steps: none in the suite/CI; only the S13 fresh browser run is BLOCKED by the shell refusal of the exact command above.
+
+| AC | Covering test or evidence | Result |
+| --- | --- | --- |
+| AC1 | `test_planner_task034.py` `test_iv_...` (156/156 geometry equal to Base-sha), `test_v_...`, `test_vi_...`, `test_vii_...`, `test_x_...`, `test_xiii_...`; kept house-view/site-plan tests; all passed | pass (tester suite/evidence); note site-plan shared symbol line (finding 11) routed to komy |
+| AC2 | suite `test_viii_...`, `test_xi_...`, `test_xii_...` passed; fresh browser computed-style fill and control run required (`run_task034_checks.py`) | BLOCKED — fresh run refused by shell; implementer's recorded run only, not accepted under S13 |
+| AC3 | suite browser test `test_ac3_no_two_labels_overlap_...` ran at head and passed (360 px, its fixture set); full 156-drawing standalone fresh run required | BLOCKED for fresh standalone run; implementer's recorded run only (0/0/0, scroll 360, min label 14.0, outlines 2.20, timber 3.40) |
+| AC4 | suite `test_ix_...` (base tones) passed; fresh A4 print and printed-grey run required | BLOCKED for fresh run; implementer's recorded run only (box 1.00, ink 0.476–0.622, printed greys nearest pair 11.4 vs gate 10, 0/96 under 10) |
+| AC5 | suite weight/resource tests (`test_ac2_each_sample...`, `test_the_site_plan_is_small...`, TASK-029/031 WEIGHT lines) passed; evidence section 7 weights beside Base-sha; largest drawing 15,148 bytes, largest page without drawing 25.7 KB | pass |
+| AC6 | `test_planner_task034_band.py` passed (three lines in wording, unapproved; band line on no page, template or module); komy's reading and look confirmation | OPEN — owner item before merge (findings 11 and 12 routed) |
+| AC7 | full suite 3727 passed/5 skipped; CI 49420002058 success 3725 passed/7 skipped (base 7); diff in scope; allowed test lines only; no new skip; no secrets; S13 fresh browser run clause | pass on suite/CI/diff; S13 clause BLOCKED |
+
+**ACs with no covering test:** none; the fresh S13 browser proof for AC2–AC4 is blocked, not uncovered.
