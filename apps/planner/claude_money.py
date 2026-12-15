@@ -80,7 +80,7 @@ def this_month(moment=None):
 
 def current_rate():
     """komy's latest rate (KES for one US dollar), or None while none is set."""
-    row = ClaudeRate.objects.order_by("-set_at", "-ref").first()
+    row = ClaudeRate.objects.order_by("-id").first()
     return None if row is None else row.kes_per_usd
 
 
@@ -170,12 +170,15 @@ def settle(admission, usd=None, keep=True):
     """The request ended. The hold becomes the actual cost, recorded in KES
     with its rate (the most-cost when `usd` is None: no reply). The cost is
     never recorded above the hold, which is the most the request can cost.
+    The cost belongs to the month whose cap admitted the start (komy, S9,
+    2026-12-15), even when the request ends after 00:00 EAT on the 1st; it is
+    valued at the rate current when it is recorded.
     With `keep` False (the start showed nothing) the whole set-aside is
     released at once too. A second call for the same admission changes
     nothing."""
     now = clock.now()
     with transaction.atomic(using="default"):
-        month = _lock_month(now)
+        month = _lock_month(admission.at)
         hold = ClaudeEntry.objects.select_for_update().filter(
             ref=admission.hold, state=ClaudeEntry.OPEN).first()
         if hold is None:
@@ -197,6 +200,16 @@ def settle(admission, usd=None, keep=True):
     return True
 
 
+def release(admission, keep=False):
+    """Give the hold back unrecorded, and the set-aside too unless `keep`:
+    the way out when settle itself fails, so nothing stays open for ever."""
+    now = clock.now()
+    refs = [admission.hold] if keep else [admission.hold, admission.set_aside]
+    with transaction.atomic(using="default"):
+        ClaudeEntry.objects.filter(ref__in=refs, state=ClaudeEntry.OPEN).update(
+            state=ClaudeEntry.RELEASED, closed_at=now)
+
+
 def set_rate(raw, actor=None):
     """komy's rate action: KES for one US dollar, a number above zero. The
     new row is written under the month lock, so no check runs half on the old
@@ -212,13 +225,7 @@ def set_rate(raw, actor=None):
         raise ValueError("Use at most 4 digits after the point.")
     with transaction.atomic(using="default"):
         _lock_month()
-        # Strictly later than the rate before it, so the latest row is
-        # always the rate even if the clock reads the same instant twice.
-        moment = clock.now()
-        latest = ClaudeRate.objects.order_by("-set_at").first()
-        if latest is not None and moment <= latest.set_at:
-            moment = latest.set_at + dt.timedelta(microseconds=1)
-        ClaudeRate.objects.create(kes_per_usd=rate, set_at=moment)
+        ClaudeRate.objects.create(kes_per_usd=rate, set_at=clock.now())
     audit.event(actor, "planner.claude_rate_set", rate=str(rate))
     return rate
 
@@ -226,7 +233,7 @@ def set_rate(raw, actor=None):
 def history(limit=10):
     """The latest rates, newest first: (when, rate)."""
     return [(row.set_at, row.kes_per_usd)
-            for row in ClaudeRate.objects.order_by("-set_at", "-ref")[:limit]]
+            for row in ClaudeRate.objects.order_by("-id")[:limit]]
 
 
 def rate_alert():

@@ -32,7 +32,8 @@ from apps.planner.models import (
 )
 from tests.planner_plan_fixtures import case_by_name
 from tests.test_content_backoffice import komy_client
-from tests.test_planner_concurrency import ROOT, _compose_command, _free_port
+from apps.planner import limits
+from tests.test_planner_concurrency import ROOT, Holders, _compose_command, _free_port
 from tests.test_task001_access import signed_in_client
 
 pytestmark = pytest.mark.django_db(databases=["default", "audit", "planner"])
@@ -376,6 +377,20 @@ def test_ac4_the_first_check_after_midnight_east_africa_time_makes_the_new_month
     assert ClaudeMonth.objects.get(month=FEB).recorded_kes == 0
 
 
+def test_a_cost_belongs_to_the_month_whose_cap_admitted_the_start():
+    """komy, 2026-12-15: a start admitted before 00:00 EAT on the 1st and
+    settled after it is recorded in the month that admitted it."""
+    clock.set(clock.eat(2027, 1, 31, 23, 59))
+    state(0)
+    verdict, admission = claude_money.admit()
+    assert verdict == claude_money.OK
+    clock.set(clock.eat(2027, 2, 1, 0, 1))
+    assert claude_money.settle(admission, usd=Decimal("0.03"))
+    assert recorded(JAN) == Decimal("3")
+    assert not ClaudeMonth.objects.filter(month=FEB).exists() or recorded(FEB) == 0
+    assert list(ClaudeCost.objects.values_list("month", "kes")) == [(JAN, Decimal("3"))]
+
+
 def test_ac4_new_plans_resume_at_the_month_change_and_the_pause_names_no_end_date():
     clock.set(clock.eat(2027, 1, 31, 23, 59))
     state(95, 0)
@@ -623,7 +638,7 @@ def test_ac5_two_web_processes_against_one_platform_database_start_exactly_one_f
 
 # ------------------------------------------------------------------ AC6
 
-ALLOWED_TYPES = {"uuid", "numeric", "timestamp with time zone", "date", "character varying", "smallint"}
+ALLOWED_TYPES = {"uuid", "bigint", "numeric", "timestamp with time zone", "date", "character varying", "smallint"}
 
 
 def test_ac6_the_new_platform_tables_hold_no_plan_linked_column():
@@ -647,7 +662,7 @@ def test_ac6_the_new_platform_tables_hold_no_plan_linked_column():
     assert {name for name, _ in columns["planner_claudecost"]} == {
         "ref", "month", "usd", "kes_per_usd", "kes", "recorded_at"}
     assert {name for name, _ in columns["planner_claudemonth"]} == {"month", "recorded_kes"}
-    assert {name for name, _ in columns["planner_clauderate"]} == {"ref", "kes_per_usd", "set_at"}
+    assert {name for name, _ in columns["planner_clauderate"]} == {"id", "kes_per_usd", "set_at"}
     assert {name for name, _ in columns["planner_claudesettings"]} == {"id", "fingerprint", "recorded_at"}
 
 
@@ -691,3 +706,76 @@ def test_the_money_step_uses_no_network_and_the_standin_reports_a_made_up_cost()
     assert shown(html)
     assert isinstance(ClaudeCost.objects.get().usd, Decimal) and ClaudeCost.objects.get().usd == Decimal("0.03")
     assert client.LIVE is False
+
+
+# ------------------------------------------------ pass 2 (review findings)
+
+def test_the_latest_rate_is_one_row_and_the_history_agrees_when_many_rows_share_one_instant():
+    """Finding 2: every row below has the same `set_at` (the test clock is
+    frozen); the latest is the last one made, in the rate and in the history."""
+    moment = clock.now()
+    for number in range(101, 131):
+        ClaudeRate.objects.create(kes_per_usd=Decimal(number), set_at=moment)
+    assert claude_money.current_rate() == Decimal(130)
+    assert claude_money.history()[0][1] == Decimal(130)
+    claude_money.set_rate("140")
+    assert claude_money.current_rate() == Decimal(140)
+    assert [str(rate) for _, rate in claude_money.history(3)] == ["140.0000", "130.0000", "129.0000"]
+
+
+def test_a_failing_settle_gives_the_hold_back_and_keeps_no_slot(monkeypatch):
+    """Finding 3 and 1: settle fails after a shown plan; the hold does not stay
+    open for ever and the slot is freed."""
+    state(60, 12)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("made-up settle failure")
+
+    monkeypatch.setattr(claude_money, "settle", broken)
+    with pytest.raises(RuntimeError):
+        submit(Client(raise_request_exception=True))
+    assert not ClaudeEntry.objects.filter(kind=ClaudeEntry.HOLD, state=ClaudeEntry.OPEN).exists()
+    assert open_kes() == 12 + 6      # the earlier set-aside, and the shown plan's own set-aside
+    assert limits.in_use() == 0
+    assert total_kes() <= 100
+
+
+def test_a_failing_settle_on_a_start_that_shows_nothing_gives_back_hold_and_set_aside(monkeypatch):
+    state(60, 12)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("made-up settle failure")
+
+    standin.script("this reply has no layout at all")
+    monkeypatch.setattr(claude_money, "settle", broken)
+    with pytest.raises(RuntimeError):
+        submit(Client(raise_request_exception=True))
+    assert open_kes() == 12 and plan_rows() == 0
+    assert limits.in_use() == 0
+
+
+def test_ac2_a_start_turned_away_because_the_stand_in_is_busy_leaves_no_plan_no_entry_and_no_cost():
+    """Finding 4: the fourth failure kind (all four calls taken)."""
+    state(60, 12)
+    entries = list(ClaudeEntry.objects.values_list("ref", flat=True))
+    with Holders(4):
+        _, html = submit()
+    assert busy(html) and not paused(html) and not shown(html)
+    assert plan_rows() == 0 and standin.count() == 0
+    assert list(ClaudeEntry.objects.values_list("ref", flat=True)) == entries
+    assert ClaudeCost.objects.count() == 0
+    assert recorded() == 60 and open_kes() == 12
+
+
+@pytest.mark.parametrize("lang", ["en", "sw"])
+def test_a_paused_page_is_never_read_as_busy_and_the_reverse(lang):
+    """Finding 8: the two messages share their closing sentence; the page
+    readers tell them apart in both languages."""
+    state(83, 12)
+    _, full = submit(lang=lang)
+    assert paused(full, lang) and not busy(full, lang)
+    state(0)
+    ClaudeEntry.objects.all().delete()
+    ClaudeRate.objects.all().delete()
+    _, no_rate = submit(lang=lang)
+    assert busy(no_rate, lang) and not paused(no_rate, lang)

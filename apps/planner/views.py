@@ -317,6 +317,10 @@ def _make_plan(token, values, lang, outputs, started):
     claimed = None
     admission = None
     asked = False
+    # What the request ends as, once known: (actual cost or None, keep the
+    # set-aside). The one settle runs in `finally`, after the slot is freed,
+    # and the admission is dropped only once settle has succeeded.
+    outcome = None
     try:
         plan, created = plans.claim(token, values)
         if not created:
@@ -339,31 +343,40 @@ def _make_plan(token, values, lang, outputs, started):
             reply = client.ask(values, lang, slots, started)
         except client.Failure:
             limits.count(limits.NOT_MADE)
-            money, admission = admission, None
-            claude_money.settle(money, None, keep=False)
+            outcome = (None, False)
             return None
         cost = getattr(reply, "usd", None)
         try:
             filled = check.check_reply(reply, values, slots, lang)
         except (check.Unparsed, check.Withheld):
             limits.count(limits.WITHHELD)
-            money, admission = admission, None
-            claude_money.settle(money, cost, keep=False)
+            outcome = (cost, False)
             return None
         plans.finish(plan, outputs, check.result_text(filled))
         limits.record_time(time.monotonic() - started)
         claimed = None
-        money, admission = admission, None
-        claude_money.settle(money, cost, keep=True)
+        outcome = (cost, True)
         return plan
     finally:
-        if claimed is not None:
-            plans.discard(claimed)
-        if admission is not None:
-            # Any other end: nothing is shown. The most-cost when a request
-            # may have gone out; nothing when none did.
-            claude_money.settle(admission, None if asked else Decimal(0), keep=False)
-        limits.release(slot)
+        try:
+            try:
+                if claimed is not None:
+                    plans.discard(claimed)
+            finally:
+                limits.release(slot)
+        finally:
+            if admission is not None:
+                # No outcome yet means any other end: nothing is shown. The
+                # most-cost when a request may have gone out; nothing when
+                # none did.
+                cost, keep = outcome or (None if asked else Decimal(0), False)
+                try:
+                    claude_money.settle(admission, cost, keep=keep)
+                except Exception:
+                    # Never leave the hold open (it has no release time):
+                    # give it back, and the set-aside unless a plan was made.
+                    claude_money.release(admission, keep=keep)
+                    raise
 
 
 def _ai_line(plan, section, fallback_key, lang):

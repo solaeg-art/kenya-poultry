@@ -82,13 +82,8 @@ class Migration(migrations.Migration):
             name="ClaudeRate",
             fields=[
                 (
-                    "ref",
-                    models.UUIDField(
-                        default=uuid.uuid4,
-                        editable=False,
-                        primary_key=True,
-                        serialize=False,
-                    ),
+                    "id",
+                    models.BigAutoField(primary_key=True, serialize=False),
                 ),
                 ("kes_per_usd", models.DecimalField(decimal_places=4, max_digits=12)),
                 ("set_at", models.DateTimeField(default=apps.core.clock.now)),

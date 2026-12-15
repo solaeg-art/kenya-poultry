@@ -38,17 +38,6 @@ from apps.core.guard import GuardedManager
 PLANNER_MODELS = Apps()
 
 
-class PlanManager(GuardedManager):
-    """The guarded manager; it leaves the copy of the first start time
-    (TASK-036) out of ordinary reads. Nothing reads that copy yet (the
-    ledger is the source of truth, ADR-007 (6)), and a plan read while the
-    planner database is at an older migration (the upgrade test of
-    TASK-023 walks it back) must still load."""
-
-    def get_queryset(self):
-        return super().get_queryset().defer("first_start_at")
-
-
 class Plan(models.Model):
     """One planner plan row: the farmer's inputs and the state of the
     request, identified only by the SHA-256 hash of the form token. The
@@ -90,7 +79,7 @@ class Plan(models.Model):
     # (the ledger is the source of truth for money; this copy serves the
     # restore runbook). Nullable: a plan made before this column has none.
     first_start_at = models.DateTimeField(null=True)
-    objects = PlanManager()
+    objects = GuardedManager()
 
     class Meta:
         app_label = "planner"
@@ -183,9 +172,11 @@ class ClaudeMonth(models.Model):
 
 class ClaudeRate(models.Model):
     """The exchange rate history: komy's rate in KES for one US dollar and
-    when it was set. The latest row is the rate."""
+    when it was set. The latest row is the rate: the row with the highest
+    `id`, a number the database counts up on every insert, so "latest" is
+    one row even when several rows share one `set_at`."""
 
-    ref = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    id = models.BigAutoField(primary_key=True)
     kes_per_usd = models.DecimalField(max_digits=12, decimal_places=4)
     set_at = models.DateTimeField(default=clock.now)
 

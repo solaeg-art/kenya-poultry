@@ -18,7 +18,7 @@ The Claude money limit of FR-008 and ADR-007 (DEC-017 Option A), in the platform
   shows nothing, releases the whole set-aside at once. The recorded cost is never above the hold (the most-cost is the most a request can cost).
 * `views._make_plan`: the fast check first (same arithmetic as the locked step), then the slot, the token claim, the locked step, the plan row's copy of
   the first start (`Plan.first_start_at`, written after the ledger transaction commits, ADR-007 (6)), the request, the check, and `settle()` on every exit
-  (an unexpected error settles in `finally`).
+  (an unexpected error settles in `finally`, after the slot is freed; if settle itself fails the hold, and the set-aside unless a plan was made, is given back and the error goes on).
 * A submit with no room shows the shared pause message, calls nothing, leaves no plan row and no entry. The form shows the same message in place of
   the submit button while the pot is full. With no rate (or a changed money setting) no plan starts and the farmer sees the busy message.
 * The rate action is a form on komy's existing planner page (same address, no `config/` change), behind the existing komy role, second factor and
@@ -40,7 +40,7 @@ only (the router lists them); the planner database still holds only the plan tab
 | Table | Columns (type) |
 | --- | --- |
 | `planner_claudemonth` | `month` (date, key), `recorded_kes` (numeric) |
-| `planner_clauderate` | `ref` (uuid, key), `kes_per_usd` (numeric), `set_at` (timestamp) |
+| `planner_clauderate` | `id` (bigint, key, counted up by the database), `kes_per_usd` (numeric), `set_at` (timestamp) |
 | `planner_claudesettings` | `id` (smallint, key), `fingerprint` (varchar 64), `recorded_at` (timestamp) |
 | `planner_claudeentry` | `ref` (uuid, key), `kind` (varchar), `state` (varchar), `usd` (numeric), `release_at` (timestamp, may be empty), `created_at` (timestamp), `closed_at` (timestamp, may be empty) |
 | `planner_claudecost` | `ref` (uuid, key), `month` (date), `usd` (numeric), `kes_per_usd` (numeric), `kes` (numeric), `recorded_at` (timestamp) |
@@ -94,12 +94,44 @@ Every other kept test file is byte-identical to Base-sha.
 | AC | Tests |
 | --- | --- |
 | AC1 | `test_ac1_a_new_submit_with_no_room_...`, `..._the_form_shows_the_pause_message_in_place_of_submit_...`, `..._keeps_its_submit_button_...`, `..._a_start_that_fits_holds_four_and_sets_six_aside_...` (60 + 12 + 10 = 82; 63 recorded; release time start + 7 days; the cost kept with its rate), `..._exactly_at_the_cap_passes_...`, `..._a_repeat_of_a_token_...` |
-| AC2 | `test_ac2_a_start_with_no_reply_...` (refusing, error, no answer), `..._a_text_that_fails_the_check_after_costing_three_...` (63 recorded, 12 set aside), `..._an_unexpected_error_...` |
+| AC2 | `test_ac2_a_start_with_no_reply_...` (refusing, error, no answer), `test_ac2_a_start_turned_away_because_the_stand_in_is_busy_...` (the fourth kind: no plan row, no entry, no cost), `..._a_text_that_fails_the_check_after_costing_three_...` (63 recorded, 12 set aside), `..._an_unexpected_error_...` |
 | AC3 | `test_ac3_komy_sets_the_rate_...`, `..._without_a_valid_form_protection_token_...`, `..._another_role_or_without_the_second_factor_...`, `..._a_rate_that_cannot_be_used_...`, `..._a_rate_change_re_values_every_open_amount_...` (130, 160), `..._straight_after_a_raise_...`, `..._with_no_rate_set_...` (busy, one alert a day), `..._with_a_rate_set_the_sweep_sends_no_rate_alert_...` |
 | AC4 | `test_ac4_the_first_check_after_midnight_...`, `..._new_plans_resume_at_the_month_change_...`, `..._open_set_asides_carry_into_the_new_month_...`, `..._resume_earlier_when_a_release_frees_room`, `..._the_pause_message_names_no_end_date_...`, `..._two_first_requests_of_a_month_racing_make_one_month_row` |
 | AC5 | `test_ac5_two_submits_for_the_last_room_...` (threads, a watcher reads recorded plus open all the time), `..._one_form_token_...`, `..._many_locked_steps_together_...`, `..._two_web_processes_against_one_platform_database_...` (the unchanged compose command, two gunicorn workers, four submits for the last room: one start, three pauses), `test_the_fast_check_and_the_locked_step_give_the_same_message_...` |
 | AC6 | `test_ac6_the_new_platform_tables_hold_no_plan_linked_column`, `..._are_on_the_platform_database_only_...`, `..._a_settled_run_leaves_no_token_hash_or_plan_id_...`, `..._the_pause_message_is_one_unapproved_wording_entry_...`; the no-fee and money-path build checks (`tests/test_build_checks.py`) run unchanged |
 | AC7 | the full suite, below |
+
+## 5b. Pass 2: answers to the review findings (pass 1, CHANGES_REQUESTED)
+
+* Finding 1 (concurrency test). Real cause found by reading the code: `settle()` ran in the `finally` before `limits.release(slot)`, so a settle that raised
+  skipped the release, and the slot stayed on the request's connection. Now the order is: discard the claimed row, free the slot, then settle (the slot is freed
+  no later than before, and earlier than at pass 1; a settle failure can no longer keep it). `test_a_failing_settle_gives_the_hold_back_and_keeps_no_slot` checks
+  `limits.in_use() == 0` after a failing settle. Full suite: see section 6.
+* Finding 2 (latest rate). `ClaudeRate` now has an auto-counted `id` key instead of a random reference; "latest" is the highest `id`, in `current_rate()` and in `history()`
+  alike (the rate action writes under the month lock, so ids follow set order). `test_the_latest_rate_is_one_row_and_the_history_agrees_...` makes 30 rows with one `set_at`;
+  it fails at pass 1 and passes now. Migration 0011 (not yet released) was edited in place for this column.
+* Finding 3 (money lost on a failing settle). The admission is no longer cleared before settle; one settle runs in `finally`, and if it raises the hold (and the set-aside,
+  unless a plan was shown) is given back by `claude_money.release()` before the error goes on. Tests: `test_a_failing_settle_gives_the_hold_back_...` and
+  `test_a_failing_settle_on_a_start_that_shows_nothing_...` (both fail at pass 1).
+* Finding 4. `test_ac2_a_start_turned_away_because_the_stand_in_is_busy_...` holds all four slots and shows the busy message, no plan row, no entry added, no cost.
+* Finding 5 (plan row deferral). The global `PlanManager` is gone; the plan row is a plain guarded manager again. `plans.find` (the one read the kept upgrade test
+  `test_planner_task023.py` makes while the planner database is at the old migration) defers `first_start_at` explicitly; the field loads on first access. The kept test passes
+  with komy's two allowed lines only. Later readers of the copy (TASK-037 Confirm, TASK-038, TASK-040 restore block) read `plan.first_start_at` normally; any new read made at an
+  old migration state must defer it the same way.
+* Finding 6 (cap and fingerprint). The fingerprint stays the two most-costs only. Design v024 "Money settings" (the design's settings table, line "Money settings") lists "Claude
+  model, prices and step limits" with the fingerprint and the re-sizing step; the KES 25,000 cap is BR-006's fixed figure, not a money setting. The cap is also compared afresh at
+  every check against the open dollars, so a changed cap needs no re-sizing. (A test copy may override it with `PLANNER_CLAUDE_CAP_KES`; that is for tests only.)
+* Finding 7 (month of a recorded cost). Design v024 did not say which month a start admitted before 00:00 EAT on the 1st and settled after it belongs to (stop S9). komy, as
+  product owner, answered "The month it started (Recommended)" (2026-12-15, open question 7). Rule built: a recorded cost belongs to the month whose cap admitted the start;
+  the admission carries its time (`Admission.at`) and `settle()` locks and charges that month's row, so the old month's row is updated and no new-month row is made by the
+  settle. The cost is valued at the rate current when it is recorded (DEC-017: "stored in KES with your rate"), as before. To be recorded for the next design reopen of the
+  money rules. `test_a_cost_belongs_to_the_month_whose_cap_admitted_the_start` (admit 23:59 on 31 January, settle 00:01 on 1 February: January holds KES 3, the cost row says
+  January) fails without the change (February would hold it).
+* Finding 8. `test_a_paused_page_is_never_read_as_busy_and_the_reverse` (English and Swahili).
+* Finding 9 (for the tester). `apps/web/backoffice.py` (`page`, `form`, `field`, `_post`), `_message_page(link_to_form=True)`, `request.actor`, `policy.system_scope` and the
+  `request.getfixturevalue("db")` handling of `tests/conftest.py` for transaction tests are used as read in pass 1; read them against the code and confirm.
+* Finding 10 (for TASK-037). `plans.record_first_start` writes `Plan.first_start_at` with a plain `.update()` and no plan-row lock (design "Write order" says under the plan-row
+  lock); harmless for a fresh claim, which no other request can touch. TASK-037 must write it under the lock when it touches the copy.
 
 ## 6. Runs
 
@@ -111,3 +143,7 @@ Full suite at the implementer's head (pass 1 continued), local test copy (`NAKUR
 task and passed 3 of 3 runs of its own file alone straight afterwards (16 passed, 2 skipped each), so it looks timing-dependent, not caused by this task; the lead may want a re-run at the task head.
 The base CI run (49443710216) had 3725 passed and 7 skipped; the local skip count is 2 lower than CI's 7 (an environment difference; the task adds no skip).
 The 48 new tests of `tests/test_planner_task036.py` all pass, including the two-worker run.
+
+Pass 2 head, same command: **3781 passed, 0 failed, 5 skipped** in 22 min 42 s (the kept concurrency slot test passed in the full run; 5 skips, none added by this task). `test_planner_task036.py` now holds 55 tests.
+
+Pass 2 continued head (finding 7 built, komy's answer to open question 7): same command, **3782 passed, 0 failed, 5 skipped** in 21 min 40 s; `test_planner_task036.py` now runs 55 tests (including the added month-of-a-cost test).
