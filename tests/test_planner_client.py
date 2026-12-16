@@ -151,6 +151,37 @@ def test_ac4_the_configured_service_is_the_messages_api_only(settings):
     assert metadata.version("anthropic") == pinned
 
 
+def test_reply_cap_follows_the_design_step_limits(settings):
+    settings.PLANNER_MODEL = "made-up-model-name"
+    request = client.build_request(case_by_name("fr002_example"), "en", {})
+    assert client.STEP1_REPLY_CAP == 2500
+    assert client.STEP2_REPLY_CAP == 5000
+    assert client._real_messages_kwargs(request)["max_tokens"] == 2500
+    assert client._real_messages_kwargs(request, "step1")["max_tokens"] == 2500
+    assert client._real_messages_kwargs(request, "step2")["max_tokens"] == 5000
+    for layout in ("step1", "step2"):
+        kwargs = client._real_messages_kwargs(request, layout)
+        assert tuple(kwargs) == client.REAL_REQUEST_KEYS
+        assert kwargs["system"] == client.INSTRUCTIONS[layout]
+    with pytest.raises(KeyError):
+        client._real_messages_kwargs(request, "step3")
+    assert "1024" not in (ROOT / "apps/planner/client.py").read_text(encoding="utf-8")
+
+
+def test_reply_cap_worst_case_cost_stays_within_the_most_costs():
+    from decimal import Decimal
+
+    from apps.planner import claude_money
+
+    per_million_written, per_million_read = Decimal(10), Decimal(2)
+    for written, read, most in (
+            (client.STEP1_REPLY_CAP, 6000, claude_money.step1_most_usd()),
+            (client.STEP2_REPLY_CAP, 10000, claude_money.step2_most_usd())):
+        cost = (Decimal(written) * per_million_written
+                + Decimal(read) * per_million_read) / Decimal(1_000_000)
+        assert cost <= Decimal(str(most))
+
+
 def test_ac4_no_covered_model_is_configured_in_any_settings_module():
     for path in (ROOT / "config/settings").glob("*.py"):
         assert "PLANNER_MODEL" not in path.read_text(encoding="utf-8"), path.name
