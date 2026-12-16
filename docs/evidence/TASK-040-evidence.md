@@ -33,3 +33,38 @@ Before step (7) every planner address answered the same switch-off page and no l
 
 Full suite at this head: 3888 passed, 5 skipped in 20:20. tests/test_planner_task040.py: 25 passed.
 Changed existing tests: none. komy's read (AC4) and the I-001 end record: not yet recorded (lead).
+
+## Test run (tester)
+
+Tester pass 1 at head 64d1ee1eb9cac652f52bade129611fabb6e9a8a2 (branch t-059-restore-steps); `git status --porcelain` clean.
+
+- Command: `NAKURU_ENV_FILE=/home/user/nakuru-ci.env /home/user/.venvs/nakuru/bin/python -m pytest tests/test_planner_task040.py tests/test_planner_task039.py tests/test_planner_task038.py tests/test_planner_task037.py tests/test_planner_task036.py tests/test_planner_task023.py tests/test_planner_job.py tests/test_planner_migration_check.py tests/test_build_checks.py -v -rA --create-db -o addopts=""`
+- Result: **226 passed, 1 skipped** in 26.72s; tests/test_planner_task040.py: **25 passed**. The skip is the pre-existing timed run (`tests/test_planner_task023.py:346`, set `NAKURU_PLANNER_TIMED_RUNS=1`).
+- **Tests authored by:** implementer this task (`tests/test_planner_task040.py`, new); all other test files pre-existing and byte-identical.
+
+**CI head:** run 49709036816 (job 153124726385, "test"), conclusion **success**, **3886 passed, 7 skipped** in 2295.45s (38:15). Base e08a873 skips: 7; head skips: 7 -> no new skip. Note: the implementer line above records 3888 passed, 5 skipped locally; CI at the same head reports 3886 passed, 7 skipped (same 3893 total tests); CI is authoritative for AC6 and matches Base-sha's 7 skips.
+
+**Diff e08a873..HEAD:** 7 files, +753/-1: `apps/planner/claude_money.py` (M, docstring line updated and additions), `apps/planner/plans.py` (M, additions), `apps/planner/management/commands/reconcile_claude_pot.py` (new), `apps/planner/management/commands/record_restore_correction.py` (new), `tests/test_planner_task040.py` (new), `docs/evidence/TASK-040-evidence.md` (new), `docs/runbooks/restore.md` (+8). Only the spec's files; no migration; `config/`, `apps/core/`, `templates/`, `apps/ledger/`, `deploy/` untouched; every existing test file byte-identical; no key, token, password or address added. Runbook diff: one hunk `@@ -27,6 +27,14 @@`, 8 added and 0 removed; sits after step 4 and directly before step 5's line; first line is the switch-off-or-confirm act; next line says steps (2) to (7) follow step 5; existing steps keep their numbers.
+
+**Reviewer routings (finding 10 verified in the code at 64d1ee1; findings 1, 2, 5 stated):**
+- Finding 10 names: `Plan.STATE_STEP2 = "step2"` (models.py:57); `RELEASE_AFTER = dt.timedelta(days=7)` (claude_money.py:73); `NO_RATE = "no_rate"` (:64); `_kes` (:125); `_lock_month` (:166); `_open_usd(now, include_due=False)` (:138), called with `include_due=True` in `reconcile`; `step2_most_usd` (:102); `Decimal`/`InvalidOperation` imports (:45); `release_refs` drops a `None` ref (:543); `ClaudeCost.ref` defaults to `uuid.uuid4` (models.py:228). The literal `"step2"` matches `Plan.STATE_STEP2` (finding 3 confirmed as the lead recorded).
+- Confirming-row clearing: `clear_every_running_attempt` (plans.py:219) updates `state` to `PRELIMINARY` in place and leaves `attempt`/`attempt_started_at` as `clear_if_stale` does (plans.py:138) and counts once via `limits.count(NOT_MADE)`; the only difference from `clear_if_stale` is age/attempt-start filtering (no 5-minute cutoff), as intended.
+- Finding 1 limit: the release time is `first_start_at + 7 days` only. The design's "held" mark has no column at this head; when the harm-pause slice adds it, a held plan's Claude set-aside would be released at first start + 7 instead of pause end + 7. Routed to that slice / design reopen.
+- Finding 2 limit: a re-opened RELEASED entry is mutated in place and re-created at the full step 2 most-cost even if it was drawn down; the hourly tidy-up repairs it (safe side).
+- Finding 5 limit: a release by the reconciliation is recorded as `ClaudeEvent.BY_JOB` (no new kind/migration allowed).
+
+**AC2 rehearsal figures:** the record above (lines 20-28) matches `test_rehearsal_of_the_runbook_block`: recorded KES 30, open KES 0, total 30 at cap KES 100; switch off before step 5, 0 planner requests, worker/web closed; reconcile re-created 5 set-asides -> open KES 30, total 60; correction 0.35 USD = KES 35 (>= the made-up 0.30 USD console figure) -> recorded KES 65, total 95; rate re-recorded; step (7) switch on; asserted recorded + open <= cap 100 at every step (max 95).
+
+**Acceptance-criteria coverage:**
+
+| AC | Covering test / evidence | Result |
+| --- | --- | --- |
+| AC1 | `test_planner_task040.py`: `test_reconciliation_after_a_restore`, `test_counts_of_the_first_run_are_exact`, `test_a_second_run_changes_nothing`, `test_a_released_entry_of_a_live_plan_inside_its_time_is_reopened`, `test_the_moved_clock_decides_the_release_time`, `test_open_holds_and_draw_links_are_left_to_the_hourly_tidy_up`, `test_the_run_before_the_sweep_and_after_it_agree`, `test_over_the_cap_is_reported_and_no_confirmed_plan_is_dropped`, `test_no_rate_changes_nothing`, `test_no_plan_data_reaches_the_platform_database`, `test_the_commands_run_with_the_switch_off_and_change_no_planner_page` | pass |
+| AC2 | `test_rehearsal_of_the_runbook_block` and the rehearsal record above (30 -> 60 -> 95, cap 100) | pass |
+| AC3 | `git diff e08a873 HEAD -- docs/runbooks/restore.md`: one hunk, 8 added / 0 removed, placement after step 4 and directly before step 5, first line the switch-off act, no step renumbered | pass |
+| AC4 | komy's read of the block on their tablet | pending (lead/komy; not yet recorded) |
+| AC5 | slice proof run 226 passed / 1 skipped across test_planner_task040/039/038/037/036/023, job, migration_check, build_checks; test_planner_task040.py 25 passed | pass |
+| AC6 | CI run 49709036816 success, 3886 passed / 7 skipped (= base 7); existing tests byte-identical; no migration; full local suite is the lead's run; I-001 end-record citation is the lead's | pass (tester part); pending lead's I-001 citation |
+
+**Failures:** none. Full local suite not run by tester (lead's run).
+
