@@ -9,13 +9,18 @@ on the call slots and never waits for a running request.
 
 The sweep runs no other check (TASK-023 removed the daily limits list
 check, ADR-016 (5)) except the daily alert while no exchange rate is set
-(TASK-036) and the hourly release of due Claude set-asides (TASK-037); its run record holds only the two numbers.
+(TASK-036), the hourly release of due Claude set-asides (TASK-037) and, on the 1st, komy's monthly
+summary (TASK-039); its run record holds only the two numbers.
 """
+import logging
+
 from django.db import Error as DatabaseFailure
 from django.db import connections
 
 from apps.planner import claude_money, plans
 from apps.planner.models import ClaudeTidyRun
+
+log = logging.getLogger(__name__)
 
 
 def _planner_answers():
@@ -26,6 +31,15 @@ def _planner_answers():
         return True
     except DatabaseFailure:
         return False
+
+
+def _monthly_summary():
+    """komy's summary on the 1st (TASK-039), after the releases and recording
+    so that it can never stop them; its failure is logged, not raised."""
+    try:
+        claude_money.monthly_summary()
+    except Exception:  # noqa: BLE001 - the hourly money steps must not depend on the summary
+        log.exception("the monthly summary could not be sent")
 
 
 def sweep():
@@ -48,6 +62,7 @@ def sweep():
         claude_money.rate_alert()
         run.due_released = claude_money.release_due()
         run.holds_recorded = claude_money.record_stopped_holds()
+        _monthly_summary()
         try:
             cleared = plans.clear_stale_attempts()
             deleted = plans.delete_expired()

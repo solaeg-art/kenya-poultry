@@ -31,23 +31,29 @@ and deletes released entries; the re-sizing step (`resize`) sizes untouched
 set-asides to a new step 2 most-cost before the new web process starts; a
 running copy whose settings differ from the recorded ones alerts komy.
 
-Out of scope here (other tasks): the restore (TASK-040), the page's money
-sections (TASK-039).
+TASK-039 adds the read side for komy's page (`report`), the pause days and
+late confirmations by outcome (`ClaudeDay`, written only on the pause and
+late paths) and the monthly summary (`monthly_summary`).
+
+Out of scope here (other tasks): the restore (TASK-040).
 """
 import datetime as dt
 import hashlib
+import logging
 from decimal import ROUND_UP, Decimal, InvalidOperation
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q, Sum
+from django.db.models import F, Q, Sum
 
 from apps.core import alerts, audit, clock
 from apps.planner import client
 from apps.planner.models import (
-    ClaudeCost, ClaudeDrawLink, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate,
+    ClaudeCost, ClaudeDay, ClaudeDrawLink, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate,
     ClaudeSettings,
 )
+
+log = logging.getLogger(__name__)
 
 # What a verdict can be. The same function decides the fast check and the
 # locked step, so the same state gives the same message.
@@ -150,6 +156,8 @@ def fast_verdict():
     verdict = _decide(recorded, _open_usd(now), rate, settings_ok)
     if verdict == SETTINGS_CHANGED:
         settings_alert()
+    elif verdict == PAUSED:
+        note_pause(recorded, rate, now)
     return verdict
 
 
@@ -159,6 +167,60 @@ def _lock_month(moment=None):
     month = this_month(moment)
     ClaudeMonth.objects.get_or_create(month=month)
     return ClaudeMonth.objects.select_for_update().get(month=month)
+
+
+# ------------------------------------------- the pause days and late outcomes
+# TASK-039 (FR-008, design "Observability"). Nothing else records either. They
+# are written after the locked step has ended, only on the pause path and the
+# late-check path, and a failure to write never changes the farmer's answer.
+
+def _month_recorded(moment=None):
+    month = ClaudeMonth.objects.filter(month=this_month(moment)).first()
+    return Decimal(0) if month is None else month.recorded_kes
+
+
+def _day_row(moment):
+    """Make the day's row if it is the first fact of the day and return it
+    locked (a racing loser re-reads the winner's row)."""
+    day = moment.astimezone(clock.EAT).date()
+    ClaudeDay.objects.get_or_create(day=day)
+    return ClaudeDay.objects.select_for_update().get(day=day)
+
+
+def pause_cause(recorded_kes, rate):
+    """Why the pot paused: BY_COST when recorded cost plus the new start's two
+    most-costs would not fit even with nothing open, otherwise BY_SET_ASIDES
+    (open holds and set-asides fill the rest)."""
+    need = (step1_most_usd() + step2_most_usd()) * rate
+    return BY_COST if recorded_kes + need > cap_kes() else BY_SET_ASIDES
+
+
+def note_pause(recorded_kes, rate, moment):
+    try:
+        cause = pause_cause(recorded_kes, rate)
+        with transaction.atomic(using="default"):
+            row = _day_row(moment)
+            if cause == BY_COST:
+                row.paused_by_cost = True
+            else:
+                row.paused_by_set_asides = True
+            row.save(update_fields=["paused_by_cost", "paused_by_set_asides"])
+    except Exception:  # noqa: BLE001 - the pause message stands whatever this does
+        log.exception("the pause day could not be recorded")
+
+
+def note_late(passed):
+    try:
+        field = "late_passed" if passed else "late_turned_away"
+        with transaction.atomic(using="default"):
+            row = _day_row(clock.now())
+            ClaudeDay.objects.filter(day=row.day).update(**{field: F(field) + 1})
+    except Exception:  # noqa: BLE001 - the Confirm answer stands whatever this does
+        log.exception("the late confirmation could not be recorded")
+
+
+BY_COST = "by recorded cost"
+BY_SET_ASIDES = "by set-asides"
 
 
 class Admission:
@@ -227,6 +289,8 @@ def admit():
     verdict, admission = _admit()
     if verdict == SETTINGS_CHANGED:
         settings_alert()
+    elif verdict == PAUSED:
+        note_pause(_month_recorded(), current_rate(), clock.now())
     return verdict, admission
 
 
@@ -327,6 +391,10 @@ def confirm_admit(set_aside_ref):
     verdict, admission = _confirm_admit(set_aside_ref)
     if verdict == SETTINGS_CHANGED:
         settings_alert()
+    elif verdict == LATE:
+        note_late(passed=False)
+    elif verdict == OK and admission.created:
+        note_late(passed=True)
     return verdict, admission
 
 
@@ -663,3 +731,91 @@ def resize():
             recorded.recorded_at = now
             recorded.save(update_fields=["fingerprint", "recorded_at"])
     return RESIZED, len(untouched)
+
+
+# ------------------------------------------- komy's page and the monthly summary
+# TASK-039 (FR-008, design flow 8 and "Observability"). Read only, except the
+# alert the summary sends. Nothing here holds a reference, token, input or
+# address, and nothing opens a plan.
+
+WINDOW_DAYS = 7           # "the last 7 days": today and the 6 East Africa Time days before it
+PAUSE_WARNING_DAYS = 3    # the page warns at this many paused days of the last 7
+SUMMARY_KIND = "planner_month"
+
+
+def _window_start(now):
+    today = now.astimezone(clock.EAT).date()
+    first = today - dt.timedelta(days=WINDOW_DAYS - 1)
+    return first, clock.eat(first.year, first.month, first.day)
+
+
+def report(now=None):
+    """Everything komy's page shows about the Claude pot, read from the
+    ledger at `now`. Amounts are US dollars until `rate` converts them; a
+    zero entry (a kept set-aside given back in full) adds nothing and is not
+    counted. `unconfirmed` is [(release time, dollars)] by release time."""
+    now = now or clock.now()
+    rate = current_rate()
+    recorded = _month_recorded(now)
+    rows = list(ClaudeEntry.objects.filter(state=ClaudeEntry.OPEN, usd__gt=0))
+    unconfirmed = sorted(
+        ((row.release_at, row.usd) for row in rows
+         if row.kind == ClaudeEntry.SET_ASIDE and row.release_at is not None), key=lambda pair: pair[0])
+    kept = [row.usd for row in rows if row.kind == ClaudeEntry.SET_ASIDE and row.release_at is None]
+    holds = [row.usd for row in rows if row.kind == ClaudeEntry.HOLD]
+    open_usd = sum((row.usd for row in rows), Decimal(0))
+    first_day, since = _window_start(now)
+    days = list(ClaudeDay.objects.filter(day__gte=first_day))
+    month_days = ClaudeDay.objects.filter(day__gte=this_month(now))
+    events = ClaudeEvent.objects.filter(at__gte=since)
+    counts = {kind: events.filter(kind=kind).count() for kind, _ in ClaudeEvent.KINDS}
+    # the latest release by time (not the largest delay)
+    latest = events.exclude(late_seconds__isnull=True).order_by("-at", "-late_seconds").values_list(
+        "late_seconds", flat=True).first()
+    return {
+        "rate": rate, "recorded_kes": recorded, "open_usd": open_usd,
+        "unconfirmed": unconfirmed, "kept": kept, "holds": holds,
+        "next_release": unconfirmed[0][0] if unconfirmed else None,
+        "late_passed": sum(day.late_passed for day in month_days),
+        "late_turned_away": sum(day.late_turned_away for day in month_days),
+        "paused_days": sum(1 for day in days if day.paused_by_set_asides or day.paused_by_cost),
+        "paused_by_set_asides": sum(1 for day in days if day.paused_by_set_asides),
+        "paused_by_cost": sum(1 for day in days if day.paused_by_cost),
+        "over_cap": rate is not None and recorded + open_usd * rate > cap_kes(),
+        "released": counts, "latest_late_seconds": latest, "window_first_day": first_day,
+    }
+
+
+def monthly_summary(now=None):
+    """On the first East Africa Time day of a month, one alert to komy with
+    last month's counts and recorded Claude cost and the reminder to check
+    the bill against the rate. One a month: the alert's de-duplication key
+    carries the month and its window is longer than a month; a missed day
+    is not caught up on later days. Counts and cost only: no input, text,
+    token, reference or address. Reads only the platform database. Returns
+    the alert, or None."""
+    from apps.planner import backoffice  # late: the page module needs the web app
+
+    now = now or clock.now()
+    today = now.astimezone(clock.EAT).date()
+    if today.day != 1:
+        return None
+    last = (today - dt.timedelta(days=1)).replace(day=1)
+    label = last.strftime("%Y-%m")
+    figures = backoffice.monthly(backoffice.daily()).get(label, dict.fromkeys(backoffice.FIELDS, 0))
+    month = ClaudeMonth.objects.filter(month=last).first()
+    cost = Decimal(0) if month is None else month.recorded_kes
+    rate = current_rate()
+    check = "Check the Claude bill against your rate" + ("" if rate is None else f" of {_num(rate)}") + "."
+    message = (
+        f"Planner {label}: {check} Claude cost recorded KES {_num(cost)}. "
+        f"Asked for {figures['requested']}, withheld {figures['withheld']}, not made {figures['not_made']}, "
+        f"turned away {figures['turned_away']}, refused {figures['invalid']}, "
+        f"table errors {figures['table_errors']}, step 2 plans {figures['step2']}.")
+    return alerts.send(SUMMARY_KIND, message, dedupe_key=f"planner-month-{label}",
+                       dedupe_hours=24 * 40)
+
+
+def _num(value):
+    """A ledger amount exactly, without trailing zeros."""
+    return format(value.normalize(), "f")
