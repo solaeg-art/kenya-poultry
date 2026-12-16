@@ -35,7 +35,9 @@ TASK-039 adds the read side for komy's page (`report`), the pause days and
 late confirmations by outcome (`ClaudeDay`, written only on the pause and
 late paths) and the monthly summary (`monthly_summary`).
 
-Out of scope here (other tasks): the restore (TASK-040).
+TASK-040 adds the restore (design "Rollback" steps (2) and (3), Claude pot
+only): `reconcile` rebuilds the set-asides from what each plan row holds, and
+`record_restore_correction` enters komy's "restore correction" cost.
 """
 import datetime as dt
 import hashlib
@@ -819,3 +821,137 @@ def monthly_summary(now=None):
 def _num(value):
     """A ledger amount exactly, without trailing zeros."""
     return format(value.normalize(), "f")
+
+
+# --------------------------------------------------- the restore (TASK-040)
+# Design "Rollback" steps (2) and (3), Claude pot only. Run by hand, guided,
+# by komy after a platform database restore, with the planner closed. The
+# ledger holds no plan data: the plan rows' release facts come in as an
+# argument (RISK-211), and only counts go out.
+
+RECONCILED = "reconciled"
+
+
+def _kept_event_exists(ref):
+    return ClaudeEvent.objects.filter(entry_ref=ref, kind=ClaudeEvent.KEPT).exists()
+
+
+def reconcile(facts):
+    """Put the Claude pot's set-asides right after a restore of the platform
+    database (the plans in the planner database were not restored).
+
+    `facts` is a list of (set_aside_ref, state, first_start_at, kept_at), one
+    for each plan row that names a set-aside; `state` is the plan's state,
+    given as "step2" for a plan that shows step 2. In one locked step on the
+    current month row:
+    - a plan that shows step 2 gets none (its set-aside is released once step
+      2 is shown); a plan with no first start time gets none;
+    - a plan kept (`kept_at` set): its entry is re-created if missing or
+      released, or, if restored but not kept, given the kept state (release
+      time cleared, kept fact written);
+    - a plan not kept, still inside its release time (first start plus 7
+      days ahead): its entry is re-created with that release time if missing
+      or released;
+    - a plan not kept whose release time has passed: its open entry is
+      released.
+    A re-created entry is written at the step 2 most-cost. Holds and draw
+    links are left to the hourly tidy-up. A second run changes nothing.
+    Returns (verdict, counts): verdict NO_RATE when komy has set no rate
+    (nothing changed), else RECONCILED; counts has recreated, rekept,
+    released and over_cap (whether recorded cost plus open amounts is over
+    the cap afterwards)."""
+    now = clock.now()
+    counts = {"recreated": 0, "rekept": 0, "released": 0, "over_cap": False}
+    with transaction.atomic(using="default"):
+        month = _lock_month(now)
+        rate = current_rate()
+        if rate is None:
+            return NO_RATE, counts
+        wanted = {}
+        for ref, plan_state, first_start_at, kept_at in facts:
+            if ref is None or plan_state == "step2" or first_start_at is None:
+                continue
+            wanted[ref] = (first_start_at + RELEASE_AFTER, kept_at)
+        existing = {}
+        refs = list(wanted)
+        for start in range(0, len(refs), 500):
+            for entry in ClaudeEntry.objects.select_for_update().filter(
+                    ref__in=refs[start:start + 500], kind=ClaudeEntry.SET_ASIDE):
+                existing[entry.ref] = entry
+        most = step2_most_usd()
+        for ref, (release_at, kept_at) in wanted.items():
+            entry = existing.get(ref)
+            kept = kept_at is not None
+            if not kept and release_at <= now:
+                if entry is not None and entry.state == ClaudeEntry.OPEN:
+                    entry.state = ClaudeEntry.RELEASED
+                    entry.closed_at = now
+                    entry.save(update_fields=["state", "closed_at"])
+                    ClaudeEvent.objects.create(
+                        entry_ref=ref, kind=ClaudeEvent.BY_JOB, at=now,
+                        late_seconds=max(0, int((now - entry.release_at).total_seconds()))
+                        if entry.release_at is not None else None)
+                    counts["released"] += 1
+                continue
+            due = None if kept else release_at
+            if entry is None or entry.state != ClaudeEntry.OPEN:
+                if entry is None:
+                    entry = ClaudeEntry(ref=ref, kind=ClaudeEntry.SET_ASIDE)
+                entry.state = ClaudeEntry.OPEN
+                entry.usd = most
+                entry.release_at = due
+                entry.created_at = now
+                entry.closed_at = None
+                entry.save()
+                if kept and not _kept_event_exists(ref):
+                    ClaudeEvent.objects.create(entry_ref=ref, kind=ClaudeEvent.KEPT, at=kept_at)
+                counts["recreated"] += 1
+            elif kept and (entry.release_at is not None or not _kept_event_exists(ref)):
+                if entry.release_at is not None:
+                    entry.release_at = None
+                    entry.save(update_fields=["release_at"])
+                if not _kept_event_exists(ref):
+                    ClaudeEvent.objects.create(entry_ref=ref, kind=ClaudeEvent.KEPT, at=kept_at)
+                counts["rekept"] += 1
+        counts["over_cap"] = month.recorded_kes + _open_usd(now, include_due=True) * rate > cap_kes()
+    log.info("claude pot reconciled: %s", counts)
+    return RECONCILED, counts
+
+
+COST_USD_MAX = Decimal("100000000")
+
+
+def record_restore_correction(day, raw_usd):
+    """komy's "restore correction" cost entry (design "Rollback" step (3)):
+    the whole figure of one UTC day from Anthropic's usage page, in US
+    dollars, recorded in full as one cost at komy's current rate in the East
+    Africa Time month that UTC day falls in, under that month's lock. Run
+    once for every UTC day from the restore point's day; each run adds. The
+    safe side is to count more: no ceiling on the figure. Raises ValueError
+    with a plain line when the day or the figure cannot be used, and
+    LookupError when no rate is set. Returns (kes, month, recorded_kes)."""
+    if not isinstance(day, dt.date):
+        raise ValueError("Type the day as year-month-day, for example 2027-06-14.")
+    if day > clock.now().astimezone(dt.timezone.utc).date():
+        raise ValueError("That UTC day has not come yet.")
+    try:
+        usd = Decimal((raw_usd or "").strip())
+    except InvalidOperation:
+        raise ValueError("Type the figure in US dollars as a number, for example 3.25.") from None
+    if not usd.is_finite() or usd <= 0 or usd >= COST_USD_MAX:
+        raise ValueError("The figure must be above 0 dollars.")
+    if usd != usd.quantize(Decimal("0.000001")):
+        raise ValueError("Use at most 6 digits after the point.")
+    moment = dt.datetime.combine(day, dt.time(12, 0), tzinfo=dt.timezone.utc)
+    with transaction.atomic(using="default"):
+        month = _lock_month(moment)
+        rate = current_rate()
+        if rate is None:
+            raise LookupError("No exchange rate is set.")
+        kes = _kes(usd, rate)
+        ClaudeCost.objects.create(
+            month=month.month, usd=usd, kes_per_usd=rate, kes=kes, recorded_at=clock.now())
+        month.recorded_kes = month.recorded_kes + kes
+        month.save(update_fields=["recorded_kes"])
+    log.info("restore correction recorded for %s", day)
+    return kes, month.month, month.recorded_kes
