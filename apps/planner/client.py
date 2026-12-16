@@ -38,6 +38,12 @@ REAL_CLIENT_OPTIONS = {"max_retries": 0}
 # The only fields the real Messages request carries (no metadata, no user
 # identifier, no tools, no Files, Batch or Safeguards feature).
 REAL_REQUEST_KEYS = ("model", "max_tokens", "system", "messages")
+# The reply cap per step: the written limits of the approved design
+# (Capacity): 2,500 word-pieces for step 1 and 5,000 for step 2. The
+# most-costs in claude_money are sized at exactly these limits.
+STEP1_REPLY_CAP = 2500
+STEP2_REPLY_CAP = 5000
+REPLY_CAPS = {"step1": STEP1_REPLY_CAP, "step2": STEP2_REPLY_CAP}
 
 # The one instruction text the real path sends (ADR-023 (2), ADR-006): no
 # number outside a slot and no ordinal in any sense, in English and in
@@ -134,7 +140,7 @@ def _real_messages_kwargs(request, layout="step1"):
         raise Failure(ERROR)
     return {
         "model": model,
-        "max_tokens": 1024,
+        "max_tokens": REPLY_CAPS[layout],
         "system": INSTRUCTIONS[layout],
         "messages": [{"role": "user", "content": repr(request)}],
     }
