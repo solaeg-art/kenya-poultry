@@ -9,7 +9,8 @@ on the call slots and never waits for a running request.
 
 The sweep runs no other check (TASK-023 removed the daily limits list
 check, ADR-016 (5)) except the daily alert while no exchange rate is set
-(TASK-036) and the hourly release of due Claude set-asides (TASK-037); its run record holds only the two numbers.
+(TASK-036), the hourly release of due Claude set-asides (TASK-037) and, on the 1st, komy's monthly
+summary (TASK-039); its run record holds only the two numbers.
 """
 from django.db import Error as DatabaseFailure
 from django.db import connections
@@ -46,6 +47,7 @@ def sweep():
     failure = None
     try:
         claude_money.rate_alert()
+        claude_money.monthly_summary()
         run.due_released = claude_money.release_due()
         run.holds_recorded = claude_money.record_stopped_holds()
         try:

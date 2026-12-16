@@ -21,7 +21,9 @@ class PlannerRouter:
         # TASK-038: each hourly run's money tidy-up counts and failed reach.
         "claudetidyrun",
         # TASK-038 pass 2: a failed step 2 settle's link from its hold to the set-aside it drew from.
-        "claudedrawlink"})
+        "claudedrawlink",
+        # TASK-039: the pause days (by cause) and late confirmations by outcome.
+        "claudeday"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

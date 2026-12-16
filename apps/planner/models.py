@@ -288,3 +288,20 @@ class ClaudeDrawLink(models.Model):
     hold_ref = models.UUIDField(primary_key=True, editable=False)
     set_aside_ref = models.UUIDField(editable=False)
     usd = models.DecimalField(max_digits=14, decimal_places=6)
+
+
+class ClaudeDay(models.Model):
+    """One East Africa Time day of the Claude pot's two facts that nothing
+    else records (TASK-039, FR-008, design "Observability"): whether the pot
+    paused new plans that day, by set-asides or by recorded cost (a day can
+    carry both), and how many late confirmations passed (a new kept
+    set-aside was made) or were turned away. Platform database; a day, two
+    yes/no flags and two numbers only (RISK-211): no plan data. Written only
+    on the pause path and the late-check path, never on an ordinary start,
+    open or Confirm."""
+
+    day = models.DateField(primary_key=True)
+    paused_by_set_asides = models.BooleanField(default=False)
+    paused_by_cost = models.BooleanField(default=False)
+    late_passed = models.PositiveIntegerField(default=0)
+    late_turned_away = models.PositiveIntegerField(default=0)

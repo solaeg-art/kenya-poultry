@@ -1,0 +1,87 @@
+# TASK-039 evidence: komy's planner page shows the Claude month, and the monthly summary
+
+Task T-058 (I-002 SLICE-011, FR-008, BR-006, VER-220). All data is made up (CON-004): a cap of KES 100, most-costs of
+KES 4 (step 1) and KES 6 (step 2), a rate of KES 100 for one US dollar, a made-up cost of KES 3 for step 1. No network,
+no key. The page and summary are komy's, not farmer lines, so no wording entry is added.
+
+## What komy reads on their page (new lines, plain text, no table, no link)
+
+| Line (made-up numbers) | Where it comes from |
+| --- | --- |
+| Claude cost recorded this month: KES 6. | `ClaudeMonth.recorded_kes` of the East Africa Time month |
+| Open holds and set-asides at the rate now: KES 12. | every open entry above 0, in dollars, times the rate now |
+| Held for requests in progress: 0, KES 0. | open holds |
+| Not yet confirmed (released at their release time): 2, KES 12. then one line per set-aside: "KES 6, releases 2027-06-08 10:00" | open set-asides with a release time |
+| Kept (a Confirm was let through): 1, KES 3. | open set-asides with no release time |
+| Next release: 2027-06-08 10:30. (or "nothing waiting") | the earliest release time among the not-yet-confirmed ones; a due one not yet released shows its past time |
+| Late confirmations in the last 7 days: 1 passed, 0 turned away. | `ClaudeDay` (new), today and the 6 days before |
+| Days in the last 7 on which new plans were paused: 3 (0 by set-asides, 3 by recorded cost). | `ClaudeDay` (new) |
+| Warning: new plans were paused on 3 of the last 7 days. A script may be filling the pot. | shown at 3 or more days, not at 2 |
+| Warning: at the rate now, the recorded cost plus the open amounts are over the cap, so no new plan starts until releases or the next month make room. | recorded plus open at the rate now above the cap |
+| Set-aside releases in the last 7 days: 1 by the locked step, 1 by the hourly job, 0 by a delete, 0 once step 2 was shown, 1 kept. Latest release came 84600 seconds after its time. (or "No release came after its time.") | `ClaudeEvent`, the same 7 days |
+| With no rate set: "Open holds and set-asides cannot be shown in KES until a rate is set." | |
+| Exchange rate now / Earlier rates (as built) | `ClaudeRate` |
+
+Amounts are shown exactly as the ledger holds them (up to 6 decimals, trailing zeros dropped). The 7 days are today
+and the 6 East Africa Time days before it. A long list of not-yet-confirmed set-asides is one line each (a cap of KES
+25,000 holds a few thousand at most). The page lists and opens no plan, and shows no reference, token, input or address.
+
+## The monthly summary
+
+On the first East Africa Time day, the first hourly run sends one alert (kind `planner_month`) through the existing
+alert function, from the group of steps that need no planner read, for the month just ended. Made-up text:
+
+`Planner 2027-06: Check the Claude bill against your rate of 100. Claude cost recorded KES 41.5. Asked for 12,
+withheld 1, not made 2, turned away 3, refused 4, table errors 2, step 2 plans 6.`
+
+One a month (the de-duplication key carries the month, window 40 days); a missed 1st is not caught up on later days.
+It holds counts, cost and the rate only. It is under 270 characters, so the SMS (which adds a 31-character prefix) is
+not cut inside the reminder. The sweep still returns exactly `{"deleted", "cleared"}` and its run row is unchanged.
+
+## The new platform table (RISK-211), migration 0015
+
+`planner_claudeday` (platform database only; migration 0015 is additive, 0001 to 0014 are byte-identical):
+
+| Column | Type |
+| --- | --- |
+| day | date (key, East Africa Time day) |
+| paused_by_set_asides | boolean |
+| paused_by_cost | boolean |
+| late_passed | integer |
+| late_turned_away | integer |
+
+A day, two yes/no flags and two numbers: no token, plan id, answer, input, reference or address. Not in the planner
+database.
+
+Rules built (komy's answers 2 and 3): a day counts as paused when a check (the fast check on the form or submit, or the
+locked step) returns the pause verdict at least once that day; the cause is "by recorded cost" when recorded cost plus
+the new start's two most-costs would not fit even with nothing open, otherwise "by set-asides". A late confirmation
+"passed" when the press wrote a new kept set-aside; "turned away" when the verdict was late. The row is written only on
+those paths, after the locked step has ended, and a failure to write it never changes the farmer's answer.
+
+## Not on the ordinary paths (kept TASK-023 walk)
+
+A submit, an open or a Confirm that passes in the ordinary way never reads or writes `planner_claudeday`
+(`test_ac2_an_ordinary_start_and_an_ordinary_confirm_write_no_day_row`). Only the pause path and the late-check path
+write it, and the kept upgrade walk reaches neither. The planner database is untouched (`test_ac5_the_new_platform_table...`).
+
+## Routed items
+
+- `undo_confirm` writes no release fact (answer 5): a give-back after a failed plan-row write is not a 7-day release and
+  is not counted in the release figures. No code change.
+- A kept set-aside left at 0 (answer 4): shown as it is; entries holding 0 add nothing and are not counted
+  (`test_ac1_a_kept_set_aside_resting_at_zero_adds_nothing_and_is_not_counted`). Expected and harmless for the cap.
+- `ClaudeTidyRun` (answer 7): exists, is never pruned, and is not shown on the page.
+- Kept tests and the 1st (answer 6): no kept test counts alerts or outbox rows across a sweep run on the 1st; the
+  alert counts in the kept tests filter by their own kind. See the full run figures in the task record.
+
+## Tests per criterion (`tests/test_planner_task039.py`)
+
+| AC | Tests |
+| --- | --- |
+| AC1 | `test_ac1_the_page_equals_the_ledger_at_each_chosen_moment_of_the_7_day_fixture`, `..._late_confirmations_passed_and_turned_away_are_counted_by_their_day`, `..._no_rate_set_...`, `..._a_kept_set_aside_resting_at_zero_...` |
+| AC2 | `test_ac2_two_paused_days_show_no_warning_and_three_show_one`, `..._by_set_asides_is_told_from_one_by_recorded_cost_...`, `..._older_than_the_last_7_days_...`, `..._a_failure_to_record_the_pause_day_...`, `..._an_ordinary_start_and_an_ordinary_confirm_write_no_day_row` |
+| AC3 | `test_ac3_a_rate_raise_that_leaves_open_amounts_over_the_cap_warns_and_lowering_it_clears_it`, `..._exactly_at_the_cap_is_not_over_it` |
+| AC4 | `test_ac4_one_summary_on_the_1st_...`, `..._a_missed_1st_is_not_caught_up_...`, `..._holds_no_input_text_token_reference_or_address`, `..._with_the_switch_off_the_job_still_sends_the_summary` |
+| AC5 | `test_ac5_the_money_lines_list_and_open_no_plan_...`, `..._keeps_komys_role_and_second_factor`, `..._with_the_planner_switch_off_...`, `..._the_new_platform_table_holds_...`, `..._the_release_figures_count_what_the_ledger_holds`, `..._the_rate_form_and_the_two_count_tables_stay_on_the_page` |
+| AC6 | the full suite and the byte-identical check of every Base-sha test (see the task record) |

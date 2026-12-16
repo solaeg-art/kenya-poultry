@@ -62,6 +62,60 @@ def _rate_lines():
     return lines
 
 
+def _kes(value):
+    return f"KES {claude_money._num(value)}"
+
+
+def _when(moment):
+    return f"{moment.astimezone(clock.EAT):%Y-%m-%d %H:%M}"
+
+
+def _money_lines():
+    """The Claude pot's money sections as plain text (TASK-039, FR-008): the
+    month's recorded cost, open holds and set-asides at the current rate,
+    the next release, late confirmations, the pause days with their warning,
+    the over-cap warning and the 7-day release figures. Text only: no table,
+    link, reference or plan."""
+    info = claude_money.report()
+    rate = info["rate"]
+    days = claude_money.WINDOW_DAYS
+    sections = [f"Claude cost recorded this month: {_kes(info['recorded_kes'])}."]
+    if rate is None:
+        sections.append("Open holds and set-asides cannot be shown in KES until a rate is set.")
+    else:
+        convert = lambda usd: claude_money._kes(usd, rate)  # noqa: E731
+        lines = [f"Open holds and set-asides at the rate now: {_kes(convert(info['open_usd']))}.",
+                 f"Held for requests in progress: {len(info['holds'])}, "
+                 f"{_kes(convert(sum(info['holds'], 0)))}.",
+                 f"Not yet confirmed (released at their release time): {len(info['unconfirmed'])}, "
+                 f"{_kes(convert(sum((usd for _, usd in info['unconfirmed']), 0)))}."]
+        lines += [f"  {_kes(convert(usd))}, releases {_when(at)}" for at, usd in info["unconfirmed"]]
+        lines.append(f"Kept (a Confirm was let through): {len(info['kept'])}, "
+                     f"{_kes(convert(sum(info['kept'], 0)))}.")
+        sections.append("\n".join(lines))
+    sections.append("Next release: " + (_when(info["next_release"]) if info["next_release"] else "nothing waiting") + ".")
+    sections.append(f"Late confirmations in the last {days} days: {info['late_passed']} passed, "
+                    f"{info['late_turned_away']} turned away.")
+    pause = (f"Days in the last {days} on which new plans were paused: {info['paused_days']} "
+             f"({info['paused_by_set_asides']} by set-asides, {info['paused_by_cost']} by recorded cost).")
+    if info["paused_days"] >= claude_money.PAUSE_WARNING_DAYS:
+        pause += (f"\nWarning: new plans were paused on {info['paused_days']} of the last {days} days. "
+                  "A script may be filling the pot.")
+    sections.append(pause)
+    if info["over_cap"]:
+        sections.append("Warning: at the rate now, the recorded cost plus the open amounts are over the cap, "
+                        "so no new plan starts until releases or the next month make room.")
+    released = info["released"]
+    latest = info["latest_late_seconds"]
+    sections.append(
+        f"Set-aside releases in the last {days} days: {released['released_locked_step']} by the locked step, "
+        f"{released['released_job']} by the hourly job, {released['released_delete']} by a delete, "
+        f"{released['released_shown']} once step 2 was shown, {released['kept']} kept. "
+        + ("No release came after its time." if latest is None
+           else f"Latest release came {latest} seconds after its time."))
+    return sections
+
+
 @komy_required
 def counts(request):
     if request.method == "POST":
@@ -74,7 +128,7 @@ def counts(request):
     months = monthly(days)
     month_rows = [[month] + [months[month][f] for f in FIELDS] for month in sorted(months, reverse=True)]
     day_rows = [[day.isoformat()] + [days[day][f] for f in FIELDS] for day in sorted(days, reverse=True)]
-    return bo.page(request, wording.text("komy_title", "en"), text=_rate_lines(), tables=[
+    return bo.page(request, wording.text("komy_title", "en"), text=_rate_lines() + _money_lines(), tables=[
         bo.table("Each month (East Africa Time)", ["Month"] + HEADERS, month_rows),
         bo.table("Each day (East Africa Time)", ["Day"] + HEADERS, day_rows),
     ], forms=[
