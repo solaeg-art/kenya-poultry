@@ -15,7 +15,7 @@ authenticator step) and stays available when the planner switch is off
 """
 from apps.core import clock
 from apps.planner import claude_money, wording
-from apps.planner.models import InvalidInputCount, OutcomeCount, Step2Count, TableErrorCount
+from apps.planner.models import ClaudeEvent, InvalidInputCount, OutcomeCount, Step2Count, TableErrorCount
 from apps.web import backoffice as bo
 from apps.web.decorators import komy_required
 
@@ -94,9 +94,9 @@ def _money_lines():
                      f"{_kes(convert(sum(info['kept'], 0)))}.")
         sections.append("\n".join(lines))
     sections.append("Next release: " + (_when(info["next_release"]) if info["next_release"] else "nothing waiting") + ".")
-    sections.append(f"Late confirmations in the last {days} days: {info['late_passed']} passed, "
+    sections.append(f"Late confirmations this month: {info['late_passed']} passed, "
                     f"{info['late_turned_away']} turned away.")
-    pause = (f"Days in the last {days} on which new plans were paused: {info['paused_days']} "
+    pause = (f"Days in the last {days} on which a check found new plans paused: {info['paused_days']} "
              f"({info['paused_by_set_asides']} by set-asides, {info['paused_by_cost']} by recorded cost).")
     if info["paused_days"] >= claude_money.PAUSE_WARNING_DAYS:
         pause += (f"\nWarning: new plans were paused on {info['paused_days']} of the last {days} days. "
@@ -108,9 +108,9 @@ def _money_lines():
     released = info["released"]
     latest = info["latest_late_seconds"]
     sections.append(
-        f"Set-aside releases in the last {days} days: {released['released_locked_step']} by the locked step, "
-        f"{released['released_job']} by the hourly job, {released['released_delete']} by a delete, "
-        f"{released['released_shown']} once step 2 was shown, {released['kept']} kept. "
+        f"Set-aside releases in the last {days} days: {released[ClaudeEvent.BY_LOCKED_STEP]} by the locked step, "
+        f"{released[ClaudeEvent.BY_JOB]} by the hourly job, {released[ClaudeEvent.BY_DELETE]} by a delete, "
+        f"{released[ClaudeEvent.BY_SHOWN]} once step 2 was shown, {released[ClaudeEvent.KEPT]} kept. "
         + ("No release came after its time." if latest is None
            else f"Latest release came {latest} seconds after its time."))
     return sections

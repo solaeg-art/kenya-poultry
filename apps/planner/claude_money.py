@@ -39,6 +39,7 @@ Out of scope here (other tasks): the restore (TASK-040).
 """
 import datetime as dt
 import hashlib
+import logging
 from decimal import ROUND_UP, Decimal, InvalidOperation
 
 from django.conf import settings
@@ -51,6 +52,8 @@ from apps.planner.models import (
     ClaudeCost, ClaudeDay, ClaudeDrawLink, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate,
     ClaudeSettings,
 )
+
+log = logging.getLogger(__name__)
 
 # What a verdict can be. The same function decides the fast check and the
 # locked step, so the same state gives the same message.
@@ -203,7 +206,7 @@ def note_pause(recorded_kes, rate, moment):
                 row.paused_by_set_asides = True
             row.save(update_fields=["paused_by_cost", "paused_by_set_asides"])
     except Exception:  # noqa: BLE001 - the pause message stands whatever this does
-        return
+        log.exception("the pause day could not be recorded")
 
 
 def note_late(passed):
@@ -213,7 +216,7 @@ def note_late(passed):
             row = _day_row(clock.now())
             ClaudeDay.objects.filter(day=row.day).update(**{field: F(field) + 1})
     except Exception:  # noqa: BLE001 - the Confirm answer stands whatever this does
-        return
+        log.exception("the late confirmation could not be recorded")
 
 
 BY_COST = "by recorded cost"
@@ -743,7 +746,7 @@ SUMMARY_KIND = "planner_month"
 def _window_start(now):
     today = now.astimezone(clock.EAT).date()
     first = today - dt.timedelta(days=WINDOW_DAYS - 1)
-    return first, dt.datetime.combine(first, dt.time(0, 0), tzinfo=clock.EAT)
+    return first, clock.eat(first.year, first.month, first.day)
 
 
 def report(now=None):
@@ -763,16 +766,18 @@ def report(now=None):
     open_usd = sum((row.usd for row in rows), Decimal(0))
     first_day, since = _window_start(now)
     days = list(ClaudeDay.objects.filter(day__gte=first_day))
+    month_days = ClaudeDay.objects.filter(day__gte=this_month(now))
     events = ClaudeEvent.objects.filter(at__gte=since)
     counts = {kind: events.filter(kind=kind).count() for kind, _ in ClaudeEvent.KINDS}
-    latest = events.exclude(late_seconds__isnull=True).order_by("-late_seconds").values_list(
+    # the latest release by time (not the largest delay)
+    latest = events.exclude(late_seconds__isnull=True).order_by("-at", "-late_seconds").values_list(
         "late_seconds", flat=True).first()
     return {
         "rate": rate, "recorded_kes": recorded, "open_usd": open_usd,
         "unconfirmed": unconfirmed, "kept": kept, "holds": holds,
         "next_release": unconfirmed[0][0] if unconfirmed else None,
-        "late_passed": sum(day.late_passed for day in days),
-        "late_turned_away": sum(day.late_turned_away for day in days),
+        "late_passed": sum(day.late_passed for day in month_days),
+        "late_turned_away": sum(day.late_turned_away for day in month_days),
         "paused_days": sum(1 for day in days if day.paused_by_set_asides or day.paused_by_cost),
         "paused_by_set_asides": sum(1 for day in days if day.paused_by_set_asides),
         "paused_by_cost": sum(1 for day in days if day.paused_by_cost),

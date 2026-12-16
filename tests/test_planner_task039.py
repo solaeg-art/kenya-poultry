@@ -30,7 +30,7 @@ from apps.planner.models import (
 from tests.test_content_backoffice import komy_client
 from tests.test_planner_counts import parse
 from tests.test_planner_task036 import _plain, _wipe, paused, state, submit
-from tests.test_planner_task037 import confirm, late
+from tests.test_planner_task037 import confirm, late, open_plan
 
 pytestmark = pytest.mark.django_db(databases=["default", "audit", "planner"])
 
@@ -150,21 +150,21 @@ def test_ac1_the_page_equals_the_ledger_at_each_chosen_moment_of_the_7_day_fixtu
     text = main_text(world, komy)
     day = ClaudeDay.objects.get(day=dt.date(2027, 6, 17))
     assert (day.late_turned_away, day.late_passed) == (1, 0)
-    assert "Late confirmations in the last 7 days: 0 passed, 1 turned away." in text
+    assert "Late confirmations this month: 1 passed, 1 turned away." in text
     assert ClaudeDay.objects.get(day=dt.date(2027, 6, 9)).late_passed == 1
 
 
-def test_ac1_late_confirmations_passed_and_turned_away_are_counted_by_their_day(world):
+def test_ac1_late_confirmations_cover_the_current_month_from_the_1st(world):
     at(1)
     state(0, month=JUN)
     token, _ = submit()
     at(9)
     assert not late(confirm(token))             # released unconfirmed, room: a new kept set-aside
-    text = main_text(world)
-    assert "Late confirmations in the last 7 days: 1 passed, 0 turned away." in text
-    at(16, 9)                                   # the 9th is now outside today and the 6 days before
-    text = main_text(world)
-    assert "Late confirmations in the last 7 days: 0 passed, 0 turned away." in text
+    assert "Late confirmations this month: 1 passed, 0 turned away." in main_text(world)
+    at(28, 9)                                   # still June: more than 7 days later, still counted
+    assert "Late confirmations this month: 1 passed, 0 turned away." in main_text(world)
+    at(1, 9, month=7)                           # a new month starts from nothing
+    assert "Late confirmations this month: 0 passed, 0 turned away." in main_text(world)
 
 
 def test_ac1_no_rate_set_shows_the_recorded_cost_and_says_open_amounts_need_a_rate(world):
@@ -198,12 +198,12 @@ def test_ac2_two_paused_days_show_no_warning_and_three_show_one(world):
     at(11)
     assert paused(submit()[1])
     text = main_text(world)
-    assert "Days in the last 7 on which new plans were paused: 2 (0 by set-asides, 2 by recorded cost)." in text
+    assert "Days in the last 7 on which a check found new plans paused: 2 (0 by set-asides, 2 by recorded cost)." in text
     assert "Warning: new plans were paused" not in text
     at(12)
     assert paused(submit()[1])
     text = main_text(world)
-    assert "Days in the last 7 on which new plans were paused: 3 (0 by set-asides, 3 by recorded cost)." in text
+    assert "Days in the last 7 on which a check found new plans paused: 3 (0 by set-asides, 3 by recorded cost)." in text
     assert "Warning: new plans were paused on 3 of the last 7 days." in text
 
 
@@ -232,7 +232,7 @@ def test_ac2_a_pause_older_than_the_last_7_days_is_not_counted(world):
     assert "paused: 0 (" in main_text(world)
 
 
-def test_ac2_a_failure_to_record_the_pause_day_never_changes_the_answer(monkeypatch):
+def test_ac2_a_failure_to_record_the_pause_day_never_changes_the_answer_and_is_logged(monkeypatch, caplog):
     at(10)
     state(0, month=JUN)
     ClaudeMonth.objects.filter(month=JUN).update(recorded_kes=Decimal(98))
@@ -243,6 +243,7 @@ def test_ac2_a_failure_to_record_the_pause_day_never_changes_the_answer(monkeypa
     monkeypatch.setattr(claude_money, "_day_row", broken)
     assert paused(submit()[1])
     assert ClaudeDay.objects.count() == 0
+    assert "the pause day could not be recorded" in caplog.text
 
 
 def test_ac2_an_ordinary_start_and_an_ordinary_confirm_write_no_day_row():
@@ -422,3 +423,88 @@ def test_ac5_the_rate_form_and_the_two_count_tables_stay_on_the_page(world):
     text = main_text(world)
     assert "Set the exchange rate" in text and "Each month (East Africa Time)" in text
     assert "Each day (East Africa Time)" in text
+
+
+def test_ac1_the_7_day_fixture_of_task037_replayed_move_for_move_with_the_page_at_chosen_moments(world):
+    """TASK-037's 7-day fixture is the body of one kept test
+    (`test_ac2_the_7_day_fixture_amounts_at_every_step`), not an importable
+    fixture, and a kept file may not change; its moves are replayed here
+    unchanged and the page is read at the moments named below."""
+    state(70, month=JUN)
+    at(2)
+    tokens = {name: submit()[0] for name in "PQR"}
+    text = main_text(world)
+    assert "Claude cost recorded this month: KES 79." in text
+    assert "Open holds and set-asides at the rate now: KES 18." in text
+    assert "Not yet confirmed (released at their release time): 3, KES 18." in text
+    assert "Next release: 2027-06-09 10:00." in text
+    at(2, 11)
+    assert paused(submit()[1])
+    assert "on which a check found new plans paused: 1 (1 by set-asides, 0 by recorded cost)." in main_text(world)
+    standin.usage("0.05")
+    at(4)
+    confirm(tokens["P"])
+    at(5)
+    open_plan(tokens["Q"])
+    at(7)
+    confirm(tokens["R"])
+    text = main_text(world)
+    assert "Claude cost recorded this month: KES 89." in text
+    assert "Open holds and set-asides at the rate now: KES 6." in text
+    assert "Not yet confirmed (released at their release time): 1, KES 6." in text
+    assert "Kept (a Confirm was let through): 0, KES 0." in text
+    at(8)
+    open_plan(tokens["Q"])
+    at(9, 11)
+    jobs.sweep()                                # Q's KES 6 is released by 11:00 on 9 June
+    text = main_text(world)
+    assert "Open holds and set-asides at the rate now: KES 0." in text
+    assert "Next release: nothing waiting." in text
+    assert "1 by the hourly job" in text and "2 once step 2 was shown, 2 kept." in text
+    assert "Latest release came 3600 seconds after its time." in text
+    standin.usage("0.03")
+    at(10)
+    tokens["T"] = submit()[0]
+    at(11)
+    assert late(confirm(tokens["Q"]))           # check 104 fails: turned away
+    assert "Late confirmations this month: 0 passed, 1 turned away." in main_text(world)
+    standin.usage("0.05")
+    at(12)
+    confirm(tokens["T"])
+    at(13)
+    assert late(confirm(tokens["Q"]))           # check 103 fails: turned away again
+    assert "Late confirmations this month: 0 passed, 2 turned away." in main_text(world)
+    assert "Claude cost recorded this month: KES 97." in main_text(world)
+    clock.set(clock.eat(2027, 7, 2, 10, 0))
+    assert not late(confirm(tokens["Q"]))       # check 6 passes: a new kept set-aside
+    text = main_text(world)
+    assert "Claude cost recorded this month: KES 5." in text
+    assert "Late confirmations this month: 1 passed, 0 turned away." in text
+
+
+def test_ac5_the_latest_release_is_told_by_time_not_by_the_largest_delay(world):
+    at(9, 12, 0)
+    entry = ClaudeEntry.objects.create(kind=ClaudeEntry.SET_ASIDE, usd=Decimal("0.06"),
+                                       release_at=None, state=ClaudeEntry.RELEASED)
+    ClaudeEvent.objects.create(entry_ref=entry.ref, kind=ClaudeEvent.BY_JOB,
+                               at=clock.eat(2027, 6, 8, 10, 0), late_seconds=5000)
+    ClaudeEvent.objects.create(entry_ref=entry.ref, kind=ClaudeEvent.BY_LOCKED_STEP,
+                               at=clock.eat(2027, 6, 9, 10, 0), late_seconds=10)
+    assert claude_money.report()["latest_late_seconds"] == 10
+    assert "Latest release came 10 seconds after its time." in main_text(world)
+
+
+def test_ac4_a_failing_summary_never_stops_the_release_of_a_due_set_aside_that_hour(monkeypatch, caplog):
+    at(20)
+    state(0, month=JUN)
+    submit()                                    # its set-aside is due on 27 June 10:00
+    at(1, 0, 30, month=7)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("the alert could not be written")
+
+    monkeypatch.setattr("apps.core.alerts.send", broken)
+    assert jobs.sweep() == {"deleted": 0, "cleared": 0}
+    assert ClaudeEntry.objects.filter(state=ClaudeEntry.OPEN, kind=ClaudeEntry.SET_ASIDE).count() == 0
+    assert ClaudeEvent.objects.filter(kind=ClaudeEvent.BY_JOB).count() == 1
+    assert "the monthly summary could not be sent" in caplog.text

@@ -14,16 +14,16 @@ no key. The page and summary are komy's, not farmer lines, so no wording entry i
 | Not yet confirmed (released at their release time): 2, KES 12. then one line per set-aside: "KES 6, releases 2027-06-08 10:00" | open set-asides with a release time |
 | Kept (a Confirm was let through): 1, KES 3. | open set-asides with no release time |
 | Next release: 2027-06-08 10:30. (or "nothing waiting") | the earliest release time among the not-yet-confirmed ones; a due one not yet released shows its past time |
-| Late confirmations in the last 7 days: 1 passed, 0 turned away. | `ClaudeDay` (new), today and the 6 days before |
-| Days in the last 7 on which new plans were paused: 3 (0 by set-asides, 3 by recorded cost). | `ClaudeDay` (new) |
+| Late confirmations this month: 1 passed, 0 turned away. | `ClaudeDay` (new), from the 1st of the East Africa Time month |
+| Days in the last 7 on which a check found new plans paused: 3 (0 by set-asides, 3 by recorded cost). | `ClaudeDay` (new). A check is the form view, a submit or the locked step, so a day counts even when no plan was refused (question 3) |
 | Warning: new plans were paused on 3 of the last 7 days. A script may be filling the pot. | shown at 3 or more days, not at 2 |
 | Warning: at the rate now, the recorded cost plus the open amounts are over the cap, so no new plan starts until releases or the next month make room. | recorded plus open at the rate now above the cap |
-| Set-aside releases in the last 7 days: 1 by the locked step, 1 by the hourly job, 0 by a delete, 0 once step 2 was shown, 1 kept. Latest release came 84600 seconds after its time. (or "No release came after its time.") | `ClaudeEvent`, the same 7 days |
+| Set-aside releases in the last 7 days: 1 by the locked step, 1 by the hourly job, 0 by a delete, 0 once step 2 was shown, 1 kept. Latest release came 3600 seconds after its time. (or "No release came after its time.") | `ClaudeEvent`, the same 7 days. The lateness is that of the latest release by time, not the largest delay |
 | With no rate set: "Open holds and set-asides cannot be shown in KES until a rate is set." | |
 | Exchange rate now / Earlier rates (as built) | `ClaudeRate` |
 
-Amounts are shown exactly as the ledger holds them (up to 6 decimals, trailing zeros dropped). The 7 days are today
-and the 6 East Africa Time days before it. A long list of not-yet-confirmed set-asides is one line each (a cap of KES
+Amounts are shown exactly as the ledger holds them (up to 6 decimals, trailing zeros dropped). The 7 days (pause days and release figures) are today
+and the 6 East Africa Time days before it; the late-confirmation figures cover the current month (komy's lead, review finding 4). A long list of not-yet-confirmed set-asides is one line each (a cap of KES
 25,000 holds a few thousand at most). The page lists and opens no plan, and shows no reference, token, input or address.
 
 ## The monthly summary
@@ -69,11 +69,27 @@ write it, and the kept upgrade walk reaches neither. The planner database is unt
 
 - `undo_confirm` writes no release fact (answer 5): a give-back after a failed plan-row write is not a 7-day release and
   is not counted in the release figures. No code change.
-- A kept set-aside left at 0 (answer 4): shown as it is; entries holding 0 add nothing and are not counted
+- A kept set-aside left at 0 (answer 4, as corrected by the lead on 2026-12-16): it reserves nothing, so the page
+  neither counts nor shows it
   (`test_ac1_a_kept_set_aside_resting_at_zero_adds_nothing_and_is_not_counted`). Expected and harmless for the cap.
 - `ClaudeTidyRun` (answer 7): exists, is never pruned, and is not shown on the page.
 - Kept tests and the 1st (answer 6): no kept test counts alerts or outbox rows across a sweep run on the 1st; the
   alert counts in the kept tests filter by their own kind. See the full run figures in the task record.
+
+## Pass 2 notes (review findings)
+
+- Finding 1: the summary now runs after `release_due` and `record_stopped_holds`, in its own try/except that logs and
+  does not raise (`test_ac4_a_failing_summary_never_stops_the_release_of_a_due_set_aside_that_hour`).
+- Finding 2: TASK-037's 7-day fixture is the body of one kept test (`test_ac2_the_7_day_fixture_amounts_at_every_step`),
+  not an importable fixture; a kept file may not change. Its moves are replayed unchanged in
+  `test_ac1_the_7_day_fixture_of_task037_replayed_move_for_move_with_the_page_at_chosen_moments`, with the page read
+  at six chosen moments. The tester confirms against VER-008.
+- Finding 8: a failed pause-day or late write is logged (`log.exception`); no new alert kind.
+- Finding 10 (for the tester): the pause cause is read just after the locked step has ended, so the label may rest on
+  values a hair off the ones the decision used; the day count is unaffected.
+- Finding 11 (for the tester): the suite figures, the S1 check on alert and outbox rows across a sweep on the 1st, that
+  the platform alias is "default", that `clock.EAT` is a zoneinfo zone, and that `bo.page` keeps the line breaks of
+  `text=` items (shown by the captured page strings in the tests).
 
 ## Tests per criterion (`tests/test_planner_task039.py`)
 
