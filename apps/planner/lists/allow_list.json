@@ -1,12 +1,25 @@
 {
   "approval": {
     "status": "unchecked",
-    "note": "Made-up list for test copies only (CON-004). Reviewed allow-list of fixed expressions that state no amount and hold no ordinal (ADR-004 (3a)). Working default awaiting komy's own record: 'at once' (immediately, the English match of 'mara moja') is allowed; bare 'once', 'once a day' and 'mara moja kwa siku' are refused, because they can state a count or a dose. The file is changed only as a reviewed file with a new fingerprint (the sha256 of its bytes, pinned in tests/test_planner_task026.py), and every change reruns the NFR-006 set. ADR-004 (3a) also names \"no one\" and \"every one of the feeders\": they are not listed because the shared number reader already leaves them alone (they state no amount), so listing them would change nothing; if the reader ever starts reading them, they are added here with a new fingerprint."
+    "note": "Made-up list for test copies only (CON-004). Reviewed allow-list of fixed expressions that state no amount and hold no ordinal (ADR-004 (3a)). Working default awaiting komy's own record: 'at once' (immediately, the English match of 'mara moja') is allowed; bare 'once', 'once a day' and 'mara moja kwa siku' are refused, because they can state a count or a dose. The file is changed only as a reviewed file with a new fingerprint (the sha256 of its bytes, pinned in tests/test_planner_task026.py), and every change reruns the NFR-006 set. ADR-004 (3a) also names \"no one\" and \"every one of the feeders\": they are not listed because the shared number reader already leaves them alone (they state no amount), so listing them would change nothing; if the reader ever starts reading them, they are added here with a new fingerprint. T-069 (komy approved entry by entry, 2026-12-18; 'one another' was struck and is not listed) added these fixed expressions, each with no amount stated and no ordinal: English 'once the', 'once you', 'once they', 'once your' (once as the word 'when'); 'one by one' (separately, in turn); 'for one thing' (a way to start a reason); 'double-check', 'double-checked', 'double-checking' (the verb 'check again', hyphenated only); 'think twice' (consider carefully); Swahili 'moja kwa moja' (directly), 'kila moja' (each one, pointing to things just named), 'moja moja' (one by one). Matching is by whole words, case ignored, and the words of an entry are joined by spaces or tabs only: an entry never matches across a line break (this also holds for 'at once' and 'mara moja'), so a count word on the other side of a line break is still read. Only the listed words are hidden: a number or count written next to an entry is still read, bare once, once a day, double the feed, twice a day and mara moja kwa siku are still refused, and an ordinal next to an entry is still refused."
   },
   "en": [
-    "at once"
+    "at once",
+    "once the",
+    "once you",
+    "once they",
+    "once your",
+    "one by one",
+    "for one thing",
+    "double-check",
+    "double-checked",
+    "double-checking",
+    "think twice"
   ],
   "sw": [
-    "mara moja"
+    "mara moja",
+    "moja kwa moja",
+    "kila moja",
+    "moja moja"
   ]
 }

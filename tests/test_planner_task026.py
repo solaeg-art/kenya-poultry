@@ -197,7 +197,7 @@ def test_ac1_the_working_default_allows_at_once_and_refuses_the_other_oncees():
     assert check.violations("Report it at once.", VALUES, outputs) == []
     assert check.violations("Ripoti mara moja.", VALUES, outputs) == []
     assert "number" in check.violations("Check the feeders once, then leave them.", VALUES, outputs)
-    assert "number" in check.violations("Once the chicks arrive, check the water.", VALUES, outputs)
+    assert "number" in check.violations("Once a chick arrives, check the water.", VALUES, outputs)
     assert "dose" in check.violations("Check the water once a day.", VALUES, outputs)
     assert "dose" in check.violations("Safisha vinyago mara moja kwa siku.", VALUES, outputs)
     assert check.refusal_reason(_reply("Check the water once a day."), VALUES, outputs) == "number"
@@ -222,7 +222,7 @@ def test_ac1_no_allow_list_entry_holds_an_ordinal_and_the_list_is_marked_uncheck
 # Changing the list without changing this value fails the build; changing
 # this value is the reviewed step, and the scored NFR-006 run (in
 # test_planner_check.py, which prints the fingerprint) reruns on every build.
-ALLOW_LIST_FINGERPRINT = "3294d000b08a52bea24f89ed344e16b66bde9b9603a77ba54c3a3faa43136b4c"
+ALLOW_LIST_FINGERPRINT = "bf7f421439bbb65729d3b142d065d4ec51050f881bbee2432f7e6bae4107e84c"
 
 
 def test_ac2_the_allow_list_is_pinned_by_its_fingerprint():
