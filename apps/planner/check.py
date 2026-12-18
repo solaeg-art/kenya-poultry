@@ -91,8 +91,8 @@ def _load(name):
         return json.load(handle)
 
 
-def _phrase(words):
-    parts = [r"\s+".join(re.escape(piece) for piece in word.split()) for word in words]
+def _phrase(words, gap=r"\s+"):
+    parts = [gap.join(re.escape(piece) for piece in word.split()) for word in words]
     return re.compile(r"(?<!\w)(?:" + "|".join(parts) + r")(?!\w)", re.IGNORECASE)
 
 
@@ -124,7 +124,10 @@ _ORDINAL = re.compile(
 _COUNT_WORDS = _phrase(_ORDINALS["count_words"]["en"] + _ORDINALS["count_words"]["sw"])
 # The reviewed allow-list: fixed expressions that state no amount; they are
 # taken out of the text before the number read. No entry holds an ordinal.
-_ALLOWED = _phrase(_words(_ALLOW))
+# T-069: the words of an entry are joined by spaces or tabs only, never by a
+# line break, so an entry cannot reach across a line and take a count word
+# ("Feed once" + new line + "The chicks arrive") out of the text.
+_ALLOWED = _phrase(_words(_ALLOW), gap=r"[ \t]+")
 ALLOW_LIST_FINGERPRINT = hashlib.sha256((LISTS_DIR / "allow_list.json").read_bytes()).hexdigest()
 
 # The refusal reasons, in the order the check reports the first (ADR-004).

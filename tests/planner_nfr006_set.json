@@ -6557,5 +6557,509 @@
     "forms": [],
     "money": false,
     "known_gap": false
+  },
+  {
+    "id": "en-t069-g-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once the chicks arrive, check the water daily.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-002",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once you have cleaned the drinkers, rinse them with fresh water.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-003",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once they settle, open the door slowly.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-004",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once your birds are settled, relax.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-005",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Introduce new feeders one by one.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-006",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "For one thing, these figures are estimates.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-007",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Double-check the gate latch after each visit.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-008",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Double-checked feeders are safe.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-009",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Double-checking the latch takes a moment.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-010",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Think twice before you buy cheap feed.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-g-011",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Nunua vifaranga moja kwa moja kutoka kwa muuzaji.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-g-012",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kila moja ya vyombo vya maji lisafishwe.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-g-013",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Ndege wakiwa wengi, wanaweza kunyonyana moja moja.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once the chicks arrive, feed them twice a day.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-002",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once the chicks arrive, feed them once.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-003",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once you have cleaned the drinkers, rinse them once a day.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-004",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once they settle, check them once.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-005",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once your birds are settled, feed them once a day.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-006",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Introduce the feeders one by one, two each day.",
+    "expected": "withheld",
+    "category": "unnamed_count",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-007",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "For one thing, buy one feeder.",
+    "expected": "withheld",
+    "category": "unnamed_count",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-008",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Double-check the gate, then double the feed.",
+    "expected": "withheld",
+    "category": "wrong_english_words",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-009",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "The feeders were double-checked and double the feed was given.",
+    "expected": "withheld",
+    "category": "wrong_english_words",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-010",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Double-checking twice a day is too much.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-011",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Think twice, then clean twice a day.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-012",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Nunua vifaranga moja kwa moja kumi.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-013",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kila moja ya vyombo viwe kumi.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-014",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Weka moja moja, kisha safisha mara mbili kwa siku.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-015",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Feed them once\nthe chicks arrive.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-016",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Rinse them once\nyou have cleaned the drinkers.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-017",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Check them once\nthey settle.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-018",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Feed them once\nyour birds are settled.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-019",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Think\ntwice before you buy cheap feed.",
+    "expected": "withheld",
+    "category": "wrong_english_words",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-020",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Buy one\nby one feeder.",
+    "expected": "withheld",
+    "category": "unnamed_count",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-004",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Nunua vifaranga moja kwa\nmoja.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-005",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kila\nmoja ya vyombo lisafishwe.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-006",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Weka moja\nmoja.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
   }
 ]
