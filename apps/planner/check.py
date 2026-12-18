@@ -27,6 +27,9 @@ out before the number read. `refusal_reason` returns the one first reason
 in the fixed order (layout, unlisted slot, ordinal, other number, listed
 word or phrase); `violations` keeps its list shape.
 
+The reviewed disclaimer list (lists/safe_phrases.json, T-067) is taken out
+before the profit and price promise search only; no other rule reads it.
+
 The word lists are data files (apps/planner/lists/*.json), made up and
 unchecked (sign-off is SLICE-007), so no code file spells a banned word
 (CON-002). The banned-word pattern is imported by reference.
@@ -100,6 +103,10 @@ def _words(entry):
 _PLAIN = {name: _phrase(_words(_load(name))) for name in _PLAIN_LISTS}
 _ORDINALS = _load("ordinals")
 _ALLOW = _load("allow_list")
+# T-067: reviewed disclaimer expressions ("no profit is guaranteed"), each
+# holding its own negation; taken out of the text before the profit and
+# price promise search only (lists/safe_phrases.json, fingerprint pinned).
+_SAFE = _phrase(_words(_load("safe_phrases")))
 
 # The ordinals refused in any sense (ADR-004 (3)): the English and Swahili
 # words, Swahili ordinals built from a concord and a number word ("wa tano",
@@ -234,8 +241,9 @@ def violations(text, inputs, outputs):
     if (read_numbers(unlisted) or _JOINED_SLOTS.search(text)
             or _COUNT_WORDS.search(_SLOT.sub(" ", unlisted))):
         reasons.append("number")
+    promise_words = _SAFE.sub(" ", words)
     for name, pattern in _PLAIN.items():
-        if pattern.search(words):
+        if pattern.search(promise_words if name == "profit_promise" else words):
             reasons.append(name)
     if MONEY_PATH_RE.search(words):
         reasons.append("banned_term")
