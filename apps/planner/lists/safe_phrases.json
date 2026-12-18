@@ -1,0 +1,21 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Made-up list for test copies only (CON-004). Every entry is unchecked: the sign-off of this list is SLICE-007. Reviewed list of fixed disclaimer expressions (T-067, ADR-004 (4)): each entry holds its own negation and states no promise, no number, no ordinal and no word of any other list. The expressions are taken out of the text before the profit and price promise search only, and nowhere else. The file is changed only as a reviewed file with a new fingerprint (the sha256 of its bytes, pinned in tests/test_planner_t067_safe_phrases.py), and every change reruns the NFR-006 set."
+  },
+  "en": [
+    "no profit is guaranteed",
+    "no income is guaranteed",
+    "no result is guaranteed",
+    "not guaranteed",
+    "no guarantee",
+    "cannot promise you",
+    "can not promise you",
+    "do not promise you"
+  ],
+  "sw": [
+    "hakuna uhakika wa faida",
+    "hakuna dhamana",
+    "hakuna ahadi ya faida"
+  ]
+}
