@@ -24,8 +24,13 @@ Ordinals are refused in any sense (v029, ADR-004 (3)): the ordinal list
 (lists/ordinals.json) holds them in English and Swahili, and only the
 reviewed allow-list (lists/allow_list.json, "mara moja", "at once") is taken
 out before the number read. `refusal_reason` returns the one first reason
-in the fixed order (layout, unlisted slot, ordinal, other number, listed
-word or phrase); `violations` keeps its list shape.
+in the fixed order of `REASONS` (TASK-044, ADR-004 "Outcome and reasons":
+layout, unlisted slot, ordinal, entry across a line, number, each listed-word
+rule, lone value) and `refusal_report` adds the caller data (the refused
+ordinal with its neighbouring word, the passed ordinals of a shown reply with
+their time words); `violations` keeps its list shape. Only tests and the later
+VER-039 run read these; the live planner reads only the outcome and keeps only
+the FR-012 counts (S12).
 
 TASK-043 (ADR-004 (3.1) to (3.4)): with approved entries in the time-word,
 ordinal-phrase and trigger lists (all three ship empty, so nothing below lets
@@ -65,6 +70,7 @@ import unicodedata
 from html import escape as _html_escape
 from pathlib import Path
 from string import Formatter
+from typing import NamedTuple, Optional
 
 from apps.core.buildchecks import MONEY_PATH_RE
 from apps.numreader import reader as _reader
@@ -454,8 +460,40 @@ _COUNT_WORDS = _withhold(_ORDINALS["count_words"]["en"] + _ORDINALS["count_words
 _ALLOWED = _phrase(_words(_ALLOW), gap=r"[ \t]+")
 ALLOW_LIST_FINGERPRINT = hashlib.sha256((LISTS_DIR / "allow_list.json").read_bytes()).hexdigest()
 
-# The refusal reasons, in the order the check reports the first (ADR-004).
-REASONS = ("layout", "unlisted_slot", "ordinal", "number", "listed_word_or_phrase")
+# The refusal reasons, in the order the check reports the first (ADR-004
+# "Outcome and reasons", design v031): a layout that does not parse (a refusing
+# character included), an unlisted slot, an ordinal (its sub-reason (a) to (e)
+# comes with it), an entry broken across a line, another number, then each
+# listed-word rule of (4) as its own reason, and last the lone value that only
+# the fill step raises. The strings "layout", "unlisted_slot", "ordinal" and
+# "number" are the ones the older tests read.
+REASONS = (
+    "layout", "unlisted_slot", "ordinal", "entry_across_a_line", "number",
+    "promise", "payback_or_timing_claim", "structural", "siting", "warmth",
+    "medicine_or_dose", "banned_term", "lone_value")
+
+# The name `violations` gives a failing list, and the reason it reports as.
+_REASON_OF = {
+    "profit_promise": "promise",
+    "payback_claim": "payback_or_timing_claim", "budget_covers": "payback_or_timing_claim",
+    "every_month": "payback_or_timing_claim", "early_start": "payback_or_timing_claim",
+    "structural": "structural", "siting_distance": "siting", "warmth_method": "warmth",
+    "medicine": "medicine_or_dose", "vaccine_product": "medicine_or_dose",
+    "dose": "medicine_or_dose", "diagnosis": "medicine_or_dose",
+    "banned_term": "banned_term",
+}
+
+# A reporting-only reading of the letting-through entries (ADR-004 "Outcome and
+# reasons"): the same entries with one line break allowed between their words.
+# It decides a label, never an outcome: no text is shown because of it.
+_ACROSS_GAP = r"(?:[ \t]+|[ \t]*\n[ \t]*)"
+
+
+@functools.lru_cache(maxsize=32)
+def _across(pattern):
+    """`pattern` (a letting-through match, words joined by spaces or tabs) with
+    a line break also allowed between the words of an entry."""
+    return re.compile(pattern.pattern.replace(r"[ \t]+", _ACROSS_GAP), pattern.flags)
 
 _WARMTH = _load("warmth_method")
 _WARMTH_OTHER = _withhold(_words(_WARMTH["other"]))
@@ -595,8 +633,13 @@ class _Reviewed:
                 self.before[lang] = re.compile(
                     rf"{_THROUGH_BEFORE}(?P<time>{inner})[ \t]+\Z", re.IGNORECASE)
         phrases = [entry for entry in _entries(phrase_blob) if _approved(entry)]
-        self.phrases = self._through([e["words"] for e in phrases if e.get("mark") == "phrase"])
-        self.openers = self._through([e["words"] for e in phrases if e.get("mark") != "phrase"])
+        phrase_words = [e["words"] for e in phrases if e.get("mark") == "phrase"]
+        opener_words = [e["words"] for e in phrases if e.get("mark") != "phrase"]
+        self.phrases = self._through(phrase_words)
+        self.openers = self._through(opener_words)
+        # the reporting-only twins (a line break allowed inside an entry)
+        self.phrases_across = _across(self.phrases) if self.phrases else None
+        self.openers_across = _across(self.openers) if self.openers else None
         triggers = _entries(trigger_blob)
         self.short_forms = self._withholding(
             [e for e in triggers if e.get("group") == "short_form"])
@@ -675,33 +718,43 @@ class Judged:
     def __init__(self):
         self.items = []
         self.cut = []
+        self.entries = []  # the spans a letting-through entry took out (NFKC copy)
+        self.starts = []   # where each item stands (NFKC copy), in step with items
+        self.extent = {}   # start of an ordinal -> (first, end): its place with any concord
+        self.timings = {}  # start of a passed ordinal -> its time word
 
     @property
     def refused(self):
         return [item for item in self.items if item[1]]
 
 
-def _judge_read(read, directory=None, marks=None):
+def _judge_read(read, directory=None, marks=None, across=False):
+    """`across` is the reporting-only reading (see `_across`): the letting-through
+    entries are matched with a line break allowed between their words."""
     judged = Judged()
     reviewed = _reviewed(directory)
     words, nfc = read.nfkc, read.nfc
     plain = _same_length_ellipsis(words)
     # what is taken out for the ordinal judgement and the number read
-    nfc_gone = [found.span() for found in _ALLOWED.finditer(nfc) if found.end() != found.start()]
-    gone = list(read.nfkc_spans(_ALLOWED))
-    if reviewed.phrases:
-        for found in reviewed.phrases.finditer(nfc):
+    allowed = _across(_ALLOWED) if across else _ALLOWED
+    phrases = reviewed.phrases_across if across else reviewed.phrases
+    openers = reviewed.openers_across if across else reviewed.openers
+    nfc_gone = [found.span() for found in allowed.finditer(nfc) if found.end() != found.start()]
+    gone = list(read.nfkc_spans(allowed))
+    if phrases:
+        for found in phrases.finditer(nfc):
             nfc_gone.append(found.span())
             gone.append(read.nfkc_span(*found.span()))
     sentences = None
-    if reviewed.openers:
+    if openers:
         sentences = _sentence_spans(plain, reviewed.short_forms)
-        for found in reviewed.openers.finditer(nfc):
+        for found in openers.finditer(nfc):
             start, end = read.nfkc_span(*found.span())
             if _at_start(plain, start, sentences, read):
                 nfc_gone.append(found.span())
                 gone.append((start, end))
     judged.cut = list(gone)
+    judged.entries = list(gone)
     masked = list(plain)
     for start, end in gone:
         masked[start:end] = "\ufffc" * (end - start)
@@ -728,10 +781,12 @@ def _judge_read(read, directory=None, marks=None):
             span = (origin[found.start()], origin[found.end() - 1] + 1)
             if span not in plain_spans:
                 judged.items.append((found.group().casefold(), "a", span[0]))
+                judged.extent.setdefault(span[0], span)
     for found in found_all:
         judged.items.append(_judge_one(read, reviewed, found, plain, masked_nfc, clear,
                                        marks, sentences, judged))
     judged.items.sort(key=lambda item: item[2])
+    judged.starts = [item[2] for item in judged.items]
     judged.items = [item[:2] for item in judged.items]
     return judged
 
@@ -781,6 +836,7 @@ def _judge_one(read, reviewed, found, plain, masked_nfc, clear, marks, sentences
             one_line = bool(_ONE_LINE_PAIR.fullmatch(concord.group() + "x"))
             nfc_start = concord.start()
             first = read.nfkc_span(nfc_start, nfc_start + 1)[0]
+    judged.extent[start] = (first, end)
     # (b): a count or share marker directly next to the ordinal or its time word
     before = _BEFORE_MARKER.search(plain, 0, first)
     if before and clear(before.end("marker"), first):
@@ -828,6 +884,7 @@ def _judge_one(read, reviewed, found, plain, masked_nfc, clear, marks, sentences
             if money.get(name, True):  # a slot the build cannot classify counts as money
                 return (word, "c", start)
     judged.cut.append(span)
+    judged.timings[start] = hit.group("time").casefold()
     return (word, None, start)
 
 
@@ -890,18 +947,20 @@ def _split(reply, layout=SECTIONS):
     return parsed
 
 
-def parse(reply, layout=SECTIONS):
+def parse(reply, layout=SECTIONS, slots=None):
     """The sections of a reply, each with slots of known names only. A reply
-    holding a refusing character does not parse (reason "layout")."""
+    holding a refusing character does not parse (reason "layout"). `slots` is a
+    made-up slot list (name to its source and fill) for a test; the release
+    always reads the real one."""
     if isinstance(reply, str) and _refusing_character(reply):
         raise Unparsed("refusing character")
     parsed = _split(reply, layout)
     for text in parsed.values():
-        _slot_names(text)
+        _slot_names(text, slots)
     return parsed
 
 
-def _slot_names(text):
+def _slot_names(text, slots=None):
     """The slot names in a text; a slot of an unknown name, a positional,
     indexed or formatted one, or a broken brace does not parse."""
     names = []
@@ -909,7 +968,7 @@ def _slot_names(text):
         for _, name, spec, conversion in Formatter().parse(text):
             if name is None:
                 continue
-            if spec or conversion or name not in _known_slots():
+            if spec or conversion or name not in _known_slots(slots):
                 raise Unparsed("slot name", "unlisted_slot")
             names.append(name)
     except ValueError as exc:
@@ -917,17 +976,43 @@ def _slot_names(text):
     return names
 
 
-def _known_slots():
+def _known_slots(slots=None):
+    if slots is not None:
+        return set(slots)
     return set(plans._SLOTS) | {"warmth_method"}
 
 
-def fill_sections(sections, outputs, lang):
+def _lone_slots(slots=None):
+    """The slots whose fill is a single case or a single price (ADR-004
+    "Outcome and reasons"). The real slot list holds none, which the build
+    checks (`list_review.slot_list_problems`)."""
+    from apps.planner import list_review  # late: list_review imports this module
+    listed = list_review.slot_list() if slots is None else slots
+    return {name for name, slot in listed.items() if slot.get("fill") in list_review.REFUSED_FILLS}
+
+
+def fill_sections(sections, outputs, lang, slots=None):
     """Every named slot filled from the rule outputs (ADR-004); a slot the
-    plan does not supply does not parse."""
+    plan does not supply does not parse. The fill step is also where a lone
+    value is refused (reason "lone_value", ADR-004 "Outcome and reasons"): a
+    slot of the slot list that fills with a single case or a single price. No
+    real slot does, so a real reply never meets it; a test points `slots` at a
+    made-up slot list."""
+    lone = _lone_slots(slots)
+    met = False
     try:
-        return {name: plans.fill(text, outputs, lang) for name, text in sections.items()}
+        filled = {}
+        for name, text in sections.items():
+            used = {slot for _, slot, _, _ in Formatter().parse(text) if slot is not None} & lone
+            met = met or bool(used)
+            for slot in used:
+                text = text.replace("{" + slot + "}", "0")  # only so the other slots can fill
+            filled[name] = plans.fill(text, outputs, lang)
     except (ValueError, KeyError, IndexError) as exc:
         raise Unparsed("slot not supplied", "unlisted_slot") from exc
+    if met:
+        raise Unparsed("lone value", "lone_value")
+    return filled
 
 
 def result_text(filled, layout=SECTIONS):
@@ -944,25 +1029,40 @@ def stored_sections(result, layout=SECTIONS):
         return None
 
 
-def violations(text, inputs, outputs):
+def _ordinal_and_number(text, read, directory, marks, across=False):
+    """The ordinal judgement of one text and whether it holds a refused ordinal
+    and a refused number. `across` is the reporting-only reading."""
+    judged = _judge_read(read, directory, marks, across)
+    unlisted, capitals = read.cut_spans(judged.cut)
+    joined = _joined(unlisted)
+    number = bool(
+        _has_figure(_SLOT.sub(" ", text)) or _JOINED_SLOTS.search(text)
+        or read_numbers(unlisted) or read_numbers(joined)
+        or _COUNT_WORDS.search(unlisted) or _COUNT_WORDS.search(joined)
+        or _written_number(unlisted, capitals)
+        or _written_number(*_joined(unlisted, capitals)))
+    return judged, bool(judged.refused), number
+
+
+def violations(text, inputs, outputs, directory=None, marks=None, _into=None):
     """Why this text must be withheld: a list of short reasons, empty when
     the text may be shown. The text is the AI's own, slots still unfilled:
     every number the reader finds is outside a slot and so is refused
     (ADR-004 (3)). `inputs` is kept for the callers' signature; the check
-    needs none of the farmer's answers, as no number may be typed in."""
+    needs none of the farmer's answers, as no number may be typed in.
+    `directory` and `marks` point a test at a made-up list folder and a made-up
+    slot list's money marks (see `judge_ordinals`); the release uses neither.
+    `_into` (a dict) is how `refusal_report` gets the judged ordinals and the
+    read of the same text back without reading it twice."""
     reasons = []
     read = _Read(text)
     words = read.nfkc
-    judged = _judge_read(read)
-    if judged.refused:
+    judged, ordinal, number = _ordinal_and_number(text, read, directory, marks)
+    if _into is not None:
+        _into["judged"], _into["read"] = judged, read
+    if ordinal:
         reasons.append("ordinal")
-    unlisted, capitals = read.cut_spans(judged.cut)
-    joined = _joined(unlisted)
-    if (_has_figure(_SLOT.sub(" ", text)) or _JOINED_SLOTS.search(text)
-            or read_numbers(unlisted) or read_numbers(joined)
-            or _COUNT_WORDS.search(unlisted) or _COUNT_WORDS.search(joined)
-            or _written_number(unlisted, capitals)
-            or _written_number(*_joined(unlisted, capitals))):
+    if number:
         reasons.append("number")
     promise_words = read.cut(_SAFE)[0]
     for name, pattern in _PLAIN.items():
@@ -981,30 +1081,128 @@ def violations(text, inputs, outputs):
     return reasons
 
 
-def refusal_reason(reply, inputs, outputs, lang="en", layout=SECTIONS):
+def _number_in(piece):
+    """True when a piece of text (NFKC) holds a number by the number read."""
+    unlisted, capitals = _Read(piece).cut_spans([])
+    return bool(_has_figure(piece) or read_numbers(unlisted) or _COUNT_WORDS.search(unlisted)
+                or _written_number(unlisted, capitals))
+
+
+def _section_reasons(text, outputs, directory, marks):
+    """The refusal reasons that apply to one section text, as a set (the
+    "entry across a line" label included), with its judged ordinals and read."""
+    box = {}
+    found = violations(text, {}, outputs, directory, marks, _into=box)
+    judged, read = box["judged"], box["read"]
+    reasons = {_REASON_OF[name] for name in found if name in _REASON_OF}
+    ordinal, number = "ordinal" in found, "number" in found
+    if ordinal or number:
+        # Reporting only (ADR-004 "Outcome and reasons"): an entry matched across
+        # a line break that would have taken out a refused ordinal or number
+        # gives the reason "entry across a line" in its place; the text stays
+        # withheld, nothing is let through by this.
+        again, _, number_left = _ordinal_and_number(text, read, directory, marks, True)
+        extra = [span for span in again.entries if span not in judged.entries]
+        inside = [start for (_, sub), start in zip(judged.items, judged.starts)
+                  if sub and any(a <= start < b for a, b in extra)]
+        remaining = any(sub and start not in inside
+                        for (_, sub), start in zip(judged.items, judged.starts))
+        if remaining:
+            reasons.add("ordinal")
+        elif ordinal and not inside:
+            reasons.add("ordinal")  # (cannot happen; fail safe, never lose a refusal)
+        if number and number_left:
+            reasons.add("number")
+        if inside or (number and any(_number_in(read.nfkc[a:b]) for a, b in extra)):
+            reasons.add("entry_across_a_line")
+        elif number:
+            reasons.add("number")  # (fail safe: a refused number is never left without a reason)
+    return reasons, judged, read
+
+
+_WORD = rf"({_ALNUM}+(?:'{_ALNUM}+)*)"
+_WORD_AFTER = re.compile(_WITHHOLD_GAP + _WORD)
+_WORD_BEFORE = re.compile(rf"(?<!{_ALNUM}){_WORD}{_WITHHOLD_GAP}\Z")
+
+
+def _neighbour(read, judged, index):
+    """The word next to the ordinal of `judged.items[index]`: in English the
+    word after it, in Swahili the word before its concord; None when there is
+    none on that side (the text's edge, a sentence end or a slot between)."""
+    word = judged.items[index][0]
+    start = judged.starts[index]
+    first, end = judged.extent.get(start, (start, start + len(word)))
+    text = read.nfkc
+    if word in _ORDINALS["sw"] or _SW_ORDINAL_FORM.fullmatch(word):
+        found = _WORD_BEFORE.search(text, 0, first)
+        slot = "}"
+    else:
+        found = _WORD_AFTER.match(text, end)
+        slot = "{"
+    if not found or slot in found.group():
+        return None
+    return found.group(1).casefold()
+
+
+class Report(NamedTuple):
+    """What a caller that asks gets back (tests and the later VER-039 run
+    only; the live planner never keeps any of it, S12). `reason` is the first
+    refusal reason in the order of REASONS, or None when the reply may be
+    shown. For an ordinal refusal: `ordinal_reason` is the sub-reason "a" to
+    "e" of the first refused ordinal, `ordinal` that ordinal, and, under (a),
+    `neighbour` the word after it (English) or before its concord (Swahili).
+    For a reply that is shown: `passed` is each passed ordinal with its time
+    word."""
+    reason: Optional[str]
+    ordinal_reason: Optional[str] = None
+    ordinal: Optional[str] = None
+    neighbour: Optional[str] = None
+    passed: tuple = ()
+
+
+def refusal_report(reply, inputs, outputs, lang="en", layout=SECTIONS,
+                   directory=None, marks=None, slots=None):
+    """The reason a reply is refused, the first that applies in the fixed order
+    of REASONS (ADR-004 "Outcome and reasons"), the check stopping there, with
+    the data a caller that reports reasons needs; or no reason and the passed
+    ordinals when the reply may be shown. `directory`, `marks` and `slots` point
+    a test at made-up lists (the release uses none of them)."""
+    try:
+        sections = parse(reply, layout, slots)
+    except Unparsed as exc:
+        return Report(exc.reason)
+    # the content checks run first on the unfilled text, as check_reply does
+    found, first, passed = set(), None, []
+    for text in sections.values():
+        reasons, judged, read = _section_reasons(text, outputs, directory, marks)
+        found |= reasons
+        if first is None and "ordinal" in reasons:
+            index = next(i for i, item in enumerate(judged.items) if item[1])
+            first = (judged.items[index][1], judged.items[index][0],
+                     _neighbour(read, judged, index) if judged.items[index][1] == "a" else None)
+        passed += [(item[0], judged.timings[start])
+                   for item, start in zip(judged.items, judged.starts) if item[1] is None]
+    # the slots are filled only to find a slot the plan does not supply, which
+    # comes before the content reasons, and a lone value, which comes last
+    try:
+        fill_sections(sections, outputs, lang, slots)
+    except Unparsed as exc:
+        if exc.reason != "lone_value":
+            return Report(exc.reason)
+        found.add("lone_value")
+    for reason in REASONS:
+        if reason in found:
+            return Report(reason, *(first if reason == "ordinal" else ()))
+    return Report(None, passed=tuple(passed))
+
+
+def refusal_reason(reply, inputs, outputs, lang="en", layout=SECTIONS,
+                   directory=None, marks=None, slots=None):
     """The one reason a reply is refused, or None when it may be shown: the
-    first that applies in the fixed order of REASONS (layout, unlisted slot,
-    ordinal, other number, listed word or phrase), the check stopping there
+    first that applies in the fixed order of REASONS, the check stopping there
     (ADR-004). Only a caller that reports reasons (the VER-039 run, the
     tests) reads this; the live planner keeps only the FR-012 counts."""
-    try:
-        sections = parse(reply, layout)
-    except Unparsed as exc:
-        return exc.reason
-    # the content checks run first on the unfilled text, as check_reply does
-    found = []
-    for text in sections.values():
-        found += violations(text, inputs, outputs)
-    # the slots are filled only to find a slot the plan does not supply; that
-    # reason still comes before the content reasons in the fixed order
-    try:
-        fill_sections(sections, outputs, lang)
-    except Unparsed as exc:
-        return exc.reason
-    for reason, names in (("ordinal", {"ordinal"}), ("number", {"number"})):
-        if names & set(found):
-            return reason
-    return "listed_word_or_phrase" if found else None
+    return refusal_report(reply, inputs, outputs, lang, layout, directory, marks, slots).reason
 
 
 def check_reply(reply, inputs, outputs, lang, layout=SECTIONS):
