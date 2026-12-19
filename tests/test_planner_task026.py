@@ -222,7 +222,7 @@ def test_ac1_no_allow_list_entry_holds_an_ordinal_and_the_list_is_marked_uncheck
 # Changing the list without changing this value fails the build; changing
 # this value is the reviewed step, and the scored NFR-006 run (in
 # test_planner_check.py, which prints the fingerprint) reruns on every build.
-ALLOW_LIST_FINGERPRINT = "bf7f421439bbb65729d3b142d065d4ec51050f881bbee2432f7e6bae4107e84c"
+ALLOW_LIST_FINGERPRINT = "d66584cc2e8b6ad8437b4ff590d31d0d38d596f559623bfd60b7bbb9d55c2c7d"
 
 
 def test_ac2_the_allow_list_is_pinned_by_its_fingerprint():

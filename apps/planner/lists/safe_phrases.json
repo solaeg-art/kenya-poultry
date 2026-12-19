@@ -17,5 +17,117 @@
     "hakuna uhakika wa faida",
     "hakuna dhamana",
     "hakuna ahadi ya faida"
+  ],
+  "entries": [
+    {
+      "words": "no profit is guaranteed",
+      "language": "en",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-18",
+        "record": "T-067: spec approval by komy 2026-12-17; \"Merge T-067\" 2026-12-18 (PR 55, merge 2b70b12); Q-197 \"Approve wording\" 2026-12-18 (the exception's wording in ADR-004 (4)); approved as one list"
+      }
+    },
+    {
+      "words": "no income is guaranteed",
+      "language": "en",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-18",
+        "record": "T-067: spec approval by komy 2026-12-17; \"Merge T-067\" 2026-12-18 (PR 55, merge 2b70b12); Q-197 \"Approve wording\" 2026-12-18 (the exception's wording in ADR-004 (4)); approved as one list"
+      }
+    },
+    {
+      "words": "no result is guaranteed",
+      "language": "en",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-18",
+        "record": "T-067: spec approval by komy 2026-12-17; \"Merge T-067\" 2026-12-18 (PR 55, merge 2b70b12); Q-197 \"Approve wording\" 2026-12-18 (the exception's wording in ADR-004 (4)); approved as one list"
+      }
+    },
+    {
+      "words": "not guaranteed",
+      "language": "en",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-18",
+        "record": "T-067: spec approval by komy 2026-12-17; \"Merge T-067\" 2026-12-18 (PR 55, merge 2b70b12); Q-197 \"Approve wording\" 2026-12-18 (the exception's wording in ADR-004 (4)); approved as one list"
+      }
+    },
+    {
+      "words": "no guarantee",
+      "language": "en",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-18",
+        "record": "T-067: spec approval by komy 2026-12-17; \"Merge T-067\" 2026-12-18 (PR 55, merge 2b70b12); Q-197 \"Approve wording\" 2026-12-18 (the exception's wording in ADR-004 (4)); approved as one list"
+      }
+    },
+    {
+      "words": "cannot promise you",
+      "language": "en",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-18",
+        "record": "T-067: spec approval by komy 2026-12-17; \"Merge T-067\" 2026-12-18 (PR 55, merge 2b70b12); Q-197 \"Approve wording\" 2026-12-18 (the exception's wording in ADR-004 (4)); approved as one list"
+      }
+    },
+    {
+      "words": "can not promise you",
+      "language": "en",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-18",
+        "record": "T-067: spec approval by komy 2026-12-17; \"Merge T-067\" 2026-12-18 (PR 55, merge 2b70b12); Q-197 \"Approve wording\" 2026-12-18 (the exception's wording in ADR-004 (4)); approved as one list"
+      }
+    },
+    {
+      "words": "do not promise you",
+      "language": "en",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-18",
+        "record": "T-067: spec approval by komy 2026-12-17; \"Merge T-067\" 2026-12-18 (PR 55, merge 2b70b12); Q-197 \"Approve wording\" 2026-12-18 (the exception's wording in ADR-004 (4)); approved as one list"
+      }
+    },
+    {
+      "words": "hakuna uhakika wa faida",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-18",
+        "record": "T-067: spec approval by komy 2026-12-17; \"Merge T-067\" 2026-12-18 (PR 55, merge 2b70b12); Q-197 \"Approve wording\" 2026-12-18 (the exception's wording in ADR-004 (4)); approved as one list"
+      }
+    },
+    {
+      "words": "hakuna dhamana",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-18",
+        "record": "T-067: spec approval by komy 2026-12-17; \"Merge T-067\" 2026-12-18 (PR 55, merge 2b70b12); Q-197 \"Approve wording\" 2026-12-18 (the exception's wording in ADR-004 (4)); approved as one list"
+      }
+    },
+    {
+      "words": "hakuna ahadi ya faida",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-18",
+        "record": "T-067: spec approval by komy 2026-12-17; \"Merge T-067\" 2026-12-18 (PR 55, merge 2b70b12); Q-197 \"Approve wording\" 2026-12-18 (the exception's wording in ADR-004 (4)); approved as one list"
+      }
+    }
   ]
 }

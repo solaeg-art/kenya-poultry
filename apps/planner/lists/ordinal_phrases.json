@@ -1,0 +1,9 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Shipped empty on purpose: this is the real list file, not a test copy, and it holds no entry yet. Reviewed list of ordinal phrases and step openers (ADR-004 (3b)): shipped empty; each entry is marked phrase or step_opener and holds no word of the time-word list. Not read by any rule yet (TASK-043)."
+  },
+  "en": [],
+  "sw": [],
+  "entries": []
+}
