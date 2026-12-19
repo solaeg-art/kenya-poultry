@@ -194,6 +194,68 @@ def clear_stale_attempts():
     return sum(1 for plan in stale if clear_if_stale(plan))
 
 
+def clear_every_running_attempt():
+    """TASK-040 (restore, design "Rollback" step (2)): clear every "writing"
+    and "confirming" row whatever its age, as `clear_if_stale` clears one: a
+    "writing" row is deleted with its set-aside, a "confirming" row goes back
+    to step 1, and each is counted once as not made by the call whose change
+    took effect. The plans were not restored, so no attempt of theirs is
+    running any more. Returns how many this call cleared."""
+    with policy.system_scope("planner: every running attempt is cleared after a restore"):
+        running = list(Plan.objects.filter(
+            state__in=(Plan.STATE_WRITING, Plan.STATE_CONFIRMING)).values_list("pk", "state"))
+        cleared = 0
+        for pk, state in running:
+            if state == Plan.STATE_WRITING:
+                with transaction.atomic(using="planner"):
+                    row = Plan.objects.select_for_update().filter(
+                        pk=pk, state=Plan.STATE_WRITING).first()
+                    removed = 0
+                    if row is not None:
+                        claude_money.release_refs([row.set_aside_ref], ClaudeEvent.BY_JOB)
+                        removed, _ = Plan.objects.filter(pk=row.pk).delete()
+            else:
+                removed = Plan.objects.filter(
+                    pk=pk, state=Plan.STATE_CONFIRMING).update(state=Plan.STATE_PRELIMINARY)
+            if removed:
+                limits.count(limits.NOT_MADE)
+                cleared += 1
+    return cleared
+
+
+def release_facts():
+    """The release facts of every plan row that names a set-aside, read in
+    batches: (set-aside reference, state, first start, kept time). Reads
+    nothing else of a plan."""
+    facts = []
+    last = None
+    with policy.system_scope("planner: the release facts of every plan are read"):
+        while True:
+            rows = Plan.objects.filter(set_aside_ref__isnull=False)
+            if last is not None:
+                rows = rows.filter(pk__gt=last)
+            batch = list(rows.order_by("pk").values_list(
+                "pk", "set_aside_ref", "state", "first_start_at", "kept_at")[:BATCH])
+            if not batch:
+                return facts
+            last = batch[-1][0]
+            facts.extend(batch_row[1:] for batch_row in batch)
+
+
+def reconcile_claude_pot():
+    """The restore reconciliation of the Claude pot (TASK-040): clear every
+    running attempt, then rebuild the set-asides from the plan rows' release
+    facts. Returns (verdict, counts) as `claude_money.reconcile` does, with
+    the number of attempts cleared added. With no rate set nothing is
+    cleared or changed."""
+    if claude_money.current_rate() is None:
+        return claude_money.NO_RATE, {"cleared": 0, "recreated": 0, "rekept": 0, "released": 0,
+                                      "over_cap": False}
+    cleared = clear_every_running_attempt()
+    verdict, counts = claude_money.reconcile(release_facts())
+    return verdict, {**counts, "cleared": cleared}
+
+
 def set_asides_with_a_plan(refs):
     """Of these set-aside references, the ones a plan row names (the
     hourly tidy-up, TASK-038). Raises when the planner database cannot be
