@@ -255,7 +255,7 @@ def test_ac3_a_safe_phrase_split_by_a_line_break_is_not_set_aside_and_the_promis
             ("sw", "Hakuna uhakika\nwa faida."),
             ("sw", "hakuna\ndhamana.")):
         assert "profit_promise" in _content(text), text
-        assert _reason(text, lang) == "listed_word_or_phrase", text
+        assert _reason(text, lang) == "promise", text
     # the same words on one line are the safe phrase and are shown
     for lang, text in (("en", "No profit is guaranteed."), ("en", "No profit is\tguaranteed."),
                        ("sw", "Hakuna uhakika wa faida."), ("sw", "Hakuna dhamana.")):

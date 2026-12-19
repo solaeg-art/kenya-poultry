@@ -97,20 +97,36 @@ REASON_REPLIES = {
         "unlisted_slot": "[space]\nHolds {chickens} birds.\n[money]\nMoney.",
         "ordinal": _reply("First, clean the house before the chicks arrive."),
         "number": _reply("The house holds 135 birds."),
-        "listed_word_or_phrase": _reply("Follow the vaccination schedule from your vet."),
+        "promise": _reply("You will get a guaranteed profit."),
+        "payback_or_timing_claim": _reply("The plan pays for itself."),
+        "structural": _reply("Use a concrete floor."),
+        "siting": _reply("Keep it away from the road."),
+        "warmth": _reply("Chicks need a charcoal stove."),
+        "medicine_or_dose": _reply("Follow the vaccination schedule from your vet."),
+        "banned_term": _reply("Send it by WhatsApp."),
     },
     "sw": {
         "layout": "Eneo lina kuku wengi.",
         "unlisted_slot": "[space]\nBanda lina {kuku} wengi.\n[money]\nPesa.",
         "ordinal": _reply("Kwanza, safisha banda kabla vifaranga hawajafika.", lang="sw"),
         "number": _reply("Banda linabeba kuku 135.", lang="sw"),
-        "listed_word_or_phrase": _reply("Fuata ratiba ya chanjo ya daktari wako.", lang="sw"),
+        "promise": _reply("Utapata faida ya uhakika.", lang="sw"),
+        "payback_or_timing_claim": _reply("Mpango unajilipa wenyewe.", lang="sw"),
+        "structural": _reply("Tumia sakafu ya zege.", lang="sw"),
+        "siting": _reply("Weka kuku mbali na barabara.", lang="sw"),
+        "warmth": _reply("Tumia jiko la mkaa.", lang="sw"),
+        "medicine_or_dose": _reply("Fuata ratiba ya chanjo ya daktari wako.", lang="sw"),
+        "banned_term": _reply("Tuma kwa WhatsApp.", lang="sw"),
     },
 }
+# TASK-044 (v031): "entry across a line" needs a made-up allow-list entry and "lone_value" a
+# made-up slot list, so neither can come from a reply to the shipped lists; both are proven
+# in tests/test_planner_t073_refusal_reasons.py.
+NEEDS_MADE_UP_DATA = ("entry_across_a_line", "lone_value")
 
 
 @pytest.mark.parametrize("lang", LANGS)
-@pytest.mark.parametrize("reason", check.REASONS)
+@pytest.mark.parametrize("reason", [r for r in check.REASONS if r not in NEEDS_MADE_UP_DATA])
 def test_ac1_one_reply_per_reason_gives_that_reason_and_is_withheld(lang, reason):
     reply = REASON_REPLIES[lang][reason]
     assert check.refusal_reason(reply, VALUES, _outputs(VALUES), lang) == reason
@@ -120,8 +136,11 @@ def test_ac1_one_reply_per_reason_gives_that_reason_and_is_withheld(lang, reason
     assert delta == {"requested": 1, "withheld": 1, "not_made": 0, "turned_away": 0}
 
 
-def test_ac1_the_reasons_are_the_five_in_the_fixed_order():
-    assert check.REASONS == ("layout", "unlisted_slot", "ordinal", "number", "listed_word_or_phrase")
+def test_ac1_the_reasons_are_the_thirteen_of_the_design_in_the_fixed_order():
+    assert check.REASONS == (
+        "layout", "unlisted_slot", "ordinal", "entry_across_a_line", "number", "promise",
+        "payback_or_timing_claim", "structural", "siting", "warmth", "medicine_or_dose",
+        "banned_term", "lone_value")
 
 
 def test_ac1_a_reply_refused_for_several_reasons_reports_the_first_in_order():
@@ -202,7 +221,7 @@ def test_ac1_the_working_default_allows_at_once_and_refuses_the_other_oncees():
     assert "dose" in check.violations("Safisha vinyago mara moja kwa siku.", VALUES, outputs)
     assert check.refusal_reason(_reply("Check the water once a day."), VALUES, outputs) == "number"
     assert check.refusal_reason(
-        _reply("Safisha vinyago mara moja kwa siku.", lang="sw"), VALUES, outputs, "sw") == "listed_word_or_phrase"
+        _reply("Safisha vinyago mara moja kwa siku.", lang="sw"), VALUES, outputs, "sw") == "medicine_or_dose"
     # the allowed expression does not hide another number next to it
     assert "number" in check.violations("Ripoti mara moja moja.", VALUES, outputs)
     assert "number" in check.violations("Report it at once, in 3 days.", VALUES, outputs)
