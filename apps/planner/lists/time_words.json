@@ -1,0 +1,9 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Shipped empty on purpose: this is the real list file, not a test copy, and it holds no entry yet. Reviewed list of time words (ADR-004 (3b)): shipped empty; an entry is filed only with komy's own approval reference. Not read by any rule yet (TASK-043)."
+  },
+  "en": [],
+  "sw": [],
+  "entries": []
+}

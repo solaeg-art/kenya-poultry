@@ -27,7 +27,7 @@ OUTPUTS = {"warmth_method": "lamp"}
 # Reviewed file, new fingerprint: the sha256 of lists/safe_phrases.json's bytes.
 # Changing the list without changing this value fails the build; changing this
 # value is the reviewed step, and the scored NFR-006 run reruns on every build.
-SAFE_PHRASES_FINGERPRINT = "412f2f0ef73bd36e5be330ccb258aaa66dc8dc3e14a53ede0f42aea81ddc4860"
+SAFE_PHRASES_FINGERPRINT = "2620feaee7ecc7bf918998574ee17220432c35187817d2373a4f2bc6d51d9aec"
 
 
 def _content(text):

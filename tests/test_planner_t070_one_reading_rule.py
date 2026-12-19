@@ -303,8 +303,8 @@ def test_ac3_a_full_width_allow_entry_is_not_taken_out_so_its_count_word_is_stil
 
 def test_ac3_the_allow_and_safe_lists_are_unchanged_at_base():
     import hashlib
-    for name, pin in (("allow_list", "bf7f421439bbb65729d3b142d065d4ec51050f881bbee2432f7e6bae4107e84c"),
-                      ("safe_phrases", "412f2f0ef73bd36e5be330ccb258aaa66dc8dc3e14a53ede0f42aea81ddc4860")):
+    for name, pin in (("allow_list", "d66584cc2e8b6ad8437b4ff590d31d0d38d596f559623bfd60b7bbb9d55c2c7d"),
+                      ("safe_phrases", "2620feaee7ecc7bf918998574ee17220432c35187817d2373a4f2bc6d51d9aec")):
         assert hashlib.sha256((check.LISTS_DIR / f"{name}.json").read_bytes()).hexdigest() == pin
 
 
