@@ -27,6 +27,14 @@ out before the number read. `refusal_reason` returns the one first reason
 in the fixed order (layout, unlisted slot, ordinal, other number, listed
 word or phrase); `violations` keeps its list shape.
 
+TASK-043 (ADR-004 (3.1) to (3.4)): with approved entries in the time-word,
+ordinal-phrase and trigger lists (all three ship empty, so nothing below lets
+a word through yet), an ordinal next to an approved time word passes unless it
+counts something, its sentence holds a trigger or laying-end word or a money
+slot, or the time word's language has no approved trigger entry in each of the
+four groups; an approved phrase or step opener passes. `judge_ordinals` gives
+each ordinal its sub-reason (a) to (e). The lists are read again at every check.
+
 The reviewed disclaimer list (lists/safe_phrases.json, T-067) is taken out
 before the profit and price promise search only; no other rule reads it.
 
@@ -48,6 +56,7 @@ The word lists are data files (apps/planner/lists/*.json), made up and
 unchecked (sign-off is SLICE-007), so no code file spells a banned word
 (CON-002). The banned-word pattern is imported by reference.
 """
+import bisect
 import functools
 import hashlib
 import json
@@ -143,11 +152,17 @@ def _phrase(words, gap=_ONE_LINE_GAP):
         _THROUGH_BEFORE + "(?:" + "|".join(parts) + ")" + _THROUGH_AFTER, re.IGNORECASE)
 
 
-def _withhold_entry(entry):
+def _withhold_entry(entry, part=False):
     """One entry for a match that withholds: its words joined by the
     withholding gap; punctuation inside the entry ("e. coli", "marek's") must
-    be present as written; hyphens and spaces between words are a gap."""
-    pieces = re.split(rf"({_ALNUM}+)", _fold(entry))
+    be present as written; hyphens and spaces between words are a gap. A word
+    part (`part`, TASK-043, ADR-004 (3.4)) may stand inside a longer word:
+    letters are allowed before its first word and after its last, and the
+    leading hyphen that marks it is not matched."""
+    entry = _fold(entry)
+    if part:
+        entry = entry.strip().lstrip("-")
+    pieces = re.split(rf"({_ALNUM}+)", entry)
     words = pieces[1::2]
     seps = pieces[0::2]
 
@@ -155,13 +170,13 @@ def _withhold_entry(entry):
         return "".join(r"[ \t]*\n?[ \t]*" if char.isspace() else re.escape(char)
                        for char in (chars.strip() if edge else chars))
 
-    out = literal(seps[0], edge=True) + _BEFORE
+    out = literal(seps[0], edge=True) + ("" if part else _BEFORE)
     for index, word in enumerate(words):
         if index:
             sep = seps[index]
             out += _WITHHOLD_GAP if not sep.strip(" \t-") else literal(sep)
         out += re.escape(word)
-    return out + _AFTER + literal(seps[-1], edge=True)
+    return out + ("" if part else _AFTER) + literal(seps[-1], edge=True)
 
 
 _TOKEN = re.compile(rf"{_ALNUM}+")
@@ -188,6 +203,15 @@ class _Withhold:
             first: re.compile("(?:" + "|".join(parts) + ")", re.IGNORECASE)
             for first, parts in by_first.items()}
         self._extra = re.compile(extra, re.IGNORECASE) if extra else None
+        alternatives = [part for parts in by_first.values() for part in parts]
+        if extra:
+            alternatives.append(extra)
+        # every entry in one pattern, to find each match with its place
+        self._all = re.compile("(?:" + "|".join(alternatives) + ")", re.IGNORECASE) \
+            if alternatives else None
+
+    def finditer(self, text):
+        return self._all.finditer(text) if self._all else iter(())
 
     def search(self, text):
         for first in self._by_first.keys() & _tokens(text):
@@ -253,7 +277,9 @@ class _Read:
 
     def __init__(self, text):
         nfc, nfkc, self.upper = [], [], []
+        self.slots = []  # (index of its gap on the NFKC copy, slot name)
         self._cell_of, self._starts = [], []
+        self._nfc_first = None
         size = 0
         last = 0
         for slot in list(_SLOT.finditer(text)) + [None]:
@@ -278,6 +304,7 @@ class _Read:
                 self.upper.extend(flags)
                 size += len(for_nfkc)
             if slot:  # a slot is a word gap
+                self.slots.append((size, slot.group()[1:-1]))
                 self._starts.append(size)
                 self._cell_of.append(len(self._starts) - 1)
                 nfc.append(_FILLER)
@@ -316,16 +343,41 @@ class _Read:
                 flags = [any(char.isupper() for char in cased)] * len(folded)
             yield unicodedata.normalize("NFC", cluster).casefold(), folded, flags
 
+    def nfkc_span(self, start, end):
+        """A span of the NFC copy as the span of the NFKC copy it covers."""
+        return (self._starts[self._cell_of[start]], self._starts[self._cell_of[end - 1] + 1])
+
+    def nfkc_spans(self, pattern):
+        """Every non-empty span `pattern` finds on the NFC copy, as spans of
+        the NFKC copy."""
+        return [self.nfkc_span(found.start(), found.end())
+                for found in pattern.finditer(self.nfc) if found.end() != found.start()]
+
+    def _first_nfc(self):
+        if self._nfc_first is None:
+            first = [0] * (len(self._starts) - 1)
+            for index in range(len(self._cell_of) - 1, -1, -1):
+                first[self._cell_of[index]] = index
+            self._nfc_first = first + [len(self.nfc)]
+        return self._nfc_first
+
+    def nfc_span(self, start, end):
+        """A span of the NFKC copy as the span of the NFC copy it covers."""
+        first = self._first_nfc()
+        cell = bisect.bisect_right(self._starts, start) - 1
+        last = bisect.bisect_right(self._starts, end - 1) - 1
+        return first[cell], first[last + 1]
+
     def cut(self, pattern):
         """The NFKC copy, and which of its characters were capitals, with
         every span `pattern` finds on the NFC copy removed at exactly the
         same characters and a word gap left in its place."""
+        return self.cut_spans(self.nfkc_spans(pattern))
+
+    def cut_spans(self, found_spans):
+        """The same, for spans of the NFKC copy."""
         spans = []
-        for found in pattern.finditer(self.nfc):
-            if found.end() == found.start():
-                continue
-            start = self._starts[self._cell_of[found.start()]]
-            end = self._starts[self._cell_of[found.end() - 1] + 1]
+        for start, end in sorted(found_spans):
             if spans and start <= spans[-1][1]:
                 spans[-1][1] = max(end, spans[-1][1])
             else:
@@ -377,12 +429,18 @@ _SAFE = _phrase(_words(_load("safe_phrases")))
 # The ordinals refused in any sense (ADR-004 (3)): the English and Swahili
 # words, Swahili ordinals built from a concord and a number word ("wa tano",
 # "ya sita"), and ordinals written with digits ("3rd", "11th").
+# TASK-043: the fixed list only grows (ADR-004 (3.3)): "nth" and "umpteenth", and
+# the Swahili number words the number reader knows that the list file lacks.
+_ORDINAL_WORDS_EXTRA = ("nth", "umpteenth")
+_SW_NUMBER_EXTRA = ("laki", "mbili", "moja")
+_SW_CONCORDS = tuple(_ORDINALS["sw_concord"])
+_SW_NUMBERS = tuple(_ORDINALS["sw_number"]) + _SW_NUMBER_EXTRA
 _ORDINAL = _withhold(
-    _ORDINALS["en"] + _ORDINALS["sw"],
+    _ORDINALS["en"] + list(_ORDINAL_WORDS_EXTRA) + _ORDINALS["sw"],
     extra="|".join([
-        _BEFORE + "(?:" + "|".join(map(re.escape, _ORDINALS["sw_concord"])) + ")(?:"
+        _BEFORE + "(?:" + "|".join(map(re.escape, _SW_CONCORDS)) + ")(?:"
         + _WITHHOLD_GAP + r"|\s+)(?:"
-        + "|".join(map(re.escape, _ORDINALS["sw_number"])) + ")" + _AFTER,
+        + "|".join(map(re.escape, _SW_NUMBERS)) + ")" + _AFTER,
         _BEFORE + r"\d+\s?(?:st|nd|rd|th)" + _AFTER,
     ]),
 )
@@ -455,6 +513,340 @@ def _written_number(text, upper):
         return True
     return any(_is_label(label.group(1)) for pattern in (_LABEL_BRACKETED, _LABEL_AT_LINE_START)
                for label in pattern.finditer(text))
+
+
+# ---- an ordinal next to an approved time word, or in an approved phrase ---------
+# (TASK-043, ADR-004 (3.1) to (3.4), Q-184, Q-185, Q-198 to Q-212)
+
+# Where the check reads the three reviewed lists it needs (time words, ordinal
+# phrases, trigger list). The release always reads the shipped folder; a test
+# points this at a made-up folder. The files are read again at every check, so a
+# list change (a struck last entry included) works at the next check (Q-210).
+REVIEWED_DIR = LISTS_DIR
+
+# The fixed count and share markers (ADR-004 (3.3) (b), Q-211): they only
+# withhold, and the building team may add to them, never remove one.
+_COUNT_MARKERS_BEFORE = ("a", "an", "another", "every", "each", "per")
+_COUNT_MARKERS_AFTER = ("of",)
+_COUNT_MARKERS_SW = ("kila",)
+
+TRIGGER_GROUPS = ("health", "money", "restocking")
+_LAYING_GROUP = "laying_end"
+_GATE_GROUPS = TRIGGER_GROUPS + (_LAYING_GROUP,)
+_FIGURE_ORDINAL = re.compile(r"\d")
+# A Swahili ordinal is told by the same gap `_ORDINAL` finds it with (a split by a
+# line break is still Swahili); the time-word test then asks for one line.
+_SW_ORDINAL_FORM = re.compile(
+    "(?:" + "|".join(map(re.escape, _SW_CONCORDS)) + ")(?:" + _WITHHOLD_GAP + r"|\s+)(?:"
+    + "|".join(map(re.escape, _SW_NUMBERS)) + ")", re.IGNORECASE)
+_SW_CONCORD_BEFORE = re.compile(
+    _THROUGH_BEFORE + "(?:" + "|".join(map(re.escape, _SW_CONCORDS)) + ")(?:" + _WITHHOLD_GAP
+    + r"|\s+)\Z", re.IGNORECASE)
+_ONE_LINE_PAIR = re.compile(rf"{_ALNUM}+[ \t]+{_ALNUM}+")
+_LIST_MARKS = r"\-*+>\u2022\u2013\u2014\u2023\u25e6\u00b7"
+_AT_SENTENCE_START = re.compile(rf"[\s{_LIST_MARKS}]*")
+_AT_LINE_START = re.compile(rf"[ \t{_LIST_MARKS}]*")
+_SENTENCE_END = re.compile(r"[.!?](?=[ \n]|\Z)|\n[ \t]*\n")
+_BEFORE_MARKER = re.compile(
+    _BEFORE + "(?P<marker>" + "|".join(map(re.escape, _COUNT_MARKERS_BEFORE)) + ")" + _AFTER
+    + _WITHHOLD_GAP + r"\Z", re.IGNORECASE)
+_AFTER_MARKER = re.compile(
+    _WITHHOLD_GAP + "(?:" + "|".join(map(re.escape, _COUNT_MARKERS_AFTER)) + ")" + _AFTER,
+    re.IGNORECASE)
+_KILA_BEFORE = re.compile(
+    _BEFORE + "(?P<marker>" + "|".join(map(re.escape, _COUNT_MARKERS_SW)) + ")" + _AFTER
+    + _WITHHOLD_GAP + r"\Z", re.IGNORECASE)
+
+
+def _entries(blob):
+    """The entries of one reviewed list file as read now; a file that is
+    missing or damaged holds none (so the gate stays closed)."""
+    try:
+        listed = json.loads(blob.decode("utf-8")).get("entries")
+    except (ValueError, AttributeError, UnicodeDecodeError):
+        return []
+    return [entry for entry in listed if isinstance(entry, dict)
+            and isinstance(entry.get("words"), str) and entry["words"].strip()
+            and entry.get("language") in ("en", "sw")] if isinstance(listed, list) else []
+
+
+def _approved(entry):
+    reference = entry.get("reference")
+    return isinstance(reference, dict) and reference.get("by") == "komy"
+
+
+def _through_alternatives(words):
+    return "|".join("[ \\t]+".join(re.escape(piece) for piece in _fold(word).split())
+                    for word in words)
+
+
+class _Reviewed:
+    """The reviewed lists compiled for the judgement."""
+
+    def __init__(self, time_blob, phrase_blob, trigger_blob):
+        time_words = [entry for entry in _entries(time_blob) if _approved(entry)]
+        self.after, self.before = {}, {}
+        for lang in ("en", "sw"):
+            words = [entry["words"] for entry in time_words if entry["language"] == lang]
+            if words:
+                inner = _through_alternatives(words)
+                self.after[lang] = re.compile(
+                    rf"[ \t]+(?P<time>{inner}){_THROUGH_AFTER}", re.IGNORECASE)
+                self.before[lang] = re.compile(
+                    rf"{_THROUGH_BEFORE}(?P<time>{inner})[ \t]+\Z", re.IGNORECASE)
+        phrases = [entry for entry in _entries(phrase_blob) if _approved(entry)]
+        self.phrases = self._through([e["words"] for e in phrases if e.get("mark") == "phrase"])
+        self.openers = self._through([e["words"] for e in phrases if e.get("mark") != "phrase"])
+        triggers = _entries(trigger_blob)
+        self.short_forms = self._withholding(
+            [e for e in triggers if e.get("group") == "short_form"])
+        self.triggers = self._withholding([e for e in triggers if e.get("group") in TRIGGER_GROUPS])
+        self.laying = self._withholding([e for e in triggers if e.get("group") == _LAYING_GROUP])
+        self.gate = {lang: all(any(_approved(e) and e["language"] == lang and e.get("group") == group
+                                   for e in triggers) for group in _GATE_GROUPS)
+                     for lang in ("en", "sw")}
+
+    @staticmethod
+    def _through(words):
+        if not words:
+            return None
+        return re.compile(_THROUGH_BEFORE + "(?:" + _through_alternatives(words) + ")"
+                          + _THROUGH_AFTER, re.IGNORECASE)
+
+    @staticmethod
+    def _withholding(entries):
+        whole = [e["words"] for e in entries if e.get("match_kind") != "word_part"]
+        parts = [_withhold_entry(e["words"], part=True) for e in entries
+                 if e.get("match_kind") == "word_part" and e["words"].strip().lstrip("-").strip()]
+        if not whole and not parts:
+            return None
+        return _Withhold(whole, extra="|".join(parts))
+
+
+@functools.lru_cache(maxsize=8)
+def _compile_reviewed(blobs):
+    return _Reviewed(*blobs)
+
+
+def _reviewed(directory=None):
+    """The reviewed lists, read now; compiled again only when a file's bytes
+    changed."""
+    directory = Path(directory) if directory is not None else REVIEWED_DIR
+    blobs = []
+    for name in ("time_words", "ordinal_phrases", "trigger_list"):
+        try:
+            blobs.append((directory / f"{name}.json").read_bytes())
+        except OSError:
+            blobs.append(b"")
+    return _compile_reviewed(tuple(blobs))
+
+
+def _money_marks():
+    """The money mark of every slot of the real slot list (ADR-004 (2))."""
+    from apps.planner import list_review  # late: list_review imports this module
+    return list_review.slot_marks()
+
+
+def _same_length_ellipsis(text):
+    return _ELLIPSIS.sub(lambda found: "\u2026" * len(found.group()), text)
+
+
+def _sentence_spans(text, short_forms):
+    """The sentences of the NFKC copy as (start, end) spans (ADR-004 (3.1))."""
+    forms = [found.span() for found in short_forms.finditer(text)] if short_forms else []
+    ends = []
+    for found in _SENTENCE_END.finditer(text):
+        if found.group()[0] in ".!?" and any(a <= found.start() < b for a, b in forms):
+            continue
+        ends.append(found.end())
+    spans, last = [], 0
+    for end in ends:
+        spans.append((last, end))
+        last = end
+    spans.append((last, len(text)))
+    return spans
+
+
+class Judged:
+    """The ordinals of one text, each judged: `items` is a list of
+    (the ordinal as found, its sub-reason "a" to "e", or None when it passes);
+    `cut` the spans of the NFKC copy taken out for the number read."""
+
+    def __init__(self):
+        self.items = []
+        self.cut = []
+
+    @property
+    def refused(self):
+        return [item for item in self.items if item[1]]
+
+
+def _judge_read(read, directory=None, marks=None):
+    judged = Judged()
+    reviewed = _reviewed(directory)
+    words, nfc = read.nfkc, read.nfc
+    plain = _same_length_ellipsis(words)
+    # what is taken out for the ordinal judgement and the number read
+    nfc_gone = [found.span() for found in _ALLOWED.finditer(nfc) if found.end() != found.start()]
+    gone = list(read.nfkc_spans(_ALLOWED))
+    if reviewed.phrases:
+        for found in reviewed.phrases.finditer(nfc):
+            nfc_gone.append(found.span())
+            gone.append(read.nfkc_span(*found.span()))
+    sentences = None
+    if reviewed.openers:
+        sentences = _sentence_spans(plain, reviewed.short_forms)
+        for found in reviewed.openers.finditer(nfc):
+            start, end = read.nfkc_span(*found.span())
+            if _at_start(plain, start, sentences, read):
+                nfc_gone.append(found.span())
+                gone.append((start, end))
+    judged.cut = list(gone)
+    masked = list(plain)
+    for start, end in gone:
+        masked[start:end] = "\ufffc" * (end - start)
+    masked = "".join(masked)
+    masked_nfc = list(nfc)
+    for start, end in nfc_gone:
+        masked_nfc[start:end] = _FILLER * (end - start)
+    masked_nfc = "".join(masked_nfc)
+    blocked = [index for index, _ in read.slots]
+    blocked_spans = sorted(gone)
+
+    def clear(start, end):
+        """No slot and no taken-out entry stands between two words."""
+        return (not any(start <= index < end for index in blocked)
+                and not any(a < end and start < b for a, b in blocked_spans))
+
+    found_all = list(_ORDINAL.finditer(masked))
+    if _HYPHEN.search(masked):
+        # an ordinal only the hyphen-joined twin shows ("sec-ond") is refused under (a),
+        # judged on its own at its real place (fail-safe: it can never be shown)
+        joined, origin = _joined_with_places(masked)
+        plain_spans = {found.span() for found in found_all}
+        for found in _ORDINAL.finditer(joined):
+            span = (origin[found.start()], origin[found.end() - 1] + 1)
+            if span not in plain_spans:
+                judged.items.append((found.group().casefold(), "a", span[0]))
+    for found in found_all:
+        judged.items.append(_judge_one(read, reviewed, found, plain, masked_nfc, clear,
+                                       marks, sentences, judged))
+    judged.items.sort(key=lambda item: item[2])
+    judged.items = [item[:2] for item in judged.items]
+    return judged
+
+
+def _joined_with_places(text):
+    """The hyphen-joined twin of `text` and, for each of its characters, the
+    place that character has in `text`."""
+    out, origin, last = [], [], 0
+    for found in _HYPHEN.finditer(text):
+        out.append(text[last:found.start()])
+        origin.extend(range(last, found.start()))
+        last = found.end()
+    out.append(text[last:])
+    origin.extend(range(last, len(text)))
+    return "".join(out), origin
+
+
+def _at_start(text, start, sentences, read):
+    """A step opener lets through only at the start of a sentence or of a line,
+    after any list mark (ADR-004 (3b)); a slot in front is no list mark."""
+    line = text.rfind("\n", 0, start) + 1
+    sentence = max(begin for begin, _ in sentences if begin <= start)
+    for begin, pattern in ((line, _AT_LINE_START), (sentence, _AT_SENTENCE_START)):
+        if (pattern.fullmatch(text, begin, start)
+                and not any(begin <= index < start for index, _ in read.slots)):
+            return True
+    return False
+
+
+def _judge_one(read, reviewed, found, plain, masked_nfc, clear, marks, sentences, judged):
+    """One ordinal, judged in ADR-004 (3.3)'s order: (b) amount or count; the
+    timing test, (a); (e) gate closed; (d) laying-end; (c) health, money or
+    restocking. Returns (ordinal, sub-reason or None, place)."""
+    start, end = found.span()
+    word = found.group().casefold()
+    if _FIGURE_ORDINAL.match(word):
+        return (word, "b", start)
+    swahili = word in _ORDINALS["sw"] or bool(_SW_ORDINAL_FORM.fullmatch(word))
+    nfc_start, nfc_end = read.nfc_span(start, end)
+    first = start
+    one_line = True  # the concord and the number on one line (letting-through reading)
+    if swahili and _SW_ORDINAL_FORM.fullmatch(word):
+        one_line = bool(_ONE_LINE_PAIR.fullmatch(read.nfc[nfc_start:nfc_end]))
+    elif swahili:
+        concord = _SW_CONCORD_BEFORE.search(masked_nfc, 0, nfc_start)
+        if concord:
+            one_line = bool(_ONE_LINE_PAIR.fullmatch(concord.group() + "x"))
+            nfc_start = concord.start()
+            first = read.nfkc_span(nfc_start, nfc_start + 1)[0]
+    # (b): a count or share marker directly next to the ordinal or its time word
+    before = _BEFORE_MARKER.search(plain, 0, first)
+    if before and clear(before.end("marker"), first):
+        return (word, "b", start)
+    after = _AFTER_MARKER.match(plain, end)
+    if after and clear(end, after.end()):
+        return (word, "b", start)
+    # the timing test
+    time = None
+    if swahili and one_line:
+        for lang in ("sw",):
+            pattern = reviewed.before.get(lang)
+            hit = pattern.search(masked_nfc, 0, nfc_start) if pattern else None
+            if hit:
+                time = (lang, hit.start("time"), nfc_end, hit)
+    elif not swahili:
+        pattern = reviewed.after.get("en")
+        hit = pattern.match(masked_nfc, nfc_end) if pattern else None
+        if hit:
+            time = ("en", nfc_start, hit.end("time"), hit)
+    if time is None:
+        return (word, "a", start)
+    lang, time_start, time_end, hit = time
+    span = read.nfkc_span(time_start, time_end)
+    if swahili:
+        # "kila" directly before the time word the ordinal follows
+        kila = _KILA_BEFORE.search(plain, 0, span[0])
+        if kila and clear(kila.end("marker"), span[0]):
+            return (word, "b", start)
+    if not reviewed.gate[lang]:
+        return (word, "e", start)
+    if sentences is None:
+        sentences = _sentence_spans(plain, reviewed.short_forms)
+    begin, finish = next(span_ for span_ in sentences if span_[0] <= start < span_[1])
+    sentence = read.nfkc[begin:finish]
+    if reviewed.laying and _seen(reviewed.laying, sentence):
+        return (word, "d", start)
+    if reviewed.triggers and _seen(reviewed.triggers, sentence):
+        return (word, "c", start)
+    money = marks
+    for index, name in read.slots:
+        if begin <= index < finish:
+            if money is None:
+                money = _money_marks()
+            if money.get(name, True):  # a slot the build cannot classify counts as money
+                return (word, "c", start)
+    judged.cut.append(span)
+    return (word, None, start)
+
+
+def judge_ordinals(text, directory=None, marks=None):
+    """Every ordinal of one section text with its sub-reason: a list of
+    (ordinal, "a".."e" when it is withheld, None when it is shown). `directory`
+    points the check at a made-up list folder and `marks` at a made-up slot
+    list's money marks (slot name to True or False); the release uses neither.
+    Only the tests and the VER-039 run read this; the live planner keeps only
+    the FR-012 counts (S12)."""
+    return _judge_read(_Read(text), directory, marks).items
+
+
+def ordinal_subreason(text, directory=None, marks=None):
+    """The sub-reason (a) to (e) of the first refused ordinal, or None."""
+    for _, reason in judge_ordinals(text, directory, marks):
+        if reason:
+            return reason
+    return None
 
 
 class Unparsed(Exception):
@@ -561,9 +953,10 @@ def violations(text, inputs, outputs):
     reasons = []
     read = _Read(text)
     words = read.nfkc
-    if _seen(_ORDINAL, words):
+    judged = _judge_read(read)
+    if judged.refused:
         reasons.append("ordinal")
-    unlisted, capitals = read.cut(_ALLOWED)
+    unlisted, capitals = read.cut_spans(judged.cut)
     joined = _joined(unlisted)
     if (_has_figure(_SLOT.sub(" ", text)) or _JOINED_SLOTS.search(text)
             or read_numbers(unlisted) or read_numbers(joined)
