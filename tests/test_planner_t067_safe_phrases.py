@@ -183,7 +183,6 @@ def test_the_dangerous_sense_of_each_narrowed_entry_is_still_refused(text, reaso
 
 @pytest.mark.parametrize("text", [
     # Group 2 and Group 3 of T-067: decided elsewhere or the same words as the dangerous sentence
-    "Keep a first aid box near the house.",
     "Wash your hands once after you leave the house.",
     "Never give any dose or tablet yourself; ask a registered vet.",
     "Usimpe ndege dozi yoyote mwenyewe; muulize daktari wa mifugo.",

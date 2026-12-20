@@ -95,7 +95,7 @@ REASON_REPLIES = {
     "en": {
         "layout": "The land holds many birds.",
         "unlisted_slot": "[space]\nHolds {chickens} birds.\n[money]\nMoney.",
-        "ordinal": _reply("First, clean the house before the chicks arrive."),
+        "ordinal": _reply("Third, clean the house before the chicks arrive."),
         "number": _reply("The house holds 135 birds."),
         "promise": _reply("You will get a guaranteed profit."),
         "payback_or_timing_claim": _reply("The plan pays for itself."),
@@ -108,7 +108,7 @@ REASON_REPLIES = {
     "sw": {
         "layout": "Eneo lina kuku wengi.",
         "unlisted_slot": "[space]\nBanda lina {kuku} wengi.\n[money]\nPesa.",
-        "ordinal": _reply("Kwanza, safisha banda kabla vifaranga hawajafika.", lang="sw"),
+        "ordinal": _reply("Pili, safisha banda kabla vifaranga hawajafika.", lang="sw"),
         "number": _reply("Banda linabeba kuku 135.", lang="sw"),
         "promise": _reply("Utapata faida ya uhakika.", lang="sw"),
         "payback_or_timing_claim": _reply("Mpango unajilipa wenyewe.", lang="sw"),
@@ -145,7 +145,7 @@ def test_ac1_the_reasons_are_the_thirteen_of_the_design_in_the_fixed_order():
 
 def test_ac1_a_reply_refused_for_several_reasons_reports_the_first_in_order():
     outputs = _outputs(VALUES)
-    everything = ("First, keep 135 birds on the vaccination schedule. {birds}")
+    everything = ("Third, keep 135 birds on the vaccination schedule. {birds}")
     # layout beats everything after it
     assert check.refusal_reason("First 135 schedule {chickens}", VALUES, outputs) == "layout"
     # an unlisted slot beats an ordinal, a number and a listed phrase
@@ -166,17 +166,18 @@ def test_ac1_a_reply_refused_for_several_reasons_reports_the_first_in_order():
 def test_ac1_the_list_shape_of_violations_is_kept():
     outputs = _outputs(VALUES)
     assert check.violations("Keep the house clean and dry.", VALUES, outputs) == []
-    found = check.violations("First, keep 135 birds on the vaccination schedule.", VALUES, outputs)
+    found = check.violations("Third, keep 135 birds on the vaccination schedule.", VALUES, outputs)
     assert isinstance(found, list) and found[:2] == ["ordinal", "number"] and "dose" in found
 
 
 ORDINAL_TEXTS = {
-    "en": ["First, clean the house before the chicks arrive", "Keep a first aid box near the house",
-           "at the eleventh hour", "The eleventh-hour repair", "First of all, check the water",
-           "Do it at first", "the second hour", "the fifth week", "the twentieth day",
-           "twenty-first day", "the 3rd house", "the 11th day", "the forty-second week", "the 21st day", "Firstly, clean the drinkers"],
-    "sw": ["Kwanza, safisha banda kabla vifaranga hawajafika", "Weka sanduku la huduma ya kwanza",
-           "mara ya kwanza", "wiki ya pili", "siku ya tano", "mwezi wa sita", "saa ya ishirini",
+    # T-075 (TASK-046): the texts an approved phrase or opener of komy's lets through
+    # ("First,", "first aid", "first of all", "at first", "Kwanza,", "huduma ya kwanza",
+    # "mara ya kwanza") and the four texts next to an approved time word ("the fifth week",
+    # "the forty-second week", "wiki ya pili", "mwezi wa sita") are no longer in this table.
+    "en": ["at the eleventh hour", "The eleventh-hour repair", "the second hour", "the twentieth day",
+           "twenty-first day", "the 3rd house", "the 11th day", "the 21st day", "Firstly, clean the drinkers"],
+    "sw": ["siku ya tano", "saa ya ishirini",
            "Kwanza kabisa, angalia maji"],
 }
 

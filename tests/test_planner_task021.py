@@ -112,7 +112,7 @@ NUMBERS_OUTSIDE_SLOTS = {
         "Give the birds a dozen extra drinkers.",
         "Order double the feed.",
         "Use half of the house.",
-        "Collect the eggs in the twelfth week.",
+        "Collect the eggs in the twelfth day.",
         "Your budget is KES 2,000,000.",                   # the typed budget, comma form
         "Your budget is KES 2000000.",                     # the typed budget, plain form
         "A chick costs KES 110.",

@@ -280,7 +280,7 @@ def test_ac1_the_reason_names_the_kept_tests_read_are_unchanged():
     for name in ("layout", "unlisted_slot", "ordinal", "number"):
         assert name in check.REASONS
     assert "listed_word_or_phrase" not in check.REASONS
-    found = check.violations("First, keep 135 birds on the vaccination schedule.", VALUES, _outputs())
+    found = check.violations("Third, keep 135 birds on the vaccination schedule.", VALUES, _outputs())
     assert isinstance(found, list) and found[:2] == ["ordinal", "number"] and "dose" in found
 
 
@@ -651,7 +651,11 @@ def test_ac6_with_the_shipped_lists_every_outcome_of_the_nfr006_set_agrees_with_
     assert withheld > 0
 
 
-def test_ac6_the_shipped_lists_still_ship_empty_and_no_reason_needs_them():
+def test_ac6_the_shipped_lists_hold_only_entries_komy_approved_and_no_reason_needs_them():
+    # T-075 (TASK-046): the lists were filed on komy's word; every entry carries his reference
+    # (the build guard) and the refusal reasons above are unchanged.
+    from apps.planner import list_review
+    assert list_review.problems() == []
     for name in ("time_words", "ordinal_phrases", "trigger_list"):
         data = json.loads((check.LISTS_DIR / f"{name}.json").read_text(encoding="utf-8"))
-        assert data["entries"] == [], name
+        assert all(entry["reference"]["by"] == "komy" for entry in data["entries"]), name

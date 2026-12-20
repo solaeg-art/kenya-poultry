@@ -120,8 +120,14 @@ def test_a_number_written_next_to_an_entry_is_still_read():
     "Nunua vifaranga moja kwa moja kwa mara ya kwanza.",
     "Weka moja moja, siku ya pili.",
 ])
-def test_no_entry_frees_an_ordinal(text):
-    assert "ordinal" in check.violations(text, {}, OUTPUTS)
+def test_no_entry_frees_an_ordinal(text, tmp_path):
+    # T-075 (TASK-046): read with lists that approve nothing, so that only the allow-list
+    # entries are in play (an approved opener such as "at first" frees its own text on purpose).
+    for name in ("time_words", "ordinal_phrases", "trigger_list"):
+        (tmp_path / f"{name}.json").write_text(
+            '{"approval": {"status": "unchecked", "note": "empty"}, "en": [], "sw": [], "entries": []}\n',
+            encoding="utf-8")
+    assert "ordinal" in check.violations(text, {}, OUTPUTS, directory=tmp_path)
 
 
 def test_no_entry_holds_an_ordinal_a_digit_or_a_loose_count():
