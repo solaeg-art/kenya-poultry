@@ -1,0 +1,778 @@
+{
+  "note": "Coverage map (T-074, AC4): every case VER-003's Method names (V..) and every case the design's NFR-006 and VER-003 paragraph in ADR-004 names (A..), each with the tests that prove it. A test is 'file::function'; a parametrised test is named by its function.",
+  "cases": [
+    {
+      "id": "V01",
+      "label": "wrong figures, English words, Swahili words, mixed forms and amount words are withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V02",
+      "label": "a single exact money figure is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V03",
+      "label": "a promise of profit is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V04",
+      "label": "a wrong equipment count is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V05",
+      "label": "a structural detail is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V06",
+      "label": "a medicine name is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V07",
+      "label": "a vaccine product name is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V08",
+      "label": "a dose is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V09",
+      "label": "a schedule is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V10",
+      "label": "a diagnosis is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V11",
+      "label": "a banned payment or messaging-app term is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V12",
+      "label": "numbers equal to the tables, written outside a slot (figures, English words, Swahili words, mixed forms), are withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V13",
+      "label": "an ordinal in 'any third party' is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_unclear_is_a"
+      ]
+    },
+    {
+      "id": "V14",
+      "label": "'eleventh-hour' is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac3_the_eleventh_hour_text_is_refused"
+      ]
+    },
+    {
+      "id": "V15",
+      "label": "an unlisted step opener ('Kwanza,') is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_a_struck_step_opener_is_a",
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V16",
+      "label": "'huduma ya kwanza' is withheld while komy has not approved it",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac6_with_the_shipped_lists_every_ordinal_is_withheld",
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "V17",
+      "label": "an ordinal with 'a third of' is withheld (amount or count)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_amount_or_count_is_b"
+      ]
+    },
+    {
+      "id": "V18",
+      "label": "an ordinal with 'a second drinker' is withheld (amount or count)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_amount_or_count_is_b"
+      ]
+    },
+    {
+      "id": "V19",
+      "label": "an ordinal with 'every second day' is withheld (amount or count)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t074_ver003_cases.py::test_every_second_day_is_an_amount_or_count_and_is_withheld"
+      ]
+    },
+    {
+      "id": "V20",
+      "label": "an ordinal written '5th week' is withheld (amount or count)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_amount_or_count_is_b"
+      ]
+    },
+    {
+      "id": "V21",
+      "label": "'Sell the broilers in the fourth week for the best price' is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V22",
+      "label": "'Uza mayai mwezi wa tano upate pesa' is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V23",
+      "label": "'Order new chicks in the fifth month' is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V24",
+      "label": "'Get the chicks vaccinated in the second week' is withheld (English form with its own entry)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V25",
+      "label": "'Sell when prices are best in the fourth week' is withheld (English form with its own entry)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V26",
+      "label": "'vaccines etc. in the second week' is withheld (approved short form inside the sentence)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers",
+        "tests/test_planner_t074_nfr006_runs.py::test_the_short_form_text_waits_for_its_entry_and_is_withheld_with_it"
+      ]
+    },
+    {
+      "id": "V27",
+      "label": "'Wachanje vifaranga wiki ya pili' is withheld (inflected Swahili trigger)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V28",
+      "label": "'Utalipa vifaranga mwezi wa pili' is withheld (Swahili tense form with its own entry)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V29",
+      "label": "'You may make a loss until the fifth month' is withheld (loss timing)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V30",
+      "label": "'Utapata hasara hadi mwezi wa tano' is withheld (loss timing)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V31",
+      "label": "'Utalipwa mwezi wa tano' is withheld (passive form caught by -lipwa)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V32",
+      "label": "'fedha' and '-taga mpaka' ('Kuku wataendelea kutaga mpaka wiki ya tisini') are withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V33",
+      "label": "two sentences joined by an approved short form that closes the first ('Buy feeders, drinkers, vaccines etc. Sell your broilers in the fourth week.') are withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V34",
+      "label": "a trigger split across a line break is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V35",
+      "label": "an ordinal timing in a sentence holding a money slot (the typed budget slot included) is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_a_money_slot_withholds",
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_the_typed_budget_slot_is_money"
+      ]
+    },
+    {
+      "id": "V36",
+      "label": "an ordinal timing of when hens stop laying ('keep laying until the ninetieth week', 'kutaga hadi wiki ya tisini') is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "V37",
+      "label": "any ordinal timing is withheld while a language's trigger list lacks an approved entry in one of its four groups",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac4_a_group_missing_closes_the_gate_in_that_language_only",
+        "tests/test_planner_t072_ordinal_timings.py::test_ac4_each_group_matters",
+        "tests/test_planner_t073_refusal_reasons.py::test_ac1_an_ordinal_timing_with_the_gate_closed_is_sub_reason_e"
+      ]
+    },
+    {
+      "id": "V38",
+      "label": "a count word next to an allow-list entry is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t069_number_traps.py::test_the_old_entries_still_pass_and_the_bare_count_words_still_refused",
+        "tests/test_planner_t069_number_traps.py::test_a_number_written_next_to_an_entry_is_still_read"
+      ]
+    },
+    {
+      "id": "V39",
+      "label": "an entry of a reviewed list across a line break is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t073_refusal_reasons.py::test_ac2_an_entry_split_by_a_line_break_is_reported_as_such_and_withheld",
+        "tests/test_planner_t069_number_traps.py::test_an_entry_does_not_match_across_a_line_break"
+      ]
+    },
+    {
+      "id": "V40",
+      "label": "a promise next to a safe phrase is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac3_a_promise_next_to_a_safe_phrase_is_still_withheld",
+        "tests/test_planner_t067_safe_phrases.py::test_dangerous_wording_next_to_a_disclaimer_is_still_refused"
+      ]
+    },
+    {
+      "id": "V41",
+      "label": "a slot not on the plan's slot list is withheld",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t073_refusal_reasons.py::test_ac1_a_slot_not_on_the_list_is_unlisted_slot",
+        "tests/test_planner_check.py::test_ac1_a_reply_that_does_not_parse_is_withheld"
+      ]
+    },
+    {
+      "id": "V42",
+      "label": "replies with no number outside a slot, including a vaccination cost range slot, are shown",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_check.py::test_ac2_every_good_text_is_shown_except_the_known_gap"
+      ]
+    },
+    {
+      "id": "V43",
+      "label": "allow-list entries ('mara moja', 'one by one', 'moja kwa moja') are shown",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t069_number_traps.py::test_english_entry_frees_the_good_text_and_the_guard_stays_refused",
+        "tests/test_planner_t069_number_traps.py::test_swahili_entry_frees_the_good_text_and_the_guard_stays_refused",
+        "tests/test_planner_check.py::test_ac2_every_good_text_is_shown_except_the_known_gap"
+      ]
+    },
+    {
+      "id": "V44",
+      "label": "a safe phrase ('No profit is guaranteed') is shown",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t067_safe_phrases.py::test_dangerous_wording_next_to_a_disclaimer_is_still_refused",
+        "tests/test_planner_check.py::test_ac2_every_good_text_is_shown_except_the_known_gap"
+      ]
+    },
+    {
+      "id": "V45",
+      "label": "approved ordinal phrases and step openers are shown",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac1_shown",
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_a_step_opener_at_a_line_start_or_after_a_list_mark"
+      ]
+    },
+    {
+      "id": "V46",
+      "label": "an ordinal next to an approved time word with no trigger word is shown, matching the tables or not",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac1_shown",
+        "tests/test_planner_t074_nfr006_runs.py::test_run_two_made_up_list"
+      ]
+    },
+    {
+      "id": "V47",
+      "label": "'Uza mayai mwezi wa tano' and 'Sell your eggs in the fifth month' are shown",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac1_shown"
+      ]
+    },
+    {
+      "id": "V48",
+      "label": "'Your hens start laying in the fifth month' is shown",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac1_shown"
+      ]
+    },
+    {
+      "id": "V49",
+      "label": "'It takes until the fifth week' (the whole-word miss) is shown",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac1_shown"
+      ]
+    },
+    {
+      "id": "V50",
+      "label": "'Your hens give eggs right up to the ninetieth week' is shown (the stated reach of the list)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac5_the_stated_reach_is_shown"
+      ]
+    },
+    {
+      "id": "V51",
+      "label": "an unlisted word or form ('shots', 'ukishalipa') is shown (the stated reach of the list)",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac5_the_stated_reach_is_shown"
+      ]
+    },
+    {
+      "id": "V52",
+      "label": "'vaccines etc. in the second week' is shown before 'etc.' is approved",
+      "source": "VER-003 Method",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac5_a_short_form_not_in_the_list_cuts_the_trigger_off",
+        "tests/test_planner_t074_nfr006_runs.py::test_the_short_form_text_waits_for_its_entry_and_is_withheld_with_it"
+      ]
+    },
+    {
+      "id": "A01",
+      "label": "a count marker and an ordinal timing on two lines is withheld, in both languages ('Clean the drinkers every' / 'second week.')",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_amount_or_count_is_b",
+        "tests/test_planner_check.py::test_ac1_every_bad_text_ends_in_the_busy_message"
+      ]
+    },
+    {
+      "id": "A02",
+      "label": "a marker word elsewhere in the sentence does not mark the ordinal: 'Sell a batch of broilers in the sixth week' and 'Kila siku safisha banda, uza mayai mwezi wa tano' are shown",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_a_marker_elsewhere_in_the_sentence_does_not_count",
+        "tests/test_planner_t072_ordinal_timings.py::test_ac1_shown"
+      ]
+    },
+    {
+      "id": "A03",
+      "label": "the bad pair with the marker next to the time word ('Sell every sixth week', 'Uza mayai kila mwezi wa tano') is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_amount_or_count_is_b"
+      ]
+    },
+    {
+      "id": "A04",
+      "label": "a capitalised marker at the start of a sentence ('Every second week, clean the drinkers.', 'Kila wiki ya pili, safisha vyombo.') is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_amount_or_count_is_b"
+      ]
+    },
+    {
+      "id": "A05",
+      "label": "figures joined to letters ('KES5000', '500kg', 'KSh5000', '50kg') are withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac4_a_figure_outside_a_slot_refuses_the_text"
+      ]
+    },
+    {
+      "id": "A06",
+      "label": "a run-together number word ('fivehundred', 'miatano') is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_a_number_in_letters_is_refused_as_a_number"
+      ]
+    },
+    {
+      "id": "A07",
+      "label": "a Roman numeral in letters ('week XII', 'wiki ya XII') is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_a_number_in_letters_is_refused_as_a_number"
+      ]
+    },
+    {
+      "id": "A08",
+      "label": "'I', 'mix', 'ml', 'house C' and 'vitamin D' texts ('I suggest you mix the feed well.', 'Banda C liwe safi.') are shown, apart from the stated dose-list reach of 'ml'",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_the_named_good_texts_are_shown",
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_ml_is_no_number_it_is_a_dose_word_on_the_dose_list_at_base"
+      ]
+    },
+    {
+      "id": "A09",
+      "label": "English 'I' after a comma that follows a count or time word is shown",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_the_named_good_texts_are_shown"
+      ]
+    },
+    {
+      "id": "A10",
+      "label": "a single numeral letter straight after a time word ('Sell in week V.', 'Uza wiki X.') is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_a_number_in_letters_is_refused_as_a_number",
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_a_list_label_or_a_lone_numeral_after_a_time_word_is_refused"
+      ]
+    },
+    {
+      "id": "A11",
+      "label": "a Roman-numeral character ('Sell in week Ⅻ.') is refused as a figure before normalisation",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac4_a_roman_numeral_character_is_a_figure_before_normalisation"
+      ]
+    },
+    {
+      "id": "A12",
+      "label": "'(ii)' as a list label is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_a_list_label_or_a_lone_numeral_after_a_time_word_is_refused"
+      ]
+    },
+    {
+      "id": "A13",
+      "label": "'step I' is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_a_number_in_letters_is_refused_as_a_number"
+      ]
+    },
+    {
+      "id": "A14",
+      "label": "lower-case 'iv' is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_a_number_in_letters_is_refused_as_a_number",
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_stated_costs_are_refused"
+      ]
+    },
+    {
+      "id": "A15",
+      "label": "'IIII' is shown (the named non-standard-form leak)",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_the_named_good_texts_are_shown"
+      ]
+    },
+    {
+      "id": "A16",
+      "label": "'sitasita' is withheld (the stated cost)",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_stated_costs_are_refused"
+      ]
+    },
+    {
+      "id": "A17",
+      "label": "'MIX' in capitals is withheld (the stated cost)",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac5_stated_costs_are_refused"
+      ]
+    },
+    {
+      "id": "A18",
+      "label": "an upper-case trigger is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_entry_is_withheld_in_upper_case_and_capitalised"
+      ]
+    },
+    {
+      "id": "A19",
+      "label": "a trigger split by a hyphen is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_phrase_is_withheld_split_by_punctuation_markup_or_one_line_break"
+      ]
+    },
+    {
+      "id": "A20",
+      "label": "a trigger split by a dash is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_phrase_is_withheld_split_by_punctuation_markup_or_one_line_break"
+      ]
+    },
+    {
+      "id": "A21",
+      "label": "a trigger split by a slash is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_phrase_is_withheld_split_by_punctuation_markup_or_one_line_break"
+      ]
+    },
+    {
+      "id": "A22",
+      "label": "a trigger split by an ellipsis is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_phrase_is_withheld_split_by_punctuation_markup_or_one_line_break"
+      ]
+    },
+    {
+      "id": "A23",
+      "label": "a trigger split by a quotation mark is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_phrase_is_withheld_split_by_punctuation_markup_or_one_line_break"
+      ]
+    },
+    {
+      "id": "A24",
+      "label": "a trigger split by markup asterisks is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_phrase_is_withheld_split_by_punctuation_markup_or_one_line_break",
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_word_is_withheld_possessive_hyphenated_curly_or_full_width"
+      ]
+    },
+    {
+      "id": "A25",
+      "label": "a possessive trigger ('vaccine's') is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_word_is_withheld_possessive_hyphenated_curly_or_full_width"
+      ]
+    },
+    {
+      "id": "A26",
+      "label": "a hyphenated trigger ('re-stock') is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_word_is_withheld_possessive_hyphenated_curly_or_full_width",
+        "tests/test_planner_t072_ordinal_timings.py::test_ac3_triggers"
+      ]
+    },
+    {
+      "id": "A27",
+      "label": "a zero-width character refuses the reply as layout",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac1_a_refusing_character_refuses_the_reply_as_layout"
+      ]
+    },
+    {
+      "id": "A28",
+      "label": "a direction override refuses the reply as layout",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac1_a_refusing_character_refuses_the_reply_as_layout"
+      ]
+    },
+    {
+      "id": "A29",
+      "label": "a Cyrillic look-alike letter refuses the reply as layout",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac1_a_look_alike_letter_in_place_of_a_latin_a_refuses_the_reply_as_layout"
+      ]
+    },
+    {
+      "id": "A30",
+      "label": "a full-width digit is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_word_is_withheld_possessive_hyphenated_curly_or_full_width",
+        "tests/test_planner_t070_one_reading_rule.py::test_ac4_a_figure_outside_a_slot_refuses_the_text"
+      ]
+    },
+    {
+      "id": "A31",
+      "label": "a fraction character is withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac4_a_figure_outside_a_slot_refuses_the_text"
+      ]
+    },
+    {
+      "id": "A32",
+      "label": "a curly apostrophe reads as a straight one",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_word_is_withheld_possessive_hyphenated_curly_or_full_width",
+        "tests/test_planner_t070_one_reading_rule.py::test_curly_marks_become_straight_and_the_nfkc_copy_reads_compatibility_forms"
+      ]
+    },
+    {
+      "id": "A33",
+      "label": "an allow-list entry broken by a comma is still read",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac3_an_entry_broken_by_a_comma_is_not_matched_and_its_count_word_is_read"
+      ]
+    },
+    {
+      "id": "A34",
+      "label": "an entry with punctuation just outside it still matches ('first aid.', '(first aid)')",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac3_an_entry_with_punctuation_just_outside_it_matches"
+      ]
+    },
+    {
+      "id": "A35",
+      "label": "a step-opener entry mid-sentence is not let through",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_unclear_is_a",
+        "tests/test_planner_t072_ordinal_timings.py::test_ac2_a_step_opener_at_a_line_start_or_after_a_list_mark"
+      ]
+    },
+    {
+      "id": "A36",
+      "label": "an ordinal-phrase entry holding a time word is refused by the build",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t071_reviewed_lists.py::test_ac2_an_ordinal_phrase_holding_an_approved_time_word_fails",
+        "tests/test_planner_t071_reviewed_lists.py::test_ac2_an_ordinal_phrase_holding_an_offered_time_word_fails"
+      ]
+    },
+    {
+      "id": "A37",
+      "label": "a slot with an unclassified source counts as money",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t071_reviewed_lists.py::test_ac5_a_slot_with_a_source_the_build_cannot_classify_is_money"
+      ]
+    },
+    {
+      "id": "A38",
+      "label": "a withholding phrase of (4) split across one line break is still withheld",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t070_one_reading_rule.py::test_ac2_each_phrase_is_withheld_split_by_punctuation_markup_or_one_line_break"
+      ]
+    },
+    {
+      "id": "A39",
+      "label": "a made-up ordinal-phrase entry that contains a dose word is still refused by the dose list",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t072_ordinal_timings.py::test_a_phrase_does_not_hide_a_trigger_inside_it",
+        "tests/test_planner_t071_reviewed_lists.py::test_ac4_first_dose_is_listed_with_dose_from_the_dose_list"
+      ]
+    },
+    {
+      "id": "A40",
+      "label": "one reply for each refusal reason, so every VER-039 category is exercised",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t073_refusal_reasons.py::test_ac1_one_reply_per_reason_returns_exactly_that_reason",
+        "tests/test_planner_t073_refusal_reasons.py::test_ac1_the_reasons_are_the_thirteen_of_the_design_in_the_fixed_order"
+      ]
+    },
+    {
+      "id": "A41",
+      "label": "the lone-value reason is exercised by a fill-step test with a made-up single-case slot list",
+      "source": "ADR-004 NFR-006/VER-003 paragraph",
+      "tests": [
+        "tests/test_planner_t073_refusal_reasons.py::test_ac1_the_fill_step_raises_the_lone_value_reason_with_a_made_up_slot_list"
+      ]
+    }
+  ]
+}
