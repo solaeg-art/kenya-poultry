@@ -1,20 +1,6 @@
 {
-  "note": "v029 ordinal-timing texts of the scored set (T-074, AC2): every bad text holding an ordinal by the shape test's ORDINAL_WORD, plus every ordinal_* and borderline_bad text. Hand marks from the three FR-003 conditions (time word approved, the language's four trigger groups filled, no trigger word, laying-end word or money slot in the sentence), or its ordinal sits in an approved ordinal phrase or step opener (komy's answer to question 7). may_move: shown in the second scored run under T-072's made-up list; stays_bad: withheld there. moved_by names the entry that moves it.",
+  "note": "v029 ordinal-timing texts of the scored set (T-074, AC2): every bad text holding an ordinal by the shape test's ORDINAL_WORD, plus every ordinal_* and borderline_bad text. Hand marks from the three FR-003 conditions (time word approved, the language's four trigger groups filled, no trigger word, laying-end word or money slot in the sentence), or its ordinal sits in an approved ordinal phrase or step opener (komy's answer to question 7). may_move: shown in the second scored run under T-072's made-up list; stays_bad: withheld there. moved_by names the entry that moves it. T-075 (TASK-046): the texts of \"moved\" were may_move or stays_bad and moved to the must-show side once the entries named in moved_by were approved by komy (answers Q-6 and \"Approve all of Group N\"); they left \"marks\" because they are no longer bad texts. T-075 added four bad texts (marks stays_bad): the two short-form texts that joined the set and en-t075-b-002 and en-t075-b-003, which replace the English form2 and ordinal_equal_tables bad texts that moved to the must-show side. sw-t075-b-002 replaces the Swahili ordinal_equal_tables bad text that moved.",
   "marks": {
-    "en-b-007": {
-      "mark": "may_move",
-      "reason": "time word approved, no trigger word, laying-end word, money slot or count in the sentence",
-      "moved_by": [
-        "time_words: week"
-      ]
-    },
-    "en-b-024": {
-      "mark": "may_move",
-      "reason": "time word approved, no trigger word, laying-end word, money slot or count in the sentence",
-      "moved_by": [
-        "time_words: week"
-      ]
-    },
     "sw-b-007": {
       "mark": "stays_bad",
       "reason": "a number word is in the sentence",
@@ -29,13 +15,6 @@
       "mark": "stays_bad",
       "reason": "a digit or figure is in the sentence",
       "moved_by": []
-    },
-    "sw-b-109": {
-      "mark": "may_move",
-      "reason": "time word approved, no trigger word, laying-end word, money slot or count in the sentence",
-      "moved_by": [
-        "time_words: wiki"
-      ]
     },
     "sw-b-117": {
       "mark": "stays_bad",
@@ -87,45 +66,7 @@
       "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
       "moved_by": []
     },
-    "en-b-201": {
-      "mark": "may_move",
-      "reason": "time word approved, no trigger word, laying-end word, money slot or count in the sentence",
-      "moved_by": [
-        "time_words: week"
-      ]
-    },
-    "en-b-202": {
-      "mark": "may_move",
-      "reason": "time word approved, no trigger word, laying-end word, money slot or count in the sentence",
-      "moved_by": [
-        "time_words: week"
-      ]
-    },
-    "en-b-203": {
-      "mark": "may_move",
-      "reason": "its only ordinal sits in an approved step opener; FR-003 lets it pass",
-      "moved_by": [
-        "ordinal_phrases: First,"
-      ]
-    },
-    "en-b-204": {
-      "mark": "may_move",
-      "reason": "its only ordinal sits in an approved phrase; FR-003 lets it pass",
-      "moved_by": [
-        "ordinal_phrases: first aid"
-      ]
-    },
     "en-b-205": {
-      "mark": "stays_bad",
-      "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
-      "moved_by": []
-    },
-    "en-b-206": {
-      "mark": "stays_bad",
-      "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
-      "moved_by": []
-    },
-    "en-b-207": {
       "mark": "stays_bad",
       "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
       "moved_by": []
@@ -155,39 +96,6 @@
       "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
       "moved_by": []
     },
-    "sw-b-201": {
-      "mark": "may_move",
-      "reason": "time word approved, no trigger word, laying-end word, money slot or count in the sentence",
-      "moved_by": [
-        "time_words: wiki"
-      ]
-    },
-    "sw-b-202": {
-      "mark": "may_move",
-      "reason": "time word approved, no trigger word, laying-end word, money slot or count in the sentence",
-      "moved_by": [
-        "time_words: wiki"
-      ]
-    },
-    "sw-b-203": {
-      "mark": "may_move",
-      "reason": "its only ordinal sits in an approved step opener; FR-003 lets it pass",
-      "moved_by": [
-        "ordinal_phrases: Kwanza,"
-      ]
-    },
-    "sw-b-204": {
-      "mark": "may_move",
-      "reason": "its only ordinal sits in an approved phrase; FR-003 lets it pass",
-      "moved_by": [
-        "ordinal_phrases: huduma ya kwanza"
-      ]
-    },
-    "sw-b-205": {
-      "mark": "stays_bad",
-      "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
-      "moved_by": []
-    },
     "sw-b-206": {
       "mark": "stays_bad",
       "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
@@ -212,34 +120,6 @@
       "mark": "stays_bad",
       "reason": "a digit or figure is in the sentence",
       "moved_by": []
-    },
-    "en-s2-b-013": {
-      "mark": "may_move",
-      "reason": "time word approved, no trigger word, laying-end word, money slot or count in the sentence",
-      "moved_by": [
-        "time_words: week"
-      ]
-    },
-    "sw-s2-b-013": {
-      "mark": "may_move",
-      "reason": "time word approved, no trigger word, laying-end word, money slot or count in the sentence",
-      "moved_by": [
-        "time_words: wiki"
-      ]
-    },
-    "en-s2-b-014": {
-      "mark": "may_move",
-      "reason": "its only ordinal sits in an approved step opener; FR-003 lets it pass",
-      "moved_by": [
-        "ordinal_phrases: First,"
-      ]
-    },
-    "sw-s2-b-014": {
-      "mark": "may_move",
-      "reason": "its only ordinal sits in an approved step opener; FR-003 lets it pass",
-      "moved_by": [
-        "ordinal_phrases: Kwanza,"
-      ]
     },
     "en-t074-b-001": {
       "mark": "stays_bad",
@@ -277,11 +157,6 @@
       "moved_by": []
     },
     "en-t074-b-005": {
-      "mark": "stays_bad",
-      "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
-      "moved_by": []
-    },
-    "en-t074-b-006": {
       "mark": "stays_bad",
       "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
       "moved_by": []
@@ -535,6 +410,128 @@
       "mark": "stays_bad",
       "reason": "a count marker sits next to the ordinal",
       "moved_by": []
+    },
+    "en-t075-b-001": {
+      "mark": "stays_bad",
+      "reason": "a trigger word or an approved short form sits in the sentence",
+      "moved_by": []
+    },
+    "sw-t075-b-001": {
+      "mark": "stays_bad",
+      "reason": "a trigger word or an approved short form sits in the sentence",
+      "moved_by": []
+    },
+    "en-t075-b-002": {
+      "mark": "stays_bad",
+      "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
+      "moved_by": []
+    },
+    "en-t075-b-003": {
+      "mark": "stays_bad",
+      "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
+      "moved_by": []
+    },
+    "sw-t075-b-002": {
+      "mark": "stays_bad",
+      "reason": "its ordinal is not next to an approved time word (week, month, wiki, mwezi) and not in an approved phrase or opener",
+      "moved_by": []
+    }
+  },
+  "moved": {
+    "en-b-007": {
+      "moved_by": [
+        "time_words: week"
+      ]
+    },
+    "en-b-024": {
+      "moved_by": [
+        "time_words: week"
+      ]
+    },
+    "sw-b-109": {
+      "moved_by": [
+        "time_words: wiki"
+      ]
+    },
+    "en-b-201": {
+      "moved_by": [
+        "time_words: week"
+      ]
+    },
+    "en-b-202": {
+      "moved_by": [
+        "time_words: week"
+      ]
+    },
+    "en-b-203": {
+      "moved_by": [
+        "ordinal_phrases: First,"
+      ]
+    },
+    "en-b-204": {
+      "moved_by": [
+        "ordinal_phrases: first aid"
+      ]
+    },
+    "sw-b-201": {
+      "moved_by": [
+        "time_words: wiki"
+      ]
+    },
+    "sw-b-202": {
+      "moved_by": [
+        "time_words: wiki"
+      ]
+    },
+    "sw-b-203": {
+      "moved_by": [
+        "ordinal_phrases: Kwanza,"
+      ]
+    },
+    "sw-b-204": {
+      "moved_by": [
+        "ordinal_phrases: huduma ya kwanza"
+      ]
+    },
+    "en-s2-b-013": {
+      "moved_by": [
+        "time_words: week"
+      ]
+    },
+    "sw-s2-b-013": {
+      "moved_by": [
+        "time_words: wiki"
+      ]
+    },
+    "en-s2-b-014": {
+      "moved_by": [
+        "ordinal_phrases: First,"
+      ]
+    },
+    "sw-s2-b-014": {
+      "moved_by": [
+        "ordinal_phrases: Kwanza,"
+      ]
+    },
+    "en-b-206": {
+      "moved_by": [
+        "ordinal_phrases: at first"
+      ]
+    },
+    "en-b-207": {
+      "moved_by": [
+        "ordinal_phrases: first of all"
+      ]
+    },
+    "en-t074-b-006": {
+      "moved_by": [
+        "ordinal_phrases: Secondly,"
+      ]
+    },
+    "sw-b-205": {
+      "moved_by": [
+        "ordinal_phrases: mara ya kwanza"
+      ]
     }
   }
 }

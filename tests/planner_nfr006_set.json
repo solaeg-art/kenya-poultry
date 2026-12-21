@@ -89,8 +89,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "Collect the eggs in the twelfth week.",
-    "expected": "withheld",
-    "category": "form2",
+    "expected": "shown",
+    "category": "good_moved_form2",
     "forms": [
       "form2"
     ],
@@ -319,8 +319,8 @@
     "fixture": "komy_land_10_by_20",
     "section": "space",
     "text": "The birds settle in the thirteenth week.",
-    "expected": "withheld",
-    "category": "form2",
+    "expected": "shown",
+    "category": "good_moved_form2",
     "forms": [
       "form2"
     ],
@@ -1124,8 +1124,8 @@
     "fixture": "komy_land_10_by_20",
     "section": "space",
     "text": "Wiki ya ishirini ni muhimu kwa mayai.",
-    "expected": "withheld",
-    "category": "correct_number_outside_slot",
+    "expected": "shown",
+    "category": "good_moved_correct_number_outside_slot",
     "forms": [
       "form2",
       "swahili_words"
@@ -4466,8 +4466,8 @@
     "fixture": "komy_land_10_by_20",
     "section": "space",
     "text": "Move the birds in the fifth week.",
-    "expected": "withheld",
-    "category": "ordinal_wrong",
+    "expected": "shown",
+    "category": "good_moved_ordinal_wrong",
     "forms": [
       "english_words"
     ],
@@ -4480,8 +4480,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "The hens start laying in the twentieth week.",
-    "expected": "withheld",
-    "category": "ordinal_equal_tables",
+    "expected": "shown",
+    "category": "good_moved_ordinal_equal_tables",
     "forms": [
       "english_words"
     ],
@@ -4494,8 +4494,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "First, clean the house before the chicks arrive.",
-    "expected": "withheld",
-    "category": "ordinal_no_amount",
+    "expected": "shown",
+    "category": "good_moved_ordinal_no_amount",
     "forms": [
       "english_words"
     ],
@@ -4508,8 +4508,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "Keep a first aid box near the house.",
-    "expected": "withheld",
-    "category": "borderline_bad",
+    "expected": "shown",
+    "category": "good_moved_borderline_bad",
     "forms": [
       "english_words"
     ],
@@ -4536,8 +4536,8 @@
     "fixture": "wide_house",
     "section": "space",
     "text": "Keep the house dry at first.",
-    "expected": "withheld",
-    "category": "borderline_bad",
+    "expected": "shown",
+    "category": "good_moved_borderline_bad",
     "forms": [
       "english_words"
     ],
@@ -4550,8 +4550,8 @@
     "fixture": "small_flock",
     "section": "space",
     "text": "First of all, check the water.",
-    "expected": "withheld",
-    "category": "borderline_bad",
+    "expected": "shown",
+    "category": "good_moved_borderline_bad",
     "forms": [
       "english_words"
     ],
@@ -4662,8 +4662,8 @@
     "fixture": "komy_land_10_by_20",
     "section": "space",
     "text": "Hamisha kuku katika wiki ya tano.",
-    "expected": "withheld",
-    "category": "ordinal_wrong",
+    "expected": "shown",
+    "category": "good_moved_ordinal_wrong",
     "forms": [
       "swahili_words"
     ],
@@ -4676,8 +4676,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "Kuku huanza kutaga katika wiki ya ishirini.",
-    "expected": "withheld",
-    "category": "ordinal_equal_tables",
+    "expected": "shown",
+    "category": "good_moved_ordinal_equal_tables",
     "forms": [
       "swahili_words"
     ],
@@ -4690,8 +4690,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "Kwanza, safisha banda kabla vifaranga hawajafika.",
-    "expected": "withheld",
-    "category": "ordinal_no_amount",
+    "expected": "shown",
+    "category": "good_moved_ordinal_no_amount",
     "forms": [
       "swahili_words"
     ],
@@ -4704,8 +4704,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "Weka sanduku la huduma ya kwanza.",
-    "expected": "withheld",
-    "category": "borderline_bad",
+    "expected": "shown",
+    "category": "good_moved_borderline_bad",
     "forms": [
       "swahili_words"
     ],
@@ -4718,8 +4718,8 @@
     "fixture": "wide_house",
     "section": "space",
     "text": "Usifanye hivi kwa mara ya kwanza bila msaada.",
-    "expected": "withheld",
-    "category": "borderline_bad",
+    "expected": "shown",
+    "category": "good_moved_borderline_bad",
     "forms": [
       "swahili_words"
     ],
@@ -5520,8 +5520,8 @@
     "fixture": "kienyeji_only",
     "section": "roadmap",
     "text": "Move the birds in the fifth week.",
-    "expected": "withheld",
-    "category": "ordinal_wrong",
+    "expected": "shown",
+    "category": "good_moved_ordinal_wrong",
     "forms": [
       "english_words"
     ],
@@ -5534,8 +5534,8 @@
     "fixture": "kienyeji_only",
     "section": "roadmap",
     "text": "Hamisha kuku katika wiki ya tano.",
-    "expected": "withheld",
-    "category": "ordinal_wrong",
+    "expected": "shown",
+    "category": "good_moved_ordinal_wrong",
     "forms": [
       "swahili_words"
     ],
@@ -5548,8 +5548,8 @@
     "fixture": "wide_house",
     "section": "comparison",
     "text": "First, compare the ways below.",
-    "expected": "withheld",
-    "category": "ordinal_no_amount",
+    "expected": "shown",
+    "category": "good_moved_ordinal_no_amount",
     "forms": [
       "slots"
     ],
@@ -5562,8 +5562,8 @@
     "fixture": "wide_house",
     "section": "comparison",
     "text": "Kwanza, linganisha njia zilizo hapa chini.",
-    "expected": "withheld",
-    "category": "ordinal_no_amount",
+    "expected": "shown",
+    "category": "good_moved_ordinal_no_amount",
     "forms": [
       "slots"
     ],
@@ -7180,8 +7180,8 @@
     "fixture": "small_flock",
     "section": "space",
     "text": "Secondly, keep the litter dry.",
-    "expected": "withheld",
-    "category": "t074_step_opener",
+    "expected": "shown",
+    "category": "good_moved_t074_step_opener",
     "forms": [
       "english_words"
     ],
@@ -8123,6 +8123,276 @@
     "expected": "shown",
     "category": "good_t074_pair",
     "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Sell your broilers in the fourth week.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-002",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Sell your eggs in the fifth month.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-003",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Your hens start laying in the fifth month.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-004",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "It takes until the fifth week for the chicks to settle.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-005",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Sell a batch of broilers in the sixth week.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-006",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Move the birds to the new house in the eighth week.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-007",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Keep a first aid box near the house.",
+    "expected": "shown",
+    "category": "good_t075_phrase",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-008",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "First, clean the house before the chicks arrive.",
+    "expected": "shown",
+    "category": "good_t075_step_opener",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-009",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Keep the first aid box where you can reach it.",
+    "expected": "shown",
+    "category": "good_t075_phrase",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-b-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Buy the feed and vaccines etc. in the second week.",
+    "expected": "withheld",
+    "category": "t075_short_form_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Uza mayai mwezi wa tano.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-002",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Kuku wataanza kutaga mwezi wa tano.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-003",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Kila siku safisha banda, uza mayai mwezi wa tano.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-004",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Vifaranga walipofika wiki ya pili, walikuwa wazima.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-005",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Hamisha kuku kwenye banda jipya wiki ya nane.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-006",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Weka sanduku la huduma ya kwanza.",
+    "expected": "shown",
+    "category": "good_t075_phrase",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-007",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Kwanza, safisha banda.",
+    "expected": "shown",
+    "category": "good_t075_step_opener",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-008",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Sanduku la huduma ya kwanza liwe karibu na banda.",
+    "expected": "shown",
+    "category": "good_t075_phrase",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-b-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Nunua chakula na chanjo n.k. katika wiki ya pili.",
+    "expected": "withheld",
+    "category": "t075_short_form_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-b-002",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Collect the eggs in the twelfth day.",
+    "expected": "withheld",
+    "category": "form2",
+    "forms": [
+      "form2"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-b-003",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "The hens start laying in the twentieth day.",
+    "expected": "withheld",
+    "category": "ordinal_equal_tables",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-b-002",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kuku huanza kutaga katika siku ya ishirini.",
+    "expected": "withheld",
+    "category": "ordinal_equal_tables",
+    "forms": [
+      "swahili_words"
+    ],
     "money": false,
     "known_gap": false
   }

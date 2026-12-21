@@ -27,7 +27,10 @@ HERE = Path(__file__).parent
 SET = json.loads((HERE / "planner_nfr006_set.json").read_text(encoding="utf-8"))
 PENDING_DOC = json.loads((HERE / "planner_nfr006_pending.json").read_text(encoding="utf-8"))
 PENDING = PENDING_DOC["texts"]
-MARKS = json.loads((HERE / "planner_t074_v029_marks.json").read_text(encoding="utf-8"))["marks"]
+MARKS_DOC = json.loads((HERE / "planner_t074_v029_marks.json").read_text(encoding="utf-8"))
+MARKS = MARKS_DOC["marks"]
+# T-075 (TASK-046): the may-move texts moved into the must-show side once komy approved their entries
+MOVED = MARKS_DOC["moved"]
 LANGS = ("en", "sw")
 GROUPS = {"health", "money", "restocking", "laying_end"}
 BY_ID = {entry["id"]: entry for entry in SET}
@@ -65,7 +68,10 @@ def made_up(tmp_path_factory):
 # ------------------------------------------------------------- pending texts
 
 def test_pending_texts_are_outside_the_scored_set_and_name_their_entries():
-    assert PENDING
+    # T-075 (TASK-046): komy approved every entry the 19 pending texts waited for, so they moved into
+    # the scored set (PENDING_DOC["moved_to_set"] gives their new ids) and the pending list is empty.
+    assert not PENDING and len(PENDING_DOC["moved_to_set"]) == 19
+    assert set(PENDING_DOC["moved_to_set"].values()) <= set(BY_ID)
     ids = [entry["id"] for entry in PENDING]
     assert len(ids) == len(set(ids))
     assert not set(ids) & set(BY_ID)
@@ -81,10 +87,12 @@ def test_pending_texts_are_outside_the_scored_set_and_name_their_entries():
 
 
 def test_each_language_has_pending_good_timing_phrase_and_step_opener_texts_and_one_bad_text():
+    # T-075 (TASK-046): the moved texts keep one of each kind per language in the set
     for lang in LANGS:
-        found = {(e["category"], e["expected"]) for e in PENDING if e["lang"] == lang}
-        assert {("pending_good_timing", "shown"), ("pending_good_phrase", "shown"),
-                ("pending_good_step_opener", "shown"), ("pending_bad_short_form", "withheld")} <= found, lang
+        found = {(e["category"], e["expected"]) for e in SET
+                 if e["lang"] == lang and e["id"] in PENDING_DOC["moved_to_set"].values()}
+        assert {("good_t075_timing", "shown"), ("good_t075_phrase", "shown"),
+                ("good_t075_step_opener", "shown"), ("t075_short_form_timing", "withheld")} <= found, lang
 
 
 def test_a_pending_timing_text_waits_for_its_time_word_and_the_four_trigger_groups():
@@ -96,8 +104,13 @@ def test_a_pending_timing_text_waits_for_its_time_word_and_the_four_trigger_grou
 
 
 def test_with_the_shipped_lists_every_pending_text_is_withheld_it_waits_for_komy():
+    # T-075 (TASK-046): the entries are approved and filed; no text waits any more, and each text
+    # that waited is now scored in the set with the filed lists (shown for good, withheld for bad)
     for entry in PENDING:
-        assert not _shown(entry), entry["id"]
+        assert _shown(entry) == (entry["expected"] == "shown"), entry["id"]
+    for new_id in PENDING_DOC["moved_to_set"].values():
+        entry = BY_ID[new_id]
+        assert _shown(entry) == (entry["expected"] == "shown"), new_id
 
 
 def _without(entry, **drop):
@@ -128,7 +141,8 @@ def test_each_pending_good_text_is_withheld_when_the_entry_it_waits_for_is_missi
 
 
 def test_the_short_form_text_waits_for_its_entry_and_is_withheld_with_it(made_up, tmp_path):
-    bad = [e for e in PENDING if e["category"] == "pending_bad_short_form"]
+    # T-075 (TASK-046): the two short-form texts moved into the set (category t075_short_form_timing)
+    bad = [e for e in SET if e["category"] == "t075_short_form_timing"]
     assert {e["lang"] for e in bad} == set(LANGS)
     for entry in bad:
         assert not _shown(entry, made_up), entry["id"]  # withheld once the short form is approved
@@ -156,7 +170,7 @@ def test_the_v029_texts_of_the_packet_are_all_marked():
                      "en-b-203", "en-b-204", "sw-b-203", "sw-b-204", "en-s2-b-014", "sw-s2-b-014",
                      "en-b-209", "en-b-210", "sw-b-207", "sw-b-208", "en-b-205", "en-b-206", "en-b-208",
                      "sw-b-205", "en-b-211", "sw-b-211", "en-b-212", "sw-b-210", "sw-b-104", "sw-b-117"):
-        assert entry_id in MARKS, entry_id
+        assert entry_id in MARKS or entry_id in MOVED, entry_id
 
 
 def _trigger_words(lang):
@@ -234,12 +248,16 @@ def test_a_stays_bad_mark_is_a_text_FR003_does_not_let_through():
 
 
 def test_every_may_move_text_lists_the_entry_that_moves_it():
-    moved = {entry_id: mark["moved_by"] for entry_id, mark in MARKS.items() if mark["mark"] == "may_move"}
+    moved = {entry_id: mark["moved_by"] for entry_id, mark in MARKS.items() if mark["mark"] == "may_move"}  # T-075: empty now
     # the six phrase and step-opener texts komy marked "may move" (answer 7) and the nine time-word texts
+    assert not moved and len(MOVED) == 19  # T-075 (TASK-046): all 15 moved, and the 4 opener texts
     assert {"en-b-203": ["ordinal_phrases: First,"], "en-b-204": ["ordinal_phrases: first aid"],
             "sw-b-203": ["ordinal_phrases: Kwanza,"], "sw-b-204": ["ordinal_phrases: huduma ya kwanza"],
-            "en-s2-b-014": ["ordinal_phrases: First,"], "sw-s2-b-014": ["ordinal_phrases: Kwanza,"]}.items() <= moved.items()
-    assert len(moved) == 15
+            "en-s2-b-014": ["ordinal_phrases: First,"], "sw-s2-b-014": ["ordinal_phrases: Kwanza,"],
+            "en-b-206": ["ordinal_phrases: at first"], "en-b-207": ["ordinal_phrases: first of all"],
+            "en-t074-b-006": ["ordinal_phrases: Secondly,"],
+            "sw-b-205": ["ordinal_phrases: mara ya kwanza"]}.items() <= {
+        i: m["moved_by"] for i, m in MOVED.items()}.items()
 
 
 # ---------------------------------------------------------------- scored runs

@@ -1,9 +1,2844 @@
 {
   "approval": {
     "status": "unchecked",
-    "note": "Shipped empty on purpose: this is the real list file, not a test copy, and it holds no entry yet. Reviewed trigger list (ADR-004 (3b)): groups health, money, restocking and laying_end, plus approved short forms; shipped empty; an entry is filed only with komy's own approval reference. Not read by any rule yet (TASK-043)."
+    "note": "Entries filed in T-075 (TASK-046) on komy's own word: each entry carries komy's words and receipt. Reviewed list of trigger words (ADR-004 (3b)); the list stays unchecked until the sign-off and LC-1 review. Not an official or complete list: a word or form not listed here is not caught."
   },
-  "en": [],
-  "sw": [],
-  "entries": []
+  "en": [
+    "vaccine",
+    "vaccines",
+    "vaccinate",
+    "vaccinates",
+    "vaccinated",
+    "vaccinating",
+    "vaccination",
+    "vaccinations",
+    "immunise",
+    "immunised",
+    "immunising",
+    "immunisation",
+    "immunize",
+    "immunized",
+    "immunizing",
+    "immunization",
+    "booster",
+    "boosters",
+    "medicine",
+    "medicines",
+    "medication",
+    "medications",
+    "medicate",
+    "medicated",
+    "drug",
+    "drugs",
+    "dewormer",
+    "dewormers",
+    "deworm",
+    "deworming",
+    "dewormed",
+    "wormer",
+    "antibiotic",
+    "antibiotics",
+    "tablet",
+    "tablets",
+    "dose",
+    "doses",
+    "dosing",
+    "dosage",
+    "dosages",
+    "injection",
+    "injections",
+    "inject",
+    "injected",
+    "treatment",
+    "treatments",
+    "KES",
+    "Ksh",
+    "shilling",
+    "shillings",
+    "money",
+    "cash",
+    "price",
+    "prices",
+    "priced",
+    "pricing",
+    "cost",
+    "costs",
+    "costing",
+    "costly",
+    "expensive",
+    "cheap",
+    "cheaper",
+    "fee",
+    "fees",
+    "profit",
+    "profits",
+    "profitable",
+    "loss",
+    "losses",
+    "investment",
+    "investments",
+    "invest",
+    "invests",
+    "invested",
+    "investing",
+    "income",
+    "revenue",
+    "earn",
+    "earns",
+    "earned",
+    "earning",
+    "earnings",
+    "pay",
+    "pays",
+    "paid",
+    "paying",
+    "payment",
+    "payments",
+    "repay",
+    "repays",
+    "repaid",
+    "repaying",
+    "repayment",
+    "spend",
+    "spends",
+    "spending",
+    "afford",
+    "loan",
+    "loans",
+    "borrow",
+    "borrows",
+    "borrowed",
+    "borrowing",
+    "debt",
+    "debts",
+    "capital",
+    "savings",
+    "budget",
+    "budgets",
+    "new chicks",
+    "new flock",
+    "new birds",
+    "new batch",
+    "next flock",
+    "next batch",
+    "replacement birds",
+    "replacement flock",
+    "restock",
+    "restocks",
+    "restocked",
+    "restocking",
+    "keep laying",
+    "keeps laying",
+    "kept laying",
+    "keep on laying",
+    "go on laying",
+    "goes on laying",
+    "continue laying",
+    "continues laying",
+    "continued laying",
+    "lay until",
+    "lays until",
+    "laying until",
+    "lay up to",
+    "laying up to",
+    "stop laying",
+    "stops laying",
+    "stopped laying",
+    "end of lay",
+    "spent hen",
+    "spent hens",
+    "cull",
+    "culls",
+    "culled",
+    "culling",
+    "e.g.",
+    "i.e.",
+    "etc.",
+    "approx.",
+    "vs."
+  ],
+  "sw": [
+    "-chanj",
+    "dawa",
+    "madawa",
+    "dozi",
+    "sindano",
+    "antibiotiki",
+    "tiba",
+    "matibabu",
+    "tibu",
+    "kutibu",
+    "utatibu",
+    "watibu",
+    "shilingi",
+    "pesa",
+    "fedha",
+    "hela",
+    "bei",
+    "gharama",
+    "faida",
+    "hasara",
+    "mapato",
+    "kipato",
+    "uwekezaji",
+    "kuwekeza",
+    "mtaji",
+    "akiba",
+    "deni",
+    "madeni",
+    "mkopo",
+    "mikopo",
+    "kopa",
+    "kukopa",
+    "utakopa",
+    "watakopa",
+    "alikopa",
+    "umekopa",
+    "bajeti",
+    "malipo",
+    "lipa",
+    "kulipa",
+    "ulipe",
+    "alipe",
+    "tulipe",
+    "mlipe",
+    "walipe",
+    "lipeni",
+    "nitalipa",
+    "utalipa",
+    "atalipa",
+    "tutalipa",
+    "mtalipa",
+    "watalipa",
+    "ninalipa",
+    "unalipa",
+    "analipa",
+    "tunalipa",
+    "mnalipa",
+    "wanalipa",
+    "nimelipa",
+    "umelipa",
+    "amelipa",
+    "tumelipa",
+    "mmelipa",
+    "wamelipa",
+    "nililipa",
+    "ulilipa",
+    "alilipa",
+    "tulilipa",
+    "mlilipa",
+    "walilipa",
+    "-gharimu",
+    "-lipia",
+    "-lipwa",
+    "vifaranga wapya",
+    "kundi jipya",
+    "kundi lingine",
+    "kuku wapya",
+    "-taga hadi",
+    "-taga mpaka",
+    "-acha kutaga",
+    "kuku waliochoka",
+    "kuku waliozeeka",
+    "k.m.",
+    "n.k."
+  ],
+  "entries": [
+    {
+      "words": "vaccine",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-001: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "vaccines",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-002: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "vaccinate",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-003: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "vaccinates",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-004: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "vaccinated",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-005: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "vaccinating",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-006: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "vaccination",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-007: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "vaccinations",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-008: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "immunise",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-009: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "immunised",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-010: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "immunising",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-011: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "immunisation",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-012: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "immunize",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-013: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "immunized",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-014: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "immunizing",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-015: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "immunization",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-016: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "booster",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-017: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "boosters",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-018: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "medicine",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-019: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "medicines",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-020: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "medication",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-021: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "medications",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-022: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "medicate",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-023: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "medicated",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-024: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "drug",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-025: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "drugs",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-026: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "dewormer",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-027: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "dewormers",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-028: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "deworm",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-029: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "deworming",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-030: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "dewormed",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-031: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "wormer",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-032: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "antibiotic",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-033: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "antibiotics",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-034: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "tablet",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-035: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "tablets",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-036: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "dose",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-037: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "doses",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-038: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "dosing",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-039: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "dosage",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-040: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "dosages",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-041: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "injection",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-042: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "injections",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-043: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "inject",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-044: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "injected",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-045: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "treatment",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-046: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "treatments",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-047: komy said \"Approve all of Group 1\" (receipt user-turn:2026-12-20/Approve all of Group 1)"
+      }
+    },
+    {
+      "words": "KES",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-048: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "Ksh",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-049: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "shilling",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-050: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "shillings",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-051: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "money",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-052: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "cash",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-053: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "price",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-054: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "prices",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-055: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "priced",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-056: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "pricing",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-057: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "cost",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-058: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "costs",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-059: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "costing",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-060: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "costly",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-061: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "expensive",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-062: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "cheap",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-063: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "cheaper",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-064: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "fee",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-065: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "fees",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-066: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "profit",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-067: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "profits",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-068: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "profitable",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-069: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "loss",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-070: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "losses",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-071: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "investment",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-072: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "investments",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-073: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "invest",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-074: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "invests",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-075: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "invested",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-076: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "investing",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-077: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "income",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-078: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "revenue",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-079: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "earn",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-080: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "earns",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-081: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "earned",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-082: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "earning",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-083: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "earnings",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-084: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "pay",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-085: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "pays",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-086: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "paid",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-087: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "paying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-088: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "payment",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-089: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "payments",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-090: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "repay",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-091: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "repays",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-092: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "repaid",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-093: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "repaying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-094: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "repayment",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-095: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "spend",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-096: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "spends",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-097: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "spending",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-098: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "afford",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-099: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "loan",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-100: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "loans",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-101: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "borrow",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-102: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "borrows",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-103: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "borrowed",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-104: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "borrowing",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-105: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "debt",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-106: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "debts",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-107: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "capital",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-108: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "savings",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-109: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "budget",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-110: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "budgets",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-111: komy said \"Approve all of Group 2\" (receipt user-turn:2026-12-20/Approve all of Group 2)"
+      }
+    },
+    {
+      "words": "new chicks",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-112: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "new flock",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-113: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "new birds",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-114: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "new batch",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-115: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "next flock",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-116: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "next batch",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-117: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "replacement birds",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-118: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "replacement flock",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-119: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "restock",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-120: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "restocks",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-121: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "restocked",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-122: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "restocking",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-123: komy said \"Approve all of Group 3\" (receipt user-turn:2026-12-20/Approve all of Group 3)"
+      }
+    },
+    {
+      "words": "keep laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-124: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "keeps laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-125: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "kept laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-126: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "keep on laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-127: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "go on laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-128: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "goes on laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-129: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "continue laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-130: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "continues laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-131: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "continued laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-132: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "lay until",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-133: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "lays until",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-134: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "laying until",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-135: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "lay up to",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-136: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "laying up to",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-137: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "stop laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-138: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "stops laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-139: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "stopped laying",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-140: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "end of lay",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-141: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "spent hen",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-142: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "spent hens",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-143: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "cull",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-144: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "culls",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-145: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "culled",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-146: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "culling",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-147: komy said \"Approve all of Group 4\" (receipt user-turn:2026-12-20/Approve all of Group 4)"
+      }
+    },
+    {
+      "words": "e.g.",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "short_form",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-148: komy said \"Approve all of Group 5\" (receipt user-turn:2026-12-20/Approve all of Group 5)"
+      }
+    },
+    {
+      "words": "i.e.",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "short_form",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-149: komy said \"Approve all of Group 5\" (receipt user-turn:2026-12-20/Approve all of Group 5)"
+      }
+    },
+    {
+      "words": "etc.",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "short_form",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-150: komy said \"Approve all of Group 5\" (receipt user-turn:2026-12-20/Approve all of Group 5)"
+      }
+    },
+    {
+      "words": "approx.",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "short_form",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-151: komy said \"Approve all of Group 5\" (receipt user-turn:2026-12-20/Approve all of Group 5)"
+      }
+    },
+    {
+      "words": "vs.",
+      "language": "en",
+      "match_kind": "whole_word",
+      "group": "short_form",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-152: komy said \"Approve all of Group 5\" (receipt user-turn:2026-12-20/Approve all of Group 5)"
+      }
+    },
+    {
+      "words": "-chanj",
+      "language": "sw",
+      "match_kind": "word_part",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-153: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "dawa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-154: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "madawa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-155: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "dozi",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-156: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "sindano",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-157: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "antibiotiki",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-158: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "tiba",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-159: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "matibabu",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-160: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "tibu",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-161: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "kutibu",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-162: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "utatibu",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-163: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "watibu",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "health",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-164: komy said \"Approve all of Group 6\" (receipt user-turn:2026-12-20/Approve all of Group 6)"
+      }
+    },
+    {
+      "words": "shilingi",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-165: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "pesa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-166: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "fedha",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-167: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "hela",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-168: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "bei",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-169: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "gharama",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-170: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "faida",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-171: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "hasara",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-172: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "mapato",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-173: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "kipato",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-174: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "uwekezaji",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-175: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "kuwekeza",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-176: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "mtaji",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-177: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "akiba",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-178: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "deni",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-179: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "madeni",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-180: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "mkopo",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-181: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "mikopo",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-182: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "kopa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-183: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "kukopa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-184: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "utakopa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-185: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "watakopa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-186: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "alikopa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-187: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "umekopa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-188: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "bajeti",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-189: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "malipo",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-190: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "lipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-191: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "kulipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-192: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "ulipe",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-193: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "alipe",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-194: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "tulipe",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-195: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "mlipe",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-196: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "walipe",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-197: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "lipeni",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-198: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "nitalipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-199: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "utalipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-200: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "atalipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-201: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "tutalipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-202: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "mtalipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-203: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "watalipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-204: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "ninalipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-205: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "unalipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-206: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "analipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-207: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "tunalipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-208: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "mnalipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-209: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "wanalipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-210: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "nimelipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-211: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "umelipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-212: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "amelipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-213: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "tumelipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-214: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "mmelipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-215: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "wamelipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-216: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "nililipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-217: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "ulilipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-218: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "alilipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-219: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "tulilipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-220: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "mlilipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-221: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "walilipa",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-222: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "-gharimu",
+      "language": "sw",
+      "match_kind": "word_part",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-223: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "-lipia",
+      "language": "sw",
+      "match_kind": "word_part",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-224: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "-lipwa",
+      "language": "sw",
+      "match_kind": "word_part",
+      "group": "money",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-225: komy said \"Approve all of Group 7\" (receipt user-turn:2026-12-20/Approve all of Group 7)"
+      }
+    },
+    {
+      "words": "vifaranga wapya",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-226: komy said \"Approve all of Group 8\" (receipt user-turn:2026-12-20/Approve all of Group 8)"
+      }
+    },
+    {
+      "words": "kundi jipya",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-227: komy said \"Approve all of Group 8\" (receipt user-turn:2026-12-20/Approve all of Group 8)"
+      }
+    },
+    {
+      "words": "kundi lingine",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-228: komy said \"Approve all of Group 8\" (receipt user-turn:2026-12-20/Approve all of Group 8)"
+      }
+    },
+    {
+      "words": "kuku wapya",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "restocking",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-229: komy said \"Approve all of Group 8\" (receipt user-turn:2026-12-20/Approve all of Group 8)"
+      }
+    },
+    {
+      "words": "-taga hadi",
+      "language": "sw",
+      "match_kind": "word_part",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-230: komy said \"Approve all of Group 9\" (receipt user-turn:2026-12-20/Approve all of Group 9)"
+      }
+    },
+    {
+      "words": "-taga mpaka",
+      "language": "sw",
+      "match_kind": "word_part",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-231: komy said \"Approve all of Group 9\" (receipt user-turn:2026-12-20/Approve all of Group 9)"
+      }
+    },
+    {
+      "words": "-acha kutaga",
+      "language": "sw",
+      "match_kind": "word_part",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-232: komy said \"Approve all of Group 9\" (receipt user-turn:2026-12-20/Approve all of Group 9)"
+      }
+    },
+    {
+      "words": "kuku waliochoka",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-233: komy said \"Approve all of Group 9\" (receipt user-turn:2026-12-20/Approve all of Group 9)"
+      }
+    },
+    {
+      "words": "kuku waliozeeka",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "laying_end",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-234: komy said \"Approve all of Group 9\" (receipt user-turn:2026-12-20/Approve all of Group 9)"
+      }
+    },
+    {
+      "words": "k.m.",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "short_form",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-235: komy said \"Approve all of Group 10\" (receipt user-turn:2026-12-20/Approve all of Group 10)"
+      }
+    },
+    {
+      "words": "n.k.",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "group": "short_form",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-236: komy said \"Approve all of Group 10\" (receipt user-turn:2026-12-20/Approve all of Group 10)"
+      }
+    }
+  ]
 }

@@ -1,9 +1,56 @@
 {
   "approval": {
     "status": "unchecked",
-    "note": "Shipped empty on purpose: this is the real list file, not a test copy, and it holds no entry yet. Reviewed list of time words (ADR-004 (3b)): shipped empty; an entry is filed only with komy's own approval reference. Not read by any rule yet (TASK-043)."
+    "note": "Entries filed in T-075 (TASK-046) on komy's own word: each entry carries komy's words and receipt. Reviewed list of time words (ADR-004 (3b)); the list stays unchecked until the sign-off and LC-1 review. Not an official or complete list: a word or form not listed here is not caught."
   },
-  "en": [],
-  "sw": [],
-  "entries": []
+  "en": [
+    "week",
+    "month"
+  ],
+  "sw": [
+    "wiki",
+    "mwezi"
+  ],
+  "entries": [
+    {
+      "words": "week",
+      "language": "en",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-246: komy said \"Approve all of Group 13\" (receipt user-turn:2026-12-20/Approve all of Group 13)"
+      }
+    },
+    {
+      "words": "month",
+      "language": "en",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-247: komy said \"Approve all of Group 13\" (receipt user-turn:2026-12-20/Approve all of Group 13)"
+      }
+    },
+    {
+      "words": "wiki",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-248: komy said \"Approve all of Group 14\" (receipt user-turn:2026-12-20/Approve all of Group 14)"
+      }
+    },
+    {
+      "words": "mwezi",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-249: komy said \"Approve all of Group 14\" (receipt user-turn:2026-12-20/Approve all of Group 14)"
+      }
+    }
+  ]
 }

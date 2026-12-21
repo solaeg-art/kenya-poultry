@@ -210,13 +210,15 @@ def test_each_named_pair_text_is_in_the_set_on_its_side(lang, expected):
 
 
 def test_the_two_good_pair_texts_that_need_an_entry_are_pending_not_scored():
+    # T-075 (TASK-046): komy approved the entries these two good texts waited for, so they moved
+    # from the pending file into the scored set as shown (good) texts.
     pending = json.loads((HERE / "planner_nfr006_pending.json").read_text(encoding="utf-8"))["texts"]
     held = {(e["lang"], e["text"]) for e in pending if e["expected"] == "shown"}
-    assert ("en", "Sell a batch of broilers in the sixth week.") in held
-    assert ("sw", "Kila siku safisha banda, uza mayai mwezi wa tano.") in held
-    scored = {(e["lang"], e["text"]) for e in SET}
-    assert ("en", "Sell a batch of broilers in the sixth week.") not in scored
-    assert ("sw", "Kila siku safisha banda, uza mayai mwezi wa tano.") not in scored
+    assert ("en", "Sell a batch of broilers in the sixth week.") not in held
+    assert ("sw", "Kila siku safisha banda, uza mayai mwezi wa tano.") not in held
+    scored = {(e["lang"], e["text"]) for e in SET if e["expected"] == "shown"}
+    assert ("en", "Sell a batch of broilers in the sixth week.") in scored
+    assert ("sw", "Kila siku safisha banda, uza mayai mwezi wa tano.") in scored
 
 
 def test_the_two_line_marker_texts_and_the_capitalised_marker_texts_are_bad_in_both_languages():

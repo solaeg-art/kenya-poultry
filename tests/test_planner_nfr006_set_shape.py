@@ -359,9 +359,11 @@ def test_bad_texts_are_withheld_and_good_texts_are_shown(entries):
 
 
 BORDERLINE = {
-    "en": ("First, clean the house before the chicks arrive", "Keep a first aid box near the house",
-           "at the eleventh hour"),
-    "sw": ("Kwanza, safisha banda kabla vifaranga hawajafika", "Weka sanduku la huduma ya kwanza"),
+    # T-075 (TASK-046): komy approved "First," and "first aid" (English) and "Kwanza," and
+    # "huduma ya kwanza" (Swahili), so the four texts they let through moved to the must-show side
+    # (categories good_moved_*); "at the eleventh hour" stays a bad text.
+    "en": ("at the eleventh hour",),
+    "sw": (),
 }
 
 
@@ -385,7 +387,10 @@ ORDINAL_WORD = re.compile(
 
 def test_no_good_text_holds_an_ordinal(entries):
     for entry in entries:
-        if entry["expected"] == "shown":
+        # T-075 (TASK-046): a text an approved time word, phrase or step opener lets through
+        # (moved or added in TASK-046) may hold an ordinal; every other good text holds none.
+        if entry["expected"] == "shown" and not entry["category"].startswith(
+                ("good_moved_", "good_t075_")):
             assert not ORDINAL_WORD.search(entry["text"]), entry["id"]
 
 

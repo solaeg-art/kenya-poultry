@@ -317,8 +317,10 @@ def test_ac5_a_passed_timing_is_taken_out_for_the_number_read_only(folder, use):
 
 def test_ac6_the_shipped_lists_are_empty_and_the_release_reads_only_them():
     assert check.REVIEWED_DIR == check.LISTS_DIR
+    # T-075 (TASK-046): the lists now hold komy's approved entries (build guard: his reference on each)
+    assert review.problems() == []
     for name in ("time_words", "ordinal_phrases", "trigger_list"):
-        assert review.load(name)["entries"] == []
+        assert review.load(name)["entries"]
     for path in APPS.rglob("*.py"):
         source = path.read_text(encoding="utf-8")
         assert "planner_t072_madeup_lists" not in source, path
@@ -330,15 +332,37 @@ SHIPPED = SHOWN + AMOUNT + UNCLEAR + [text for text, _ in TRIGGERED] + LEAKS
 
 
 @pytest.mark.parametrize("text", SHIPPED)
-def test_ac6_with_the_shipped_lists_every_ordinal_is_withheld(text):
-    items = check.judge_ordinals(text)
+def test_ac6_with_the_shipped_lists_every_ordinal_is_withheld(text, tmp_path):
+    # T-075 (TASK-046): with lists that approve nothing every ordinal is withheld (as before);
+    # with komy's filed lists it is withheld unless the text holds an approved time word, phrase
+    # or step opener, which is the only way one is let through.
+    for name in ("time_words", "ordinal_phrases", "trigger_list"):
+        (tmp_path / f"{name}.json").write_text(
+            '{"approval": {"status": "unchecked", "note": "empty"}, "en": [], "sw": [], "entries": []}\n',
+            encoding="utf-8")
+    items = check.judge_ordinals(text, directory=tmp_path)
     assert items
     assert all(reason in ("a", "b", "e") for _, reason in items), items
-    assert "ordinal" in check.violations(text, {}, {})
+    assert "ordinal" in check.violations(text, {}, {}, directory=tmp_path)
+    filed = check.judge_ordinals(text)
+    if not any(reason is not None for _, reason in filed):
+        approved = [e["words"].lower() for name in ("time_words", "ordinal_phrases")
+                    for e in review.load(name)["entries"]]
+        assert any(word in text.lower() for word in approved), text
+    else:
+        assert "ordinal" in check.violations(text, {}, {})
 
 
-def test_ac6_the_shipped_lists_give_each_ordinal_a_withholding_sub_reason():
-    assert check.ordinal_subreason("Sell your eggs in the fifth month") == "a"
+def test_ac6_the_shipped_lists_give_each_ordinal_a_withholding_sub_reason(tmp_path):
+    # T-075 (TASK-046): the sub-reasons are read with lists that approve nothing; with the filed
+    # lists the first text sits next to the approved time word "month" and is shown.
+    for name in ("time_words", "ordinal_phrases", "trigger_list"):
+        (tmp_path / f"{name}.json").write_text(
+            '{"approval": {"status": "unchecked", "note": "empty"}, "en": [], "sw": [], "entries": []}\n',
+            encoding="utf-8")
+    assert check.ordinal_subreason("Sell your eggs in the fifth month", directory=tmp_path) == "a"
+    assert check.ordinal_subreason("Sell every sixth week", directory=tmp_path) == "b"
+    assert check.ordinal_subreason("Sell your eggs in the fifth month") is None
     assert check.ordinal_subreason("Sell every sixth week") == "b"
 
 

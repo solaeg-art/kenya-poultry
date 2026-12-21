@@ -22,9 +22,9 @@ LISTS = review.LISTS_DIR
 PINS = {
     "allow_list": "d66584cc2e8b6ad8437b4ff590d31d0d38d596f559623bfd60b7bbb9d55c2c7d",
     "safe_phrases": "2620feaee7ecc7bf918998574ee17220432c35187817d2373a4f2bc6d51d9aec",
-    "time_words": "861b3ac00fc8883df1f8efe8618d35057430f07942807c6181c246530f85116d",
-    "ordinal_phrases": "30a7090a98839dac124096894c2dd0f12d14f90d1004fe348381a7604dc31c9f",
-    "trigger_list": "37d320ef5cdec981798f014cf67f26aec5e3d496da53398ef4a2858e6cbbdb07",
+    "time_words": "19208845c57a24fca21567f15f4e8dbf7d4036e188d59e66dc5ce6905aaa0579",
+    "ordinal_phrases": "52f6b3ec6d7cc0f13a30f3cf9cfd24c06114152e195bf3c45ee62450676ed504",
+    "trigger_list": "a53a82f65d8d07a276db030242bf953c1324ae28e5bc2b99bd09bf360978b7f7",
 }
 
 ALLOW_EN = ["at once", "once the", "once you", "once they", "once your", "one by one",
@@ -107,9 +107,13 @@ def test_ac1_the_safe_phrase_list_holds_exactly_t067s_entries():
 
 
 @pytest.mark.parametrize("name", ["time_words", "ordinal_phrases", "trigger_list"])
-def test_ac1_the_three_new_lists_ship_empty(name):
+def test_ac1_the_three_new_lists_hold_only_entries_komy_approved(name):
+    # T-075 (TASK-046): the lists were filed on komy's word; each entry carries his reference
     data = review.load(name)
-    assert data["entries"] == [] and data["en"] == [] and data["sw"] == []
+    assert data["entries"] and review.problems() == []
+    assert data["en"] == [e["words"] for e in data["entries"] if e["language"] == "en"]
+    assert data["sw"] == [e["words"] for e in data["entries"] if e["language"] == "sw"]
+    assert all(e["reference"]["by"] == "komy" for e in data["entries"])
     assert data["approval"]["status"] == "unchecked"
 
 
@@ -251,10 +255,11 @@ def test_ac2_an_ordinal_phrase_holding_an_approved_time_word_fails(folder):
 
 
 def test_ac2_an_ordinal_phrase_holding_an_offered_time_word_fails(folder):
-    _add(folder, "ordinal_phrases", _entry("first month", mark="phrase"))
+    # T-075 (TASK-046): "month" is now an approved time word, so a word not yet on the list is offered
+    _add(folder, "ordinal_phrases", _entry("first fortnight", mark="phrase"))
     assert review.problems(folder) == []
-    assert review.problems(folder, offered_time_words=["month"]) == [
-        "ordinal_phrases.json: entry 'first month' holds a word of the time-word list"]
+    assert review.problems(folder, offered_time_words=["fortnight"]) == [
+        "ordinal_phrases.json: entry 'first fortnight' holds a word of the time-word list"]
 
 
 def test_ac2_a_list_that_differs_from_its_entries_fails(folder):
@@ -293,7 +298,8 @@ def test_ac3_a_changed_word_fails_the_pin(folder):
 # ------------------------------------------------------------------- AC4
 
 def test_ac4_first_dose_is_listed_with_dose_from_the_dose_list():
-    assert review.overlap("first dose", "ordinal_phrases") == {"dose": ["dose"]}
+    # T-075 (TASK-046): "dose" is also an approved trigger entry now
+    assert review.overlap("first dose", "ordinal_phrases") == {"dose": ["dose", "trigger_list"]}
 
 
 def test_ac4_an_entry_holding_no_listed_word_is_listed_with_none():
@@ -319,7 +325,8 @@ def test_ac4_a_hyphen_twin_phrase_is_read_as_the_token_path_reads_it(folder):
 
 def test_ac4_a_word_inside_a_phrase_of_another_list_is_listed():
     found = review.overlap("pay back soon", "allow_list")
-    assert found["pay"] == ["payback_claim"] and found["back"] == ["payback_claim"]
+    # T-075 (TASK-046): "pay" is also an approved trigger entry now
+    assert found["pay"] == ["payback_claim", "trigger_list"] and found["back"] == ["payback_claim"]
     assert "soon" not in found
 
 
