@@ -38,6 +38,12 @@ REAL_CLIENT_OPTIONS = {"max_retries": 0}
 # The only fields the real Messages request carries (no metadata, no user
 # identifier, no tools, no Files, Batch or Safeguards feature).
 REAL_REQUEST_KEYS = ("model", "max_tokens", "system", "messages")
+# The reply cap per step: the written limits of the approved design
+# (Capacity): 2,500 word-pieces for step 1 and 5,000 for step 2. The
+# most-costs in claude_money are sized at exactly these limits.
+STEP1_REPLY_CAP = 2500
+STEP2_REPLY_CAP = 5000
+REPLY_CAPS = {"step1": STEP1_REPLY_CAP, "step2": STEP2_REPLY_CAP}
 
 # The one instruction text the real path sends (ADR-023 (2), ADR-006): no
 # number outside a slot and no ordinal in any sense, in English and in
@@ -49,7 +55,34 @@ AI_INSTRUCTIONS = (
     "amount word, in English or in Swahili. "
     "Write no ordinal in any sense: not first, second, third and so on, not "
     "first aid, at first or first of all, not kwanza, pili, wa tano or ya "
-    "sita. Use only the slots you are given."
+    "sita. Use only the slots you are given. "
+    "Everyday words that hide a number count as numbers: the planner "
+    "checks every sentence, and one slip anywhere withholds the whole "
+    "reply and nothing is shown to the farmer. So write none of these, "
+    "not even inside a common expression: once, twice, thrice, double or "
+    "half; the word one in any use, such as one another, one by one, for "
+    "one thing, one day or in one place; think twice or double-check; "
+    "and, in Swahili, moja in moja kwa moja, kila moja or moja moja, and "
+    "mara mbili. The same holds for ordinals inside idioms: not first "
+    "aid, second hand, second opinion, third party or the eleventh hour, "
+    "and not kwanza meaning to begin with. Say it another way: each "
+    "other, separately, directly, carefully, when or as soon as, and, to "
+    "put things in order, then, next, after that, later, or in Swahili "
+    "kisha, halafu, baadaye. Write no year and no step number either. "
+    "The reply is exactly these sections, in this order: a line [space]"
+    " and its text, then a line [money] and its text. Write each marker"
+    " alone on its own line, in square brackets, in lower case with the"
+    " underscore, exactly as shown here: no bold, no heading mark, no "
+    "code fence, no colon, and no translation of the name, also when "
+    "the reply is in Swahili. Write nothing before the first marker: no"
+    " greeting and no opening sentence. Write some text under each "
+    "marker. Do not repeat, add or leave out a section. Write a number "
+    "only as a slot in braces, exactly one of {land_length}, "
+    "{land_width}, {asked}, {birds} or {budget}. In the request, "
+    "{asked} stands for asked_total and {birds} stands for birds_total;"
+    " {land_length}, {land_width} and {budget} stand for the request "
+    "values of the same name. Use no other slot name, no format part, "
+    "no empty braces and no numbered braces."
 )
 
 # TASK-027 and TASK-028: the instruction text of the step 2 request (the real
@@ -75,7 +108,39 @@ STEP2_INSTRUCTIONS = (
     "Name no way of keeping young birds warm, no part of a building and no "
     "distance between buildings. "
     "Promise no profit, and do not say the budget covers new chicks. "
-    "Use only the slots you are given."
+    "Use only the slots you are given. "
+    "Everyday words that hide a number count as numbers: the planner "
+    "checks every sentence, and one slip anywhere withholds the whole "
+    "reply and nothing is shown to the farmer. So write none of these, "
+    "not even inside a common expression: once, twice, thrice, double or "
+    "half; the word one in any use, such as one another, one by one, for "
+    "one thing, one day or in one place; think twice or double-check; "
+    "and, in Swahili, moja in moja kwa moja, kila moja or moja moja, and "
+    "mara mbili. The same holds for ordinals inside idioms: not first "
+    "aid, second hand, second opinion, third party or the eleventh hour, "
+    "and not kwanza meaning to begin with. Say it another way: each "
+    "other, separately, directly, carefully, when or as soon as, and, to "
+    "put things in order, then, next, after that, later, or in Swahili "
+    "kisha, halafu, baadaye. Write no year and no step number either. "
+    "The reply is exactly these sections, in this order: a line "
+    "[money_meaning] and its text, then a line [comparison] and its "
+    "text, then one roadmap section for each bird type the request's "
+    "inputs choose, in this order: a line [roadmap_layers], then a line"
+    " [roadmap_broilers], then a line [roadmap_kienyeji], each with its"
+    " text. Write a roadmap section only for the bird types the "
+    "request's inputs choose. Write each marker alone on its own line, "
+    "in square brackets, in lower case with the underscore, exactly as "
+    "shown here: no bold, no heading mark, no code fence, no colon, and"
+    " no translation of the name, also when the reply is in Swahili. "
+    "Write nothing before the first marker: no greeting and no opening "
+    "sentence. Write some text under each marker. Do not repeat, add or"
+    " leave out a section. Write a number only as a slot in braces, "
+    "exactly one of {land_length}, {land_width}, {asked}, {birds} or "
+    "{budget}. In the request, {asked} stands for asked_total and "
+    "{birds} stands for birds_total; {land_length}, {land_width} and "
+    "{budget} stand for the request values of the same name. Use no "
+    "other slot name, no format part, no empty braces and no numbered "
+    "braces."
 )
 INSTRUCTIONS = {"step1": AI_INSTRUCTIONS, "step2": STEP2_INSTRUCTIONS}
 
@@ -134,7 +199,7 @@ def _real_messages_kwargs(request, layout="step1"):
         raise Failure(ERROR)
     return {
         "model": model,
-        "max_tokens": 1024,
+        "max_tokens": REPLY_CAPS[layout],
         "system": INSTRUCTIONS[layout],
         "messages": [{"role": "user", "content": repr(request)}],
     }

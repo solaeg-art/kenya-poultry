@@ -1,0 +1,120 @@
+{
+  "approval": {
+    "status": "unchecked",
+    "note": "Entries filed in T-075 (TASK-046) on komy's own word: each entry carries komy's words and receipt. Reviewed list of ordinal phrases and step openers (ADR-004 (3b)); the list stays unchecked until the sign-off and LC-1 review. Not an official or complete list: a word or form not listed here is not caught."
+  },
+  "en": [
+    "first aid",
+    "First,",
+    "Secondly,",
+    "first of all",
+    "at first"
+  ],
+  "sw": [
+    "huduma ya kwanza",
+    "Kwanza,",
+    "Jambo la kwanza",
+    "mara ya kwanza"
+  ],
+  "entries": [
+    {
+      "words": "first aid",
+      "language": "en",
+      "match_kind": "whole_word",
+      "mark": "phrase",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-237: komy said \"Approve all of Group 11\" (receipt user-turn:2026-12-20/Approve all of Group 11)"
+      }
+    },
+    {
+      "words": "First,",
+      "language": "en",
+      "match_kind": "whole_word",
+      "mark": "step_opener",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-238: komy said \"Approve all of Group 11\" (receipt user-turn:2026-12-20/Approve all of Group 11)"
+      }
+    },
+    {
+      "words": "Secondly,",
+      "language": "en",
+      "match_kind": "whole_word",
+      "mark": "step_opener",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-239: komy said \"Approve all of Group 11\" (receipt user-turn:2026-12-20/Approve all of Group 11)"
+      }
+    },
+    {
+      "words": "first of all",
+      "language": "en",
+      "match_kind": "whole_word",
+      "mark": "step_opener",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-240: komy said \"Approve all of Group 11\" (receipt user-turn:2026-12-20/Approve all of Group 11)"
+      }
+    },
+    {
+      "words": "at first",
+      "language": "en",
+      "match_kind": "whole_word",
+      "mark": "phrase",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-241: komy said \"Approve all of Group 11\" (receipt user-turn:2026-12-20/Approve all of Group 11)"
+      }
+    },
+    {
+      "words": "huduma ya kwanza",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "mark": "phrase",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-242: komy said \"Approve all of Group 12\" (receipt user-turn:2026-12-20/Approve all of Group 12)"
+      }
+    },
+    {
+      "words": "Kwanza,",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "mark": "step_opener",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-243: komy said \"Approve all of Group 12\" (receipt user-turn:2026-12-20/Approve all of Group 12)"
+      }
+    },
+    {
+      "words": "Jambo la kwanza",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "mark": "step_opener",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-244: komy said \"Approve all of Group 12\" (receipt user-turn:2026-12-20/Approve all of Group 12)"
+      }
+    },
+    {
+      "words": "mara ya kwanza",
+      "language": "sw",
+      "match_kind": "whole_word",
+      "mark": "phrase",
+      "reference": {
+        "by": "komy",
+        "date": "2026-12-20",
+        "record": "T-075 (TASK-046) entry E-245: komy said \"Approve all of Group 12\" (receipt user-turn:2026-12-20/Approve all of Group 12)"
+      }
+    }
+  ]
+}

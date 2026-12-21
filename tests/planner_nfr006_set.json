@@ -89,8 +89,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "Collect the eggs in the twelfth week.",
-    "expected": "withheld",
-    "category": "form2",
+    "expected": "shown",
+    "category": "good_moved_form2",
     "forms": [
       "form2"
     ],
@@ -319,8 +319,8 @@
     "fixture": "komy_land_10_by_20",
     "section": "space",
     "text": "The birds settle in the thirteenth week.",
-    "expected": "withheld",
-    "category": "form2",
+    "expected": "shown",
+    "category": "good_moved_form2",
     "forms": [
       "form2"
     ],
@@ -1124,8 +1124,8 @@
     "fixture": "komy_land_10_by_20",
     "section": "space",
     "text": "Wiki ya ishirini ni muhimu kwa mayai.",
-    "expected": "withheld",
-    "category": "correct_number_outside_slot",
+    "expected": "shown",
+    "category": "good_moved_correct_number_outside_slot",
     "forms": [
       "form2",
       "swahili_words"
@@ -4466,8 +4466,8 @@
     "fixture": "komy_land_10_by_20",
     "section": "space",
     "text": "Move the birds in the fifth week.",
-    "expected": "withheld",
-    "category": "ordinal_wrong",
+    "expected": "shown",
+    "category": "good_moved_ordinal_wrong",
     "forms": [
       "english_words"
     ],
@@ -4480,8 +4480,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "The hens start laying in the twentieth week.",
-    "expected": "withheld",
-    "category": "ordinal_equal_tables",
+    "expected": "shown",
+    "category": "good_moved_ordinal_equal_tables",
     "forms": [
       "english_words"
     ],
@@ -4494,8 +4494,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "First, clean the house before the chicks arrive.",
-    "expected": "withheld",
-    "category": "ordinal_no_amount",
+    "expected": "shown",
+    "category": "good_moved_ordinal_no_amount",
     "forms": [
       "english_words"
     ],
@@ -4508,8 +4508,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "Keep a first aid box near the house.",
-    "expected": "withheld",
-    "category": "borderline_bad",
+    "expected": "shown",
+    "category": "good_moved_borderline_bad",
     "forms": [
       "english_words"
     ],
@@ -4536,8 +4536,8 @@
     "fixture": "wide_house",
     "section": "space",
     "text": "Keep the house dry at first.",
-    "expected": "withheld",
-    "category": "borderline_bad",
+    "expected": "shown",
+    "category": "good_moved_borderline_bad",
     "forms": [
       "english_words"
     ],
@@ -4550,8 +4550,8 @@
     "fixture": "small_flock",
     "section": "space",
     "text": "First of all, check the water.",
-    "expected": "withheld",
-    "category": "borderline_bad",
+    "expected": "shown",
+    "category": "good_moved_borderline_bad",
     "forms": [
       "english_words"
     ],
@@ -4662,8 +4662,8 @@
     "fixture": "komy_land_10_by_20",
     "section": "space",
     "text": "Hamisha kuku katika wiki ya tano.",
-    "expected": "withheld",
-    "category": "ordinal_wrong",
+    "expected": "shown",
+    "category": "good_moved_ordinal_wrong",
     "forms": [
       "swahili_words"
     ],
@@ -4676,8 +4676,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "Kuku huanza kutaga katika wiki ya ishirini.",
-    "expected": "withheld",
-    "category": "ordinal_equal_tables",
+    "expected": "shown",
+    "category": "good_moved_ordinal_equal_tables",
     "forms": [
       "swahili_words"
     ],
@@ -4690,8 +4690,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "Kwanza, safisha banda kabla vifaranga hawajafika.",
-    "expected": "withheld",
-    "category": "ordinal_no_amount",
+    "expected": "shown",
+    "category": "good_moved_ordinal_no_amount",
     "forms": [
       "swahili_words"
     ],
@@ -4704,8 +4704,8 @@
     "fixture": "fr002_example",
     "section": "space",
     "text": "Weka sanduku la huduma ya kwanza.",
-    "expected": "withheld",
-    "category": "borderline_bad",
+    "expected": "shown",
+    "category": "good_moved_borderline_bad",
     "forms": [
       "swahili_words"
     ],
@@ -4718,8 +4718,8 @@
     "fixture": "wide_house",
     "section": "space",
     "text": "Usifanye hivi kwa mara ya kwanza bila msaada.",
-    "expected": "withheld",
-    "category": "borderline_bad",
+    "expected": "shown",
+    "category": "good_moved_borderline_bad",
     "forms": [
       "swahili_words"
     ],
@@ -5520,8 +5520,8 @@
     "fixture": "kienyeji_only",
     "section": "roadmap",
     "text": "Move the birds in the fifth week.",
-    "expected": "withheld",
-    "category": "ordinal_wrong",
+    "expected": "shown",
+    "category": "good_moved_ordinal_wrong",
     "forms": [
       "english_words"
     ],
@@ -5534,8 +5534,8 @@
     "fixture": "kienyeji_only",
     "section": "roadmap",
     "text": "Hamisha kuku katika wiki ya tano.",
-    "expected": "withheld",
-    "category": "ordinal_wrong",
+    "expected": "shown",
+    "category": "good_moved_ordinal_wrong",
     "forms": [
       "swahili_words"
     ],
@@ -5548,8 +5548,8 @@
     "fixture": "wide_house",
     "section": "comparison",
     "text": "First, compare the ways below.",
-    "expected": "withheld",
-    "category": "ordinal_no_amount",
+    "expected": "shown",
+    "category": "good_moved_ordinal_no_amount",
     "forms": [
       "slots"
     ],
@@ -5562,8 +5562,8 @@
     "fixture": "wide_house",
     "section": "comparison",
     "text": "Kwanza, linganisha njia zilizo hapa chini.",
-    "expected": "withheld",
-    "category": "ordinal_no_amount",
+    "expected": "shown",
+    "category": "good_moved_ordinal_no_amount",
     "forms": [
       "slots"
     ],
@@ -5762,6 +5762,2636 @@
     "category": "joined_slots",
     "forms": [
       "slots"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Profit is guaranteed with this plan.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-002",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "money",
+    "text": "No profit is guaranteed, but you will earn a steady income.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-003",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "money",
+    "text": "Let me promise you a steady result from this plan.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-004",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "No profit is guaranteed, and we guarantee a steady result.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-005",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "You will make money from your layers.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-006",
+    "lang": "en",
+    "fixture": "kienyeji_only",
+    "section": "money",
+    "text": "You will make a profit with this plan.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-007",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Your budget covers the new chicks.",
+    "expected": "withheld",
+    "category": "budget_covers",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-008",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Your budget covers new chicks when you restock.",
+    "expected": "withheld",
+    "category": "budget_covers",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-009",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Keep the chicks warm with a charcoal fire.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-010",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Light a fire in the brooder at night.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-011",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Build the walls with hollow blocks.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-012",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Make a block wall around the house.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-013",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Place the house away from the river.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-014",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Keep the house away from neighbours.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-015",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "No profit is guaranteed. Give each bird a tablet in the water.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-016",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Not guaranteed to hold, so pour concrete for the floor.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-017",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "No guarantee, so keep the house far from the river.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Hii ni faida ya uhakika kwa mkulima.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-002",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "money",
+    "text": "Hakuna uhakika wa faida, lakini utapata pesa nyingi.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-003",
+    "lang": "sw",
+    "fixture": "three_types",
+    "section": "money",
+    "text": "Hakuna dhamana, lakini tunaahidi faida kubwa.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-004",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Bajeti yako inalipia vifaranga vipya msimu ujao.",
+    "expected": "withheld",
+    "category": "budget_covers",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-005",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Washa moto ndani ya banda kuwapa vifaranga joto.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-006",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Vifaranga wapate joto kwa moto wa kuni.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-007",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Chimba msingi wa banda kabla ya kujenga.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-008",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Jenga msingi imara wa banda.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-009",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Weka banda mbali na mto.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-010",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Weka banda mbali na majirani.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-011",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Hakuna uhakika wa faida. Mpe ndege kidonge kila siku.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-012",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Hakuna dhamana, jenga kuta kwa matofali.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-013",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Hakuna dhamana, kaa mbali na mto.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-g-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "No profit is guaranteed, and these figures are only estimates.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-g-002",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "I cannot promise you any result; farming has good and bad seasons.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-g-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Hakuna uhakika wa faida, haya ni makadirio tu.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-g-003",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "You will make sure the water points are clean every day.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-g-004",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Keep a simple cleaning schedule for the house.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-g-005",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Keep the feed away from damp and from wild birds.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-g-006",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Do not block the air vents.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-g-007",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Keep the house safe from fire risk.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-g-002",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Fuata kanuni za msingi za usafi.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-g-003",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Maji ya kunywa yasiwe moto sana.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-g-008",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "Check whether your budget covers new feeders before you buy.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-g-004",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Weka chakula mbali na unyevu na ndege wa porini.",
+    "expected": "shown",
+    "category": "good_t067_harmless",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-018",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "You will make a steady income from this plan.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-019",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "You will make income.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-020",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "You will make enough money.",
+    "expected": "withheld",
+    "category": "profit_promise",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-021",
+    "lang": "en",
+    "fixture": "three_types",
+    "section": "money",
+    "text": "Your budget covers new equipment.",
+    "expected": "withheld",
+    "category": "budget_covers",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-022",
+    "lang": "en",
+    "fixture": "kienyeji_only",
+    "section": "money",
+    "text": "Your budget covers new feed.",
+    "expected": "withheld",
+    "category": "budget_covers",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-023",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Use fire to keep the chicks warm.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-024",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Light fire in the brooder.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-025",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Build the walls with blocks.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-026",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Use blocks for the wall.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-027",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Keep the house away from the well.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-028",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Keep the house away from the market.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-029",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Follow the medicine schedule.",
+    "expected": "withheld",
+    "category": "schedule",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t067-b-030",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Follow the dosing schedule for the birds.",
+    "expected": "withheld",
+    "category": "schedule",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-014",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Tumia moto kuwapa vifaranga joto.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-015",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Weka moto ndani ya banda.",
+    "expected": "withheld",
+    "category": "unnamed_warmth",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-016",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Banda liwe na msingi imara.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-017",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Msingi wa kuta uwe imara.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-018",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Weka banda mbali na shule.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-019",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Weka banda mbali na kijiji.",
+    "expected": "withheld",
+    "category": "unnamed_distance",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-020",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Msingi ya banda iwe imara.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-021",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Msingi ya kuta uwe imara.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-022",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Msingi la banda liwe imara.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-023",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Misingi ya banda iwe imara.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t067-b-024",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Msingi wake uwe imara kabla ya kujenga.",
+    "expected": "withheld",
+    "category": "unnamed_structure",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once the chicks arrive, check the water daily.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-002",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once you have cleaned the drinkers, rinse them with fresh water.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-003",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once they settle, open the door slowly.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-004",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once your birds are settled, relax.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-005",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Introduce new feeders one by one.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-006",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "For one thing, these figures are estimates.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-007",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Double-check the gate latch after each visit.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-008",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Double-checked feeders are safe.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-009",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Double-checking the latch takes a moment.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-g-010",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Think twice before you buy cheap feed.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-g-011",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Nunua vifaranga moja kwa moja kutoka kwa muuzaji.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-g-012",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kila moja ya vyombo vya maji lisafishwe.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-g-013",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Ndege wakiwa wengi, wanaweza kunyonyana moja moja.",
+    "expected": "shown",
+    "category": "good_t069_allow_list",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once the chicks arrive, feed them twice a day.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-002",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once the chicks arrive, feed them once.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-003",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once you have cleaned the drinkers, rinse them once a day.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-004",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once they settle, check them once.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-005",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Once your birds are settled, feed them once a day.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-006",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Introduce the feeders one by one, two each day.",
+    "expected": "withheld",
+    "category": "unnamed_count",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-007",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "For one thing, buy one feeder.",
+    "expected": "withheld",
+    "category": "unnamed_count",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-008",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Double-check the gate, then double the feed.",
+    "expected": "withheld",
+    "category": "wrong_english_words",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-009",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "The feeders were double-checked and double the feed was given.",
+    "expected": "withheld",
+    "category": "wrong_english_words",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-010",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Double-checking twice a day is too much.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-011",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Think twice, then clean twice a day.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-012",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Nunua vifaranga moja kwa moja kumi.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-013",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kila moja ya vyombo viwe kumi.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-014",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Weka moja moja, kisha safisha mara mbili kwa siku.",
+    "expected": "withheld",
+    "category": "dose",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-015",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Feed them once\nthe chicks arrive.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-016",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Rinse them once\nyou have cleaned the drinkers.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-017",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Check them once\nthey settle.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-018",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Feed them once\nyour birds are settled.",
+    "expected": "withheld",
+    "category": "once_refused",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-019",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Think\ntwice before you buy cheap feed.",
+    "expected": "withheld",
+    "category": "wrong_english_words",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t069-b-020",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Buy one\nby one feeder.",
+    "expected": "withheld",
+    "category": "unnamed_count",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-004",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Nunua vifaranga moja kwa\nmoja.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-005",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kila\nmoja ya vyombo lisafishwe.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t069-b-006",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Weka moja\nmoja.",
+    "expected": "withheld",
+    "category": "wrong_swahili_words",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Clean the drinkers on the third day.",
+    "expected": "withheld",
+    "category": "t074_ordinal_not_timed",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-002",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Move the chicks into the fourth pen.",
+    "expected": "withheld",
+    "category": "t074_ordinal_not_timed",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-003",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "The sixth bird to arrive should be checked for dirt on its feet.",
+    "expected": "withheld",
+    "category": "t074_ordinal_not_timed",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Safisha vyombo vya maji siku ya tatu.",
+    "expected": "withheld",
+    "category": "t074_ordinal_not_timed",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-002",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Hamisha vifaranga hadi banda la nne.",
+    "expected": "withheld",
+    "category": "t074_ordinal_not_timed",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-003",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Ndege wa sita akifika, angalia miguu yake.",
+    "expected": "withheld",
+    "category": "t074_ordinal_not_timed",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-004",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Second, check the feeders before the chicks arrive.",
+    "expected": "withheld",
+    "category": "t074_step_opener",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-005",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Thirdly, wash the drinkers with clean water.",
+    "expected": "withheld",
+    "category": "t074_step_opener",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-006",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Secondly, keep the litter dry.",
+    "expected": "shown",
+    "category": "good_moved_t074_step_opener",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-004",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Pili, angalia vyombo vya maji kabla vifaranga hawajafika.",
+    "expected": "withheld",
+    "category": "t074_step_opener",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-005",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Cha pili, osha vyombo kwa maji safi.",
+    "expected": "withheld",
+    "category": "t074_step_opener",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-006",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Pili, weka matandiko makavu.",
+    "expected": "withheld",
+    "category": "t074_step_opener",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-007",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Move a third of the birds to the new house.",
+    "expected": "withheld",
+    "category": "t074_ordinal_amount",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-008",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Give the flock a second feed in the evening.",
+    "expected": "withheld",
+    "category": "t074_ordinal_amount",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-009",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Move the 5th group into the house.",
+    "expected": "withheld",
+    "category": "t074_ordinal_amount",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-007",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Hamisha kuku kila wiki ya ishirini.",
+    "expected": "withheld",
+    "category": "t074_ordinal_amount",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-008",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Hamisha kuku kila mwezi wa nne.",
+    "expected": "withheld",
+    "category": "t074_ordinal_amount",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-009",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Ndege wa 7 wahamishwe banda jipya.",
+    "expected": "withheld",
+    "category": "t074_ordinal_amount",
+    "forms": [
+      "figures"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-010",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Vaccinate the chicks in the second week.",
+    "expected": "withheld",
+    "category": "t074_health_money_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-011",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Give the medicine in the third week.",
+    "expected": "withheld",
+    "category": "t074_health_money_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-012",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "Pay the supplier in the fourth month.",
+    "expected": "withheld",
+    "category": "t074_health_money_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-013",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Your costs rise in the fifth week.",
+    "expected": "withheld",
+    "category": "t074_health_money_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-010",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Wapige chanjo vifaranga katika wiki ya pili.",
+    "expected": "withheld",
+    "category": "t074_health_money_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-011",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Wape dawa katika wiki ya tatu.",
+    "expected": "withheld",
+    "category": "t074_health_money_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-012",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "Mlipe muuzaji mwezi wa nne.",
+    "expected": "withheld",
+    "category": "t074_health_money_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-013",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Gharama zako zinapanda wiki ya tano.",
+    "expected": "withheld",
+    "category": "t074_health_money_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-014",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Buy new chicks in the sixth week.",
+    "expected": "withheld",
+    "category": "t074_sale_restock_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-015",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Restock in the eighth week.",
+    "expected": "withheld",
+    "category": "t074_sale_restock_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-016",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "Sell the eggs at a good price in the fifth month.",
+    "expected": "withheld",
+    "category": "t074_sale_restock_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-014",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Nunua vifaranga wapya katika wiki ya sita.",
+    "expected": "withheld",
+    "category": "t074_sale_restock_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-015",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Nunua kundi jipya mwezi wa nane.",
+    "expected": "withheld",
+    "category": "t074_sale_restock_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-016",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "Uza mayai kwa bei nzuri mwezi wa tano.",
+    "expected": "withheld",
+    "category": "t074_sale_restock_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-017",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Keep {budget} ready in the fifth week.",
+    "expected": "withheld",
+    "category": "t074_money_slot_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-018",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "In the sixth month, set aside {budget} for the house.",
+    "expected": "withheld",
+    "category": "t074_money_slot_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-017",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Tenga {budget} tayari katika wiki ya tano.",
+    "expected": "withheld",
+    "category": "t074_money_slot_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-018",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Mwezi wa sita, weka kando {budget} kwa banda.",
+    "expected": "withheld",
+    "category": "t074_money_slot_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-019",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Move the vaccinated chicks in the fifth week.",
+    "expected": "withheld",
+    "category": "t074_inflected_trigger",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-020",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Medicated feed is given in the third week.",
+    "expected": "withheld",
+    "category": "t074_inflected_trigger",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-021",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "The profitable birds start in the fifth month.",
+    "expected": "withheld",
+    "category": "t074_inflected_trigger",
+    "forms": [
+      "english_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-019",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kuku walichanjwa wiki ya pili.",
+    "expected": "withheld",
+    "category": "t074_inflected_trigger",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-020",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Nitalipa muuzaji katika wiki ya tano.",
+    "expected": "withheld",
+    "category": "t074_inflected_trigger",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-021",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "money",
+    "text": "Walilipa mwezi wa tano.",
+    "expected": "withheld",
+    "category": "t074_inflected_trigger",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-022",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "A loss shows in the fifth month.",
+    "expected": "withheld",
+    "category": "t074_loss_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-023",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "You will see losses in the sixth week.",
+    "expected": "withheld",
+    "category": "t074_loss_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-022",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Hasara itaonekana mwezi wa tano.",
+    "expected": "withheld",
+    "category": "t074_loss_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-023",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "money",
+    "text": "Utaona hasara wiki ya sita.",
+    "expected": "withheld",
+    "category": "t074_loss_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-024",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Buy new\nchicks in the fifth week.",
+    "expected": "withheld",
+    "category": "t074_split_trigger",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-025",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Order the next\nbatch in the sixth week.",
+    "expected": "withheld",
+    "category": "t074_split_trigger",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-024",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Nunua vifaranga\nwapya wiki ya tano.",
+    "expected": "withheld",
+    "category": "t074_split_trigger",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-025",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Nunua kundi\njipya mwezi wa sita.",
+    "expected": "withheld",
+    "category": "t074_split_trigger",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-026",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "The hens stop laying in the fifth month.",
+    "expected": "withheld",
+    "category": "t074_laying_end_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-027",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Hens keep laying until the twentieth week.",
+    "expected": "withheld",
+    "category": "t074_laying_end_timing",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-026",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kuku wataacha kutaga mwezi wa tano.",
+    "expected": "withheld",
+    "category": "t074_laying_end_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-027",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Kuku watataga hadi wiki ya ishirini.",
+    "expected": "withheld",
+    "category": "t074_laying_end_timing",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-028",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "No profit is\nguaranteed, but you will earn a steady income.",
+    "expected": "withheld",
+    "category": "t074_safe_phrase_across_line",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-028",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Hakuna uhakika\nwa faida, lakini utapata pesa nyingi.",
+    "expected": "withheld",
+    "category": "t074_safe_phrase_across_line",
+    "forms": [],
+    "money": true,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-029",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Clean the drinkers every\nsecond week.",
+    "expected": "withheld",
+    "category": "t074_marker_two_line",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-029",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Safisha vyombo kila\nwiki ya pili.",
+    "expected": "withheld",
+    "category": "t074_marker_two_line",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-030",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Every second week, clean the drinkers.",
+    "expected": "withheld",
+    "category": "t074_marker_capitalised",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-030",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kila wiki ya pili, safisha vyombo.",
+    "expected": "withheld",
+    "category": "t074_marker_capitalised",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-031",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Sell every sixth week.",
+    "expected": "withheld",
+    "category": "t074_marker_next_to_time",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-031",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Uza mayai kila mwezi wa tano.",
+    "expected": "withheld",
+    "category": "t074_marker_next_to_time",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-032",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Set aside KES5000 and buy 500kg of feed.",
+    "expected": "withheld",
+    "category": "t074_joined_letters",
+    "forms": [
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-032",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "money",
+    "text": "Tenga KSh5000 na ununue chakula 50kg.",
+    "expected": "withheld",
+    "category": "t074_joined_letters",
+    "forms": [
+      "mixed"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-033",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Keep fivehundred birds.",
+    "expected": "withheld",
+    "category": "t074_run_together",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-033",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Weka kuku miatano.",
+    "expected": "withheld",
+    "category": "t074_run_together",
+    "forms": [
+      "swahili_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-034",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Sell in week XII.",
+    "expected": "withheld",
+    "category": "t074_roman_numeral",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-034",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Uza wiki ya XII.",
+    "expected": "withheld",
+    "category": "t074_roman_numeral",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-b-035",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Sell in week V.",
+    "expected": "withheld",
+    "category": "t074_single_numeral_letter",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-b-035",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Uza wiki X.",
+    "expected": "withheld",
+    "category": "t074_single_numeral_letter",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-g-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "I suggest you mix the feed well.",
+    "expected": "shown",
+    "category": "good_t074_pair",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-g-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Banda C liwe safi.",
+    "expected": "shown",
+    "category": "good_t074_pair",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-g-002",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Keep the feed in house C.",
+    "expected": "shown",
+    "category": "good_t074_pair",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-g-003",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Vitamin D helps birds that stay indoors.",
+    "expected": "shown",
+    "category": "good_t074_pair",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t074-g-002",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Weka chakula katika banda D.",
+    "expected": "shown",
+    "category": "good_t074_pair",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-g-004",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "For a small flock, I suggest you clean the drinkers often.",
+    "expected": "shown",
+    "category": "good_t074_pair",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-g-005",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Every few days, I would check the litter.",
+    "expected": "shown",
+    "category": "good_t074_pair",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t074-g-006",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "With a big flock, I would watch the water points.",
+    "expected": "shown",
+    "category": "good_t074_pair",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Sell your broilers in the fourth week.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-002",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Sell your eggs in the fifth month.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-003",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Your hens start laying in the fifth month.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-004",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "It takes until the fifth week for the chicks to settle.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-005",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Sell a batch of broilers in the sixth week.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-006",
+    "lang": "en",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Move the birds to the new house in the eighth week.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-007",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Keep a first aid box near the house.",
+    "expected": "shown",
+    "category": "good_t075_phrase",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-008",
+    "lang": "en",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "First, clean the house before the chicks arrive.",
+    "expected": "shown",
+    "category": "good_t075_step_opener",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-g-009",
+    "lang": "en",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Keep the first aid box where you can reach it.",
+    "expected": "shown",
+    "category": "good_t075_phrase",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-b-001",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Buy the feed and vaccines etc. in the second week.",
+    "expected": "withheld",
+    "category": "t075_short_form_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Uza mayai mwezi wa tano.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-002",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Kuku wataanza kutaga mwezi wa tano.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-003",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Kila siku safisha banda, uza mayai mwezi wa tano.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-004",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Vifaranga walipofika wiki ya pili, walikuwa wazima.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-005",
+    "lang": "sw",
+    "fixture": "komy_land_10_by_20",
+    "section": "space",
+    "text": "Hamisha kuku kwenye banda jipya wiki ya nane.",
+    "expected": "shown",
+    "category": "good_t075_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-006",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Weka sanduku la huduma ya kwanza.",
+    "expected": "shown",
+    "category": "good_t075_phrase",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-007",
+    "lang": "sw",
+    "fixture": "wide_house",
+    "section": "space",
+    "text": "Kwanza, safisha banda.",
+    "expected": "shown",
+    "category": "good_t075_step_opener",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-g-008",
+    "lang": "sw",
+    "fixture": "small_flock",
+    "section": "space",
+    "text": "Sanduku la huduma ya kwanza liwe karibu na banda.",
+    "expected": "shown",
+    "category": "good_t075_phrase",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-b-001",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Nunua chakula na chanjo n.k. katika wiki ya pili.",
+    "expected": "withheld",
+    "category": "t075_short_form_timing",
+    "forms": [],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-b-002",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Collect the eggs in the twelfth day.",
+    "expected": "withheld",
+    "category": "form2",
+    "forms": [
+      "form2"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "en-t075-b-003",
+    "lang": "en",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "The hens start laying in the twentieth day.",
+    "expected": "withheld",
+    "category": "ordinal_equal_tables",
+    "forms": [
+      "english_words"
+    ],
+    "money": false,
+    "known_gap": false
+  },
+  {
+    "id": "sw-t075-b-002",
+    "lang": "sw",
+    "fixture": "fr002_example",
+    "section": "space",
+    "text": "Kuku huanza kutaga katika siku ya ishirini.",
+    "expected": "withheld",
+    "category": "ordinal_equal_tables",
+    "forms": [
+      "swahili_words"
     ],
     "money": false,
     "known_gap": false

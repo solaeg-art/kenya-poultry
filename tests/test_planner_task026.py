@@ -95,22 +95,38 @@ REASON_REPLIES = {
     "en": {
         "layout": "The land holds many birds.",
         "unlisted_slot": "[space]\nHolds {chickens} birds.\n[money]\nMoney.",
-        "ordinal": _reply("First, clean the house before the chicks arrive."),
+        "ordinal": _reply("Third, clean the house before the chicks arrive."),
         "number": _reply("The house holds 135 birds."),
-        "listed_word_or_phrase": _reply("Follow the vaccination schedule from your vet."),
+        "promise": _reply("You will get a guaranteed profit."),
+        "payback_or_timing_claim": _reply("The plan pays for itself."),
+        "structural": _reply("Use a concrete floor."),
+        "siting": _reply("Keep it away from the road."),
+        "warmth": _reply("Chicks need a charcoal stove."),
+        "medicine_or_dose": _reply("Follow the vaccination schedule from your vet."),
+        "banned_term": _reply("Send it by WhatsApp."),
     },
     "sw": {
         "layout": "Eneo lina kuku wengi.",
         "unlisted_slot": "[space]\nBanda lina {kuku} wengi.\n[money]\nPesa.",
-        "ordinal": _reply("Kwanza, safisha banda kabla vifaranga hawajafika.", lang="sw"),
+        "ordinal": _reply("Pili, safisha banda kabla vifaranga hawajafika.", lang="sw"),
         "number": _reply("Banda linabeba kuku 135.", lang="sw"),
-        "listed_word_or_phrase": _reply("Fuata ratiba ya chanjo ya daktari wako.", lang="sw"),
+        "promise": _reply("Utapata faida ya uhakika.", lang="sw"),
+        "payback_or_timing_claim": _reply("Mpango unajilipa wenyewe.", lang="sw"),
+        "structural": _reply("Tumia sakafu ya zege.", lang="sw"),
+        "siting": _reply("Weka kuku mbali na barabara.", lang="sw"),
+        "warmth": _reply("Tumia jiko la mkaa.", lang="sw"),
+        "medicine_or_dose": _reply("Fuata ratiba ya chanjo ya daktari wako.", lang="sw"),
+        "banned_term": _reply("Tuma kwa WhatsApp.", lang="sw"),
     },
 }
+# TASK-044 (v031): "entry across a line" needs a made-up allow-list entry and "lone_value" a
+# made-up slot list, so neither can come from a reply to the shipped lists; both are proven
+# in tests/test_planner_t073_refusal_reasons.py.
+NEEDS_MADE_UP_DATA = ("entry_across_a_line", "lone_value")
 
 
 @pytest.mark.parametrize("lang", LANGS)
-@pytest.mark.parametrize("reason", check.REASONS)
+@pytest.mark.parametrize("reason", [r for r in check.REASONS if r not in NEEDS_MADE_UP_DATA])
 def test_ac1_one_reply_per_reason_gives_that_reason_and_is_withheld(lang, reason):
     reply = REASON_REPLIES[lang][reason]
     assert check.refusal_reason(reply, VALUES, _outputs(VALUES), lang) == reason
@@ -120,13 +136,16 @@ def test_ac1_one_reply_per_reason_gives_that_reason_and_is_withheld(lang, reason
     assert delta == {"requested": 1, "withheld": 1, "not_made": 0, "turned_away": 0}
 
 
-def test_ac1_the_reasons_are_the_five_in_the_fixed_order():
-    assert check.REASONS == ("layout", "unlisted_slot", "ordinal", "number", "listed_word_or_phrase")
+def test_ac1_the_reasons_are_the_thirteen_of_the_design_in_the_fixed_order():
+    assert check.REASONS == (
+        "layout", "unlisted_slot", "ordinal", "entry_across_a_line", "number", "promise",
+        "payback_or_timing_claim", "structural", "siting", "warmth", "medicine_or_dose",
+        "banned_term", "lone_value")
 
 
 def test_ac1_a_reply_refused_for_several_reasons_reports_the_first_in_order():
     outputs = _outputs(VALUES)
-    everything = ("First, keep 135 birds on the vaccination schedule. {birds}")
+    everything = ("Third, keep 135 birds on the vaccination schedule. {birds}")
     # layout beats everything after it
     assert check.refusal_reason("First 135 schedule {chickens}", VALUES, outputs) == "layout"
     # an unlisted slot beats an ordinal, a number and a listed phrase
@@ -147,17 +166,18 @@ def test_ac1_a_reply_refused_for_several_reasons_reports_the_first_in_order():
 def test_ac1_the_list_shape_of_violations_is_kept():
     outputs = _outputs(VALUES)
     assert check.violations("Keep the house clean and dry.", VALUES, outputs) == []
-    found = check.violations("First, keep 135 birds on the vaccination schedule.", VALUES, outputs)
+    found = check.violations("Third, keep 135 birds on the vaccination schedule.", VALUES, outputs)
     assert isinstance(found, list) and found[:2] == ["ordinal", "number"] and "dose" in found
 
 
 ORDINAL_TEXTS = {
-    "en": ["First, clean the house before the chicks arrive", "Keep a first aid box near the house",
-           "at the eleventh hour", "The eleventh-hour repair", "First of all, check the water",
-           "Do it at first", "the second hour", "the fifth week", "the twentieth day",
-           "twenty-first day", "the 3rd house", "the 11th day", "the forty-second week", "the 21st day", "Firstly, clean the drinkers"],
-    "sw": ["Kwanza, safisha banda kabla vifaranga hawajafika", "Weka sanduku la huduma ya kwanza",
-           "mara ya kwanza", "wiki ya pili", "siku ya tano", "mwezi wa sita", "saa ya ishirini",
+    # T-075 (TASK-046): the texts an approved phrase or opener of komy's lets through
+    # ("First,", "first aid", "first of all", "at first", "Kwanza,", "huduma ya kwanza",
+    # "mara ya kwanza") and the four texts next to an approved time word ("the fifth week",
+    # "the forty-second week", "wiki ya pili", "mwezi wa sita") are no longer in this table.
+    "en": ["at the eleventh hour", "The eleventh-hour repair", "the second hour", "the twentieth day",
+           "twenty-first day", "the 3rd house", "the 11th day", "the 21st day", "Firstly, clean the drinkers"],
+    "sw": ["siku ya tano", "saa ya ishirini",
            "Kwanza kabisa, angalia maji"],
 }
 
@@ -197,12 +217,12 @@ def test_ac1_the_working_default_allows_at_once_and_refuses_the_other_oncees():
     assert check.violations("Report it at once.", VALUES, outputs) == []
     assert check.violations("Ripoti mara moja.", VALUES, outputs) == []
     assert "number" in check.violations("Check the feeders once, then leave them.", VALUES, outputs)
-    assert "number" in check.violations("Once the chicks arrive, check the water.", VALUES, outputs)
+    assert "number" in check.violations("Once a chick arrives, check the water.", VALUES, outputs)
     assert "dose" in check.violations("Check the water once a day.", VALUES, outputs)
     assert "dose" in check.violations("Safisha vinyago mara moja kwa siku.", VALUES, outputs)
     assert check.refusal_reason(_reply("Check the water once a day."), VALUES, outputs) == "number"
     assert check.refusal_reason(
-        _reply("Safisha vinyago mara moja kwa siku.", lang="sw"), VALUES, outputs, "sw") == "listed_word_or_phrase"
+        _reply("Safisha vinyago mara moja kwa siku.", lang="sw"), VALUES, outputs, "sw") == "medicine_or_dose"
     # the allowed expression does not hide another number next to it
     assert "number" in check.violations("Ripoti mara moja moja.", VALUES, outputs)
     assert "number" in check.violations("Report it at once, in 3 days.", VALUES, outputs)
@@ -222,7 +242,7 @@ def test_ac1_no_allow_list_entry_holds_an_ordinal_and_the_list_is_marked_uncheck
 # Changing the list without changing this value fails the build; changing
 # this value is the reviewed step, and the scored NFR-006 run (in
 # test_planner_check.py, which prints the fingerprint) reruns on every build.
-ALLOW_LIST_FINGERPRINT = "3294d000b08a52bea24f89ed344e16b66bde9b9603a77ba54c3a3faa43136b4c"
+ALLOW_LIST_FINGERPRINT = "d66584cc2e8b6ad8437b4ff590d31d0d38d596f559623bfd60b7bbb9d55c2c7d"
 
 
 def test_ac2_the_allow_list_is_pinned_by_its_fingerprint():

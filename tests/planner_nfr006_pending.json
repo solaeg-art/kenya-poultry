@@ -1,0 +1,25 @@
+{
+  "note": "Pending texts (T-074, AC2): made-up texts that wait for an entry komy has not approved, so they are NOT in the scored set (tests/planner_nfr006_set.json). Each names the entries it waits for. A good text moves into the set only in TASK-046, when every entry it waits for is approved. The one bad text per language waits for its short-form entry: until that entry is approved, the check cannot tell the full stop after it from a sentence end. T-075 (TASK-046): komy approved every entry they waited for, so all 19 texts moved into the scored set (new ids in moved_to_set) and \"texts\" is empty.",
+  "texts": [],
+  "moved_to_set": {
+    "en-t074-p-001": "en-t075-g-001",
+    "en-t074-p-002": "en-t075-g-002",
+    "en-t074-p-003": "en-t075-g-003",
+    "en-t074-p-004": "en-t075-g-004",
+    "en-t074-p-005": "en-t075-g-005",
+    "en-t074-p-006": "en-t075-g-006",
+    "en-t074-p-007": "en-t075-g-007",
+    "en-t074-p-008": "en-t075-g-008",
+    "en-t074-p-009": "en-t075-g-009",
+    "en-t074-p-010": "en-t075-b-001",
+    "sw-t074-p-001": "sw-t075-g-001",
+    "sw-t074-p-002": "sw-t075-g-002",
+    "sw-t074-p-003": "sw-t075-g-003",
+    "sw-t074-p-004": "sw-t075-g-004",
+    "sw-t074-p-005": "sw-t075-g-005",
+    "sw-t074-p-006": "sw-t075-g-006",
+    "sw-t074-p-007": "sw-t075-g-007",
+    "sw-t074-p-008": "sw-t075-g-008",
+    "sw-t074-p-009": "sw-t075-b-001"
+  }
+}
