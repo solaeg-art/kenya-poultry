@@ -1,0 +1,13 @@
+{
+  "note": "The picture company's status record (TASK-048, ADR-021 (1)): code-held, changed only by a release. Every reference below is made up for test copies; a real release replaces them with the risk digest and receipt of komy's acceptance (RISK-017) and the lawyer's written view. An empty reference means not recorded. Times are whole seconds UTC, like 2027-01-31T10:00:00Z; the launch time and the first real sending time stay empty until the first release after they happen (SLICE-015).",
+  "company": "Example Picture Company (made up)",
+  "risk_017_acceptance": {"reference": "MADE-UP-RISK-017-ACCEPTANCE", "date": "2026-12-11"},
+  "lawyer_view": {"reference": "", "date": ""},
+  "rule_months": 1,
+  "keeping_terms": {"reference": "", "date": ""},
+  "terms_accepted": {"reference": "", "date": ""},
+  "exception_check": {"reference": "", "date": "", "finding": ""},
+  "keeping_line_key": "",
+  "launch_time": "",
+  "first_sending_time": ""
+}

@@ -408,9 +408,9 @@ def test_ac3_the_notice_names_the_new_answers_and_no_budget_band(client, lang):
                      "other choices"):
             assert name in kept, name
     assert "band" not in notice.lower() and "bandi" not in notice.lower()
-    # the picture-company line belongs to SLICE-012: the notice keeps its
-    # Anthropic sentence only
-    assert "picture" not in notice.lower() and "mchoro" not in notice.lower()
+    # the notice holds exactly the picture-company line the status record allows (slot 7,
+    # after the Anthropic sentence; SLICE-012, ADR-021 (5)), once, and still no budget band (line 410)
+    assert notice.count(wording.notice(lang, Arrangement.STANDARD)[7]) == 1
 
 
 @pytest.mark.parametrize("lang", LANGS)

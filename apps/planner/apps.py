@@ -94,6 +94,13 @@ class PlannerConfig(AppConfig):
 
         logs.install()
 
+        # The picture company's record and the production refusals
+        # (TASK-048, ADR-021 (3), (5), (9)): a record or setting that must
+        # never run stops the copy from starting.
+        from apps.planner import picture_status
+
+        picture_status.startup_check()
+
         # Migration commands (and only they) see the plan model, so the
         # check "models match migrations" covers it (T-026).
         if command_name(sys.argv) in MIGRATION_COMMANDS:

@@ -17,7 +17,7 @@ import logging
 from django.db import Error as DatabaseFailure
 from django.db import connections
 
-from apps.planner import claude_money, plans
+from apps.planner import claude_money, picture_status, plans
 from apps.planner.models import ClaudeTidyRun
 
 log = logging.getLogger(__name__)
@@ -42,6 +42,17 @@ def _monthly_summary():
         log.exception("the monthly summary could not be sent")
 
 
+def _picture_alerts():
+    """The picture company's two alerts (TASK-048, ADR-021 (7)): 7 days
+    before the deadline and when the stop begins, once each. Off production
+    the gate gives only the stand-in and this does nothing. Its failure is
+    logged, not raised, so it can never stop the hourly money steps."""
+    try:
+        picture_status.run_alerts()
+    except Exception:  # noqa: BLE001 - the hourly money steps must not depend on the alerts
+        log.exception("the picture alerts could not be checked")
+
+
 def sweep():
     """The body of the job; the numbers go into the run row.
 
@@ -63,6 +74,7 @@ def sweep():
         run.due_released = claude_money.release_due()
         run.holds_recorded = claude_money.record_stopped_holds()
         _monthly_summary()
+        _picture_alerts()
         try:
             cleared = plans.clear_stale_attempts()
             deleted = plans.delete_expired()

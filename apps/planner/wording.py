@@ -52,6 +52,11 @@ def notice(lang, arrangement=STANDARD):
     of the recorded arrangement in its slot."""
     paragraphs = [text(key, lang) for key in NOTICE_KEYS]
     paragraphs.insert(6, text(ANTHROPIC_SENTENCE_KEY[arrangement], lang))
+    # TASK-048 (FR-011, ADR-021 (5)): the picture company's line, chosen
+    # from the status record, follows the Anthropic sentence.
+    from apps.planner import picture_status
+
+    paragraphs.insert(7, picture_status.notice_line(lang))
     return paragraphs
 
 

@@ -86,6 +86,11 @@ class Plan(models.Model):
     # kept time back. Both are left out of `plans.find`'s read.
     set_aside_ref = models.UUIDField(null=True)
     kept_at = models.DateTimeField(null=True)
+    # TASK-048 (ADR-021 (4), AC1): set at a new step 1 when the picture gate
+    # says no key, not yet allowed or stopped, and never cleared: the plan
+    # has no pictures for good and sets nothing aside for them. A flag, no
+    # farmer data.
+    no_pictures = models.BooleanField(default=False)
     objects = GuardedManager()
 
     class Meta:
@@ -305,3 +310,19 @@ class ClaudeDay(models.Model):
     paused_by_cost = models.BooleanField(default=False)
     late_passed = models.PositiveIntegerField(default=0)
     late_turned_away = models.PositiveIntegerField(default=0)
+
+
+class PictureCompany(models.Model):
+    """The picture company's one platform-database row (TASK-048, ADR-021
+    (2), (7), (8)): the launch time (written by SLICE-015, never here), the
+    first real sending time (written once, in whole seconds UTC, by the first
+    admission under "allowed"), and the time each of the two alerts was sent,
+    so each fires once. Times and nothing else: no plan, farmer or picture
+    data (RISK-211). The planner database's own launch record is a plain table
+    made by migration 0016 and read by apps.planner.picture_status."""
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    launch_time = models.DateTimeField(null=True)
+    first_sending_time = models.DateTimeField(null=True)
+    near_alert_at = models.DateTimeField(null=True)
+    stopped_alert_at = models.DateTimeField(null=True)

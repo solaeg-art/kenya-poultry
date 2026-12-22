@@ -537,7 +537,7 @@ def test_ac4_withheld_and_shown_replies_leave_no_reason_ordinal_word_or_reply_te
     assert [f.name for f in Plan._meta.concrete_fields] == [
         "id", "token_hash", "state", "inputs", "created_at", "updated_at", "last_visit", "outputs",
         "result", "tables_used", "attempt", "attempt_started_at", "first_start_at", "set_aside_ref",
-        "kept_at"]
+        "kept_at", "no_pictures"]
     counts = OutcomeCount.objects.get()
     assert (counts.requested, counts.withheld) == (withheld + 2, withheld + 1)
     # no log line, no back-office page and no file written holds any of it
