@@ -13,9 +13,11 @@ in TASK-023). It sits behind the existing komy check (sign-in, then the
 authenticator step) and stays available when the planner switch is off
 (ADR-014).
 """
+from decimal import ROUND_DOWN, Decimal
+
 from apps.core import clock
-from apps.planner import claude_money, picture_status, wording
-from apps.planner.models import ClaudeEvent, InvalidInputCount, OutcomeCount, Step2Count, TableErrorCount
+from apps.planner import claude_money, picture_money, picture_status, wording
+from apps.planner.models import ClaudeDay, ClaudeEvent, InvalidInputCount, OutcomeCount, Step2Count, TableErrorCount
 from apps.web import backoffice as bo
 from apps.web.decorators import komy_required
 
@@ -116,6 +118,56 @@ def _money_lines():
     return sections
 
 
+def _pot_lines():
+    """The picture pot on komy's page (TASK-049, ADR-019 (8)): the budget,
+    recorded cost, open set-asides by their three kinds, the next release,
+    late confirmations by outcome, the days either pot paused new plans and
+    the budget passes, with the low-room, pause-day and rate warnings. Text
+    only: no reference or plan."""
+    now = clock.now()
+    claude = claude_money.report(now)
+    info = picture_money.report(now, claude["window_first_day"])
+    days = claude_money.WINDOW_DAYS
+    total = lambda amounts: _kes(sum(amounts, Decimal(0)))  # noqa: E731
+    lines = [f"Picture budget this month: {_kes(info['budget_kes'])}. "
+             f"Picture cost recorded: {_kes(info['recorded_kes'])}. "
+             f"Picture set-asides open: {_kes(info['open_kes'])}. Free picture room: {_kes(info['free_kes'])}.",
+             f"Picture hold {_kes(picture_money.hold_kes())} a picture; "
+             f"{_kes(picture_money.limit_kes())} set aside for each new plan.",
+             f"Picture set-asides awaiting a Confirm: {len(info['unconfirmed'])}, "
+             f"{total(kes for _, kes in info['unconfirmed'])}."]
+    lines += [f"  {_kes(kes)}, release time {_when(at)}" for at, kes in info["unconfirmed"]]
+    lines += [f"Picture set-asides confirmed, step 2 not yet shown: {len(info['kept'])}, {total(info['kept'])}.",
+              f"Picture set-asides of confirmed plans with pictures missing: {len(info['missing'])}, "
+              f"{total(info['missing'])}.",
+              "Picture pot next release time: "
+              + (_when(info["next_release"]) if info["next_release"] else "none waiting") + ".",
+              f"Late picture confirmations this month: {info['late_pictures']} given pictures, "
+              f"{info['late_no_room']} with no room, {claude['late_turned_away']} turned away for Claude."]
+    paused = {day.day for day in ClaudeDay.objects.filter(day__gte=claude["window_first_day"])
+              if day.paused_by_set_asides or day.paused_by_cost} | info["paused_days"]
+    lines.append(f"Days in the last {days} on which either pot paused new plans: {len(paused)}.")
+    lines += [f"Picture budget passed by {_kes(kes)} on {_when(at)}." for at, kes in info["passes"]]
+    if info["free_kes"] < picture_money.LOW_ROOM_KES:
+        lines.append(f"Picture pot warning: free room is under {_kes(picture_money.LOW_ROOM_KES)}.")
+    if len(paused) >= claude_money.PAUSE_WARNING_DAYS:
+        lines.append(f"Picture pot warning: either pot paused new plans on {len(paused)} "
+                     f"of the last {days} days.")
+    if picture_money.hold_below_cost(claude["rate"]):
+        lines.append(f"Picture hold warning: at the rate now the hold of {_kes(picture_money.hold_kes())} "
+                     f"is below its dollar figure of USD {picture_money.hold_usd()}. "
+                     "Please confirm the hold and the per-plan limit again.")
+    return ["\n".join(lines)]
+
+
+def _rate_label():
+    """The rate field's label, with the rate above which the picture hold is
+    below its dollar figure, so komy reads it before saving."""
+    above = picture_money.rate_above_which_hold_is_low().quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    return (f"KES for one US dollar (above {claude_money._num(above)}, the picture hold of "
+            f"{_kes(picture_money.hold_kes())} is below its dollar figure)")
+
+
 def _picture_lines():
     """The picture company's record on komy's page (TASK-048, ADR-021 (8)):
     the record's own fingerprint, the launch time held (earliest in any
@@ -140,11 +192,11 @@ def counts(request):
     months = monthly(days)
     month_rows = [[month] + [months[month][f] for f in FIELDS] for month in sorted(months, reverse=True)]
     day_rows = [[day.isoformat()] + [days[day][f] for f in FIELDS] for day in sorted(days, reverse=True)]
-    return bo.page(request, wording.text("komy_title", "en"), text=_rate_lines() + _money_lines() + _picture_lines(), tables=[
+    return bo.page(request, wording.text("komy_title", "en"), text=_rate_lines() + _money_lines() + _pot_lines() + _picture_lines(), tables=[
         bo.table("Each month (East Africa Time)", ["Month"] + HEADERS, month_rows),
         bo.table("Each day (East Africa Time)", ["Day"] + HEADERS, day_rows),
     ], forms=[
         # An empty action posts back to this page; the page's own address is
         # not repeated here.
-        bo.form("", "Set the exchange rate", [bo.field("rate", "KES for one US dollar", kind="text")]),
+        bo.form("", "Set the exchange rate", [bo.field("rate", _rate_label(), kind="text")]),
     ])

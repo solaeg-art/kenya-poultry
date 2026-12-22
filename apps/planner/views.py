@@ -332,10 +332,8 @@ def _make_plan(token, values, lang, outputs, started):
         if verdict != claude_money.OK:
             return PAUSED if verdict == claude_money.PAUSED else None
         # TASK-048 (ADR-021 (4)): the picture gate is asked at every new step 1
-        # and its answer travels with the admission; marking the plan "no
-        # pictures" and setting aside nothing for it is the picture pot's
-        # (TASK-049), which reads `admission.picture_gate`.
-        admission.picture_gate = picture_status.gate()
+        # and its answer travels with the admission; under a closed gate the
+        # pot set nothing aside (TASK-049) and the plan is "no pictures".
         if admission.picture_gate in picture_status.NO_PICTURE_STATES:
             plans.mark_no_pictures(plan)
         plans.record_first_start(plan, admission.at, admission.set_aside)

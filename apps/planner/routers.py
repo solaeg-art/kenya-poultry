@@ -25,7 +25,9 @@ class PlannerRouter:
         # TASK-039: the pause days (by cause) and late confirmations by outcome.
         "claudeday",
         # TASK-048: the picture company's launch and first real sending times and its two alert marks.
-        "picturecompany"})
+        "picturecompany",
+        # TASK-049: the picture pot (month, set-asides, budget passes, days, settings).
+        "picturemonth", "pictureentry", "picturepass", "pictureday", "picturesettings"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

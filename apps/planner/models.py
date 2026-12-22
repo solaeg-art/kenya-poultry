@@ -326,3 +326,66 @@ class PictureCompany(models.Model):
     first_sending_time = models.DateTimeField(null=True)
     near_alert_at = models.DateTimeField(null=True)
     stopped_alert_at = models.DateTimeField(null=True)
+
+
+# ------------------------------------------------------- the picture pot
+# TASK-049 (ADR-019). Platform database (the router). Random references,
+# kinds, KES amounts, times and states only (RISK-211): no plan data. Every
+# write takes the Claude pot's month-row lock (apps.planner.claude_money).
+
+class PictureMonth(models.Model):
+    """One East Africa Time month of the picture pot: the budget in force and
+    the picture cost recorded so far, in KES."""
+
+    month = models.DateField(primary_key=True)
+    budget_kes = models.DecimalField(max_digits=18, decimal_places=6)
+    recorded_kes = models.DecimalField(max_digits=18, decimal_places=6, default=0)
+
+
+class PictureEntry(models.Model):
+    """One picture set-aside, in KES. A set-aside carries the same
+    random reference and release time as the plan's Claude set-aside; a kept
+    one has no release time; `shown_at` is set once its plan showed step 2."""
+
+    SET_ASIDE = "set_aside"
+    KINDS = [(SET_ASIDE, "set aside")]
+    OPEN = "open"
+    RELEASED = "released"
+    STATES = [(OPEN, "open"), (RELEASED, "released")]
+
+    ref = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kind = models.CharField(max_length=12, choices=KINDS)
+    state = models.CharField(max_length=12, choices=STATES, default=OPEN)
+    kes = models.DecimalField(max_digits=18, decimal_places=6)
+    release_at = models.DateTimeField(null=True)
+    shown_at = models.DateTimeField(null=True)
+    created_at = models.DateTimeField(default=clock.now)
+    closed_at = models.DateTimeField(null=True)
+
+
+class PicturePass(models.Model):
+    """One pass of the picture budget: the month, by how much, and when."""
+
+    ref = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    month = models.DateField()
+    kes = models.DecimalField(max_digits=18, decimal_places=6)
+    at = models.DateTimeField(default=clock.now)
+
+
+class PictureDay(models.Model):
+    """One East Africa Time day of the picture pot: whether it paused new
+    plans, and the late picture checks by outcome."""
+
+    day = models.DateField(primary_key=True)
+    paused = models.BooleanField(default=False)
+    late_pictures = models.PositiveIntegerField(default=0)
+    late_no_room = models.PositiveIntegerField(default=0)
+
+
+class PictureSettings(models.Model):
+    """The recorded picture money-settings fingerprint: one row, compared at
+    every locked step and changed by the re-sizing step."""
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    fingerprint = models.CharField(max_length=64)
+    recorded_at = models.DateTimeField(default=clock.now)

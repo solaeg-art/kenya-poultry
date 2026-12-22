@@ -14,7 +14,7 @@ the command stops with an error, so the old settings stay in use.
 """
 from django.core.management.base import BaseCommand, CommandError
 
-from apps.planner import claude_money
+from apps.planner import claude_money, picture_money
 
 
 class Command(BaseCommand):
@@ -22,6 +22,10 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         verdict, count = claude_money.resize()
+        if verdict == claude_money.REFUSED and not picture_money.holds_fit():
+            raise CommandError(
+                "3 picture holds exceed the per-plan limit, so nothing was changed and the old "
+                "settings stay in use.")
         if verdict == claude_money.REFUSED:
             raise CommandError(
                 "The higher most-costs would not fit under the cap, so nothing was changed "
