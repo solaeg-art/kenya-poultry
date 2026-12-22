@@ -101,6 +101,12 @@ class PlannerConfig(AppConfig):
 
         picture_status.startup_check()
 
+        # TASK-049: money settings in which 3 picture holds exceed the
+        # per-plan limit stop the copy from starting.
+        from apps.planner import picture_money
+
+        picture_money.startup_check()
+
         # Migration commands (and only they) see the plan model, so the
         # check "models match migrations" covers it (T-026).
         if command_name(sys.argv) in MIGRATION_COMMANDS:

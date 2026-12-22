@@ -21,7 +21,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import F
 
 from apps.core import clock, policy
-from apps.planner import claude_money, limits
+from apps.planner import claude_money, limits, picture_money
 from apps.planner.models import Arrangement, ClaudeEvent, InvalidInputCount, Plan, Step2Count
 
 
@@ -232,10 +232,10 @@ def clear_every_running_attempt():
     return cleared
 
 
-def release_facts():
+def release_facts(pictures=False):
     """The release facts of every plan row that names a set-aside, read in
     batches: (set-aside reference, state, first start, kept time). Reads
-    nothing else of a plan."""
+    nothing else of a plan; with `pictures`, the "no pictures" mark as well."""
     facts = []
     last = None
     with policy.system_scope("planner: the release facts of every plan are read"):
@@ -244,7 +244,8 @@ def release_facts():
             if last is not None:
                 rows = rows.filter(pk__gt=last)
             batch = list(rows.order_by("pk").values_list(
-                "pk", "set_aside_ref", "state", "first_start_at", "kept_at")[:BATCH])
+                "pk", "set_aside_ref", "state", "first_start_at", "kept_at",
+                *(["no_pictures"] if pictures else []))[:BATCH])
             if not batch:
                 return facts
             last = batch[-1][0]
@@ -263,6 +264,16 @@ def reconcile_claude_pot():
     cleared = clear_every_running_attempt()
     verdict, counts = claude_money.reconcile(release_facts())
     return verdict, {**counts, "cleared": cleared}
+
+
+def reconcile_picture_pot():
+    """The restore reconciliation of the picture pot (TASK-049): clear every
+    running attempt, then rebuild the picture set-asides from the plan rows'
+    release facts. Returns the counts of `picture_money.reconcile` with the
+    number of attempts cleared added."""
+    cleared = clear_every_running_attempt()
+    counts = picture_money.reconcile(release_facts(pictures=True))
+    return {**counts, "cleared": cleared}
 
 
 def set_asides_with_a_plan(refs):
@@ -428,7 +439,9 @@ def _write_confirm(row, moment, admission):
     return Plan.objects.filter(pk=row.pk, state=Plan.STATE_PRELIMINARY).update(
         state=Plan.STATE_CONFIRMING, last_visit=moment, attempt_started_at=moment,
         attempt=F("attempt") + 1, set_aside_ref=admission.set_aside,
-        kept_at=admission.kept_at)
+        kept_at=admission.kept_at,
+        # TASK-049: a failed late picture check marks the plan for good
+        **({"no_pictures": True} if admission.marks_no_pictures else {}))
 
 
 def begin_confirm_money(plan):
@@ -448,7 +461,8 @@ def begin_confirm_money(plan):
                 pk=plan.pk, state=Plan.STATE_PRELIMINARY).first()
             if row is None:
                 return None, None, None
-            verdict, admission = claude_money.confirm_admit(row.set_aside_ref)
+            verdict, admission = claude_money.confirm_admit(
+                row.set_aside_ref, row.no_pictures)
             if verdict != claude_money.OK:
                 return None, verdict, None
             try:

@@ -38,6 +38,10 @@ late paths) and the monthly summary (`monthly_summary`).
 TASK-040 adds the restore (design "Rollback" steps (2) and (3), Claude pot
 only): `reconcile` rebuilds the set-asides from what each plan row holds, and
 `record_restore_correction` enters komy's "restore correction" cost.
+
+TASK-049 adds the picture pot (`picture_money`), which shares this module's
+month lock: its set-aside is written, kept and released in the same
+transactions as the Claude one, under the same reference.
 """
 import datetime as dt
 import hashlib
@@ -49,7 +53,7 @@ from django.db import transaction
 from django.db.models import F, Q, Sum
 
 from apps.core import alerts, audit, clock
-from apps.planner import client
+from apps.planner import client, picture_money, picture_status
 from apps.planner.models import (
     ClaudeCost, ClaudeDay, ClaudeDrawLink, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate,
     ClaudeSettings,
@@ -64,6 +68,7 @@ PAUSED = "paused"        # the next start would not fit: the shared pause messag
 NO_RATE = "no_rate"      # komy has not set a rate: the busy message
 SETTINGS_CHANGED = "settings_changed"  # the running money settings differ from the recorded ones
 LATE = "late"            # a Confirm with no room for step 2 (the late-confirmer message)
+PICTURES_FULL = "pictures_full"  # inside `admit` only: given out as PAUSED
 
 # The money settings (made-up design figures on test copies; the cap is
 # BR-006's). A copy may override them in its settings for tests.
@@ -155,11 +160,18 @@ def fast_verdict():
     settings_ok = row is None or row.fingerprint == fingerprint()
     month = ClaudeMonth.objects.filter(month=this_month(now)).first()
     recorded = Decimal(0) if month is None else month.recorded_kes
+    settings_ok = settings_ok and picture_money.settings_match()
     verdict = _decide(recorded, _open_usd(now), rate, settings_ok)
     if verdict == SETTINGS_CHANGED:
         settings_alert()
     elif verdict == PAUSED:
         note_pause(recorded, rate, now)
+    elif (verdict == OK and not picture_money.has_room(now)
+          # the gate is asked only when the pot is full: once per new step 1
+          # otherwise, in the locked step (TASK-048)
+          and picture_money.gate_open(picture_status.gate())):
+        picture_money.note_pause(now)
+        verdict = PAUSED
     return verdict
 
 
@@ -231,13 +243,20 @@ class Admission:
     set-aside, `kept_at` the time it was kept and `created` whether this
     press made the set-aside."""
 
-    def __init__(self, hold, set_aside, at, kept_at=None, created=False, drew=Decimal(0)):
+    def __init__(self, hold, set_aside, at, kept_at=None, created=False, drew=Decimal(0),
+                 picture_gate=None, late_pictures=None):
         self.hold = hold
         self.set_aside = set_aside
         self.at = at
         self.kept_at = kept_at
         self.created = created
         self.drew = drew        # what the set-aside itself gave to the draw (dollars)
+        self.picture_gate = picture_gate        # the gate's answer at a new step 1
+        self.late_pictures = late_pictures      # a Confirm's late picture check, if one was made
+
+    @property
+    def marks_no_pictures(self):
+        return self.late_pictures in (picture_money.NO_ROOM, picture_money.GATE_CLOSED)
 
 
 def _event(entry_ref, kind, now, release_at=None):
@@ -249,7 +268,9 @@ def _event(entry_ref, kind, now, release_at=None):
 
 def _release_due(now, kind):
     """Release every open set-aside whose release time has passed and note
-    how late each one was. Call inside the month lock."""
+    how late each one was; the picture ones go with them. Returns the number
+    of Claude ones. Call inside the month lock."""
+    picture_money.release_due(now)
     due = list(ClaudeEntry.objects.select_for_update().filter(
         kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN, release_at__lte=now))
     if not due:
@@ -272,37 +293,51 @@ def release_due():
 
 def settings_alert():
     """The running copy's money settings differ from the recorded ones: komy
-    gets one alert a day. The text holds no count and no plan data, and a
-    failure to send never changes the farmer's answer (the busy message)."""
+    gets one alert a day for each pot that differs. The text holds no count
+    and no plan data, and a failure to send never changes the farmer's answer
+    (the busy message)."""
     try:
-        return alerts.send(
-            "planner_settings_changed",
-            "A running copy of the planner has Claude money settings that differ from the "
-            "recorded ones, so it starts nothing new. Run the re-sizing step, or restart "
-            "that copy with the recorded settings.",
-            dedupe_key="planner-settings-changed", dedupe_hours=24)
+        recorded = ClaudeSettings.objects.filter(id=1).first()
+        differing = []
+        if recorded is not None and recorded.fingerprint != fingerprint():
+            differing.append(("Claude", "planner-settings-changed"))
+        if not picture_money.settings_match():
+            differing.append(("picture", "planner-picture-settings-changed"))
+        for pot, key in differing:
+            alerts.send(
+                "planner_settings_changed",
+                f"A running copy of the planner has {pot} money settings that differ from the "
+                "recorded ones, so it starts nothing new. Run the re-sizing step, or restart "
+                "that copy with the recorded settings.",
+                dedupe_key=key, dedupe_hours=24)
     except Exception:  # noqa: BLE001 - the busy message stands whatever the alert does
-        return None
+        log.exception("the settings alert could not be sent")
 
 
 def admit():
     """The locked step for a new step 1 (see `_admit`); a settings mismatch
     also alerts komy, after the locked step has ended."""
-    verdict, admission = _admit()
+    gate = picture_status.gate()
+    verdict, admission = _admit(gate)
     if verdict == SETTINGS_CHANGED:
         settings_alert()
     elif verdict == PAUSED:
         note_pause(_month_recorded(), current_rate(), clock.now())
+    elif verdict == PICTURES_FULL:
+        picture_money.note_pause(clock.now())
+        verdict = PAUSED
     return verdict, admission
 
 
-def _admit():
+def _admit(gate):
     """The locked step for a new step 1 (ADR-007 (1)): in one transaction on
     the current month row, (0) release every open set-aside whose release
     time has passed, (1) check the money-settings fingerprint, (4) check
     that recorded cost plus open amounts plus the new hold and set-aside fit
-    the cap, then write the two entries. Returns (verdict, Admission); the
-    Admission is None unless the verdict is OK."""
+    the cap, then write the two entries. When the picture gate is open the
+    picture pot is checked too and its set-aside written with them (TASK-049).
+    Returns (verdict, Admission); the Admission is None unless the verdict is
+    OK."""
     now = clock.now()
     with transaction.atomic(using="default"):
         month = _lock_month(now)
@@ -311,18 +346,26 @@ def _admit():
         recorded = ClaudeSettings.objects.filter(id=1).first()
         if recorded is None and rate is not None:
             recorded = ClaudeSettings.objects.create(fingerprint=fingerprint(), recorded_at=now)
-        settings_ok = recorded is None or recorded.fingerprint == fingerprint()
+        if rate is not None:
+            picture_money.record_settings(now)
+        settings_ok = ((recorded is None or recorded.fingerprint == fingerprint())
+                       and picture_money.settings_match())
         verdict = _decide(month.recorded_kes, _open_usd(now, include_due=True), rate, settings_ok)
         # (`include_due` only matters before `_release_due`: it has just closed
         # every set-aside due at `now`, and a closed entry is never counted.)
         if verdict != OK:
             return verdict, None
+        pictures = picture_money.gate_open(gate)
+        if pictures and not picture_money.has_room(now):
+            return PICTURES_FULL, None
         hold = ClaudeEntry.objects.create(
             kind=ClaudeEntry.HOLD, usd=step1_most_usd(), created_at=now)
         aside = ClaudeEntry.objects.create(
             kind=ClaudeEntry.SET_ASIDE, usd=step2_most_usd(), created_at=now,
             release_at=now + RELEASE_AFTER)
-    return OK, Admission(hold.ref, aside.ref, now)
+        if pictures:
+            picture_money.set_aside(aside.ref, now, release_at=aside.release_at)
+    return OK, Admission(hold.ref, aside.ref, now, picture_gate=gate)
 
 
 def _record_cost(month, hold, usd, now):
@@ -363,6 +406,7 @@ def settle(admission, usd=None, keep=True):
             ClaudeEntry.objects.filter(
                 ref=admission.set_aside, state=ClaudeEntry.OPEN,
             ).update(state=ClaudeEntry.RELEASED, closed_at=now)
+            picture_money.release_locked([admission.set_aside], now)
     return True
 
 
@@ -380,6 +424,7 @@ def keep_hold_open(admission, keep=False):
         _lock_month(now)
         ClaudeEntry.objects.filter(ref=admission.set_aside, state=ClaudeEntry.OPEN).update(
             state=ClaudeEntry.RELEASED, closed_at=now)
+        picture_money.release_locked([admission.set_aside], now)
 
 
 def _kept_time(entry_ref):
@@ -387,10 +432,13 @@ def _kept_time(entry_ref):
     return None if row is None else row.at
 
 
-def confirm_admit(set_aside_ref):
+def confirm_admit(set_aside_ref, no_pictures=False):
     """The locked step for a Confirm (see `_confirm_admit`); a settings
     mismatch also alerts komy, after the locked step has ended."""
-    verdict, admission = _confirm_admit(set_aside_ref)
+    gate = None if no_pictures else picture_status.gate()
+    verdict, admission = _confirm_admit(set_aside_ref, gate, no_pictures)
+    if verdict == OK:
+        picture_money.note_late(admission.late_pictures)
     if verdict == SETTINGS_CHANGED:
         settings_alert()
     elif verdict == LATE:
@@ -400,7 +448,7 @@ def confirm_admit(set_aside_ref):
     return verdict, admission
 
 
-def _confirm_admit(set_aside_ref):
+def _confirm_admit(set_aside_ref, gate, no_pictures):
     """The locked step for a Confirm (ADR-007 (2), (3), design "The 7-day
     release"): in one transaction on the current month row, (0) release
     every due set-aside, (1) check the settings, then decide:
@@ -411,8 +459,10 @@ def _confirm_admit(set_aside_ref):
     The attempt draws the step 2 most-cost from the set-aside plus free
     room: any shortfall must fit the cap (recorded plus open plus the
     shortfall), or nothing is written and the verdict is LATE. A Confirm is
-    never turned away for a pause of new plans. Returns (verdict, Admission);
-    the Admission is None unless the verdict is OK."""
+    never turned away for a pause of new plans. A Confirm let through then
+    keeps the picture set-aside or makes the one picture check
+    (`picture_money.confirm`). Returns (verdict, Admission); the Admission is
+    None unless the verdict is OK."""
     now = clock.now()
     with transaction.atomic(using="default"):
         month = _lock_month(now)
@@ -423,7 +473,9 @@ def _confirm_admit(set_aside_ref):
             recorded = ClaudeSettings.objects.create(fingerprint=fingerprint(), recorded_at=now)
         if rate is None:
             return NO_RATE, None
-        if recorded is not None and recorded.fingerprint != fingerprint():
+        picture_money.record_settings(now)
+        if ((recorded is not None and recorded.fingerprint != fingerprint())
+                or not picture_money.settings_match()):
             return SETTINGS_CHANGED, None
         entry = None
         if set_aside_ref is not None:
@@ -455,7 +507,9 @@ def _confirm_admit(set_aside_ref):
         drew = min(have, most)
         entry.usd = have - drew
         entry.save(update_fields=["usd", "release_at"])
-    return OK, Admission(hold.ref, entry.ref, now, kept_at=kept_at, created=created, drew=drew)
+        late_pictures = picture_money.confirm(entry.ref, gate, no_pictures, now)
+    return OK, Admission(hold.ref, entry.ref, now, kept_at=kept_at, created=created, drew=drew,
+                         late_pictures=late_pictures)
 
 
 def settle_step2(admission, usd=None, shown=False):
@@ -472,6 +526,8 @@ def settle_step2(admission, usd=None, shown=False):
         if hold is None:
             return False
         cost = _record_cost(month, hold, usd, now)
+        if shown:
+            picture_money.mark_shown([admission.set_aside], now)
         aside = ClaudeEntry.objects.select_for_update().filter(
             ref=admission.set_aside, state=ClaudeEntry.OPEN).first()
         if aside is not None:
@@ -535,17 +591,25 @@ def undo_confirm(admission):
             aside.state = ClaudeEntry.RELEASED
             aside.closed_at = now
             aside.save(update_fields=["state", "closed_at"])
+        if admission.created:
+            picture_money.release_locked([admission.set_aside], now)
 
 
-def release_refs(refs, kind=None):
+def release_refs(refs, kind=None, pictures=True):
     """Release the open set-asides under these references at once (the
-    plan was deleted); `kind` names the release fact to note."""
+    plan was deleted); `kind` names the release fact to note. The picture
+    set-asides go with them unless `pictures` is False. Returns how many
+    Claude ones."""
     refs = [ref for ref in refs if ref is not None]
     if not refs:
         return 0
     now = clock.now()
     with transaction.atomic(using="default"):
         _lock_month(now)
+        if pictures:
+            picture_money.release_locked(refs, now)
+        else:
+            picture_money.mark_shown(refs, now)
         rows = list(ClaudeEntry.objects.select_for_update().filter(
             ref__in=refs, kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN))
         if not rows:
@@ -583,6 +647,7 @@ def set_rate(raw, actor=None):
     with transaction.atomic(using="default"):
         _lock_month()
         ClaudeRate.objects.create(kes_per_usd=rate, set_at=clock.now())
+    picture_money.rate_warning_alert(rate)
     audit.event(actor, "planner.claude_rate_set", rate=str(rate))
     return rate
 
@@ -671,7 +736,8 @@ def release_without_plan(has_plan):
     `has_plan` answers, for a list of references, the set that a plan names;
     it raises when the planner database is unreachable, and then nothing is
     released for lack of a plan. Returns how many were released."""
-    refs = open_set_aside_refs(clock.now() - NO_PLAN_AFTER)
+    before = clock.now() - NO_PLAN_AFTER
+    refs = list(set(open_set_aside_refs(before)) | set(picture_money.open_refs(before)))
     if not refs:
         return 0
     named = has_plan(refs)
@@ -685,13 +751,14 @@ def release_shown(shown_refs):
     refs = open_set_aside_refs()
     if not refs:
         return 0
-    return release_refs(list(shown_refs(refs)), ClaudeEvent.BY_SHOWN)
+    return release_refs(list(shown_refs(refs)), ClaudeEvent.BY_SHOWN, pictures=False)
 
 
 def delete_released():
     """Released entries are deleted by the first run that finds them closed
     at least an hour earlier. Costs and release facts stay. Returns how many."""
     cutoff = clock.now() - RELEASED_KEPT_FOR
+    picture_money.delete_released(cutoff)
     return ClaudeEntry.objects.filter(state=ClaudeEntry.RELEASED, closed_at__lte=cutoff).delete()[0]
 
 
@@ -705,7 +772,14 @@ def resize():
     plus open plus the increase) or nothing changes and the step is refused,
     the old settings staying in use. On success the new fingerprint is
     recorded, so a process still on the old settings is refused at its next
-    locked step. Returns (verdict, how many set-asides were re-sized)."""
+    locked step. Returns (verdict, how many set-asides were re-sized).
+
+    TASK-049: settings in which 3 picture holds exceed the per-plan limit are
+    refused. Changed picture settings are recorded here too, and the running
+    picture budget is written on this month's row (only here once the row is
+    made); open picture set-asides keep their amounts."""
+    if not picture_money.holds_fit():
+        return REFUSED, 0
     now = clock.now()
     with transaction.atomic(using="default"):
         month = _lock_month(now)
@@ -714,24 +788,32 @@ def resize():
         if rate is None:
             return NO_RATE, 0
         recorded = ClaudeSettings.objects.filter(id=1).first()
-        if recorded is not None and recorded.fingerprint == fingerprint():
-            return UNCHANGED, 0
-        most = step2_most_usd()
-        untouched = list(ClaudeEntry.objects.select_for_update().filter(
-            kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN, release_at__isnull=False))
-        increase = sum((max(Decimal(0), most - row.usd) for row in untouched), Decimal(0))
-        if increase > 0 and month.recorded_kes + (
-                _open_usd(now, include_due=True) + increase) * rate > cap_kes():
-            return REFUSED, 0
-        for row in untouched:
-            row.usd = most
-            row.save(update_fields=["usd"])
-        if recorded is None:
-            ClaudeSettings.objects.create(fingerprint=fingerprint(), recorded_at=now)
-        else:
-            recorded.fingerprint = fingerprint()
-            recorded.recorded_at = now
-            recorded.save(update_fields=["fingerprint", "recorded_at"])
+        claude_same = recorded is not None and recorded.fingerprint == fingerprint()
+        if claude_same and picture_money.settings_match():
+            picture_money.record_settings(now)
+            # the budget is no part of a fingerprint; this step still writes it
+            return (RESIZED if picture_money.resize_budget(now) else UNCHANGED), 0
+        untouched = []
+        if not claude_same:
+            most = step2_most_usd()
+            untouched = list(ClaudeEntry.objects.select_for_update().filter(
+                kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN, release_at__isnull=False))
+            increase = sum((max(Decimal(0), most - row.usd) for row in untouched), Decimal(0))
+            if increase > 0 and month.recorded_kes + (
+                    _open_usd(now, include_due=True) + increase) * rate > cap_kes():
+                return REFUSED, 0
+            for row in untouched:
+                row.usd = most
+                row.save(update_fields=["usd"])
+            if recorded is None:
+                ClaudeSettings.objects.create(fingerprint=fingerprint(), recorded_at=now)
+            else:
+                recorded.fingerprint = fingerprint()
+                recorded.recorded_at = now
+                recorded.save(update_fields=["fingerprint", "recorded_at"])
+        picture_money.record_settings(now, replace=True)
+        picture_money.resize_budget(now)
+    picture_money.rate_warning_alert(rate)
     return RESIZED, len(untouched)
 
 
