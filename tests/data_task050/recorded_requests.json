@@ -1,0 +1,225 @@
+{
+ "source": "solaeg-art/claude30 evidence/I002-TASK-047/requests.jsonl, the request bodies of round 3 (the chosen setting), flare only; made-up fixtures",
+ "requests": {
+  "layers-only:en:s1": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view of a whole small poultry farm, seen from above and to one side, standing on plain open ground. Each house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded. Also show a feed store, a water point, a manure shed and a clean entry with a footbath.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nLayers type: 1 house with 1200 birds. Labels for this type: \"layer house\", \"feeders\", \"drinkers\", \"layer hens\".\nLabels for the farm's places: \"feed store\", \"water point\", \"manure shed\", \"clean entry with footbath\".\nThe farm is in Nakuru County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "layers-only:sw:s1": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view of a whole small poultry farm, seen from above and to one side, standing on plain open ground. Each house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded. Also show a feed store, a water point, a manure shed and a clean entry with a footbath.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nLayers type: 1 house with 1200 birds. Labels for this type: \"banda la kuku wa mayai\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa mayai\".\nLabels for the farm's places: \"stoo ya chakula\", \"kituo cha maji\", \"banda la samadi\", \"mlango safi wenye dawa ya miguu\".\nThe farm is in Nakuru County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "broilers-only:en:s1": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view of a whole small poultry farm, seen from above and to one side, standing on plain open ground. Each house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded. Also show a feed store, a water point, a manure shed and a clean entry with a footbath.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBroilers type: 1 house with 2000 birds. Labels for this type: \"broiler house\", \"feeders\", \"drinkers\", \"broiler chickens\".\nLabels for the farm's places: \"feed store\", \"water point\", \"manure shed\", \"clean entry with footbath\".\nThe farm is in Kiambu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "broilers-only:sw:s1": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view of a whole small poultry farm, seen from above and to one side, standing on plain open ground. Each house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded. Also show a feed store, a water point, a manure shed and a clean entry with a footbath.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBroilers type: 1 house with 2000 birds. Labels for this type: \"banda la kuku wa nyama\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa nyama\".\nLabels for the farm's places: \"stoo ya chakula\", \"kituo cha maji\", \"banda la samadi\", \"mlango safi wenye dawa ya miguu\".\nThe farm is in Kiambu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "kienyeji-only:en:s1": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view of a whole small poultry farm, seen from above and to one side, standing on plain open ground. Each house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded. Also show a feed store, a water point, a manure shed and a clean entry with a footbath.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nKienyeji type: 1 house with 800 birds. Labels for this type: \"kienyeji house\", \"feeders\", \"drinkers\", \"kienyeji chickens\".\nLabels for the farm's places: \"feed store\", \"water point\", \"manure shed\", \"clean entry with footbath\".\nThe farm is in Machakos County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "kienyeji-only:sw:s1": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view of a whole small poultry farm, seen from above and to one side, standing on plain open ground. Each house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded. Also show a feed store, a water point, a manure shed and a clean entry with a footbath.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nKienyeji type: 1 house with 800 birds. Labels for this type: \"banda la kuku wa kienyeji\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa kienyeji\".\nLabels for the farm's places: \"stoo ya chakula\", \"kituo cha maji\", \"banda la samadi\", \"mlango safi wenye dawa ya miguu\".\nThe farm is in Machakos County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:en:s1": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view of a whole small poultry farm, seen from above and to one side, standing on plain open ground. Each house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded. Also show a feed store, a water point, a manure shed and a clean entry with a footbath.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nLayers type: 1 house with 1200 birds. Labels for this type: \"layer house\", \"feeders\", \"drinkers\", \"layer hens\".\nBroilers type: 1 house with 2000 birds. Labels for this type: \"broiler house\", \"feeders\", \"drinkers\", \"broiler chickens\".\nKienyeji type: 1 house with 800 birds. Labels for this type: \"kienyeji house\", \"feeders\", \"drinkers\", \"kienyeji chickens\".\nLabels for the farm's places: \"feed store\", \"water point\", \"manure shed\", \"clean entry with footbath\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:sw:s1": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view of a whole small poultry farm, seen from above and to one side, standing on plain open ground. Each house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded. Also show a feed store, a water point, a manure shed and a clean entry with a footbath.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nLayers type: 1 house with 1200 birds. Labels for this type: \"banda la kuku wa mayai\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa mayai\".\nBroilers type: 1 house with 2000 birds. Labels for this type: \"banda la kuku wa nyama\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa nyama\".\nKienyeji type: 1 house with 800 birds. Labels for this type: \"banda la kuku wa kienyeji\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa kienyeji\".\nLabels for the farm's places: \"stoo ya chakula\", \"kituo cha maji\", \"banda la samadi\", \"mlango safi wenye dawa ya miguu\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "large-flock:en:s1": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view of a whole small poultry farm, seen from above and to one side, standing on plain open ground. Each house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded. Also show a feed store, a water point, a manure shed and a clean entry with a footbath.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nLayers type: 2 houses with 4800 birds. Labels for this type: \"layer house\", \"feeders\", \"drinkers\", \"layer hens\".\nLabels for the farm's places: \"feed store\", \"water point\", \"manure shed\", \"clean entry with footbath\".\nThe farm is in Uasin Gishu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "large-flock:sw:s1": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view of a whole small poultry farm, seen from above and to one side, standing on plain open ground. Each house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded. Also show a feed store, a water point, a manure shed and a clean entry with a footbath.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nLayers type: 2 houses with 4800 birds. Labels for this type: \"banda la kuku wa mayai\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa mayai\".\nLabels for the farm's places: \"stoo ya chakula\", \"kituo cha maji\", \"banda la samadi\", \"mlango safi wenye dawa ya miguu\".\nThe farm is in Uasin Gishu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:en:s2:layers": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D cutaway view of one poultry house with part of the roof and one wall cut away. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: layers, 1200 birds. Labels for the layers house: \"layer house\", \"iron-sheet roof\", \"mesh wall\", \"block dwarf wall\", \"feeders\", \"drinkers\", \"layer hens\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:sw:s2:layers": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D cutaway view of one poultry house with part of the roof and one wall cut away. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: layers, 1200 birds. Labels for the layers house: \"banda la kuku wa mayai\", \"paa la mabati\", \"ukuta wa wavu\", \"ukuta mfupi wa matofali\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa mayai\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:en:s2:broilers": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D cutaway view of one poultry house with part of the roof and one wall cut away. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: broilers, 2000 birds. Labels for the broilers house: \"broiler house\", \"iron-sheet roof\", \"mesh wall\", \"block dwarf wall\", \"feeders\", \"drinkers\", \"broiler chickens\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:sw:s2:broilers": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D cutaway view of one poultry house with part of the roof and one wall cut away. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: broilers, 2000 birds. Labels for the broilers house: \"banda la kuku wa nyama\", \"paa la mabati\", \"ukuta wa wavu\", \"ukuta mfupi wa matofali\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa nyama\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:en:s2:kienyeji": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D cutaway view of one poultry house with part of the roof and one wall cut away. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: kienyeji, 800 birds. Labels for the kienyeji house: \"kienyeji house\", \"iron-sheet roof\", \"mesh wall\", \"block dwarf wall\", \"feeders\", \"drinkers\", \"kienyeji chickens\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:sw:s2:kienyeji": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D cutaway view of one poultry house with part of the roof and one wall cut away. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are inside, with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: kienyeji, 800 birds. Labels for the kienyeji house: \"banda la kuku wa kienyeji\", \"paa la mabati\", \"ukuta wa wavu\", \"ukuta mfupi wa matofali\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa kienyeji\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:en:s3:layers": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view from inside one poultry house, looking along the house. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are on the floor with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: layers, 1200 birds. Labels for the layers house: \"layer house\", \"iron-sheet roof\", \"mesh wall\", \"block dwarf wall\", \"feeders\", \"drinkers\", \"layer hens\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:sw:s3:layers": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view from inside one poultry house, looking along the house. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are on the floor with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: layers, 1200 birds. Labels for the layers house: \"banda la kuku wa mayai\", \"paa la mabati\", \"ukuta wa wavu\", \"ukuta mfupi wa matofali\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa mayai\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:en:s3:broilers": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view from inside one poultry house, looking along the house. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are on the floor with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: broilers, 2000 birds. Labels for the broilers house: \"broiler house\", \"iron-sheet roof\", \"mesh wall\", \"block dwarf wall\", \"feeders\", \"drinkers\", \"broiler chickens\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:sw:s3:broilers": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view from inside one poultry house, looking along the house. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are on the floor with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: broilers, 2000 birds. Labels for the broilers house: \"banda la kuku wa nyama\", \"paa la mabati\", \"ukuta wa wavu\", \"ukuta mfupi wa matofali\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa nyama\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:en:s3:kienyeji": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view from inside one poultry house, looking along the house. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are on the floor with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: kienyeji, 800 birds. Labels for the kienyeji house: \"kienyeji house\", \"iron-sheet roof\", \"mesh wall\", \"block dwarf wall\", \"feeders\", \"drinkers\", \"kienyeji chickens\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  },
+  "mix:sw:s3:kienyeji": {
+   "model": "gpt-image-2.6-flare",
+   "prompt": "Make one photo-like, labelled 3D view from inside one poultry house, looking along the house. The house has a wooden frame, an iron-sheet roof, mesh walls and a block dwarf wall. Birds are on the floor with feeders and drinkers, and the floor is not crowded.\nShow the timber frame only at the corners, the door, the eave and the ridge, with mesh panels between, and no row of evenly spaced posts or rafters.\nNo numbers, no measurements, labels are part names only. Any figure in this request is for you to read and must not be written in the picture.\nWrite each label exactly as quoted in the list below, spelled as quoted, once each, and no other text anywhere in the picture.\nDraw everything new; copy nothing from any picture, logo or reference.\nBird type: kienyeji, 800 birds. Labels for the kienyeji house: \"banda la kuku wa kienyeji\", \"paa la mabati\", \"ukuta wa wavu\", \"ukuta mfupi wa matofali\", \"vyombo vya chakula\", \"vyombo vya maji\", \"kuku wa kienyeji\".\nThe farm is in Kisumu County, Kenya.",
+   "n": 1,
+   "size": "1536x1024",
+   "quality": "medium",
+   "complexity": "medium",
+   "output_format": "jpeg",
+   "output_compression": 40
+  }
+ }
+}
