@@ -199,3 +199,11 @@ LOGGING = {
 SECRET_KEY = env("NAKURU_SECRET_KEY", required=False) or "unset"
 DEBUG = False
 ALLOWED_HOSTS = []
+
+# The picture company (TASK-048, ADR-021, ADR-022). No test copy holds a key:
+# the key's default is empty, and an empty key means the gate gives "no key" in
+# production and the picture stand-in answers everywhere else. The stand-in
+# switch needs no value: unset, it is on off production and off in production;
+# production startup refuses it set on.
+PLANNER_PICTURE_CREDENTIAL = env("NAKURU_PLANNER_PICTURE_CREDENTIAL", "")
+PLANNER_PICTURE_STANDIN = env("NAKURU_PLANNER_PICTURE_STANDIN")

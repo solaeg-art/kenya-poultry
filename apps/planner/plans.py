@@ -93,6 +93,15 @@ def record_first_start(plan, moment, set_aside_ref=None):
         plan.set_aside_ref = set_aside_ref
 
 
+def mark_no_pictures(plan):
+    """TASK-048 (ADR-021 (4)): mark the plan "no pictures" for good. Written
+    once under the plan-row lock; nothing ever sets it back."""
+    with policy.system_scope("planner: the plan is marked no pictures"):
+        with transaction.atomic(using="planner"):
+            Plan.objects.select_for_update().filter(pk=plan.pk).update(no_pictures=True)
+    plan.no_pictures = True
+
+
 def find(token):
     """The plan of this token if one exists, else None (no row is made).
     The copy of the first start time (TASK-036) is left out of this read,
@@ -102,7 +111,7 @@ def find(token):
     TASK-037 set-aside link and kept time are left out the same way."""
     with policy.system_scope("planner: a repeated submit of a matching token"):
         return (Plan.objects.filter(token_hash=token_hash(token))
-                .defer("first_start_at", "set_aside_ref", "kept_at").first())
+                .defer("first_start_at", "set_aside_ref", "kept_at", "no_pictures").first())
 
 
 def clear_if_stale(plan):

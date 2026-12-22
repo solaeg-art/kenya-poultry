@@ -23,7 +23,9 @@ class PlannerRouter:
         # TASK-038 pass 2: a failed step 2 settle's link from its hold to the set-aside it drew from.
         "claudedrawlink",
         # TASK-039: the pause days (by cause) and late confirmations by outcome.
-        "claudeday"})
+        "claudeday",
+        # TASK-048: the picture company's launch and first real sending times and its two alert marks.
+        "picturecompany"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

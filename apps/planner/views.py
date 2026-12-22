@@ -45,8 +45,8 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    check, claude_money, client, fields, house_view, limits, plans, site_plan, step1, step2, step2_wording,
-    tableerror, validate, wording,
+    check, claude_money, client, fields, house_view, limits, picture_status, plans, site_plan, step1, step2,
+    step2_wording, tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
 from apps.planner.fit_tables import TableSet
@@ -331,6 +331,13 @@ def _make_plan(token, values, lang, outputs, started):
         verdict, admission = claude_money.admit()
         if verdict != claude_money.OK:
             return PAUSED if verdict == claude_money.PAUSED else None
+        # TASK-048 (ADR-021 (4)): the picture gate is asked at every new step 1
+        # and its answer travels with the admission; marking the plan "no
+        # pictures" and setting aside nothing for it is the picture pot's
+        # (TASK-049), which reads `admission.picture_gate`.
+        admission.picture_gate = picture_status.gate()
+        if admission.picture_gate in picture_status.NO_PICTURE_STATES:
+            plans.mark_no_pictures(plan)
         plans.record_first_start(plan, admission.at, admission.set_aside)
         limits.count(limits.REQUESTED)
         if outputs.get("case_order_failed"):
@@ -594,6 +601,7 @@ def _keep_context(lang, plan, token):
             wording.text("keep.due", lang).replace("[date]", date_text),
             wording.text("notice_no_copy", lang),
             wording.text(anthropic, lang),
+            picture_status.notice_line(lang),
             wording.text("notice_privacy_contact", lang),
         ],
         "delete_lead": wording.text("keep.delete_lead", lang),

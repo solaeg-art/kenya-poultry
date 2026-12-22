@@ -875,6 +875,90 @@
     "keep.confirm_no": {
       "en": "No, keep my plan",
       "sw": "Hapana, uache mpango wangu"
+    },
+    "picture.notice_keeping_unknown": {
+      "en": "Plan pictures are made by [company], a company outside Kenya. We do not yet know how long it keeps what it receives.",
+      "sw": "Picha za mpango wako zinatengenezwa na [company], kampuni iliyo nje ya Kenya. Bado hatujui inahifadhi kwa muda gani vile inavyopokea."
+    },
+    "picture.notice_keeping_approved": {
+      "en": "Plan pictures are made by [company], a company outside Kenya. It keeps what it receives only as long as its written terms say, and we have accepted those terms.",
+      "sw": "Picha za mpango wako zinatengenezwa na [company], kampuni iliyo nje ya Kenya. Inahifadhi vile inavyopokea tu kwa muda ambao masharti yake yaliyoandikwa yanasema, na sisi tumeyakubali masharti hayo."
+    },
+    "picture.illustration_only": {
+      "en": "This picture is an illustration only. Build from the measured drawing and your fundi's advice, not from this picture.",
+      "sw": "Picha hii ni kielelezo tu. Jenga kwa kufuata mchoro uliopimwa na ushauri wa fundi wako, si kwa picha hii."
+    },
+    "picture.could_not_make": {
+      "en": "The pictures could not be made now; use the measured drawing.",
+      "sw": "Picha hazikuweza kutengenezwa sasa; tumia mchoro uliopimwa."
+    },
+    "picture.being_made": {
+      "en": "Your pictures are being made. This can take a minute.",
+      "sw": "Picha zako zinatengenezwa. Hii inaweza kuchukua dakika moja."
+    },
+    "picture.show_button": {
+      "en": "Show pictures",
+      "sw": "Onyesha picha"
+    },
+    "picture.part.feeders": {
+      "en": "feeders",
+      "sw": "vyombo vya chakula"
+    },
+    "picture.part.drinkers": {
+      "en": "drinkers",
+      "sw": "vyombo vya maji"
+    },
+    "picture.part.layers": {
+      "en": "layer hens",
+      "sw": "kuku wa mayai"
+    },
+    "picture.part.broilers": {
+      "en": "broiler chickens",
+      "sw": "kuku wa nyama"
+    },
+    "picture.part.kienyeji": {
+      "en": "kienyeji chickens",
+      "sw": "kuku wa kienyeji"
+    },
+    "picture.part.house_layers": {
+      "en": "layer house",
+      "sw": "banda la kuku wa mayai"
+    },
+    "picture.part.house_broilers": {
+      "en": "broiler house",
+      "sw": "banda la kuku wa nyama"
+    },
+    "picture.part.house_kienyeji": {
+      "en": "kienyeji house",
+      "sw": "banda la kuku wa kienyeji"
+    },
+    "picture.part.feed_store": {
+      "en": "feed store",
+      "sw": "stoo ya chakula"
+    },
+    "picture.part.water_point": {
+      "en": "water point",
+      "sw": "kituo cha maji"
+    },
+    "picture.part.manure_shed": {
+      "en": "manure shed",
+      "sw": "banda la samadi"
+    },
+    "picture.part.clean_entry": {
+      "en": "clean entry with footbath",
+      "sw": "mlango safi wenye dawa ya miguu"
+    },
+    "picture.part.roof": {
+      "en": "iron-sheet roof",
+      "sw": "paa la mabati"
+    },
+    "picture.part.mesh": {
+      "en": "mesh wall",
+      "sw": "ukuta wa wavu"
+    },
+    "picture.part.dwarf": {
+      "en": "block dwarf wall",
+      "sw": "ukuta mfupi wa matofali"
     }
   }
 }

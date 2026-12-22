@@ -14,7 +14,7 @@ authenticator step) and stays available when the planner switch is off
 (ADR-014).
 """
 from apps.core import clock
-from apps.planner import claude_money, wording
+from apps.planner import claude_money, picture_status, wording
 from apps.planner.models import ClaudeEvent, InvalidInputCount, OutcomeCount, Step2Count, TableErrorCount
 from apps.web import backoffice as bo
 from apps.web.decorators import komy_required
@@ -116,6 +116,18 @@ def _money_lines():
     return sections
 
 
+def _picture_lines():
+    """The picture company's record on komy's page (TASK-048, ADR-021 (8)):
+    the record's own fingerprint, the launch time held (earliest in any
+    place; empty until SLICE-015 writes it), the first real sending time held
+    and the gate's answer. Whole seconds UTC. Text only: no farmer data."""
+    shown = lambda moment: picture_status.format_time(moment) if moment else "not set"  # noqa: E731
+    return ["Picture company: gate says " + picture_status.gate() + ".\n"
+            f"Record fingerprint: {picture_status.fingerprint_groups()}.\n"
+            f"Launch time held: {shown(picture_status.launch_time())}.\n"
+            f"First real sending time held: {shown(picture_status.first_sending_time())}."]
+
+
 @komy_required
 def counts(request):
     if request.method == "POST":
@@ -128,7 +140,7 @@ def counts(request):
     months = monthly(days)
     month_rows = [[month] + [months[month][f] for f in FIELDS] for month in sorted(months, reverse=True)]
     day_rows = [[day.isoformat()] + [days[day][f] for f in FIELDS] for day in sorted(days, reverse=True)]
-    return bo.page(request, wording.text("komy_title", "en"), text=_rate_lines() + _money_lines(), tables=[
+    return bo.page(request, wording.text("komy_title", "en"), text=_rate_lines() + _money_lines() + _picture_lines(), tables=[
         bo.table("Each month (East Africa Time)", ["Month"] + HEADERS, month_rows),
         bo.table("Each day (East Africa Time)", ["Day"] + HEADERS, day_rows),
     ], forms=[
