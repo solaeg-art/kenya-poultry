@@ -241,8 +241,9 @@ def test_ac1_the_section_adds_no_token_to_any_address_and_loads_nothing(kind):
     token, page = _make(kind)
     lowered = page.lower()
     # (the step 2 drawing's own inline pattern is the one `url(` there, and the drawing is not the section)
-    for marker in ("<script", "<img", "<iframe", "<link", "@import") + (("url(",) if kind == "step1" else ()):
+    for marker in ("<script", "<iframe", "<link", "@import") + (("<img", "url(",) if kind == "step1" else ()):
         assert marker not in lowered, marker
+    assert len(re.findall(r"<img\b", page)) == len(re.findall(r'<img\b[^>]*?\bsrc="/planner/pic/', page))
     assert len(page.encode()) < 100 * 1024 or kind == "step2"
     addresses = re.findall(r'(?:action|href|src)="([^"]*)"', page)
     assert addresses and all(a.startswith("/planner/") for a in addresses)

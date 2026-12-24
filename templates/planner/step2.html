@@ -34,6 +34,14 @@ h4{margin:0.6rem 0 0.1rem;font-size:0.95rem}
 .drawing .figs{margin:0 -1rem}
 .drawing svg{display:block;width:100%;height:auto;margin:0 auto}
 .drawing h3{margin:0.8rem 1rem 0.2rem}
+figure.pic{margin:0.8rem 0}
+figure.pic img{display:block;width:100%;height:auto}
+.pic .band{margin:0;padding:0.5rem;background:#1b1b1b;color:#fff;font-weight:bold;font-size:1.15rem;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pic figcaption{font-size:0.9rem}
+.pics figure.pic{width:85%;margin-left:auto;margin-right:auto}
+@media (min-width:34rem){.pics{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;column-gap:1rem}
+.pics figure.pic{width:calc(50% - 0.5rem);margin-left:0;margin-right:0}
+.pics p{width:calc(50% - 0.5rem)}}
 :root{color-scheme:light;--bg:#f4f6f2;--surface:#fff;--brand:#2e7d4f;--soft:#e3f1e8;--line:#cfd8cf;--ink:#18211b;--muted:#5c6860;--warn:#9a5b0b;--warn-soft:#fbefdc;--bad:#a8322a;--bad-soft:#fbe6e3}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{background:var(--surface);padding:0 1rem 2rem;box-shadow:0 1px 2px rgba(20,40,25,.06),0 2px 8px rgba(20,40,25,.05);border-radius:0 0 14px 14px}
@@ -54,6 +62,9 @@ h2{border-bottom:none}
 .top{border-color:#000;border-radius:0}
 .flag,p.note,.reason{border-color:#000;border-radius:0}
 .drawing{break-before:page;break-after:page;break-inside:avoid}
+.pic{break-inside:avoid}
+.pic.first{break-before:page;margin:0}
+.pic.first+.drawing{break-before:auto;break-inside:auto}
 .drawing .print-top{position:static;width:auto;height:auto;overflow:visible}
 .drawing .figs{display:grid;grid-template-columns:1fr;row-gap:0.5cm;align-items:start;margin:0}
 .drawing .figs>div{min-width:0;break-inside:avoid}
@@ -139,7 +150,8 @@ h2{border-bottom:none}
 <p>{{ group.meaning }}</p>
 <ul class="steps">{% for step in group.steps %}<li>{{ step.number }}. {{ step.text }}</li>{% endfor %}</ul>
 {% endfor %}{% endif %}
-{% if drawing %}<section class="drawing">
+{% if pictures.top %}<figure class="pic first"><p class="band">{{ pictures.band }}</p><img src="{{ pictures.top.src }}" width="{{ pictures.width }}" height="{{ pictures.height }}" alt=""><figcaption>{{ pictures.illustration }}</figcaption></figure>
+{% endif %}{% if drawing %}<section class="drawing">
 {% if drawing.top_lines %}<div class="top print-top" aria-hidden="true">{% for line in drawing.top_lines %}<p>{{ line }}</p>
 {% endfor %}</div>
 {% endif %}<h2>{{ drawing.heading }}</h2>
@@ -153,7 +165,10 @@ h2{border-bottom:none}
 {% if view.svg %}{{ view.svg }}{% else %}<p>{{ view.no_figure }}</p>{% endif %}</div>
 {% endfor %}</div>
 </section>{% endif %}
-<h2>{{ materials_heading }}</h2>
+{% if pictures.below %}<div class="pics">{% for item in pictures.below %}{% if item.src %}<figure class="pic"><img src="{{ item.src }}" width="{{ pictures.width }}" height="{{ pictures.height }}" alt="" loading="lazy"><figcaption>{{ pictures.illustration }}</figcaption></figure>{% else %}<p class="reason">{{ pictures.could_not }}</p>{% endif %}{% endfor %}</div>
+{% endif %}{% if pictures.being_made %}<p class="note">{{ pictures.notice }}</p>
+<form class="screen" method="post" action="{{ pictures.action }}"><input type="hidden" name="form_token" value="{{ token }}"><button type="submit">{{ pictures.button }}</button></form>
+{% endif %}<h2>{{ materials_heading }}</h2>
 <p class="note">{{ materials_label }}</p>
 {% for group in materials %}<h3>{{ group.title }}</h3>
 <ul>{% for item in group.items %}<li>{{ item.label }}: {% if item.no_figure %}{{ item.no_figure_text }}{% else %}{{ item.quantity }}{% endif %}</li>{% endfor %}</ul>

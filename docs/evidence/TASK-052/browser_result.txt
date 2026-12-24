@@ -1,0 +1,26 @@
+3-en 360: content 328 px, picture 1 328x219, below 279,279
+3-en wide: content 544 px, picture 1 544x363, below 264,264
+2-en 360: content 328 px, picture 1 328x219, below 279
+2-en wide: content 544 px, picture 1 544x363, below 264
+1-en 360: content 328 px, picture 1 328x219, below 
+1-en wide: content 544 px, picture 1 544x363, below 
+0-en 360: content 328 px, picture 1 none, below 
+0-en wide: content 544 px, picture 1 none, below 
+picture1-missing-en 360: content 328 px, picture 1 none, below 279
+picture1-missing-en wide: content 544 px, picture 1 none, below 264
+3-sw 360: content 328 px, picture 1 328x219, below 279,279
+3-sw wide: content 544 px, picture 1 544x363, below 264,264
+2-sw 360: content 328 px, picture 1 328x219, below 279
+2-sw wide: content 544 px, picture 1 544x363, below 264
+1-sw 360: content 328 px, picture 1 328x219, below 
+1-sw wide: content 544 px, picture 1 544x363, below 
+0-sw 360: content 328 px, picture 1 none, below 
+0-sw wide: content 544 px, picture 1 none, below 
+picture1-missing-sw 360: content 328 px, picture 1 none, below 279
+picture1-missing-sw wide: content 544 px, picture 1 none, below 264
+requests: 162, outside the platform: 0 
+failed checks: 0
+weights 3-en: step 2 page 38713 bytes without its pictures; pictures [1337, 1337, 1337] bytes
+weights 3-sw: step 2 page 40160 bytes without its pictures; pictures [1337, 1337, 1337] bytes
+print en: 11 pages; picture 1's page is 7, its first text: 'Picture only: not your size or number of birds. Build from the measured'
+print sw: 11 pages; picture 1's page is 7, its first text: 'Picha tu: si ukubwa wako wala idadi ya ndege wako. Jenga kutoka kwenye'

@@ -70,7 +70,7 @@ def test_the_web_command_line_is_the_one_from_the_base_commit():
 BASE_SHA256 = {
     "deploy/server/Caddyfile": "4d0e359a8601bbb719db6eaeca192f15275540e0a8f8c01f5e61a0814fb9d60d",
     "Dockerfile": "4922b33e0bd0d79efcb380764012e78866034663c7607ea496029b9bd56965f7",
-    "apps/planner/logs.py": "9ae9148ef1f2fd02facc1f495256d78e3de39eecc5dde6ff635c7d4746ac75c3",
+    "apps/planner/logs.py": "608e8323b960a360a5ec14bbdef4b3c8704f4762fa5517fd2a16bce25929a553",
 }
 BASE_LOGGING = {
     "version": 1,

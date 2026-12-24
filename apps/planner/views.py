@@ -32,8 +32,11 @@ plan and no request to the AI.
 """
 import logging
 import os
+import re
 import secrets
+import struct
 import time
+import zlib
 from decimal import Decimal
 from fractions import Fraction
 
@@ -45,11 +48,12 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    check, claude_money, client, fields, house_view, limits, picture_status, plans, site_plan, step1, step2,
-    step2_wording, tableerror, validate, wording,
+    check, claude_money, client, fields, house_view, limits, picture_request, picture_status, pictures, plans,
+    site_plan, step1, step2, step2_wording, tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
 from apps.planner.fit_tables import TableSet
+from apps.planner.models import Picture
 
 SW = "sw"
 EN = "en"
@@ -58,6 +62,12 @@ FORM_TEMPLATE = "planner/form.html"
 PAGE_TEMPLATE = "planner/page.html"
 PLAN_TEMPLATE = "planner/plan.html"
 STEP2_TEMPLATE = "planner/step2.html"
+# TASK-052 (ADR-020 (5)): the Confirm request waits for its pictures until
+# this long after the press (under 110 seconds, leaving time to lay out the
+# page), reading their states this often.
+PICTURE_WAIT_SECONDS = 104
+PICTURE_READ_SECONDS = 2
+PICTURE_CACHE = "private, max-age=604800"
 
 
 def public_on():
@@ -769,6 +779,7 @@ def _shown(request, lang, helping):
     if plan.state == plan.STATE_STEP2:
         if not helping:
             plans.count_step2(opened)  # a count a crash left unraised is raised once
+            pictures.want_at_visit(plan, lang)
         return _step2_page(request, lang, plan, token, help_note=helping)
     return _plan_page(request, lang, plan, token, help_note=helping)
 
@@ -994,7 +1005,44 @@ def _drawing_block(lang, s2, top_lines=()):
     }
 
 
-def _step2_page(request, lang, plan, token, help_note=False):
+def _picture_block(lang, plan_id):
+    """The step 2 page's pictures (TASK-052, ADR-020 (5)): picture 1 when
+    made (above the drawing); below the drawing the other made pictures, the
+    fixed line in place of each failed one, and the "being made" notice while
+    any is wanted or running. A plan with no picture rows ("no pictures", a
+    late confirmer) has the fixed line once."""
+    width, height = picture_request.SIZE.split("x")
+    rows = pictures.rows_of(plan_id)
+    top, below, being_made, made = None, [], False, 0
+    for number, state, picture_id, attempt in rows:
+        if state == Picture.MADE:
+            made += 1
+            entry = {"src": f"/planner/pic/{pictures.key_for(picture_id, attempt)}/"}
+            if number == 1:
+                top = entry
+            else:
+                below.append(entry)
+        elif state == Picture.FAILED:
+            below.append({"src": None})
+        else:
+            being_made = True
+    return {
+        "top": top,
+        "below": below if rows else [{"src": None}],
+        "being_made": being_made,
+        "all_made": made == len(pictures.NUMBERS),
+        "width": width,
+        "height": height,
+        "band": wording.text("picture.band_not_your_size", lang) if top else "",
+        "illustration": wording.text("picture.illustration_only", lang),
+        "could_not": wording.text("picture.could_not_make", lang),
+        "notice": wording.text("picture.being_made", lang),
+        "button": wording.text("picture.show_button", lang),
+        "action": f"/planner/{lang}/show/",
+    }
+
+
+def _step2_page(request, lang, plan, token, help_note=False, block=None):
     """Step 2: the full mini business plan of a confirmed plan. Every money
     figure is laid out by the planner from step 2's stored outputs; Claude's
     one section (what the money means) is the checked, slot-only text."""
@@ -1058,9 +1106,44 @@ def _step2_page(request, lang, plan, token, help_note=False):
             group["meaning"] = explain("roadmap_" + group["type"],
                                        step2_wording.text("roadmap.standin", lang))
     context["drawing"] = _drawing_block(lang, s2, context["top_lines"])
+    context["pictures"] = block if block is not None else _picture_block(lang, plan.pk)
     if help_note:
         context["help_note"] = wording.text("help_note", lang)
     return _respond(request, loader.render_to_string(STEP2_TEMPLATE, context))
+
+
+def _awaits_pictures(plan_id):
+    """Is there a picture to wait for and a loop to make it?"""
+    try:
+        return pictures.loop_alive() and pictures.waiting(plan_id)
+    except Exception:  # noqa: BLE001 - step 2 is never withheld for its pictures
+        logging.getLogger(__name__).exception("the pictures could not be read")
+        return False
+
+
+def _wait_for_pictures(plan_id, started):
+    """Re-read the picture states until all are made or failed, the loop
+    stops beating, or the time after the press is used up. No transaction or
+    row lock is held."""
+    deadline = started + PICTURE_WAIT_SECONDS
+    while _awaits_pictures(plan_id):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            return
+        time.sleep(min(PICTURE_READ_SECONDS, left))
+
+
+def _settle_step2(admission, cost, shown):
+    try:
+        claude_money.settle_step2(admission, cost, shown=shown)
+    except Exception:
+        # Never release the draw unrecorded: the hold stays open so
+        # the pot keeps counting it, the set-aside is restored.
+        try:
+            claude_money.keep_draw_open(admission)
+        except Exception:  # noqa: BLE001 - the first error is the one to show
+            pass
+        raise
 
 
 def _make_step2(request, lang, plan, token, started):
@@ -1093,6 +1176,8 @@ def _make_step2(request, lang, plan, token, started):
                 wording.text("message_not_planned", lang), link_to_form=True,
             )
         try:
+            # pictures left by an earlier attempt: this press is a counted visit
+            had_pictures = bool(pictures.rows_of(plan.pk))
             attempt, verdict, admission = plans.begin_confirm_money(plan, lang)
         except Exception:  # noqa: BLE001 - the money step or the plan write failed: nothing is kept
             return _failed(request, lang)
@@ -1107,6 +1192,8 @@ def _make_step2(request, lang, plan, token, started):
             # another press holds the plan, or it is gone, or the money step
             # cannot run (no rate, settings changed): this one starts nothing
             return _busy(request, lang)
+        if had_pictures:
+            pictures.want_at_visit(plan, lang)
         limits.count(limits.REQUESTED)
         slots = step1.claude_outputs(outputs["base"])
         layout = check.step2_layout(outputs["kinds"])
@@ -1134,7 +1221,22 @@ def _make_step2(request, lang, plan, token, started):
         shown = plans.lookup(token)
         if shown is None or shown.state != shown.STATE_STEP2:
             return _busy(request, lang)
-        return _step2_page(request, lang, shown, token)
+        if _awaits_pictures(shown.pk):
+            # the text is settled before the wait, so nothing in the wait or
+            # the layout can lose it; the request keeps its slot
+            pending, admission = admission, None
+            _settle_step2(pending, cost, True)
+            _wait_for_pictures(shown.pk, started)
+            shown = plans.lookup(token)
+            if shown is None:
+                return _expired(request)
+        block = _picture_block(lang, shown.pk)
+        response = _step2_page(request, lang, shown, token, block=block)
+        try:
+            pictures.count_first_showing(shown.pk, block["all_made"], time.monotonic() - started)
+        except Exception:  # noqa: BLE001 - a count never withholds the page
+            logging.getLogger(__name__).exception("the picture measure could not be counted")
+        return response
     finally:
         try:
             try:
@@ -1145,16 +1247,7 @@ def _make_step2(request, lang, plan, token, started):
         finally:
             if admission is not None:
                 cost, done = outcome or (None if asked else Decimal(0), False)
-                try:
-                    claude_money.settle_step2(admission, cost, shown=done)
-                except Exception:
-                    # Never release the draw unrecorded: the hold stays open so
-                    # the pot keeps counting it, the set-aside is restored.
-                    try:
-                        claude_money.keep_draw_open(admission)
-                    except Exception:  # noqa: BLE001 - the first error is the one to show
-                        pass
-                    raise
+                _settle_step2(admission, cost, done)
 
 
 @csrf_exempt
@@ -1181,6 +1274,7 @@ def confirm_plan(request, lang):
         if plan is None:
             return _expired(request)
         plans.count_step2(counted)
+        pictures.want_at_visit(plan, lang)
         return _step2_page(request, lang, plan, token)
     if plan.state != plan.STATE_PRELIMINARY:
         # writing, or a Confirm attempt running: busy, and a press clears
@@ -1188,6 +1282,63 @@ def confirm_plan(request, lang):
         plans.clear_if_stale(plan)
         return _busy(request, lang)
     return _make_step2(request, lang, plan, token, started)
+
+
+# ------------------------------------------------------ pictures (TASK-052)
+
+_KEY = re.compile(r"[0-9a-f]{32}")
+
+
+def _grey_png(width=3, height=2):
+    """The fixed placeholder: a plain grey PNG with no words."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    rows = (b"\x00" + b"\xd0" * width) * height
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+PLACEHOLDER = _grey_png()
+
+
+class _PictureResponse(_PlannerResponse):
+    """A picture keeps its own caching header: the platform's "no-store" on
+    every page (apps/core/middleware.py) is dropped for it, as the cookie
+    headers are."""
+
+    def __setitem__(self, header, value):
+        if header.lower() in ("cache-control", "pragma") and self.has_header("Cache-Control"):
+            return
+        super().__setitem__(header, value)
+
+
+def _image(request, content, kind, cache):
+    request.session = _FrozenSession(request.session)
+    response = _PictureResponse(content, content_type=f"image/{kind}")
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = cache
+    return response
+
+
+@csrf_exempt
+def picture(request, key):
+    """GET /planner/pic/<picture-key>/ (ADR-005): the stored picture, or the
+    fixed placeholder for any other text, always 200. It sets no cookie, moves
+    no visit, starts no request and takes no call slot. Nothing here logs the
+    key."""
+    if not public_on():
+        return _not_available(request)
+    try:
+        key = key.removesuffix("/")
+        found = pictures.stored(key) if _KEY.fullmatch(key) else None
+        if found is not None:
+            return _image(request, found[1], found[0], PICTURE_CACHE)
+    except Exception:  # noqa: BLE001 - a failure here answers the placeholder, 200
+        logging.getLogger("django.request").error(
+            "Error on a planner address", exc_info=True, extra={"request": request})
+    # not kept: a failure must not hide a picture for days
+    return _image(request, PLACEHOLDER, "png", "private, no-store")
 
 
 # ------------------------------------------------------ delete now (TASK-030)

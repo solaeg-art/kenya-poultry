@@ -32,27 +32,26 @@ def test_the_band_line_is_in_the_wording_list_in_both_languages_made_up_and_unap
                                              "Build from the measured drawing below.")
 
 
+# TASK-052 (the packet's allowed change): the band line is on every step 2 page whose picture 1 is made,
+# in the page's language, and on no step 1 page and no step 2 page whose picture 1 is not made.
 @pytest.mark.parametrize("lang", LANGS)
-def test_no_step_1_or_step_2_page_holds_the_band_line(lang):
-    lines = [re.sub(r"\s+", " ", wording.text(KEY, l)) for l in LANGS]
-    pages = [Client().get(f"/planner/{lang}/").content.decode()]                     # the step 1 form
-    token = _token(lang)
-    pages.append(Client().post(f"/planner/{lang}/submit/", {**BASE, "form_token": token}).content.decode())   # the step 1 plan page
+def test_the_band_line_is_only_on_a_step_2_page_whose_picture_1_is_made(lang):
+    from apps.core import policy
+    from apps.planner.models import Picture
+    from tests.test_planner_task029 import _open, _row
+
+    lines = {l: re.sub(r"\s+", " ", wording.text(KEY, l)) for l in LANGS}
+    start = _token(lang)
+    pages = [Client().get(f"/planner/{lang}/").content.decode(),                        # the step 1 form
+             Client().post(f"/planner/{lang}/submit/", {**BASE, "form_token": start}).content.decode()]
     for values in (t29.FITTING["three_types"], t29.LAND_SHORT["short_single_metres"]):
-        _, page = _confirmed(lang, values)                                              # the step 2 page, with its drawing block
+        token, page = _confirmed(lang, values)                                           # step 2, picture 1 not made
         assert "<svg" in page
         pages.append(page)
-    for page in pages:
-        assert KEY not in page
-        text = _plain(page)
-        for line in lines:
-            assert line not in text and line not in page
-
-
-def test_no_template_or_module_names_the_band_line():
-    hits = []
-    for folder in ("apps", "templates", "config"):
-        for path in (ROOT / folder).rglob("*"):
-            if path.is_file() and path.suffix in (".py", ".html", ".txt") and KEY in path.read_text(encoding="utf-8", errors="ignore"):
-                hits.append(str(path.relative_to(ROOT)))
-    assert hits == []
+    assert all(line not in _plain(page) and line not in page and KEY not in page
+               for page in pages for line in lines.values())
+    with policy.system_scope("planner test: a made picture 1"):
+        assert Picture.objects.filter(plan_id=_row(token).pk, number=1).update(state=Picture.MADE, data=b"made up") == 1
+    page = _open(lang, token)
+    assert KEY not in page
+    assert [_plain(page).count(lines[other]) for other in LANGS] == [int(other == lang) for other in LANGS]
