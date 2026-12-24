@@ -14,6 +14,7 @@ TASK-019: the outputs are step 1's (apps/planner/step1.py).
 """
 import datetime as dt
 import hashlib
+import logging
 from decimal import Decimal
 from string import Formatter
 
@@ -21,9 +22,11 @@ from django.db import IntegrityError, transaction
 from django.db.models import F
 
 from apps.core import clock, policy
-from apps.planner import claude_money, limits, picture_money
+from apps.planner import claude_money, limits, picture_money, pictures
 from apps.planner.models import Arrangement, ClaudeEvent, InvalidInputCount, Plan, Step2Count
 
+
+log = logging.getLogger(__name__)
 
 # A "writing" attempt older than this is stuck and is cleared (TASK-008).
 STALE_AFTER = dt.timedelta(minutes=5)
@@ -189,7 +192,11 @@ def delete_expired():
             # The set-asides go first: a failure leaves the plan, never an
             # open entry that nothing could release (TASK-037).
             claude_money.release_refs([ref for _, ref in found], ClaudeEvent.BY_DELETE)
-            total += Plan.objects.filter(pk__in=ids, last_visit__lt=cutoff).delete()[0]
+            with transaction.atomic(using="planner"):
+                still = list(Plan.objects.select_for_update().filter(
+                    pk__in=ids, last_visit__lt=cutoff).values_list("pk", flat=True))
+                pictures.delete_for(still)
+                total += Plan.objects.filter(pk__in=still).delete()[0]
 
 
 def clear_stale_attempts():
@@ -326,6 +333,7 @@ def delete_now(plan):
             # TASK-037: the plan's set-aside is released at once, before the
             # row goes (a failure leaves the plan, never an unreleasable entry).
             claude_money.release_refs([row.set_aside_ref], ClaudeEvent.BY_DELETE)
+            pictures.delete_for([row.pk])
             removed, _ = Plan.objects.filter(pk=row.pk).delete()
     return removed == 1
 
@@ -444,7 +452,7 @@ def _write_confirm(row, moment, admission):
         **({"no_pictures": True} if admission.marks_no_pictures else {}))
 
 
-def begin_confirm_money(plan):
+def begin_confirm_money(plan, lang=pictures.DEFAULT_LANG):
     """Flow 4 with money (ADR-007): under the plan-row lock, then the month-row
     lock, the Confirm keeps the plan's set-aside or is checked for room
     (`claude_money.confirm_admit`); the platform transaction commits first,
@@ -471,6 +479,15 @@ def begin_confirm_money(plan):
             except Exception:
                 claude_money.undo_confirm(admission)
                 raise
+            # TASK-051 (ADR-020 (2)): after the platform commit, still under
+            # the plan-row lock, the pictures are wanted (or failed
+            # "stopped"). A lost write is repaired by the loop's minute check.
+            if not (row.no_pictures or admission.marks_no_pictures):
+                try:
+                    with transaction.atomic(using="planner"):
+                        pictures.on_admission(row, admission.picture_gate, lang)
+                except Exception:  # noqa: BLE001 - the Confirm goes on
+                    log.exception("the plan's pictures could not be marked wanted")
             attempt = Plan.objects.filter(pk=plan.pk).values_list("attempt", flat=True).first()
     return attempt, claude_money.OK, admission
 
@@ -510,6 +527,10 @@ def finish_step2(plan, attempt, outputs, result):
         return False
     plan.state, plan.outputs = Plan.STATE_STEP2, outputs
     count_step2(plan)
+    try:
+        pictures.release_if_complete(plan.pk)
+    except Exception:  # noqa: BLE001 - step 2 stands; the hourly job releases the rest
+        log.exception("the picture rest could not be released")
     return True
 
 

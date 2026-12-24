@@ -12,10 +12,9 @@ row needs no new column.
 The tables hold random references, kinds, KES amounts, times and states only
 (RISK-211): no token, no plan id, no answer, no text.
 
-Set-asides are the only picture entries here.
-Not here (TASK-051): picture admissions, holds, settles and retries, and the
-release when step 2 is shown with all its pictures. `record_cost` and
-`release` are what that settle uses.
+TASK-051 adds the holds of picture attempts (`PictureHold`): taken at
+admission from the set-aside rest or free room, settled from the answer's
+`usage`, counted in the open amounts until then.
 """
 import datetime as dt
 import hashlib
@@ -31,7 +30,7 @@ from django.db.models import F, Q, Sum
 from apps.core import alerts, clock
 from apps.planner import picture_status
 from apps.planner.models import (
-    PictureDay, PictureEntry, PictureMonth, PicturePass, PictureSettings,
+    PictureDay, PictureEntry, PictureHold, PictureMonth, PicturePass, PictureSettings,
 )
 
 log = logging.getLogger(__name__)
@@ -46,6 +45,14 @@ MODEL = "gpt-image-2.6-flare"
 MODEL_VERSION = "gpt-image-2.6-flare"
 COMPLEXITY = "medium"
 HOLDS_THAT_MUST_FIT = 3
+# USD for 1M tokens (SRC-067 Q5).
+PRICE_TEXT_IN_USD = Decimal("5")
+PRICE_IMAGE_IN_USD = Decimal("8")
+PRICE_IMAGE_OUT_USD = Decimal("30")
+
+# What a picture admission can end as, besides a hold.
+OVER_BUDGET = "over budget"
+DID_NOT_FIT = "did not fit"
 
 LOW_ROOM_KES = Decimal("1000")     # komy's page warns under this much free room
 KES_STEP = Decimal("0.000001")
@@ -92,6 +99,32 @@ def complexity():
     return getattr(settings, "PLANNER_PICTURE_COMPLEXITY", None) or COMPLEXITY
 
 
+def prices():
+    """(text input, image input, image output) in USD for 1M tokens."""
+    return (_setting("PLANNER_PICTURE_PRICE_TEXT_IN_USD", PRICE_TEXT_IN_USD),
+            _setting("PLANNER_PICTURE_PRICE_IMAGE_IN_USD", PRICE_IMAGE_IN_USD),
+            _setting("PLANNER_PICTURE_PRICE_IMAGE_OUT_USD", PRICE_IMAGE_OUT_USD))
+
+
+def cost_usd(usage):
+    """The cost an answer's `usage` shows, in dollars, or None when it cannot
+    be read. Input tokens with no text and image split are priced as image
+    input, the higher price."""
+    def count(source, name):
+        value = source.get(name) if isinstance(source, dict) else None
+        return value if type(value) is int and value >= 0 else None
+
+    tokens_in, tokens_out = count(usage, "input_tokens"), count(usage, "output_tokens")
+    if tokens_in is None or tokens_out is None:
+        return None
+    text_price, image_price, out_price = prices()
+    detail = usage.get("input_tokens_details")
+    text, image = count(detail, "text_tokens"), count(detail, "image_tokens")
+    if text is None or image is None:
+        text, image = 0, tokens_in
+    return (text * text_price + image * image_price + tokens_out * out_price) / Decimal(1_000_000)
+
+
 def gate_open(state):
     """Under this gate answer a plan may have pictures (allowed or stand-in)."""
     return state not in picture_status.NO_PICTURE_STATES
@@ -115,7 +148,8 @@ def startup_check():
 
 def fingerprint():
     text = (f"picture-money|alias={model_alias()}|version={model_version()}|complexity={complexity()}"
-            f"|hold_kes={hold_kes()}|limit={limit_kes()}")
+            f"|hold_kes={hold_kes()}|limit={limit_kes()}"
+            f"|prices={','.join(str(price) for price in prices())}")
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -175,6 +209,12 @@ def open_kes(now):
     its release time is left out: the next locked step releases it."""
     rows = PictureEntry.objects.filter(state=PictureEntry.OPEN).filter(
         Q(release_at__isnull=True) | Q(release_at__gt=now))
+    return (rows.aggregate(total=Sum("kes"))["total"] or Decimal(0)) + held_kes()
+
+
+def held_kes():
+    """The holds of the picture attempts still open."""
+    rows = PictureHold.objects.filter(state=PictureHold.OPEN)
     return rows.aggregate(total=Sum("kes"))["total"] or Decimal(0)
 
 
@@ -264,6 +304,7 @@ def open_refs(created_before):
 
 
 def delete_released(cutoff):
+    PictureHold.objects.filter(state=PictureHold.CLOSED, closed_at__lte=cutoff).delete()
     return PictureEntry.objects.filter(
         state=PictureEntry.RELEASED, closed_at__lte=cutoff).delete()[0]
 
@@ -303,18 +344,90 @@ def record_cost(ref, kes, at=None):
     at = at or now
     with transaction.atomic(using="default"):
         claude_money._lock_month(at)
-        claude_money._release_due(now, ClaudeEvent.BY_LOCKED_STEP)
-        month = month_row(at)
-        entry = _open_set_asides([ref]).select_for_update().first()
-        free = max(Decimal(0), month.budget_kes - month.recorded_kes - open_kes(now))
-        from_rest = Decimal(0) if entry is None else min(kes, entry.kes)
-        if from_rest:
-            entry.kes = entry.kes - from_rest
-            entry.save(update_fields=["kes"])
-        over = max(Decimal(0), kes - from_rest - free)
-        _add_cost(month, kes, over, now)
+        claude_money._release_due(now, ClaudeEvent.BY_JOB)
+        over = _record_locked(ref, kes, at, now)
     _passed_alert(over)
     return over
+
+
+def _record_locked(ref, kes, at, now):
+    """`record_cost` inside the month lock, after the due releases."""
+    month = month_row(at)
+    entry = None if ref is None else _open_set_asides([ref]).select_for_update().first()
+    free = max(Decimal(0), month.budget_kes - month.recorded_kes - open_kes(now))
+    from_rest = Decimal(0) if entry is None else min(kes, entry.kes)
+    if from_rest:
+        entry.kes = entry.kes - from_rest
+        entry.save(update_fields=["kes"])
+    over = max(Decimal(0), kes - from_rest - free)
+    _add_cost(month, kes, over, now)
+    return over
+
+
+# ------------------------------------------------- admission holds and settle
+
+
+def take_hold(ref, from_visit, now):
+    """The pot rule of one picture admission (ADR-019 (5), (6), Q-216, Q-222),
+    inside the month lock after the due releases. Returns (hold, None) or
+    (None, OVER_BUDGET or DID_NOT_FIT). The hold comes from the plan's
+    set-aside rest; a rest that cannot cover it is released at once. A plan
+    with no rest is paid from free room only when its picture was wanted
+    again at a counted visit."""
+    month_row(now)
+    amount = hold_kes()
+    if free_room(now) < 0:
+        return None, OVER_BUDGET
+    entry = None if ref is None else _open_set_asides([ref]).select_for_update().first()
+    if entry is not None:
+        if entry.kes < amount:
+            release_locked([ref], now)
+            return None, DID_NOT_FIT
+        entry.kes = entry.kes - amount
+        entry.save(update_fields=["kes"])
+    elif not from_visit or free_room(now) < amount:
+        return None, DID_NOT_FIT
+    return PictureHold.objects.create(
+        set_aside_ref=ref, from_rest=entry is not None, kes=amount, created_at=now), None
+
+
+def settle_hold(hold_ref, usd, unstarted_only=False):
+    """End one attempt's hold, once: what is left goes back where it came from
+    and the real cost is recorded (`usd` None: the hold itself, marked
+    estimated; 0: nothing) in the month that admitted it, converted at the
+    rate now. Returns False when the hold was already settled, or, with
+    `unstarted_only`, when its request has been let go."""
+    from apps.planner import claude_money
+    from apps.planner.models import ClaudeEvent
+
+    now = clock.now()
+    over = Decimal(0)
+    with transaction.atomic(using="default"):
+        hold = PictureHold.objects.filter(ref=hold_ref).first()
+        if hold is None:
+            return False
+        claude_money._lock_month(hold.created_at)
+        claude_money._release_due(now, ClaudeEvent.BY_JOB)
+        hold = PictureHold.objects.select_for_update().filter(ref=hold_ref, state=PictureHold.OPEN).first()
+        if hold is None or (unstarted_only and hold.started):
+            return False
+        rate = claude_money.current_rate()
+        estimated = usd is None or (usd > 0 and rate is None)
+        cost = hold.kes if estimated else (usd * rate).quantize(KES_STEP, rounding=ROUND_UP) if usd else Decimal(0)
+        hold.state, hold.closed_at = PictureHold.CLOSED, now
+        hold.cost_kes, hold.estimated = cost, estimated
+        hold.save(update_fields=["state", "closed_at", "cost_kes", "estimated"])
+        if hold.from_rest:
+            # not onto a set-aside written anew since (a restore's re-creation)
+            entry = _open_set_asides([hold.set_aside_ref]).select_for_update().filter(
+                created_at__lte=hold.created_at).first()
+            if entry is not None:
+                entry.kes = entry.kes + hold.kes
+                entry.save(update_fields=["kes"])
+        if cost > 0:
+            over = _record_locked(hold.set_aside_ref, cost, hold.created_at, now)
+    _passed_alert(over)
+    return True
 
 
 def record_restore_correction(day, usd):
@@ -332,7 +445,7 @@ def record_restore_correction(day, usd):
         rate = claude_money.current_rate()
         if rate is None:
             raise LookupError("No exchange rate is set.")
-        claude_money._release_due(now, ClaudeEvent.BY_LOCKED_STEP)
+        claude_money._release_due(now, ClaudeEvent.BY_JOB)
         kes = (usd * rate).quantize(KES_STEP, rounding=ROUND_UP)
         month = month_row(moment)
         over = min(kes, max(Decimal(0), month.recorded_kes + kes + open_kes(now) - month.budget_kes))
@@ -464,10 +577,11 @@ def report(now, first_day):
     month_days = list(PictureDay.objects.filter(day__gte=month))
     recorded = recorded_kes(now)
     total_open = sum((row.kes for row in rows), Decimal(0))
+    held = held_kes()
     budget = month_budget_kes(now)
     return {
         "budget_kes": budget, "recorded_kes": recorded, "open_kes": total_open,
-        "free_kes": budget - recorded - total_open,
+        "held_kes": held, "free_kes": budget - recorded - total_open - held,
         "unconfirmed": unconfirmed,
         "kept": [row.kes for row in rows if row.release_at is None and row.shown_at is None],
         "missing": [row.kes for row in rows if row.release_at is None and row.shown_at is not None],

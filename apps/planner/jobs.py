@@ -17,7 +17,7 @@ import logging
 from django.db import Error as DatabaseFailure
 from django.db import connections
 
-from apps.planner import claude_money, picture_status, plans
+from apps.planner import claude_money, picture_loop, picture_status, plans
 from apps.planner.models import ClaudeTidyRun
 
 log = logging.getLogger(__name__)
@@ -53,6 +53,12 @@ def _picture_alerts():
         log.exception("the picture alerts could not be checked")
 
 
+def pictures():
+    """The body of the `planner_pictures` job: keep the picture loop alive and
+    return at once (TASK-051, ADR-020 (1))."""
+    return picture_loop.ensure()
+
+
 def sweep():
     """The body of the job; the numbers go into the run row.
 
@@ -73,6 +79,7 @@ def sweep():
         claude_money.rate_alert()
         run.due_released = claude_money.release_due()
         run.holds_recorded = claude_money.record_stopped_holds()
+        picture_loop.stop_holds()
         _monthly_summary()
         _picture_alerts()
         try:
@@ -81,6 +88,8 @@ def sweep():
             run.orphans_released = claude_money.release_without_plan(plans.set_asides_with_a_plan)
             run.shown_released = claude_money.release_shown(plans.set_asides_of_shown_plans)
             plans.copy_back_kept_times()
+            picture_loop.stop_pictures()
+            picture_loop.release_complete()
         except DatabaseFailure as error:
             # a failed planner reach only when the planner database does not
             # answer; a platform-database error is raised the same way but is

@@ -27,7 +27,9 @@ class PlannerRouter:
         # TASK-048: the picture company's launch and first real sending times and its two alert marks.
         "picturecompany",
         # TASK-049: the picture pot (month, set-asides, budget passes, days, settings).
-        "picturemonth", "pictureentry", "picturepass", "pictureday", "picturesettings"})
+        "picturemonth", "pictureentry", "picturepass", "pictureday", "picturesettings",
+        # TASK-051: picture holds, call leases, the loop's heartbeat and the counts.
+        "picturehold", "picturelease", "pictureloop", "picturecount"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

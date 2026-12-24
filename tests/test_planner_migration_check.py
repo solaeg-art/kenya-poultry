@@ -105,7 +105,7 @@ def test_planner_database_holds_only_the_plan_table_and_the_record():
     with connection.cursor() as cursor:
         tables = set(connection.introspection.table_names(cursor))
     # TASK-048 (ADR-021 (2), (8)): the one-row picture launch record is the only other table
-    assert tables == {Plan._meta.db_table, "django_migrations", "planner_picturelaunch"}, tables
+    assert tables == {Plan._meta.db_table, "django_migrations", "planner_picturelaunch", "planner_picture"}, tables
 
 
 def test_the_command_is_found_the_way_django_finds_it():

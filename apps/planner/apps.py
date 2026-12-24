@@ -47,10 +47,11 @@ def _switch_on():
 
     def from_apps(cls, apps):
         state = base(cls, apps)
-        from apps.planner.models import Plan
+        from apps.planner.models import Picture, Plan
 
-        model_state = ModelState.from_model(Plan)
-        state.models[(model_state.app_label, model_state.name_lower)] = model_state
+        for model in (Plan, Picture):
+            model_state = ModelState.from_model(model)
+            state.models[(model_state.app_label, model_state.name_lower)] = model_state
         return state
 
     ProjectState.from_apps = classmethod(from_apps)

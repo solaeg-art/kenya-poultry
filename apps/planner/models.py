@@ -98,6 +98,44 @@ class Plan(models.Model):
         apps = PLANNER_MODELS
 
 
+class Picture(models.Model):
+    """One of a confirmed plan's 3 pictures (TASK-051, ADR-020): its state,
+    attempt and, once made, its bytes. Planner database, registered like
+    Plan so the platform-wide model list never sees it. It holds the hash of
+    the picture key, never the key. It goes with its plan."""
+
+    WANTED = "wanted"
+    RUNNING = "running"
+    MADE = "made"
+    FAILED = "failed"
+    STATES = [(WANTED, "wanted"), (RUNNING, "running"), (MADE, "made"), (FAILED, "failed")]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    plan_id = models.UUIDField(db_index=True)
+    number = models.PositiveSmallIntegerField()
+    lang = models.CharField(max_length=2)
+    state = models.CharField(max_length=10, choices=STATES)
+    reason = models.CharField(max_length=20, blank=True, default="")
+    attempt = models.PositiveIntegerField(default=1)
+    # wanted again at a counted visit: only such an attempt may be paid from free room
+    from_visit = models.BooleanField(default=False)
+    attempt_ref = models.UUIDField(null=True)     # the running attempt's money hold
+    generation = models.PositiveIntegerField(null=True)
+    wanted_at = models.DateTimeField(default=clock.now)
+    started_at = models.DateTimeField(null=True)
+    ended_at = models.DateTimeField(null=True)
+    key_hash = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    image_format = models.CharField(max_length=10, blank=True, default="")
+    size = models.PositiveIntegerField(default=0)
+    data = models.BinaryField(null=True)
+    model = models.CharField(max_length=100, blank=True, default="")
+
+    class Meta:
+        app_label = "planner"
+        apps = PLANNER_MODELS
+        constraints = [models.UniqueConstraint(fields=["plan_id", "number"], name="planner_picture_one_each")]
+
+
 class Arrangement(models.Model):
     """The recorded Anthropic keeping arrangement (ADR-008): one row, one
     of two values. The form's notice shows the sentence of this value.
@@ -389,3 +427,65 @@ class PictureSettings(models.Model):
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     fingerprint = models.CharField(max_length=64)
     recorded_at = models.DateTimeField(default=clock.now)
+
+
+# ------------------------------------------------- making the pictures
+# TASK-051 (ADR-019 (5), ADR-020 (1)). Platform database (the router).
+# Random references, KES amounts, times, states, days and numbers only
+# (RISK-211): no plan data.
+
+class PictureHold(models.Model):
+    """The hold of one picture attempt, in KES, drawn from the plan's
+    set-aside rest (`from_rest`) or from free room. Open while the attempt
+    runs; whoever closes it owns the attempt, so it is paid once."""
+
+    OPEN = "open"
+    CLOSED = "closed"
+    STATES = [(OPEN, "open"), (CLOSED, "closed")]
+
+    ref = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    set_aside_ref = models.UUIDField(null=True)
+    from_rest = models.BooleanField(default=False)
+    state = models.CharField(max_length=8, choices=STATES, default=OPEN)
+    # set just before the request goes: an open hold without it paid for nothing
+    started = models.BooleanField(default=False)
+    kes = models.DecimalField(max_digits=18, decimal_places=6)
+    cost_kes = models.DecimalField(max_digits=18, decimal_places=6, null=True)
+    estimated = models.BooleanField(default=False)
+    created_at = models.DateTimeField(default=clock.now)
+    closed_at = models.DateTimeField(null=True)
+
+
+class PictureLease(models.Model):
+    """One taken call slot: its hold, the worker start and loop generation
+    that took it, and when it expires."""
+
+    hold_ref = models.UUIDField(primary_key=True, editable=False)
+    worker = models.UUIDField()
+    generation = models.PositiveIntegerField()
+    started_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+
+
+class PictureLoop(models.Model):
+    """The one picture loop: its current generation, the generation that
+    last wrote the heartbeat, the heartbeat, and until when a lasting
+    refusal stops new admissions."""
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    generation = models.PositiveIntegerField(default=0)
+    beaten = models.PositiveIntegerField(default=0)
+    heartbeat_at = models.DateTimeField(default=clock.now)
+    lasting_until = models.DateTimeField(null=True)
+
+
+class PictureCount(models.Model):
+    """How many pictures of one East Africa Time day had one outcome."""
+
+    ref = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    day = models.DateField()
+    outcome = models.CharField(max_length=20)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["day", "outcome"], name="planner_picturecount_day")]
