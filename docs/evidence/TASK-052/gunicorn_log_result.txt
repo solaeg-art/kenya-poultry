@@ -1,0 +1,9 @@
+switch on: refused request line answered b'HTTP/1.1 414 URI Too'
+switch on: refused request line answered b'HTTP/1.1 400 Bad Req'
+switch on: 12 picture requests, statuses [200]
+switch off: refused request line answered b'HTTP/1.1 414 URI Too'
+switch off: refused request line answered b'HTTP/1.1 400 Bad Req'
+switch off: 12 picture requests, statuses [200]
+captured gunicorn and Django output: 19962 bytes, 475 lines
+forced-error records in it: 2
+searched 12 keys, markers and tokens: 0 found

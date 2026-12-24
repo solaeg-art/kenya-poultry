@@ -283,7 +283,8 @@ def test_the_drawing_is_at_most_300_kb_the_page_without_it_at_most_100_kb_and_no
         assert "<image" not in svg and "@import" not in svg and "@font-face" not in svg and "<script" not in svg
         assert not re.search(r"(href|src)\s*=", svg) and "font-family" not in svg
         assert re.findall(r"https?://[^\"' <>]+", svg) == ["http://www.w3.org/2000/svg"]
-    assert "<script" not in page and not re.search(r"<link\b|<img\b|@import|@font-face", page)
+    assert all(a.startswith("/planner/pic/") for a in re.findall(r'<img\b[^>]*?\bsrc="([^"]*)"', page)) and len(re.findall(r"<img\b", page)) == len(re.findall(r'<img\b[^>]*?\bsrc="', page))
+    assert not re.search(r"<script|<link\b|<iframe|@import|@font-face|(?:src|href|action)=[\"'](?:[a-z]+:)?//", page)
 
 
 # ---------------------------------------------------------------- AC1: no structural detail, no Ghana

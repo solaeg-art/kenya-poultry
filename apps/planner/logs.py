@@ -4,8 +4,9 @@ No private link and no answer a farmer typed may reach a log line or an
 error email. Three controls, all installed by the planner app's own start
 (apps/planner/apps.py) because config/settings/base.py is not changed:
 
-1. A redaction filter. Any token-shaped value (64 hexadecimal characters)
-   and any path segment after /planner/<lang>/p/ is replaced in the
+1. A redaction filter. Any token-shaped value (64 hexadecimal characters),
+   any picture key (32 hexadecimal characters), any path segment after
+   /planner/<lang>/p/ and anything after /planner/pic/ is replaced in the
    message of a log record. A filter on a logger does not see the records
    its child loggers pass up (django.security.* are children), so the
    filter is attached to the handlers that the records reach, as well as
@@ -25,18 +26,22 @@ import re
 
 TOKEN = re.compile(r"[0-9a-fA-F]{64}")
 LINK_SEGMENT = re.compile(r"(/planner/[^/\s]*/p/)[^/\s?#'\"]*")
+PICTURE_KEY = re.compile(r"(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])")
+PICTURE_PATH = re.compile(r"(/planner/pic/)[^\s'\"]+")
 ADDRESS = re.compile(
     r"\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?:[0-9a-fA-F]{1,4}:){2,7}[0-9a-fA-F]{1,4}\b")
 REDACTED = "[REDACTED]"
 PLANNER_PREFIX = "/planner/"
 AI_LOGGERS = ("anthropic", "httpx", "httpcore")
-FILTERED_LOGGERS = ("django", "django.request", "django.security", "django.server")
+FILTERED_LOGGERS = ("django", "django.request", "django.security", "django.server", "gunicorn.error")
 
 
 def redact(text):
-    """The text with every token-shaped value and link segment replaced."""
-    text = LINK_SEGMENT.sub(lambda match: match.group(1) + REDACTED, text)
-    return TOKEN.sub(REDACTED, text)
+    """The text with every token-shaped value, picture key, link segment and
+    picture address replaced."""
+    for segment in (LINK_SEGMENT, PICTURE_PATH):
+        text = segment.sub(lambda match: match.group(1) + REDACTED, text)
+    return PICTURE_KEY.sub(REDACTED, TOKEN.sub(REDACTED, text))
 
 
 def _planner_request(record):

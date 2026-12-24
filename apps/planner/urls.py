@@ -32,6 +32,12 @@ urlpatterns = [
          name="planner-delete-confirm-sw"),
     path("en/delete/confirm/", views.delete_confirmed, {"lang": "en"},
          name="planner-delete-confirm-en"),
+    # TASK-052: "Show pictures", a fixed POST address with the token in the
+    # body (it shows the plan and counts as a visit, as "Open my plan" does),
+    # and the picture address: any text after pic/, always 200.
+    path("sw/show/", views.open_plan, {"lang": "sw"}, name="planner-show-sw"),
+    path("en/show/", views.open_plan, {"lang": "en"}, name="planner-show-en"),
+    re_path(r"^pic/(?P<key>[\s\S]*)$", views.picture, name="planner-picture"),
     # Every other path under /planner/ (including /planner/ itself), any
     # method, answers the same fixed page. Keep this entry last.
     re_path(r"^.*$", views.unmatched, name="planner-unmatched"),
