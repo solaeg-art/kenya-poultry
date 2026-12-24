@@ -1093,7 +1093,7 @@ def _make_step2(request, lang, plan, token, started):
                 wording.text("message_not_planned", lang), link_to_form=True,
             )
         try:
-            attempt, verdict, admission = plans.begin_confirm_money(plan)
+            attempt, verdict, admission = plans.begin_confirm_money(plan, lang)
         except Exception:  # noqa: BLE001 - the money step or the plan write failed: nothing is kept
             return _failed(request, lang)
         if attempt is None:

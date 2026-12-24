@@ -16,7 +16,7 @@ authenticator step) and stays available when the planner switch is off
 from decimal import ROUND_DOWN, Decimal
 
 from apps.core import clock
-from apps.planner import claude_money, picture_money, picture_status, wording
+from apps.planner import claude_money, picture_money, picture_status, pictures, wording
 from apps.planner.models import ClaudeDay, ClaudeEvent, InvalidInputCount, OutcomeCount, Step2Count, TableErrorCount
 from apps.web import backoffice as bo
 from apps.web.decorators import komy_required
@@ -147,6 +147,9 @@ def _pot_lines():
     paused = {day.day for day in ClaudeDay.objects.filter(day__gte=claude["window_first_day"])
               if day.paused_by_set_asides or day.paused_by_cost} | info["paused_days"]
     lines.append(f"Days in the last {days} on which either pot paused new plans: {len(paused)}.")
+    if info["held_kes"]:
+        lines.append(f"Picture holds for pictures being made now: {_kes(info['held_kes'])}.")
+    lines += pictures.count_lines(now)
     lines += [f"Picture budget passed by {_kes(kes)} on {_when(at)}." for at, kes in info["passes"]]
     if info["free_kes"] < picture_money.LOW_ROOM_KES:
         lines.append(f"Picture pot warning: free room is under {_kes(picture_money.LOW_ROOM_KES)}.")

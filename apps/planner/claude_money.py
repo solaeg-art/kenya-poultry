@@ -251,7 +251,7 @@ class Admission:
         self.kept_at = kept_at
         self.created = created
         self.drew = drew        # what the set-aside itself gave to the draw (dollars)
-        self.picture_gate = picture_gate        # the gate's answer at a new step 1
+        self.picture_gate = picture_gate        # the gate's answer at a new step 1 or a Confirm
         self.late_pictures = late_pictures      # a Confirm's late picture check, if one was made
 
     @property
@@ -509,7 +509,7 @@ def _confirm_admit(set_aside_ref, gate, no_pictures):
         entry.save(update_fields=["usd", "release_at"])
         late_pictures = picture_money.confirm(entry.ref, gate, no_pictures, now)
     return OK, Admission(hold.ref, entry.ref, now, kept_at=kept_at, created=created, drew=drew,
-                         late_pictures=late_pictures)
+                         late_pictures=late_pictures, picture_gate=gate)
 
 
 def settle_step2(admission, usd=None, shown=False):

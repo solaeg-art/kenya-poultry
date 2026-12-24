@@ -205,7 +205,7 @@ def test_ac1_the_planner_wording_is_not_read_for_any_removed_key():
 # ------------------------------------------------- AC3: the upgrade run
 
 OLD_RELEASE = "0006_limits_check_and_counts"   # the last planner migration at 1756d3c
-FINAL = "0018_picture_pot"
+FINAL = "0019_pictures"
 
 
 def _executor(alias):
@@ -280,7 +280,7 @@ def test_ac3_a_copy_upgraded_from_the_old_release_holds_no_old_shape_plan():
     connection = connections["planner"]
     with connection.cursor() as cursor:
         assert set(connection.introspection.table_names(cursor)) == {
-            Plan._meta.db_table, "django_migrations", "planner_picturelaunch"}
+            Plan._meta.db_table, "django_migrations", "planner_picturelaunch", "planner_picture"}
     assert "planner_limitscount" not in set(connections["default"].introspection.table_names())
     assert "planner_limitscheckstatus" not in set(connections["default"].introspection.table_names())
     with policy.system_scope("planner test cleanup"):
