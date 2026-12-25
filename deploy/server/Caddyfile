@@ -3,6 +3,9 @@
 # CADDY_GLOBAL stays empty on a real server; tests set it to local_certs.
 {
 	{$CADDY_GLOBAL}
+	log default {
+		exclude http.log.error http.handlers
+	}
 }
 
 {$SITE_ADDRESS} {
