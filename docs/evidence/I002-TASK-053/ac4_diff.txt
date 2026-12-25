@@ -1,0 +1,145 @@
+Base-sha e9ba68db22d30f3dc37f810c0cd66e1b08e8ebfc; head 0fec9471e5c41f61a66b518b4ab5f98c06c9306e plus this task's uncommitted files
+
+$ git diff --numstat e9ba68db22d30f3dc37f810c0cd66e1b08e8ebfc -- apps/core/jobs.py config/settings/base.py apps/ops/inventory.py
+1	0	apps/core/jobs.py
+78	0	apps/ops/inventory.py
+8	0	config/settings/base.py
+
+Changed paths outside apps/planner/, templates/planner/, tests/ and docs/evidence/:
+M	apps/core/jobs.py
+M	apps/ops/inventory.py
+M	config/settings/base.py
+
+$ git diff --name-status e9ba68db22d30f3dc37f810c0cd66e1b08e8ebfc -- deploy .github requirements.txt pyproject.toml Dockerfile docs/runbooks
+
+$ git diff --name-status e9ba68db22d30f3dc37f810c0cd66e1b08e8ebfc -- apps/planner/check.py apps/planner/lists apps/planner/client.py apps/planner/money_count.py templates/planner/_front_link.html templates/planner/_marker.html templates/planner/_tab.html
+
+$ git diff --numstat e9ba68db22d30f3dc37f810c0cd66e1b08e8ebfc -- apps/planner/wording.json
+84	0	apps/planner/wording.json
+
+$ git diff --name-status e9ba68db22d30f3dc37f810c0cd66e1b08e8ebfc -- apps/planner/migrations
+A	apps/planner/migrations/0016_picture_company.py
+A	apps/planner/migrations/0017_plan_no_pictures.py
+A	apps/planner/migrations/0018_picture_pot.py
+A	apps/planner/migrations/0019_pictures.py
+
+Evidence files present at Base-sha that were changed or removed:
+
+Existing test files changed or removed (added, removed lines):
+1	1	tests/test_log_limits_deploy.py
+3	3	tests/test_planner_form.py
+2	1	tests/test_planner_migration_check.py
+1	1	tests/test_planner_t073_refusal_reasons.py
+2	2	tests/test_planner_task023.py
+2	1	tests/test_planner_task029.py
+2	1	tests/test_planner_task030.py
+19	20	tests/test_planner_task034_band.py
+
+$ git diff --diff-filter=MDRT -U0 e9ba68db22d30f3dc37f810c0cd66e1b08e8ebfc -- tests
+diff --git a/tests/test_log_limits_deploy.py b/tests/test_log_limits_deploy.py
+index 184bd24..7852b2f 100644
+--- a/tests/test_log_limits_deploy.py
++++ b/tests/test_log_limits_deploy.py
+@@ -73 +73 @@ BASE_SHA256 = {
+-    "apps/planner/logs.py": "9ae9148ef1f2fd02facc1f495256d78e3de39eecc5dde6ff635c7d4746ac75c3",
++    "apps/planner/logs.py": "608e8323b960a360a5ec14bbdef4b3c8704f4762fa5517fd2a16bce25929a553",
+diff --git a/tests/test_planner_form.py b/tests/test_planner_form.py
+index 0c01720..822bc81 100644
+--- a/tests/test_planner_form.py
++++ b/tests/test_planner_form.py
+@@ -411,3 +411,3 @@ def test_ac3_the_notice_names_the_new_answers_and_no_budget_band(client, lang):
+-    # the picture-company line belongs to SLICE-012: the notice keeps its
+-    # Anthropic sentence only
+-    assert "picture" not in notice.lower() and "mchoro" not in notice.lower()
++    # the notice holds exactly the picture-company line the status record allows (slot 7,
++    # after the Anthropic sentence; SLICE-012, ADR-021 (5)), once, and still no budget band (line 410)
++    assert notice.count(wording.notice(lang, Arrangement.STANDARD)[7]) == 1
+diff --git a/tests/test_planner_migration_check.py b/tests/test_planner_migration_check.py
+index c8c803f..c7ac09a 100644
+--- a/tests/test_planner_migration_check.py
++++ b/tests/test_planner_migration_check.py
+@@ -107 +107,2 @@ def test_planner_database_holds_only_the_plan_table_and_the_record():
+-    assert tables == {Plan._meta.db_table, "django_migrations"}, tables
++    # TASK-048 (ADR-021 (2), (8)): the one-row picture launch record is the only other table
++    assert tables == {Plan._meta.db_table, "django_migrations", "planner_picturelaunch", "planner_picture"}, tables
+diff --git a/tests/test_planner_t073_refusal_reasons.py b/tests/test_planner_t073_refusal_reasons.py
+index 617ab66..6c57146 100644
+--- a/tests/test_planner_t073_refusal_reasons.py
++++ b/tests/test_planner_t073_refusal_reasons.py
+@@ -540 +540 @@ def test_ac4_withheld_and_shown_replies_leave_no_reason_ordinal_word_or_reply_te
+-        "kept_at"]
++        "kept_at", "no_pictures"]
+diff --git a/tests/test_planner_task023.py b/tests/test_planner_task023.py
+index 88b6db6..dd5a611 100644
+--- a/tests/test_planner_task023.py
++++ b/tests/test_planner_task023.py
+@@ -208 +208 @@ OLD_RELEASE = "0006_limits_check_and_counts"   # the last planner migration at 1
+-FINAL = "0012_plan_set_aside_link_and_release_facts"
++FINAL = "0019_pictures"
+@@ -283 +283 @@ def test_ac3_a_copy_upgraded_from_the_old_release_holds_no_old_shape_plan():
+-            Plan._meta.db_table, "django_migrations"}
++            Plan._meta.db_table, "django_migrations", "planner_picturelaunch", "planner_picture"}
+diff --git a/tests/test_planner_task029.py b/tests/test_planner_task029.py
+index 8b869ef..ab37d71 100644
+--- a/tests/test_planner_task029.py
++++ b/tests/test_planner_task029.py
+@@ -286 +286,2 @@ def test_the_drawing_is_at_most_300_kb_the_page_without_it_at_most_100_kb_and_no
+-    assert "<script" not in page and not re.search(r"<link\b|<img\b|@import|@font-face", page)
++    assert all(a.startswith("/planner/pic/") for a in re.findall(r'<img\b[^>]*?\bsrc="([^"]*)"', page)) and len(re.findall(r"<img\b", page)) == len(re.findall(r'<img\b[^>]*?\bsrc="', page))
++    assert not re.search(r"<script|<link\b|<iframe|@import|@font-face|(?:src|href|action)=[\"'](?:[a-z]+:)?//", page)
+diff --git a/tests/test_planner_task030.py b/tests/test_planner_task030.py
+index ab649df..e426610 100644
+--- a/tests/test_planner_task030.py
++++ b/tests/test_planner_task030.py
+@@ -244 +244 @@ def test_ac1_the_section_adds_no_token_to_any_address_and_loads_nothing(kind):
+-    for marker in ("<script", "<img", "<iframe", "<link", "@import") + (("url(",) if kind == "step1" else ()):
++    for marker in ("<script", "<iframe", "<link", "@import") + (("<img", "url(",) if kind == "step1" else ()):
+@@ -245,0 +246 @@ def test_ac1_the_section_adds_no_token_to_any_address_and_loads_nothing(kind):
++    assert len(re.findall(r"<img\b", page)) == len(re.findall(r'<img\b[^>]*?\bsrc="/planner/pic/', page))
+diff --git a/tests/test_planner_task034_band.py b/tests/test_planner_task034_band.py
+index f6c4c9a..5e1bc37 100644
+--- a/tests/test_planner_task034_band.py
++++ b/tests/test_planner_task034_band.py
+@@ -34,0 +35,2 @@ def test_the_band_line_is_in_the_wording_list_in_both_languages_made_up_and_unap
++# TASK-052 (the packet's allowed change): the band line is on every step 2 page whose picture 1 is made,
++# in the page's language, and on no step 1 page and no step 2 page whose picture 1 is not made.
+@@ -36,5 +38,9 @@ def test_the_band_line_is_in_the_wording_list_in_both_languages_made_up_and_unap
+-def test_no_step_1_or_step_2_page_holds_the_band_line(lang):
+-    lines = [re.sub(r"\s+", " ", wording.text(KEY, l)) for l in LANGS]
+-    pages = [Client().get(f"/planner/{lang}/").content.decode()]                     # the step 1 form
+-    token = _token(lang)
+-    pages.append(Client().post(f"/planner/{lang}/submit/", {**BASE, "form_token": token}).content.decode())   # the step 1 plan page
++def test_the_band_line_is_only_on_a_step_2_page_whose_picture_1_is_made(lang):
++    from apps.core import policy
++    from apps.planner.models import Picture
++    from tests.test_planner_task029 import _open, _row
++
++    lines = {l: re.sub(r"\s+", " ", wording.text(KEY, l)) for l in LANGS}
++    start = _token(lang)
++    pages = [Client().get(f"/planner/{lang}/").content.decode(),                        # the step 1 form
++             Client().post(f"/planner/{lang}/submit/", {**BASE, "form_token": start}).content.decode()]
+@@ -42 +48 @@ def test_no_step_1_or_step_2_page_holds_the_band_line(lang):
+-        _, page = _confirmed(lang, values)                                              # the step 2 page, with its drawing block
++        token, page = _confirmed(lang, values)                                           # step 2, picture 1 not made
+@@ -45,14 +51,7 @@ def test_no_step_1_or_step_2_page_holds_the_band_line(lang):
+-    for page in pages:
+-        assert KEY not in page
+-        text = _plain(page)
+-        for line in lines:
+-            assert line not in text and line not in page
+-
+-
+-def test_no_template_or_module_names_the_band_line():
+-    hits = []
+-    for folder in ("apps", "templates", "config"):
+-        for path in (ROOT / folder).rglob("*"):
+-            if path.is_file() and path.suffix in (".py", ".html", ".txt") and KEY in path.read_text(encoding="utf-8", errors="ignore"):
+-                hits.append(str(path.relative_to(ROOT)))
+-    assert hits == []
++    assert all(line not in _plain(page) and line not in page and KEY not in page
++               for page in pages for line in lines.values())
++    with policy.system_scope("planner test: a made picture 1"):
++        assert Picture.objects.filter(plan_id=_row(token).pk, number=1).update(state=Picture.MADE, data=b"made up") == 1
++    page = _open(lang, token)
++    assert KEY not in page
++    assert [_plain(page).count(lines[other]) for other in LANGS] == [int(other == lang) for other in LANGS]
