@@ -273,6 +273,11 @@ def submit(request, lang):
         )
     inputs = step1.allowed_inputs(values, answers)
     plan = _make_plan(token, inputs, lang, outputs, started)
+    if plan is DAY_FULL:
+        return _message_page(
+            request, lang, wording.text("page_title", lang),
+            wording.text("message_day_limit", lang), link_to_form=True,
+        )
     if plan is PAUSED:
         return _message_page(
             request, lang, wording.text("page_title", lang),
@@ -291,6 +296,9 @@ def submit(request, lang):
 # What _make_plan returns when the Claude month has no room for a new start:
 # the submit shows the shared pause message (a plan, or None for busy, otherwise).
 PAUSED = object()
+# The same, when the day's overall limit of new plans is reached: the submit
+# shows the daily-limit message.
+DAY_FULL = object()
 
 
 def _make_plan(token, values, lang, outputs, started):
@@ -300,14 +308,26 @@ def _make_plan(token, values, lang, outputs, started):
     and only a checked text becomes a plan. Every other end leaves no row
     and counts once as withheld (failed check) or not made (no answer,
     error, refusal). Returns the plan to show, PAUSED for the shared pause
-    message, or None for the busy message. The slot is freed on every exit
+    message, DAY_FULL for the daily-limit message, or None for the busy
+    message. The slot is freed on every exit
     (ADR-006).
 
     TASK-036 (FR-008, ADR-007): before the AI is asked, the locked step
     holds the most this step 1 can cost and sets aside the most its step 2
     can cost; a start that does not fit makes no request and leaves no row
     and no entry. The request is settled on every exit, and a start that
-    shows nothing gives back its set-aside at once."""
+    shows nothing gives back its set-aside at once.
+
+    TASK-056 (FR-018, ADR-013): at most 60 new starts a day reach the AI. The
+    day's count is read here first, before the pots and the four-call limit,
+    and checked again and raised inside the locked step."""
+    if limits.day_full():
+        # A repeat of a token whose plan exists makes no request of its own.
+        existing = plans.find(token)
+        if existing is not None:
+            return existing
+        limits.count_daily_limit()
+        return DAY_FULL
     verdict = claude_money.fast_verdict()
     if verdict != claude_money.OK:
         # A repeat of a token whose plan exists makes no request of its own.
@@ -339,6 +359,9 @@ def _make_plan(token, values, lang, outputs, started):
             return plan
         claimed = plan
         verdict, admission = claude_money.admit()
+        if verdict == claude_money.DAY_FULL:
+            limits.count_daily_limit()
+            return DAY_FULL
         if verdict != claude_money.OK:
             return PAUSED if verdict == claude_money.PAUSED else None
         # TASK-048 (ADR-021 (4)): the picture gate is asked at every new step 1

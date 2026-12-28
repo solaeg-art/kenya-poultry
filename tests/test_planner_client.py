@@ -98,6 +98,8 @@ def _allowed_for(values):
 def test_ac4_every_recorded_request_holds_only_the_allowed_fields():
     tokens = []
     for lang in LANGS:
+        from apps.core import clock
+        clock.set(clock.eat(2027, 1, 11 if lang == LANGS[0] else 12, 9, 0))
         for case in ALL_FIXTURES:
             response, token = _post(lang, case["values"])
             assert response.status_code == 200

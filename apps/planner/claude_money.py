@@ -39,6 +39,10 @@ TASK-040 adds the restore (design "Rollback" steps (2) and (3), Claude pot
 only): `reconcile` rebuilds the set-asides from what each plan row holds, and
 `record_restore_correction` enters komy's "restore correction" cost.
 
+TASK-056 adds the day's overall limit of new plans (ADR-013): the locked step
+for a new step 1 checks it before both pots and raises the day's count only
+when it lets the start through.
+
 TASK-049 adds the picture pot (`picture_money`), which shares this module's
 month lock: its set-aside is written, kept and released in the same
 transactions as the Claude one, under the same reference.
@@ -53,7 +57,7 @@ from django.db import transaction
 from django.db.models import F, Q, Sum
 
 from apps.core import alerts, audit, clock
-from apps.planner import client, picture_money, picture_status
+from apps.planner import client, limits, picture_money, picture_status
 from apps.planner.models import (
     ClaudeCost, ClaudeDay, ClaudeDrawLink, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate,
     ClaudeSettings,
@@ -69,6 +73,7 @@ NO_RATE = "no_rate"      # komy has not set a rate: the busy message
 SETTINGS_CHANGED = "settings_changed"  # the running money settings differ from the recorded ones
 LATE = "late"            # a Confirm with no room for step 2 (the late-confirmer message)
 PICTURES_FULL = "pictures_full"  # inside `admit` only: given out as PAUSED
+DAY_FULL = "day_full"    # a new step 1 past the day's overall limit: the daily-limit message
 
 # The money settings (made-up design figures on test copies; the cap is
 # BR-006's). A copy may override them in its settings for tests.
@@ -332,9 +337,10 @@ def admit():
 def _admit(gate):
     """The locked step for a new step 1 (ADR-007 (1)): in one transaction on
     the current month row, (0) release every open set-aside whose release
-    time has passed, (1) check the money-settings fingerprint, (4) check
+    time has passed, (1) check the money-settings fingerprint and that the
+    day's count of new starts is below the overall limit (TASK-056), (4) check
     that recorded cost plus open amounts plus the new hold and set-aside fit
-    the cap, then write the two entries. When the picture gate is open the
+    the cap, then write the two entries and raise the day's count. When the picture gate is open the
     picture pot is checked too and its set-aside written with them (TASK-049).
     Returns (verdict, Admission); the Admission is None unless the verdict is
     OK."""
@@ -353,6 +359,9 @@ def _admit(gate):
         verdict = _decide(month.recorded_kes, _open_usd(now, include_due=True), rate, settings_ok)
         # (`include_due` only matters before `_release_due`: it has just closed
         # every set-aside due at `now`, and a closed entry is never counted.)
+        day = now.astimezone(clock.EAT).date()
+        if verdict in (OK, PAUSED) and limits.day_full(day):
+            return DAY_FULL, None
         if verdict != OK:
             return verdict, None
         pictures = picture_money.gate_open(gate)
@@ -365,6 +374,7 @@ def _admit(gate):
             release_at=now + RELEASE_AFTER)
         if pictures:
             picture_money.set_aside(aside.ref, now, release_at=aside.release_at)
+        limits.count_start(day)
     return OK, Admission(hold.ref, aside.ref, now, picture_gate=gate)
 
 

@@ -171,6 +171,18 @@ class OutcomeCount(models.Model):
     turned_away = models.PositiveIntegerField(default=0)
 
 
+class DailyLimitCount(models.Model):
+    """The day's overall limit of new plans (TASK-056, FR-018, ADR-013), one
+    row per East Africa Time day: how many new step 1 starts the locked money
+    step let through to Claude (`starts`, never a Confirm) and how many new
+    submits were turned away because the limit was reached. Platform database;
+    a day and two numbers, nothing about any farmer, plan or address."""
+
+    day = models.DateField(primary_key=True)
+    starts = models.PositiveIntegerField(default=0)
+    turned_away = models.PositiveIntegerField(default=0)
+
+
 class Step2Count(models.Model):
     """How many plans a day first became step 2 (TASK-027, FR-010): raised
     once for each plan when its Confirm attempt ends in step 2, never again
