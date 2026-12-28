@@ -1,5 +1,6 @@
 """At most four calls at once across the whole site, the outcome counts and
-the plan-time histogram (ADR-006, TASK-007).
+the plan-time histogram (ADR-006, TASK-007), and the day's overall limit of new
+plans (ADR-013, TASK-056).
 
 The limit is held in the platform database as PostgreSQL session-level
 advisory locks: four numbered slots, each taken with a non-waiting try
@@ -13,14 +14,24 @@ The counts (requested, withheld, not made, turned away by concurrency) are
 one row a day and the plan-time histogram is one row per whole second,
 both in the platform database and holding nothing about any farmer or
 plan.
+
+The day's overall limit (TASK-056) has its own row a day, `DailyLimitCount`:
+`starts` is the number of new step 1 starts the locked money step has let
+through to Claude on one East Africa Time day. Only that step raises it
+(`claude_money.admit`, under its month-row lock), so it never passes the
+limit across processes; the submit also reads it early, without a lock, to
+turn a submit away, and counts that submit in `turned_away`. The "requested"
+outcome count is apart: it counts Confirm attempts too.
 """
 from django.db import connections
 from django.db.models import F
 
 from apps.core import clock
-from apps.planner.models import OutcomeCount, PlanTimeBucket
+from apps.planner.models import DailyLimitCount, OutcomeCount, PlanTimeBucket
 
 MAX_CALLS = 4
+# New step 1 starts that may reach Claude in one East Africa Time day (FR-018).
+DAILY_STARTS = 60
 # The first number of every slot's two-number advisory lock key.
 LOCK_SPACE = 1886217582
 
@@ -67,6 +78,35 @@ def count(kind):
     day = clock.today_eat()
     OutcomeCount.objects.get_or_create(day=day)
     OutcomeCount.objects.filter(day=day).update(**{kind: F(kind) + 1})
+
+
+def day_full(day=None):
+    """Whether the day's (today's) overall limit of new starts is reached."""
+    return DailyLimitCount.objects.filter(
+        day=day or clock.today_eat(), starts__gte=DAILY_STARTS).exists()
+
+
+def _raise_daily_limit(day, field):
+    DailyLimitCount.objects.get_or_create(day=day)
+    DailyLimitCount.objects.filter(day=day).update(**{field: F(field) + 1})
+
+
+def count_start(day):
+    """Add one new start to the day's overall count. Only the locked money
+    step calls this, in its own transaction."""
+    _raise_daily_limit(day, "starts")
+
+
+def count_daily_limit():
+    """Add one to today's count of submits turned away by the day's overall
+    limit."""
+    _raise_daily_limit(clock.today_eat(), "turned_away")
+
+
+def daily_limit_turn_aways():
+    """{day: submits turned away by the day's overall limit}, for the days
+    that had any."""
+    return dict(DailyLimitCount.objects.filter(turned_away__gt=0).values_list("day", "turned_away"))
 
 
 def record_time(seconds):

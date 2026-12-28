@@ -5,7 +5,8 @@ It reads only counters in the platform database: `OutcomeCount` (asked for,
 withheld, not made, turned away because four were already running; one row a
 day), `InvalidInputCount` (refused as not fitting; one row a day) and
 `TableErrorCount` (a table gap, or cases out of order at run time; one row a
-day). The days are East Africa Time days, as the counters keep them, so a
+day). Submits turned away by the day's overall limit (`DailyLimitCount`,
+TASK-056) are shown as text lines. The days are East Africa Time days, as the counters keep them, so a
 month is the calendar month in East Africa Time. The page shows no plan, id,
 token, answer, text, link or list of plans, and no plan-time histogram. The
 counts of the retired limits list check are no longer shown (their models go
@@ -16,7 +17,7 @@ authenticator step) and stays available when the planner switch is off
 from decimal import ROUND_DOWN, Decimal
 
 from apps.core import clock
-from apps.planner import claude_money, picture_money, picture_status, pictures, wording
+from apps.planner import claude_money, limits, picture_money, picture_status, pictures, wording
 from apps.planner.models import ClaudeDay, ClaudeEvent, InvalidInputCount, OutcomeCount, Step2Count, TableErrorCount
 from apps.web import backoffice as bo
 from apps.web.decorators import komy_required
@@ -49,6 +50,24 @@ def monthly(days):
         for name in FIELDS:
             total[name] += entry[name]
     return months
+
+
+def _daily_limit_lines():
+    """Submits turned away by the overall limit of new plans a day, per month
+    and per day in East Africa Time (TASK-056, FR-018). Text only, so the two
+    tables keep their columns: counts, no plan, answer or address."""
+    days = limits.daily_limit_turn_aways()
+    if not days:
+        return ["No new plan has been turned away by the daily limit across Kenya."]
+    months = {}
+    for day, number in days.items():
+        month = day.strftime("%Y-%m")
+        months[month] = months.get(month, 0) + number
+    lines = ["Turned away by the daily limit across Kenya (East Africa Time).", "Each month:"]
+    lines += [f"  {month}: {months[month]}" for month in sorted(months, reverse=True)]
+    lines.append("Each day:")
+    lines += [f"  {day.isoformat()}: {days[day]}" for day in sorted(days, reverse=True)]
+    return ["\n".join(lines)]
 
 
 def _rate_lines():
@@ -195,7 +214,7 @@ def counts(request):
     months = monthly(days)
     month_rows = [[month] + [months[month][f] for f in FIELDS] for month in sorted(months, reverse=True)]
     day_rows = [[day.isoformat()] + [days[day][f] for f in FIELDS] for day in sorted(days, reverse=True)]
-    return bo.page(request, wording.text("komy_title", "en"), text=_rate_lines() + _money_lines() + _pot_lines() + _picture_lines(), tables=[
+    return bo.page(request, wording.text("komy_title", "en"), text=_rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines(), tables=[
         bo.table("Each month (East Africa Time)", ["Month"] + HEADERS, month_rows),
         bo.table("Each day (East Africa Time)", ["Day"] + HEADERS, day_rows),
     ], forms=[

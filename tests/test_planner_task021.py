@@ -418,6 +418,8 @@ def _strings(value):
 def test_ac4_every_recorded_request_holds_only_the_allowed_fields_the_table_numbers_and_the_slot_list():
     typed = []
     for lang in LANGS:
+        from apps.core import clock
+        clock.set(clock.eat(2027, 1, 11 if lang == LANGS[0] else 12, 9, 0))
         for case in ALL_FIXTURES:
             values = case_by_name(case["name"])
             token = _token()
