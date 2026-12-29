@@ -61,9 +61,9 @@ def _token():
     return re.search(r'name="form_token" value="([0-9a-f]{64})"', page).group(1)
 
 
-def _post(lang, values, token=None):
+def _post(lang, values, token=None, **sent):
     token = token or _token()
-    return Client().post(f"/planner/{lang}/submit/", {**values, "form_token": token}), token
+    return Client(**sent).post(f"/planner/{lang}/submit/", {**values, "form_token": token}), token
 
 
 # --------------------------------------------------------------- AC4
@@ -101,7 +101,7 @@ def test_ac4_every_recorded_request_holds_only_the_allowed_fields():
         from apps.core import clock
         clock.set(clock.eat(2027, 1, 11 if lang == LANGS[0] else 12, 9, 0))
         for case in ALL_FIXTURES:
-            response, token = _post(lang, case["values"])
+            response, token = _post(lang, case["values"], REMOTE_ADDR=f"192.0.2.{len(tokens) + 1}")
             assert response.status_code == 200
             tokens.append(token)
     recorded = standin.requests()

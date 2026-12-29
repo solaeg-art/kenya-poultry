@@ -9,6 +9,7 @@ import datetime as dt
 from decimal import Decimal
 
 import pytest
+from django.test import Client
 
 from apps.core import clock
 from apps.planner import claude_money, jobs, picture_money, picture_status, plans, standin
@@ -44,8 +45,8 @@ def at(day, hour=10, minute=0):
     clock.set(clock.eat(2027, 3, day, hour, minute))
 
 
-def start():
-    token, html = submit()
+def start(**sent):
+    token, html = submit(Client(**sent))
     assert shown(html)
     return token
 
@@ -183,7 +184,7 @@ def test_ac3_a_confirm_at_the_release_time_is_kept_or_late_checked_never_both(be
 @pytest.mark.django_db(databases=["default", "audit", "planner"], transaction=True)
 def test_ac3_the_sweep_and_confirms_together_never_keep_and_release_one():
     at(1)
-    tokens = [start() for _ in range(6)]
+    tokens = [start(REMOTE_ADDR=f"192.0.2.{n // 5 + 1}") for n in range(6)]
     refs = [row(token).set_aside_ref for token in tokens]
     clock.set(clock.eat(2027, 3, 8, 10, 0) - dt.timedelta(seconds=1))
 

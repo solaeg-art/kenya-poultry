@@ -80,9 +80,9 @@ def _token(lang="en"):
     return re.search(r'name="form_token" value="([0-9a-f]{64})"', page).group(1)
 
 
-def _confirmed(lang, values):
+def _confirmed(lang, values, **sent):
     token = _token(lang)
-    assert Client().post(f"/planner/{lang}/submit/", {**values, "form_token": token}).status_code == 200
+    assert Client(**sent).post(f"/planner/{lang}/submit/", {**values, "form_token": token}).status_code == 200
     response = Client().post(f"/planner/{lang}/confirm/", {"form_token": token})
     assert response.status_code == 200
     return token, response.content.decode()
@@ -261,7 +261,7 @@ def test_the_drawing_line_is_on_a_land_short_plan_in_metres_and_feet_single_and_
         assert roots[0].get("data-overrun") == "yes" and roots[0].get("data-unit") == values.get("unit", "metres")
         assert line not in _plain(_without_block(page))
     for name, values in {**t29.MONEY_ONLY_SHORT, **t29.FITTING}.items():
-        token, page = _confirmed(lang, values)
+        token, page = _confirmed(lang, values, REMOTE_ADDR=f"192.0.2.{[*t29.MONEY_ONLY_SHORT, *t29.FITTING].index(name) // 5 + 1}")
         s2 = _row(token).outputs
         assert s2["base"]["land_more"] is None, name
         assert line not in _plain(page), name

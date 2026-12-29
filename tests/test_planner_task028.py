@@ -89,9 +89,9 @@ def _token(lang="en"):
     return re.search(r'name="form_token" value="([0-9a-f]{64})"', page).group(1)
 
 
-def _submit_values(lang, values):
+def _submit_values(lang, values, **sent):
     token = _token(lang)
-    response = Client().post(f"/planner/{lang}/submit/", {**values, "form_token": token})
+    response = Client(**sent).post(f"/planner/{lang}/submit/", {**values, "form_token": token})
     assert response.status_code == 200
     return token
 
@@ -136,8 +136,8 @@ def _kinds(values):
     return [kind for kind in TYPES if values.get("type_" + kind)]
 
 
-def _confirmed(lang, values):
-    token = _submit_values(lang, values)
+def _confirmed(lang, values, **sent):
+    token = _submit_values(lang, values, **sent)
     page = _confirm(lang, token)
     return token, page
 
@@ -522,7 +522,7 @@ def test_the_roadmap_is_laid_out_per_type_with_numbers_written_by_the_planner_in
     for name in ("fr002_example", "broilers_only", "kienyeji_only", "three_types"):
         values = case_by_name(name)
         for lang in LANGS:
-            token, page = _confirmed(lang, values)
+            token, page = _confirmed(lang, values, REMOTE_ADDR=f"192.0.2.{LANGS.index(lang) + 1}")
             plain = _plain(page)
             groups = _steps(token)
             assert [g["type"] for g in groups] == _kinds(values)
@@ -590,7 +590,7 @@ def test_no_medicine_vaccine_product_dose_schedule_or_diagnosis_appears_anywhere
     # the rendered pages, each type and a mix, both languages (fixed text included)
     for name in ("fr002_example", "broilers_only", "kienyeji_only", "three_types", "small_flock"):
         for lang in LANGS:
-            _, page = _confirmed(lang, case_by_name(name))
+            _, page = _confirmed(lang, case_by_name(name), REMOTE_ADDR=f"192.0.2.{LANGS.index(lang) + 1}")
             plain = _plain(page)
             for list_name, pattern in lists.items():
                 assert not pattern.search(plain), (name, lang, list_name, pattern.search(plain).group(0))
@@ -606,7 +606,7 @@ def test_no_medicine_vaccine_product_dose_schedule_or_diagnosis_appears_anywhere
                 assert not check._PLAIN[list_name].search(entry[lang]), (key, lang, list_name)
     for name in ("fr002_example", "broilers_only", "kienyeji_only", "three_types", "small_flock"):
         for lang in LANGS:
-            _, page = _confirmed(lang, case_by_name(name))
+            _, page = _confirmed(lang, case_by_name(name), REMOTE_ADDR=f"192.0.2.{LANGS.index(lang) + 3}")
             plain = _plain(page)
             start = plain.index(wording.text("step2.materials_heading", lang))
             end = plain.index(wording.text("step1_notes_heading", lang))
@@ -928,7 +928,7 @@ def test_a_reply_with_the_wrong_sections_is_withheld_and_counted(how):
 def test_the_step_2_stand_in_reply_reaches_the_page_for_each_type_and_a_mix_with_no_unfilled_slot():
     for name in ("fr002_example", "broilers_only", "kienyeji_only", "three_types"):
         for lang in LANGS:
-            token, page = _confirmed(lang, case_by_name(name))
+            token, page = _confirmed(lang, case_by_name(name), REMOTE_ADDR=f"192.0.2.{LANGS.index(lang) + 1}")
             row = _row(token)
             assert row.state == Plan.STATE_STEP2
             assert list(check.stored_sections(row.result, check.step2_layout(_kinds(case_by_name(name))))) == \
