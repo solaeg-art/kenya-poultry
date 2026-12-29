@@ -17,10 +17,14 @@ reached.
 Every call is held to the budget counted from the submit (ADR-006): the
 call runs in its own thread and the client stops waiting at the
 deadline. Every refusal, error, silence or overrun ends as a Failure and
-is never retried.
+is never retried. A Failure that came from an HTTP error answer also
+carries its form (TASK-058, FR-012): status, type, code and whether
+`retry-after` was present; never the message text.
 """
+import re
 import threading
 import time
+from typing import NamedTuple
 
 from django.conf import settings
 
@@ -149,13 +153,42 @@ ERROR = "error"
 REFUSAL = "refusal"
 
 
+# An error type or code is a short identifier; anything else an answer puts
+# there is replaced, so free text can never reach an alert.
+_IDENTIFIER = re.compile(r"[A-Za-z0-9_.-]{1,40}")
+UNREADABLE = "unreadable"
+
+
+class Form(NamedTuple):
+    """One HTTP error answer, by the four things it is classed by."""
+
+    status: int
+    type: str | None
+    code: str | None
+    retry_after: bool
+
+
+def _identifier(value):
+    if value is None:
+        return None
+    if isinstance(value, str) and _IDENTIFIER.fullmatch(value):
+        return value
+    return UNREADABLE
+
+
+def _form(status, type_, code, retry_after):
+    return Form(int(status), _identifier(type_), _identifier(code), bool(retry_after))
+
+
 class Failure(Exception):
     """No usable answer: kind is NO_ANSWER (silence or the budget), ERROR
-    or REFUSAL. All three end in the busy message and count as not made."""
+    or REFUSAL. All three end in the busy message and count as not made.
+    `form` is the Form of an HTTP error answer, or None when there was none."""
 
-    def __init__(self, kind):
+    def __init__(self, kind, form=None):
         super().__init__(kind)
         self.kind = kind
+        self.form = form
 
 
 def budget_seconds():
@@ -214,7 +247,11 @@ def _real_answer(request, timeout, layout="step1"):
     import anthropic
 
     client = anthropic.Anthropic(api_key=api_key, timeout=timeout, **REAL_CLIENT_OPTIONS)
-    message = client.messages.create(**_real_messages_kwargs(request, layout))
+    try:
+        message = client.messages.create(**_real_messages_kwargs(request, layout))
+    except anthropic.APIStatusError as error:
+        raise Failure(ERROR, _form(error.status_code, error.type, error.error_code,
+                                   "retry-after" in error.response.headers)) from None
     return "".join(block.text for block in message.content if block.type == "text")
 
 
@@ -242,7 +279,10 @@ def ask(inputs, lang, rules, started, layout="step1", kinds=None):
         except standin.Refused:
             box["failure"] = REFUSAL
         except Failure as failure:
-            box["failure"] = failure.kind
+            box["failure"], box["form"] = failure.kind, failure.form
+        except standin.Answered as answered:
+            box["failure"] = ERROR
+            box["form"] = _form(answered.status, answered.type, answered.code, answered.retry_after)
         except Exception:  # noqa: BLE001 - every error ends the same way
             box["failure"] = ERROR
 
@@ -252,7 +292,7 @@ def ask(inputs, lang, rules, started, layout="step1", kinds=None):
     if thread.is_alive():
         raise Failure(NO_ANSWER)
     if "failure" in box:
-        raise Failure(box["failure"])
+        raise Failure(box["failure"], box.get("form"))
     reply = box.get("reply")
     if not isinstance(reply, str) or not reply.strip():
         raise Failure(NO_ANSWER)
