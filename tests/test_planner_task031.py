@@ -128,7 +128,7 @@ def test_ac3_the_weights_at_the_final_head_are_within_the_limits(lang, capsys):
     rows.append((lang, "form [no fixture: the empty form]", form, None))
     for name, values in (("step 1, largest mix [fixture t29.LARGEST_MIX largest_mix]", t29.LARGEST_MIX["largest_mix"]),
                          ("step 1, far too small [fixture planner_step1_evidence.CASE3_LAND on BASE]", {**BASE, **CASE3_LAND})):
-        page = Client().post(f"/planner/{lang}/submit/", {**values, "form_token": _token(lang)}).content
+        page = Client(REMOTE_ADDR="192.0.2.1").post(f"/planner/{lang}/submit/", {**values, "form_token": _token(lang)}).content
         assert wording.text("plan_title", lang) in _plain(page.decode())
         assert len(page) <= 100_000, (lang, name, len(page))
         rows.append((lang, name, len(page), None))

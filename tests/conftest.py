@@ -95,3 +95,13 @@ def planner_made_up_exchange_rate(request):
     request.getfixturevalue("db")
     ClaudeRate.objects.create(kes_per_usd=Decimal("100"), set_at=clock.now())
     yield
+
+
+@pytest.fixture(autouse=True)
+def planner_address_counts_emptied():
+    """TASK-057: the per-address counts of new plans live in process memory,
+    so each test starts with none."""
+    from apps.planner import address_limit
+
+    address_limit.reset()
+    yield

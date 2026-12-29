@@ -31,7 +31,9 @@ class PlannerRouter:
         # TASK-051: picture holds, call leases, the loop's heartbeat and the counts.
         "picturehold", "picturelease", "pictureloop", "picturecount",
         # TASK-056: the day's overall count of new starts and the submits it turned away.
-        "dailylimitcount"})
+        "dailylimitcount",
+        # TASK-057: submits turned away by the per-address limit (a day and a number).
+        "addressturnawaycount"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

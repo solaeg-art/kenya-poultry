@@ -423,7 +423,7 @@ def test_ac4_every_recorded_request_holds_only_the_allowed_fields_the_table_numb
         for case in ALL_FIXTURES:
             values = case_by_name(case["name"])
             token = _token()
-            response = Client().post(f"/planner/{lang}/submit/", {
+            response = Client(REMOTE_ADDR=f"192.0.2.{len(typed) + 1}").post(f"/planner/{lang}/submit/", {
                 **values, "form_token": token,
                 # things a request must never carry, posted on purpose
                 "name": "Made Up Person", "phone": "0700000000", "link": "https://example.invalid/x",

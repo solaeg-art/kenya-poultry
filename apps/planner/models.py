@@ -183,6 +183,16 @@ class DailyLimitCount(models.Model):
     turned_away = models.PositiveIntegerField(default=0)
 
 
+class AddressTurnAwayCount(models.Model):
+    """New submits turned away by the limit of new plans a day from one
+    internet address (TASK-057, DEC-015), one row per East Africa Time day.
+    Platform database; a day and a number, no address. The per-address counts
+    themselves are never stored."""
+
+    day = models.DateField(primary_key=True)
+    turned_away = models.PositiveIntegerField(default=0)
+
+
 class Step2Count(models.Model):
     """How many plans a day first became step 2 (TASK-027, FR-010): raised
     once for each plan when its Confirm attempt ends in step 2, never again

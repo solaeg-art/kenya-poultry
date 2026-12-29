@@ -48,7 +48,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    check, claude_money, client, fields, house_view, limits, picture_request, picture_status, pictures, plans,
+    address_limit, check, claude_money, client, fields, house_view, limits, picture_request, picture_status, pictures, plans,
     site_plan, step1, step2, step2_wording, tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
@@ -272,36 +272,42 @@ def submit(request, lang):
             link_to_form=True,
         )
     inputs = step1.allowed_inputs(values, answers)
-    plan = _make_plan(token, inputs, lang, outputs, started)
-    if plan is DAY_FULL:
+    start = address_limit.Start(address_limit.client_address(request))
+    try:
+        plan = _make_plan(token, inputs, lang, outputs, started, start)
+        if plan is DAY_FULL:
+            return _message_page(
+                request, lang, wording.text("page_title", lang),
+                wording.text("message_day_limit", lang), link_to_form=True,
+            )
+        if plan is PAUSED:
+            return _message_page(
+                request, lang, wording.text("page_title", lang),
+                wording.text("message_pause", lang), link_to_form=True,
+            )
+        if plan is not None and plan.state == plan.STATE_PRELIMINARY:
+            page = _plan_page(request, lang, plan, token)
+            start.shown()
+            return page
+        if plan is not None and plan.state == plan.STATE_STEP2:
+            return _step2_page(request, lang, plan, token)
         return _message_page(
             request, lang, wording.text("page_title", lang),
-            wording.text("message_day_limit", lang), link_to_form=True,
+            wording.text("message_busy", lang), link_to_form=True,
         )
-    if plan is PAUSED:
-        return _message_page(
-            request, lang, wording.text("page_title", lang),
-            wording.text("message_pause", lang), link_to_form=True,
-        )
-    if plan is not None and plan.state == plan.STATE_PRELIMINARY:
-        return _plan_page(request, lang, plan, token)
-    if plan is not None and plan.state == plan.STATE_STEP2:
-        return _step2_page(request, lang, plan, token)
-    return _message_page(
-        request, lang, wording.text("page_title", lang),
-        wording.text("message_busy", lang), link_to_form=True,
-    )
+    finally:
+        start.end()
 
 
 # What _make_plan returns when the Claude month has no room for a new start:
 # the submit shows the shared pause message (a plan, or None for busy, otherwise).
 PAUSED = object()
-# The same, when the day's overall limit of new plans is reached: the submit
-# shows the daily-limit message.
+# The same, when the day's overall limit of new plans, or the limit from one
+# address, is reached: the submit shows the daily-limit message.
 DAY_FULL = object()
 
 
-def _make_plan(token, values, lang, outputs, started):
+def _make_plan(token, values, lang, outputs, started, start):
     """Flow 2b to 3: at most four calls at once across the whole site (a
     fifth is turned away at once, with no row and no request), the token
     claimed once, the AI asked once inside the budget, its text checked,
@@ -320,7 +326,12 @@ def _make_plan(token, values, lang, outputs, started):
 
     TASK-056 (FR-018, ADR-013): at most 60 new starts a day reach the AI. The
     day's count is read here first, before the pots and the four-call limit,
-    and checked again and raised inside the locked step."""
+    and checked again and raised inside the locked step.
+
+    TASK-057 (FR-018, DEC-015): at most 5 a day from one address, shown and
+    running. `start` is read after the overall limit and the money check (a
+    paused month says so to every address) and before the four-call limit, and taken only once a slot is held and the token is claimed, so a
+    submit turned away or a repeated tap never counts."""
     if limits.day_full():
         # A repeat of a token whose plan exists makes no request of its own.
         existing = plans.find(token)
@@ -335,6 +346,12 @@ def _make_plan(token, values, lang, outputs, started):
         if existing is not None:
             return existing
         return PAUSED if verdict == claude_money.PAUSED else None
+    if start.full():
+        existing = plans.find(token)
+        if existing is not None:
+            return existing
+        address_limit.count_turn_away()
+        return DAY_FULL
     slot = limits.try_acquire()
     if slot is None:
         # A repeat of a token whose plan exists makes no call of its own,
@@ -358,6 +375,10 @@ def _make_plan(token, values, lang, outputs, started):
             # own (TASK-005 AC6): the plan once preliminary, else busy.
             return plan
         claimed = plan
+        if not start.take():
+            # Others from this address took the last places since the read above.
+            address_limit.count_turn_away()
+            return DAY_FULL
         verdict, admission = claude_money.admit()
         if verdict == claude_money.DAY_FULL:
             limits.count_daily_limit()

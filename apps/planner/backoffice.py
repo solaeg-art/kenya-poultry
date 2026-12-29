@@ -17,7 +17,7 @@ authenticator step) and stays available when the planner switch is off
 from decimal import ROUND_DOWN, Decimal
 
 from apps.core import clock
-from apps.planner import claude_money, limits, picture_money, picture_status, pictures, wording
+from apps.planner import address_limit, claude_money, limits, picture_money, picture_status, pictures, wording
 from apps.planner.models import ClaudeDay, ClaudeEvent, InvalidInputCount, OutcomeCount, Step2Count, TableErrorCount
 from apps.web import backoffice as bo
 from apps.web.decorators import komy_required
@@ -64,6 +64,24 @@ def _daily_limit_lines():
         month = day.strftime("%Y-%m")
         months[month] = months.get(month, 0) + number
     lines = ["Turned away by the daily limit across Kenya (East Africa Time).", "Each month:"]
+    lines += [f"  {month}: {months[month]}" for month in sorted(months, reverse=True)]
+    lines.append("Each day:")
+    lines += [f"  {day.isoformat()}: {days[day]}" for day in sorted(days, reverse=True)]
+    return ["\n".join(lines)]
+
+
+def _address_limit_lines():
+    """Submits turned away by the limit of new plans a day from one internet
+    address, per month and per day in East Africa Time (TASK-057). Text only:
+    counts, no address."""
+    days = address_limit.turn_aways()
+    if not days:
+        return ["No new plan has been turned away by the daily limit for one internet address."]
+    months = {}
+    for day, number in days.items():
+        month = day.strftime("%Y-%m")
+        months[month] = months.get(month, 0) + number
+    lines = ["Turned away by the daily limit for one internet address (East Africa Time).", "Each month:"]
     lines += [f"  {month}: {months[month]}" for month in sorted(months, reverse=True)]
     lines.append("Each day:")
     lines += [f"  {day.isoformat()}: {days[day]}" for day in sorted(days, reverse=True)]
@@ -214,7 +232,7 @@ def counts(request):
     months = monthly(days)
     month_rows = [[month] + [months[month][f] for f in FIELDS] for month in sorted(months, reverse=True)]
     day_rows = [[day.isoformat()] + [days[day][f] for f in FIELDS] for day in sorted(days, reverse=True)]
-    return bo.page(request, wording.text("komy_title", "en"), text=_rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines(), tables=[
+    return bo.page(request, wording.text("komy_title", "en"), text=_rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines() + _address_limit_lines(), tables=[
         bo.table("Each month (East Africa Time)", ["Month"] + HEADERS, month_rows),
         bo.table("Each day (East Africa Time)", ["Day"] + HEADERS, day_rows),
     ], forms=[
