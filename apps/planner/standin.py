@@ -4,7 +4,9 @@ The fake AI that replaces Claude on every copy. It records every request
 it receives (so a request under way is already counted), answers with a
 made-up slot-only reply in the fixed layout (ADR-004), and can be told,
 for tests and staging drills, to answer with scripted text, to be slow,
-to stay silent, to refuse or to fail. It never contacts a network and
+to stay silent, to refuse or to fail, or (TASK-058) to give one HTTP
+error answer by its status, type, code and `retry-after` presence. It never
+contacts a network and
 holds no key (VER-205, CON-004): requests are kept in memory only.
 
 Delay by configuration: the environment variable
@@ -27,6 +29,8 @@ SILENT = "silent"
 REFUSE = "refuse"
 ERROR = "error"
 MODES = (GOOD, TEXT, SILENT, REFUSE, ERROR)
+# Set by answer() only, never by behave() or the environment.
+_ANSWERED = "answered"
 
 # TASK-036: the made-up cost, in US dollars, the stand-in reports for every
 # reply (a test copy has no bill); a test sets another with usage().
@@ -51,12 +55,24 @@ class Failed(Exception):
     """The stand-in broke or stayed silent."""
 
 
+class Answered(Failed):
+    """The stand-in gave an HTTP error answer (TASK-058)."""
+
+    def __init__(self, status, type, code, retry_after):  # noqa: A002 - the API's own field name
+        super().__init__("answered")
+        self.status = status
+        self.type = type
+        self.code = code
+        self.retry_after = retry_after
+
+
 _LOCK = threading.Lock()
 _requests = []
 _delays = []
 _delay_seconds = 0.0
 _mode = GOOD
 _scripted = None
+_answer = None
 _stop = threading.Event()
 _rng = None
 _usage_usd = DEFAULT_USAGE_USD
@@ -116,6 +132,14 @@ def behave(mode):
         raise ValueError(mode)
     with _LOCK:
         _mode = mode
+
+
+def answer(status, type, code=None, retry_after=False):  # noqa: A002 - the API's own field name
+    """Answer every later request with this HTTP error answer."""
+    global _mode, _answer
+    with _LOCK:
+        _mode = _ANSWERED
+        _answer = (status, type, code, retry_after)
 
 
 def _kinds_of(inputs):
@@ -179,6 +203,7 @@ def record(inputs, lang, rules=None, layout="step1", kinds=None):
         delay = _delay_seconds + env_delay
         mode = _mode
         scripted = _scripted
+        error_answer = _answer
         stop = _stop
         usd = _usage_usd
         _delays.append(delay)
@@ -193,6 +218,8 @@ def record(inputs, lang, rules=None, layout="step1", kinds=None):
         raise Refused("refused")
     if mode == ERROR:
         raise Failed("error")
+    if mode == _ANSWERED:
+        raise Answered(*error_answer)
     if mode == TEXT:
         return _reply(scripted(request) if callable(scripted) else scripted, usd)
     return _reply(text(lang, layout, kinds if kinds else _kinds_of(inputs)), usd)

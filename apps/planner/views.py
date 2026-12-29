@@ -48,7 +48,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    address_limit, check, claude_money, client, fields, house_view, limits, picture_request, picture_status, pictures, plans,
+    address_limit, check, claude_alerts, claude_money, client, fields, house_view, limits, picture_request, picture_status, pictures, plans,
     site_plan, step1, step2, step2_wording, tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
@@ -400,9 +400,10 @@ def _make_plan(token, values, lang, outputs, started, start):
         try:
             asked = True
             reply = client.ask(values, lang, slots, started)
-        except client.Failure:
+        except client.Failure as failure:
             limits.count(limits.NOT_MADE)
             outcome = (None, False)
+            claude_alerts.refusal(failure.form)
             return None
         cost = getattr(reply, "usd", None)
         try:
@@ -1245,9 +1246,10 @@ def _make_step2(request, lang, plan, token, started):
             asked = True
             reply = client.ask(plan.inputs, lang, slots, started, layout="step2",
                                kinds=outputs["kinds"])
-        except client.Failure:
+        except client.Failure as failure:
             limits.count(limits.NOT_MADE)
             outcome = (None, False)
+            claude_alerts.refusal(failure.form)
             return _busy(request, lang)
         cost = getattr(reply, "usd", None)
         try:

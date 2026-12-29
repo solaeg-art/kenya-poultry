@@ -9,15 +9,16 @@ on the call slots and never waits for a running request.
 
 The sweep runs no other check (TASK-023 removed the daily limits list
 check, ADR-016 (5)) except the daily alert while no exchange rate is set
-(TASK-036), the hourly release of due Claude set-asides (TASK-037) and, on the 1st, komy's monthly
-summary (TASK-039); its run record holds only the two numbers.
+(TASK-036), the hourly release of due Claude set-asides (TASK-037), on the 1st, komy's monthly
+summary (TASK-039) and, over the day just ended, the withheld and not-made
+shares (TASK-058); its run record holds only the two numbers.
 """
 import logging
 
 from django.db import Error as DatabaseFailure
 from django.db import connections
 
-from apps.planner import claude_money, picture_loop, picture_status, plans
+from apps.planner import claude_alerts, claude_money, picture_loop, picture_status, plans
 from apps.planner.models import ClaudeTidyRun
 
 log = logging.getLogger(__name__)
@@ -53,6 +54,15 @@ def _picture_alerts():
         log.exception("the picture alerts could not be checked")
 
 
+def _share_alerts():
+    """komy's alerts about the day just ended (TASK-058). Its failure is
+    logged, not raised, so it can never stop the hourly money steps."""
+    try:
+        claude_alerts.judge_ended_day()
+    except Exception:  # noqa: BLE001 - the hourly money steps must not depend on the alerts
+        log.exception("the day's shares could not be judged")
+
+
 def pictures():
     """The body of the `planner_pictures` job: keep the picture loop alive and
     return at once (TASK-051, ADR-020 (1))."""
@@ -82,6 +92,7 @@ def sweep():
         picture_loop.stop_holds()
         _monthly_summary()
         _picture_alerts()
+        _share_alerts()
         try:
             cleared = plans.clear_stale_attempts()
             deleted = plans.delete_expired()
