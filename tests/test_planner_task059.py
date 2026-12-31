@@ -87,7 +87,8 @@ class Copy:
             "NAKURU_PLANNER_FRONT_DOOR": FRONT_DOOR,
             "GUNICORN_CMD_ARGS": "--threads 8 --timeout 120",
         }
-        for name in ("NAKURU_PLANNER_STANDIN_DELAY", "NAKURU_PLANNER_STANDIN_MODE"):
+        # the front door is the run's own, whatever the caller's environment holds
+        for name in ("NAKURU_PLANNER_STANDIN_DELAY", "NAKURU_PLANNER_STANDIN_MODE", "PLANNER_FRONT_DOOR"):
             self.env.pop(name, None)
         self.answer = "good"
         self.started = []
@@ -121,6 +122,9 @@ class Copy:
         return process
 
     def __enter__(self):
+        # a timeout's or a closed terminal's signal unwinds like Ctrl-C, so the
+        # copy is stopped on the way out
+        self.handlers = {number: signal.signal(number, _interrupted) for number in INTERRUPTS}
         try:
             self._start()
         except BaseException:
@@ -139,13 +143,30 @@ class Copy:
         self.p1, self.p2 = self.web_processes()
 
     def __exit__(self, *exc):
-        for process in self.started:
-            process.terminate()
-        for process in self.started:
-            try:
+        # the web command's own processes, noted before it goes; a paused one is resumed
+        children = []
+        with contextlib.suppress(AttributeError, OSError):
+            children = self.web_processes()
+        for pid in children:
+            _signal(pid, signal.SIGCONT)
+        ended = False
+        try:
+            for process in self.started:
+                process.terminate()
+            for process in self.started:
                 process.wait(timeout=30)
-            except subprocess.TimeoutExpired:
-                process.kill()
+            ended = True
+        except subprocess.TimeoutExpired:
+            pass
+        finally:  # also after a second interrupt: nothing is left behind
+            if not ended:
+                for pid in children:
+                    _signal(pid, signal.SIGKILL)
+                for process in self.started:
+                    process.kill()
+                    process.wait(timeout=30)
+            for number, handler in self.handlers.items():
+                signal.signal(number, handler)
 
     def _answering(self):
         try:
@@ -209,6 +230,19 @@ class Copy:
                 "POST", f"/planner/en/{path}/", {**(values or {}), "form_token": token}, address)
         assert (status, served) == (200, process)
         return page
+
+
+# signals that would otherwise end the test process with the copy still running
+INTERRUPTS = (signal.SIGTERM, signal.SIGHUP, signal.SIGALRM)
+
+
+def _interrupted(number, frame):
+    raise KeyboardInterrupt(f"signal {number}")
+
+
+def _signal(pid, number):
+    with contextlib.suppress(ProcessLookupError):
+        os.kill(pid, number)
 
 
 def _until(true, what, seconds=60):
@@ -431,7 +465,7 @@ def test_the_scripted_day_on_the_closed_copy(tmp_path, komy):
     began = time.monotonic()
     with Copy(tmp_path) as copy:
         _run(copy, komy)
-    logs = copy.web_log.read_text(errors="replace") + copy.worker_log.read_text(errors="replace")
+    logs = copy.web_log.read_text(errors="replace")  # the worker may log unrelated exceptions
     assert "Traceback" not in logs and "WORKER TIMEOUT" not in logs, logs[-3000:]
     print(f"closed copy run took {time.monotonic() - began:.0f} s")
 

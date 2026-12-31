@@ -21,6 +21,8 @@ is never retried. A Failure that came from an HTTP error answer also
 carries its form (TASK-058, FR-012): status, type, code and whether
 `retry-after` was present; never the message text.
 """
+import hashlib
+import json
 import re
 import threading
 import time
@@ -160,12 +162,30 @@ UNREADABLE = "unreadable"
 
 
 class Form(NamedTuple):
-    """One HTTP error answer, by the four things it is classed by."""
+    """One HTTP error answer, by the four things it is classed by. `digest`
+    stands for the raw type and code, which `type` and `code` may not show."""
 
     status: int
     type: str | None
     code: str | None
     retry_after: bool
+    digest: str | None = None
+
+
+def raw_digest(type_, code):
+    """A fixed-length stand-in for a raw type and code of any JSON kind: equal
+    values give equal digests, and no text of either can be read in it."""
+    return hashlib.sha256(json.dumps([type_, code], sort_keys=True).encode()).hexdigest()
+
+
+def _body_code(body):
+    """`error.details.error_code` as the answer holds it, of any JSON kind
+    (the library's `error_code` drops all but text)."""
+    for key in ("error", "details", "error_code"):
+        if not isinstance(body, dict):
+            return None
+        body = body.get(key)
+    return body
 
 
 def _identifier(value):
@@ -177,7 +197,8 @@ def _identifier(value):
 
 
 def _form(status, type_, code, retry_after):
-    return Form(int(status), _identifier(type_), _identifier(code), bool(retry_after))
+    return Form(int(status), _identifier(type_), _identifier(code), bool(retry_after),
+                raw_digest(type_, code))
 
 
 class Failure(Exception):
@@ -250,7 +271,7 @@ def _real_answer(request, timeout, layout="step1"):
     try:
         message = client.messages.create(**_real_messages_kwargs(request, layout))
     except anthropic.APIStatusError as error:
-        raise Failure(ERROR, _form(error.status_code, error.type, error.error_code,
+        raise Failure(ERROR, _form(error.status_code, error.type, _body_code(error.body),
                                    "retry-after" in error.response.headers)) from None
     return "".join(block.text for block in message.content if block.type == "text")
 

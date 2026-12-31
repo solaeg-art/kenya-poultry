@@ -505,11 +505,13 @@ def test_ac5_no_address_is_kept_anywhere_and_komys_page_shows_the_count_only(
         standin.behave("good")
 
         # a real web process, its gunicorn and planner output captured
-        clock.reset()
-        today = clock.today_eat()
+        from tests.planner_closed_copy import write_control     # its clock is set from a file
+        today, control = dt.date(2027, 1, 13), tmp_path / "control.json"  # its day: never DAY
         state(0, month=today.replace(day=1))
         server = OneWorker()
         server.env["NAKURU_PLANNER_FRONT_DOOR"] = "127.0.0.1"
+        write_control(control, clock.eat(today.year, today.month, today.day, 9, 0), "good")
+        server.env.update(DJANGO_SETTINGS_MODULE="tests.planner_closed_copy_settings", NAKURU_CLOSED_COPY_CONTROL=str(control))
         with server:
             results = [_submit_through(server, served) for _ in range(6)]
             _submit_through(server, None)

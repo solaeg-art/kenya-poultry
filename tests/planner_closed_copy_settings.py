@@ -12,3 +12,5 @@ clock.now = planner_closed_copy.moment
 INSTALLED_APPS = [*INSTALLED_APPS, "tests.planner_closed_copy.ClosedCopy"]
 MIDDLEWARE = [*MIDDLEWARE, "tests.planner_closed_copy.served_by"]
 globals().update(planner_closed_copy.BUDGETS)
+# no settings value of the front door: the copy's own environment value counts
+PLANNER_FRONT_DOOR = None
