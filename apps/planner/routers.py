@@ -37,7 +37,9 @@ class PlannerRouter:
         # TASK-062: komy's report counts, the harm pause and the submits it turned away.
         "reportcount", "harmpause", "harmturnawaycount",
         # TASK-063: held results and set-asides kept during a pause.
-        "resultmark"})
+        "resultmark",
+        # TASK-064: komy's findings.
+        "harmfinding"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

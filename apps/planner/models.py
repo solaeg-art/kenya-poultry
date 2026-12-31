@@ -427,7 +427,9 @@ class ResultMark(models.Model):
     result held until the resume (its set-asides carry no release time, and are
     not kept by a Confirm); `held_step2`: a step 2 result held (its set-aside
     stays kept); `kept_in_pause`: a Confirm pressed during a pause kept the
-    set-asides. The ledger side is the truth; the plan row holds a copy.
+    set-asides. TASK-064: `withdrawn`, a finding withdrew a Confirm kept during
+    a pause; written with `held`, which the resume clears, and staying after it.
+    The ledger side is the truth; the plan row holds a copy.
     Platform database; a random reference, a kind and a time only
     (RISK-211): no plan data."""
 
@@ -435,8 +437,10 @@ class ResultMark(models.Model):
     HELD = "held"
     HELD_STEP2 = "held_step2"
     KEPT_IN_PAUSE = "kept_in_pause"
+    WITHDRAWN = "withdrawn"
     KINDS = [(PENDING, "not settled yet"), (HELD, "held until resume"),
-             (HELD_STEP2, "step 2 held"), (KEPT_IN_PAUSE, "kept during a pause")]
+             (HELD_STEP2, "step 2 held"), (KEPT_IN_PAUSE, "kept during a pause"),
+             (WITHDRAWN, "Confirm withdrawn by a finding")]
 
     ref = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     entry_ref = models.UUIDField(db_index=True)
@@ -445,6 +449,18 @@ class ResultMark(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["entry_ref", "kind"], name="planner_resultmark_one_each")]
+
+
+class HarmFinding(models.Model):
+    """TASK-064 (FR-014, ADR-012 (3b)): what komy found after a harm report,
+    a record of its own that ends no pause. `versions` holds the table versions
+    found wrong, each {table, version, fingerprint}; empty means no table value
+    was found wrong. A version once named stays found wrong. Platform database;
+    a time and table versions only: no plan or farmer data."""
+
+    id = models.BigAutoField(primary_key=True)
+    at = models.DateTimeField(default=clock.now)
+    versions = models.JSONField(default=list)
 
 
 # ------------------------------------------------------- the picture pot

@@ -8,7 +8,9 @@ day), `InvalidInputCount` (refused as not fitting; one row a day) and
 day). Submits turned away by the day's overall limit (`DailyLimitCount`,
 TASK-056) are shown as text lines, as are komy's own wrong-plan and harm
 reports, the harm pause and the submits it turned away (TASK-062); two
-actions record a report. The days are East Africa Time days, as the counters keep them, so a
+actions record a report. While a pause is in force a third records a finding,
+and the findings and the finding step's state are shown (TASK-064): table
+versions only, no plan. The days are East Africa Time days, as the counters keep them, so a
 month is the calendar month in East Africa Time. The page shows no plan, id,
 token, answer, text, link or list of plans, and no plan-time histogram. The
 counts of the retired limits list check are no longer shown (their models go
@@ -19,7 +21,9 @@ authenticator step) and stays available when the planner switch is off
 from decimal import ROUND_DOWN, Decimal
 
 from apps.core import clock
-from apps.planner import address_limit, claude_money, harm, limits, picture_money, picture_status, pictures, wording
+from apps.planner import (
+    address_limit, claude_money, findings, harm, limits, picture_money, picture_status, pictures, wording,
+)
 from apps.planner.models import (
     ClaudeDay, ClaudeEvent, HarmPause, InvalidInputCount, OutcomeCount, ReportCount, Step2Count, TableErrorCount,
 )
@@ -136,6 +140,67 @@ def _report_forms():
                                  (harm.HARM, "Record a harm report (pauses new plans)"))]
 
 
+def _grouped(fingerprint):
+    """A fingerprint in groups of 8, so no long code is shown or posted."""
+    return " ".join(fingerprint[i:i + 8] for i in range(0, len(fingerprint), 8))
+
+
+def _version_text(table, version, fingerprint):
+    return f"table {table}, version {version}, fingerprint {_grouped(fingerprint)}"
+
+
+def _finding_lines():
+    """komy's findings, newest first, and whether the finding step has finished
+    for the latest one (TASK-064). Table versions only."""
+    found = findings.history()
+    if not found:
+        return []
+    lines = ["Findings (East Africa Time). Table versions only."]
+    for at, versions in found:
+        if not versions:
+            lines.append(f"  {_when(at)}: no table value found wrong.")
+            continue
+        lines.append(f"  {_when(at)}: found wrong:")
+        lines += [f"    {_version_text(*version)}" for version in versions]
+    state = ("finished for the latest finding." if findings.finished()
+             else "not finished yet for the latest finding. It is tried again every hour.")
+    return ["\n".join(lines), f"Finding step: {state}"]
+
+
+NOTHING_WRONG = "nothing_wrong"
+FOUND = "found:"
+
+
+def _finding_forms():
+    """The finding action, shown only while a harm pause is in force: one box
+    for each table version loaded or recorded on plans."""
+    if not harm.paused():
+        return []
+    boxes = [bo.field(f"{FOUND}{table}|{version}|{_grouped(fingerprint)}",
+                      "Found wrong: " + _version_text(table, version, fingerprint), kind="checkbox")
+             for table, version, fingerprint in findings.known_versions()]
+    return [bo.form("", "Record a finding (the pause stays open)", [
+        bo.field("finding", "", kind="hidden", value="yes"),
+        bo.field(NOTHING_WRONG, "No table value was found wrong", kind="checkbox"),
+    ] + boxes)]
+
+
+def _record_finding(posted):
+    """Record what the finding form holds: either "nothing wrong" or the ticked
+    versions, never both and never neither."""
+    versions = []
+    for name in posted:
+        if name.startswith(FOUND):
+            parts = name[len(FOUND):].split("|")
+            if len(parts) != 3:
+                raise ValueError("Unknown table version. Nothing is recorded.")
+            versions.append((parts[0], parts[1], parts[2].replace(" ", "")))
+    if (NOTHING_WRONG in posted) == bool(versions):
+        raise ValueError("Tick either \"No table value was found wrong\" or at least one table version. "
+                         "Nothing is recorded.")
+    findings.record(versions)
+
+
 def _rate_lines():
     """The exchange rate now and its history, as plain lines (TASK-036)."""
     rows = claude_money.history()
@@ -179,6 +244,9 @@ def _money_lines():
         lines += [f"  {_kes(convert(usd))}, releases {_when(at)}" for at, usd in info["unconfirmed"]]
         lines.append(f"Kept (a Confirm was let through): {len(info['kept'])}, "
                      f"{_kes(convert(sum(info['kept'], 0)))}.")
+        if info["withdrawn"]:
+            lines.append(f"Held until resume (Confirm withdrawn by a finding): {len(info['withdrawn'])}, "
+                         f"{_kes(convert(sum(info['withdrawn'], 0)))}.")
         if info["held"]:
             lines.append(f"Held until resume (a result kept back by a harm pause): {len(info['held'])}, "
                          f"{_kes(convert(sum(info['held'], 0)))}.")
@@ -228,6 +296,8 @@ def _pot_lines():
     lines += [f"Picture set-asides confirmed, step 2 not yet shown: {len(info['kept'])}, {total(info['kept'])}.",
               f"Picture set-asides of confirmed plans with pictures missing: {len(info['missing'])}, "
               f"{total(info['missing'])}.",
+              *([f"Picture set-asides of withdrawn Confirms, held until resume: {len(info['withdrawn'])}, "
+                 f"{total(info['withdrawn'])}."] if info["withdrawn"] else []),
               *([f"Picture set-asides held until resume: {len(info['held_results'])}, "
                  f"{total(info['held_results'])}."] if info["held_results"] else []),
               "Picture pot next release time: "
@@ -279,6 +349,10 @@ def counts(request):
         # TASK-062: a report, under the same three checks as the rate action.
         return bo._post(
             request, lambda: harm.record(request.POST["report"]), "The report is recorded.", "komy-planner")
+    if request.method == "POST" and "finding" in request.POST:
+        # TASK-064: a finding, under the same three checks.
+        return bo._post(
+            request, lambda: _record_finding(request.POST), "The finding is recorded.", "komy-planner")
     if request.method == "POST":
         # The rate action rides on this page (TASK-036): the platform's form
         # protection, the komy role and the second factor all apply.
@@ -289,11 +363,11 @@ def counts(request):
     months = monthly(days)
     month_rows = [[month] + [months[month][f] for f in FIELDS] for month in sorted(months, reverse=True)]
     day_rows = [[day.isoformat()] + [days[day][f] for f in FIELDS] for day in sorted(days, reverse=True)]
-    return bo.page(request, wording.text("komy_title", "en"), text=_report_lines() + _rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines() + _address_limit_lines() + _harm_turn_away_lines(), tables=[
+    return bo.page(request, wording.text("komy_title", "en"), text=_report_lines() + _finding_lines() + _rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines() + _address_limit_lines() + _harm_turn_away_lines(), tables=[
         bo.table("Each month (East Africa Time)", ["Month"] + HEADERS, month_rows),
         bo.table("Each day (East Africa Time)", ["Day"] + HEADERS, day_rows),
     ], forms=[
         # An empty action posts back to this page; the page's own address is
         # not repeated here.
         bo.form("", "Set the exchange rate", [bo.field("rate", _rate_label(), kind="text")]),
-    ] + _report_forms())
+    ] + _report_forms() + _finding_forms())

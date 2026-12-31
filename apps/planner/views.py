@@ -48,7 +48,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    address_limit, check, claude_alerts, claude_money, client, fields, harm, house_view, limits, picture_request, picture_status, pictures, plans,
+    address_limit, check, claude_alerts, claude_money, client, fields, findings, harm, house_view, limits, picture_request, picture_status, pictures, plans,
     site_plan, step1, step2, step2_wording, tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
@@ -721,6 +721,27 @@ def _keep_context(lang, plan, token):
     }
 
 
+def _notice_context(lang, plan):
+    """The "figure since corrected" notice (TASK-064, FR-014, design flow 13),
+    on every showing of a step 1 or step 2 that used a version a finding named.
+    Page context only; a noticed step 1 shows no Confirm button."""
+    if not findings.noticed(plan.tables_used):
+        return {}
+    return {"corrected_notice": wording.text("figure_corrected_notice", lang)}
+
+
+def _noticed_page(request, lang, token):
+    """A Confirm posted on a noticed step 1 (TASK-064): the plan with its
+    notice, counted as a visit. Nothing is kept, checked, asked or started."""
+    plan = plans.lookup(token)
+    if plan is None or not plans.record_visit(plan):
+        return _expired(request)
+    plan = plans.lookup(token)          # read again: the page shows the moved visit
+    if plan is None:
+        return _expired(request)
+    return _plan_page(request, lang, plan, token)
+
+
 def _plan_page(request, lang, plan, token, help_note=False):
     """Step 1: the space check, the budget check, the rough money figures,
     Claude's two explaining sections (slot-only, checked), the fixed notes
@@ -758,6 +779,7 @@ def _plan_page(request, lang, plan, token, help_note=False):
     }
     context.update(_step1_sections(lang, outputs))
     context.update(_keep_context(lang, plan, token))
+    context.update(_notice_context(lang, plan))
     if help_note:
         context["help_note"] = wording.text("help_note", lang)
     return _respond(request, loader.render_to_string(PLAN_TEMPLATE, context))
@@ -1209,6 +1231,7 @@ def _step2_page(request, lang, plan, token, help_note=False, block=None):
                                        step2_wording.text("roadmap.standin", lang))
     context["drawing"] = _drawing_block(lang, s2, context["top_lines"])
     context["pictures"] = block if block is not None else _picture_block(lang, plan.pk)
+    context.update(_notice_context(lang, plan))
     if help_note:
         context["help_note"] = wording.text("help_note", lang)
     return _respond(request, loader.render_to_string(STEP2_TEMPLATE, context))
@@ -1260,6 +1283,8 @@ def _confirm_paused(request, lang, plan, token):
         return _expired(request) if plans.lookup(token) is None else _busy(request, lang)
     if verdict == claude_money.HELD:
         return _held_page(request, lang, token)
+    if verdict == claude_money.NOTICED:
+        return _noticed_page(request, lang, token)
     if verdict in (claude_money.OK, claude_money.LATE):
         key = "message_pause_confirm" if verdict == claude_money.OK else "message_late"
         return _message_page(
@@ -1305,6 +1330,9 @@ def _make_step2(request, lang, plan, token, started):
         if attempt is None:
             if verdict == claude_money.HARM_PAUSED:
                 return _confirm_paused(request, lang, plan, token)
+            if verdict == claude_money.NOTICED:
+                # a finding was recorded since the fast check
+                return _noticed_page(request, lang, token)
             if verdict == claude_money.LATE:
                 # no room for step 2 at this press: nothing written, the plan
                 # stays step 1 with its link; a later press is a new check
@@ -1417,6 +1445,8 @@ def confirm_plan(request, lang):
         # an attempt stuck for over 5 minutes (the next press starts again)
         plans.clear_if_stale(plan)
         return _busy(request, lang)
+    if findings.noticed(plan.tables_used):   # no slot, no money step, no request
+        return _noticed_page(request, lang, token)
     if harm.paused():       # before a slot is asked for: not the busy message
         return _confirm_paused(request, lang, plan, token)
     return _make_step2(request, lang, plan, token, started)
