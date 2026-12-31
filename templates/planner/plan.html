@@ -56,7 +56,8 @@ h2{border-bottom:none}
 <a class="screen" href="/planner/{{ other_lang }}/">{{ other_link_text }}</a>
 <h1>{{ heading }}</h1>
 {% if help_note %}<p class="note">{{ help_note }}</p>{% endif %}
-<p class="note">{{ warning }}</p>
+{% if corrected_notice %}<p class="flag">{{ corrected_notice }}</p>
+{% endif %}<p class="note">{{ warning }}</p>
 <h2>{{ space_heading }}</h2>
 {% for line in space %}<p>{{ line }}</p>
 {% endfor %}{% if type_lines %}<ul>{% for line in type_lines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
@@ -83,9 +84,9 @@ h2{border-bottom:none}
 <p class="note">{{ estimate_line }}</p>
 <p class="note">{{ structure_note }}</p>
 <p class="note">{{ county_note }}</p>
-<form class="screen" method="post" action="{{ confirm_action }}"><p>{{ confirm_note }}</p>
+{% if not corrected_notice %}<form class="screen" method="post" action="{{ confirm_action }}"><p>{{ confirm_note }}</p>
 <input type="hidden" name="form_token" value="{{ token }}"><button type="submit">{{ confirm_label }}</button></form>
-<section class="keep"><h2>{{ keep_heading }}</h2>
+{% endif %}<section class="keep"><h2>{{ keep_heading }}</h2>
 {% for line in keep_lines %}<p>{{ line }}</p>
 {% endfor %}<form class="screen" method="post" action="{{ delete_action }}"><p>{{ delete_lead }}</p>
 <input type="hidden" name="form_token" value="{{ token }}"><button type="submit">{{ delete_label }}</button></form>

@@ -54,6 +54,11 @@ written under the same month lock a harm report takes. Held is not kept: an
 open set-aside with no release time is kept by a Confirm unless it carries the
 "held" mark.
 
+TASK-064 (ADR-007 (3a)) adds the withdrawal: a finding that names a version a
+plan's step 1 used withdraws a Confirm kept during a pause; the set-asides are
+marked "held until resume" and "withdrawn" (`withdraw`), and both locked
+Confirm steps keep nothing on a noticed step 1.
+
 TASK-049 adds the picture pot (`picture_money`), which shares this module's
 month lock: its set-aside is written, kept and released in the same
 transactions as the Claude one, under the same reference.
@@ -68,7 +73,7 @@ from django.db import ProgrammingError, transaction
 from django.db.models import F, Q, Sum
 
 from apps.core import alerts, audit, clock
-from apps.planner import client, harm, limits, picture_money, picture_status
+from apps.planner import client, findings, harm, limits, picture_money, picture_status
 from apps.planner.models import (
     ClaudeCost, ClaudeDay, ClaudeDrawLink, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate,
     ClaudeSettings, ResultMark,
@@ -88,6 +93,7 @@ DAY_FULL = "day_full"    # a new step 1 past the day's overall limit: the daily-
 HARM_PAUSED = "harm_paused"  # TASK-062: a harm pause is in force: nothing is written
 HELD = "held"            # TASK-063: the plan's result is held: a press changes nothing
 NOT_PAUSED = "not_paused"  # TASK-063: the pause ended before the paused press's locked step
+NOTICED = "noticed"      # TASK-064: a finding names a version the step 1 used: nothing is kept
 
 # PostgreSQL's "undefined table".
 _NO_TABLE = "42P01"
@@ -521,9 +527,57 @@ def result_held(set_aside_ref, unsettled_too=True):
     if set_aside_ref is None:
         return False
     marks = marks_of(set_aside_ref)
-    if marks & {ResultMark.HELD, ResultMark.HELD_STEP2}:
+    if _result_held_back(marks) or ResultMark.HELD_STEP2 in marks:
         return True
     return unsettled_too and ResultMark.PENDING in marks and harm.paused()
+
+
+def _result_held_back(marks):
+    """A held step 1 result: the "held" mark, unless it is there for a withdrawn
+    Confirm (TASK-064), whose step 1 is still shown."""
+    return ResultMark.HELD in marks and ResultMark.WITHDRAWN not in marks
+
+
+def kept_in_pause_refs():
+    """The references of open set-asides whose Confirm was kept during a pause
+    and that hold no step 2 result (TASK-064)."""
+    held_step2 = ResultMark.objects.filter(kind=ResultMark.HELD_STEP2).values("entry_ref")
+    kept = ResultMark.objects.filter(kind=ResultMark.KEPT_IN_PAUSE).exclude(entry_ref__in=held_step2)
+    return list(ClaudeEntry.objects.filter(
+        kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN, ref__in=kept.values("entry_ref"),
+    ).order_by("ref").values_list("ref", flat=True))
+
+
+def withdraw(set_aside_ref):
+    """The ledger side of a withdrawal (TASK-064, ADR-007 (3a)), in one
+    transaction under the month-row lock: the kept set-asides of both pots are
+    marked "held until resume" and "withdrawn". A pair already withdrawn is left
+    as it is, so a retry never marks it again after the resume. Returns False
+    when the Confirm is not one the finding withdraws."""
+    now = clock.now()
+    with transaction.atomic(using="default"):
+        _lock_month(now)
+        marks = marks_of(set_aside_ref)
+        if ResultMark.KEPT_IN_PAUSE not in marks or ResultMark.HELD_STEP2 in marks:
+            return False
+        aside = ClaudeEntry.objects.select_for_update().filter(
+            ref=set_aside_ref, kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN).first()
+        if aside is None:
+            return False
+        if ResultMark.WITHDRAWN not in marks:
+            _hold(set_aside_ref, now)
+            _mark(set_aside_ref, ResultMark.WITHDRAWN, now)
+    return True
+
+
+def restore_withdrawn(set_aside_ref, now):
+    """The restore's side of a withdrawn pair (both pots): write its marks again
+    if the restore point lost them. Returns False when the marks show that the
+    resume has already given the pair its date, which then stands."""
+    if ResultMark.WITHDRAWN not in marks_of(set_aside_ref):
+        _mark(set_aside_ref, ResultMark.HELD, now)
+        _mark(set_aside_ref, ResultMark.WITHDRAWN, now)
+    return ResultMark.HELD in marks_of(set_aside_ref)
 
 
 def step1_held(set_aside_ref):
@@ -578,11 +632,11 @@ def _kept_time(entry_ref):
     return None if row is None else row.at
 
 
-def confirm_admit(set_aside_ref, no_pictures=False):
+def confirm_admit(set_aside_ref, no_pictures=False, tables_used=()):
     """The locked step for a Confirm (see `_confirm_admit`); a settings
     mismatch also alerts komy, after the locked step has ended."""
     gate = None if no_pictures else picture_status.gate()
-    verdict, admission = _confirm_admit(set_aside_ref, gate, no_pictures)
+    verdict, admission = _confirm_admit(set_aside_ref, gate, no_pictures, tables_used)
     if verdict == OK:
         picture_money.note_late(admission.late_pictures)
     if verdict == SETTINGS_CHANGED:
@@ -594,9 +648,10 @@ def confirm_admit(set_aside_ref, no_pictures=False):
     return verdict, admission
 
 
-def _confirm_admit(set_aside_ref, gate, no_pictures):
+def _confirm_admit(set_aside_ref, gate, no_pictures, tables_used=()):
     """The locked step for a Confirm (ADR-007 (2), (3), design "The 7-day
-    release"): in one transaction on the current month row, (0) release
+    release"): in one transaction on the current month row, a step 1 that
+    carries the notice is refused with nothing written (TASK-064), then (0) release
     every due set-aside, (1) check the settings, then decide:
     - the plan's own set-aside is open and not yet due: keep it (clear its
       release time); a set-aside already kept stays kept;
@@ -612,6 +667,8 @@ def _confirm_admit(set_aside_ref, gate, no_pictures):
     now = clock.now()
     with transaction.atomic(using="default"):
         month = _lock_month(now)
+        if findings.noticed(tables_used):
+            return NOTICED, None
         if harm.paused():
             return HARM_PAUSED, None
         _release_due(now, ClaudeEvent.BY_LOCKED_STEP)
@@ -660,7 +717,7 @@ def _confirm_admit(set_aside_ref, gate, no_pictures):
                          late_pictures=late_pictures, picture_gate=gate)
 
 
-def confirm_in_pause(set_aside_ref, no_pictures=False):
+def confirm_in_pause(set_aside_ref, no_pictures=False, tables_used=()):
     """A Confirm pressed during a harm pause (TASK-063, ADR-007 (3), (5),
     ADR-019 (4)): it counts when pressed and makes no request. In one
     transaction on the current month row:
@@ -670,9 +727,10 @@ def confirm_in_pause(set_aside_ref, no_pictures=False):
       Claude check at this press, and only if it passes a new kept set-aside
       and then the one picture check.
     No hold is made. Returns (verdict, Admission or None): OK, LATE, NO_RATE,
-    SETTINGS_CHANGED, HELD or NOT_PAUSED."""
+    SETTINGS_CHANGED, HELD, NOT_PAUSED or NOTICED (a step 1 that carries the
+    notice keeps nothing, TASK-064)."""
     gate = None if no_pictures else picture_status.gate()
-    verdict, admission = _confirm_in_pause(set_aside_ref, gate, no_pictures)
+    verdict, admission = _confirm_in_pause(set_aside_ref, gate, no_pictures, tables_used)
     if verdict == OK:
         picture_money.note_late(admission.late_pictures)
         if admission.created:
@@ -684,14 +742,18 @@ def confirm_in_pause(set_aside_ref, no_pictures=False):
     return verdict, admission
 
 
-def _confirm_in_pause(set_aside_ref, gate, no_pictures):
+def _confirm_in_pause(set_aside_ref, gate, no_pictures, tables_used=()):
     now = clock.now()
     with transaction.atomic(using="default"):
         month = _lock_month(now)
         if not harm.paused():
             return NOT_PAUSED, None
-        if set_aside_ref is not None and marks_of(set_aside_ref) & {ResultMark.HELD, ResultMark.PENDING}:
-            return HELD, None
+        if set_aside_ref is not None:
+            marks = marks_of(set_aside_ref)
+            if _result_held_back(marks) or ResultMark.PENDING in marks:
+                return HELD, None
+        if findings.noticed(tables_used):
+            return NOTICED, None
         _release_due(now, ClaudeEvent.BY_LOCKED_STEP)
         rate = current_rate()
         recorded = ClaudeSettings.objects.filter(id=1).first()
@@ -863,9 +925,16 @@ def release_refs(refs, kind=None, pictures=True):
     return len(rows)
 
 
+def withdrawn_refs():
+    """The set-aside references of Confirms a finding withdrew (TASK-064)."""
+    return _on_marks(lambda: set(ResultMark.objects.filter(kind=ResultMark.WITHDRAWN).values_list(
+        "entry_ref", flat=True)), set())
+
+
 def held_refs():
-    """The set-aside references of held step 1 results: their set-asides have no
-    release time and are not kept."""
+    """The set-aside references marked "held until resume" (held step 1 results
+    and withdrawn Confirms): their set-asides have no release time and are not
+    kept."""
     return _on_marks(lambda: set(ResultMark.objects.filter(kind=ResultMark.HELD).values_list(
         "entry_ref", flat=True)), set())
 
@@ -1104,7 +1173,9 @@ def report(now=None):
     held_marks = held_refs()
     no_time = [row for row in rows if row.kind == ClaudeEntry.SET_ASIDE and row.release_at is None]
     kept = [row.usd for row in no_time if row.ref not in held_marks]
-    held = [row.usd for row in no_time if row.ref in held_marks]
+    withdrawn_marks = withdrawn_refs()
+    held = [row.usd for row in no_time if row.ref in held_marks - withdrawn_marks]
+    withdrawn = [row.usd for row in no_time if row.ref in held_marks & withdrawn_marks]
     holds = [row.usd for row in rows if row.kind == ClaudeEntry.HOLD]
     open_usd = sum((row.usd for row in rows), Decimal(0))
     first_day, since = _window_start(now)
@@ -1117,7 +1188,8 @@ def report(now=None):
         "late_seconds", flat=True).first()
     return {
         "rate": rate, "recorded_kes": recorded, "open_usd": open_usd,
-        "unconfirmed": unconfirmed, "kept": kept, "held": held, "holds": holds,
+        "unconfirmed": unconfirmed, "kept": kept, "held": held, "withdrawn": withdrawn,
+        "holds": holds,
         "next_release": unconfirmed[0][0] if unconfirmed else None,
         "late_passed": sum(day.late_passed for day in month_days),
         "late_turned_away": sum(day.late_turned_away for day in month_days),
@@ -1177,7 +1249,7 @@ def _kept_event_exists(ref):
     return ClaudeEvent.objects.filter(entry_ref=ref, kind=ClaudeEvent.KEPT).exists()
 
 
-def reconcile(facts, held=(), held_step2=()):
+def reconcile(facts, held=(), held_step2=(), withdrawn=()):
     """Put the Claude pot's set-asides right after a restore of the platform
     database (the plans in the planner database were not restored).
 
@@ -1199,6 +1271,10 @@ def reconcile(facts, held=(), held_step2=()):
     result and `held_step2` a held step 2 one. A held pair is re-created if
     missing, given the held state if the restore point lost it, and never
     released by its first start time; a held step 2's mark is written again.
+    TASK-064: `withdrawn` names the references whose plan row copies a withdrawn
+    Confirm. Such a pair is never kept again nor released by its first start
+    time; its marks are written again if lost, and once the resume has dated it
+    the date stands.
 
     A re-created entry is written at the step 2 most-cost. Holds and draw
     links are left to the hourly tidy-up. A second run changes nothing.
@@ -1233,6 +1309,10 @@ def reconcile(facts, held=(), held_step2=()):
             holding = ref in held and not kept
             if holding:
                 _mark(ref, ResultMark.HELD, now)
+            if ref in withdrawn:
+                if not restore_withdrawn(ref, now):
+                    continue
+                kept, holding = False, True
             if not kept and not holding and release_at <= now:
                 if entry is not None and entry.state == ClaudeEntry.OPEN:
                     entry.state = ClaudeEntry.RELEASED

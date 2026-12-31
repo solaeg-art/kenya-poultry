@@ -22,7 +22,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import F
 
 from apps.core import clock, policy
-from apps.planner import claude_money, limits, picture_money, pictures
+from apps.planner import claude_money, findings, limits, picture_money, pictures
 from apps.planner.models import Arrangement, ClaudeEvent, InvalidInputCount, Plan, Step2Count
 
 
@@ -35,6 +35,9 @@ KEEP_FOR = dt.timedelta(days=30)
 # The keys of the plan row's `outputs` that copy a held result (TASK-063).
 HELD_STEP1 = "held"
 HELD_STEP2 = "held_step2"
+# The key of `outputs` that records a Confirm withdrawn by a finding (TASK-064).
+WITHDRAWN = "withdrawn"
+WITHDRAWN_TEXT = "confirm withdrawn by finding"
 # Plans deleted per statement by the hourly job (the job repeats until none
 # is left, so a large backlog never holds one long statement).
 BATCH = 1000
@@ -273,7 +276,7 @@ def reconcile_claude_pot():
                                       "over_cap": False}
     cleared = clear_every_running_attempt()
     held, held_step2 = held_copies()
-    verdict, counts = claude_money.reconcile(release_facts(), held, held_step2)
+    verdict, counts = claude_money.reconcile(release_facts(), held, held_step2, withdrawn_copies())
     return verdict, {**counts, "cleared": cleared}
 
 
@@ -283,7 +286,7 @@ def reconcile_picture_pot():
     release facts. Returns the counts of `picture_money.reconcile` with the
     number of attempts cleared added."""
     cleared = clear_every_running_attempt()
-    counts = picture_money.reconcile(release_facts(pictures=True), held_copies()[0])
+    counts = picture_money.reconcile(release_facts(pictures=True), held_copies()[0], withdrawn_copies())
     return {**counts, "cleared": cleared}
 
 
@@ -294,6 +297,60 @@ def held_copies():
         rows = Plan.objects.filter(set_aside_ref__isnull=False)
         return (set(rows.filter(outputs__has_key=HELD_STEP1).values_list("set_aside_ref", flat=True)),
                 set(rows.filter(outputs__has_key=HELD_STEP2).values_list("set_aside_ref", flat=True)))
+
+
+def withdrawn_copies():
+    """The set-aside references of plan rows that record a withdrawn Confirm
+    (TASK-064, for the restore)."""
+    with policy.system_scope("planner: the withdrawn Confirms of every plan are read"):
+        return set(Plan.objects.filter(set_aside_ref__isnull=False, outputs__has_key=WITHDRAWN)
+                   .values_list("set_aside_ref", flat=True))
+
+
+def recorded_versions():
+    """Every table version recorded on a plan, held step 2 results included
+    (TASK-064). Reads nothing else of a plan."""
+    with policy.system_scope("planner: the table versions on plans are listed"):
+        lists = list(Plan.objects.values_list("tables_used", flat=True).distinct())
+        lists += [held.get("tables_used") for held in Plan.objects.filter(
+            outputs__has_key=HELD_STEP2).values_list("outputs__held_step2", flat=True)]
+    return [version for used in lists for version in used or []]
+
+
+def withdrawal_candidates(refs, states):
+    """(plan key, step 1's table versions) of the rows in `states` naming one of
+    these set-asides, with no step 2 held and no withdrawal recorded (TASK-064)."""
+    found = []
+    with policy.system_scope("planner: the plans a finding may withdraw are read"):
+        for start in range(0, len(refs), BATCH):
+            found.extend(Plan.objects.filter(set_aside_ref__in=refs[start:start + BATCH], state__in=states)
+                         .exclude(outputs__has_key=HELD_STEP2).exclude(outputs__has_key=WITHDRAWN)
+                         .values_list("pk", "tables_used"))
+    return found
+
+
+def withdraw_confirm(pk):
+    """TASK-064 (ADR-012 (3b)): withdraw one kept Confirm. Under the plan-row
+    lock, then the month-row lock: the ledger marks the set-asides and commits
+    first (`claude_money.withdraw`), then the row clears the confirm choice and
+    records the withdrawal. Stopped between the two, a later call ends the same.
+    Returns True when this call recorded it."""
+    with policy.system_scope("planner: a finding withdraws a kept Confirm"):
+        with transaction.atomic(using="planner"):
+            row = Plan.objects.select_for_update().filter(pk=pk, state=Plan.STATE_PRELIMINARY).first()
+            if row is None or WITHDRAWN in row.outputs or not findings.noticed(row.tables_used):
+                return False
+            if not claude_money.withdraw(row.set_aside_ref):
+                return False
+            _write_withdrawal(row)
+    return True
+
+
+def _write_withdrawal(row):
+    """The plan row's side of a withdrawal. A separate step so the write order
+    (platform commit first) can be tested with a failure here."""
+    outputs = {key: value for key, value in row.outputs.items() if key != "confirm"}
+    Plan.objects.filter(pk=row.pk).update(outputs={**outputs, WITHDRAWN: WITHDRAWN_TEXT})
 
 
 def set_aside_of(plan):
@@ -348,7 +405,8 @@ def confirm_in_pause(plan):
                 pk=plan.pk, state=Plan.STATE_PRELIMINARY).first()
             if row is None:
                 return None
-            verdict, admission = claude_money.confirm_in_pause(row.set_aside_ref, row.no_pictures)
+            verdict, admission = claude_money.confirm_in_pause(
+                row.set_aside_ref, row.no_pictures, row.tables_used)
             if verdict == claude_money.HELD:
                 return verdict
             if verdict != claude_money.OK:
@@ -559,7 +617,7 @@ def begin_confirm_money(plan, lang=pictures.DEFAULT_LANG):
             if row is None:
                 return None, None, None
             verdict, admission = claude_money.confirm_admit(
-                row.set_aside_ref, row.no_pictures)
+                row.set_aside_ref, row.no_pictures, row.tables_used)
             if verdict != claude_money.OK:
                 return None, verdict, None
             try:

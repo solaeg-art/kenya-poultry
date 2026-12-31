@@ -11,14 +11,15 @@ The sweep runs no other check (TASK-023 removed the daily limits list
 check, ADR-016 (5)) except the daily alert while no exchange rate is set
 (TASK-036), the hourly release of due Claude set-asides (TASK-037), on the 1st, komy's monthly
 summary (TASK-039) and, over the day just ended, the withheld and not-made
-shares (TASK-058); its run record holds only the two numbers.
+shares (TASK-058); it also retries the finding step (TASK-064). Its run record
+holds only the two numbers.
 """
 import logging
 
 from django.db import Error as DatabaseFailure
 from django.db import connections
 
-from apps.planner import claude_alerts, claude_money, picture_loop, picture_status, plans
+from apps.planner import claude_alerts, claude_money, findings, picture_loop, picture_status, plans
 from apps.planner.models import ClaudeTidyRun
 
 log = logging.getLogger(__name__)
@@ -95,6 +96,7 @@ def sweep():
         _share_alerts()
         try:
             cleared = plans.clear_stale_attempts()
+            findings.run_step()                 # TASK-064: after the stuck attempts went back
             deleted = plans.delete_expired()
             run.orphans_released = claude_money.release_without_plan(plans.set_asides_with_a_plan)
             run.shown_released = claude_money.release_shown(plans.set_asides_of_shown_plans)
