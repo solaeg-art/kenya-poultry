@@ -23,7 +23,7 @@ from django.db import close_old_connections, connections, transaction
 
 from apps.core import alerts, clock, policy
 from apps.planner import (
-    claude_money, picture_client, picture_money, picture_request, picture_status, pictures,
+    claude_money, harm, picture_client, picture_money, picture_request, picture_status, pictures,
 )
 from apps.planner.models import (
     Picture, PictureEntry, PictureHold, PictureLease, PictureLoop, Plan,
@@ -333,6 +333,9 @@ def _take(generation, picture_id, plan_id, gate):
                 loop = PictureLoop.objects.get(id=1)
                 if loop.generation != generation:
                     return False, None
+                if harm.paused():       # TASK-062: no hold, no lease, no request
+                    _fail(picture, pictures.PAUSED)
+                    return True, None
                 if claude_money.current_rate() is None or not picture_money.settings_match():
                     return SETTINGS
                 PictureLease.objects.filter(expires_at__lte=now).delete()

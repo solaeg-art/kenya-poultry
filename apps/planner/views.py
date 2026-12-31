@@ -48,7 +48,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    address_limit, check, claude_alerts, claude_money, client, fields, house_view, limits, picture_request, picture_status, pictures, plans,
+    address_limit, check, claude_alerts, claude_money, client, fields, harm, house_view, limits, picture_request, picture_status, pictures, plans,
     site_plan, step1, step2, step2_wording, tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
@@ -199,8 +199,9 @@ def _form_context(lang, token):
         "action": f"/planner/{lang}/submit/",
         # TASK-036: while the Claude pot is full the shared pause message
         # takes the place of the submit button (the same check as the submit's).
+        # TASK-062: so it does during a harm pause, which is read first.
         "pause_message": (wording.text("message_pause", lang)
-                          if claude_money.fast_verdict() == claude_money.PAUSED else ""),
+                          if harm.paused() or claude_money.fast_verdict() == claude_money.PAUSED else ""),
     }
 
 
@@ -331,7 +332,17 @@ def _make_plan(token, values, lang, outputs, started, start):
     TASK-057 (FR-018, DEC-015): at most 5 a day from one address, shown and
     running. `start` is read after the overall limit and the money check (a
     paused month says so to every address) and before the four-call limit, and taken only once a slot is held and the token is claimed, so a
-    submit turned away or a repeated tap never counts."""
+    submit turned away or a repeated tap never counts.
+
+    TASK-062 (ADR-013): a harm pause is read before all of these, and again
+    inside the locked step; either way the submit gets the pause message and
+    is counted as turned away by the harm pause."""
+    if harm.paused():
+        existing = plans.find(token)
+        if existing is not None:
+            return existing
+        harm.count_turn_away()
+        return PAUSED
     if limits.day_full():
         # A repeat of a token whose plan exists makes no request of its own.
         existing = plans.find(token)
@@ -380,6 +391,9 @@ def _make_plan(token, values, lang, outputs, started, start):
             address_limit.count_turn_away()
             return DAY_FULL
         verdict, admission = claude_money.admit()
+        if verdict == claude_money.HARM_PAUSED:
+            harm.count_turn_away()
+            return PAUSED
         if verdict == claude_money.DAY_FULL:
             limits.count_daily_limit()
             return DAY_FULL
@@ -1191,6 +1205,17 @@ def _settle_step2(admission, cost, shown):
         raise
 
 
+def _confirm_paused(request, lang, plan):
+    """Confirm on a step 1 plan during a harm pause (TASK-062): the press
+    counts as a visit; nothing else is written and nothing starts."""
+    if not plans.record_visit(plan):
+        return _expired(request)
+    return _message_page(
+        request, lang, wording.text("page_title", lang),
+        wording.text("message_pause_confirm", lang),
+    )
+
+
 def _make_step2(request, lang, plan, token, started):
     """Flow 4: Confirm on a step 1 plan. At most four calls at once across
     the whole site (a fifth is turned away at once, with nothing started),
@@ -1227,6 +1252,8 @@ def _make_step2(request, lang, plan, token, started):
         except Exception:  # noqa: BLE001 - the money step or the plan write failed: nothing is kept
             return _failed(request, lang)
         if attempt is None:
+            if verdict == claude_money.HARM_PAUSED:
+                return _confirm_paused(request, lang, plan)
             if verdict == claude_money.LATE:
                 # no room for step 2 at this press: nothing written, the plan
                 # stays step 1 with its link; a later press is a new check
@@ -1327,6 +1354,8 @@ def confirm_plan(request, lang):
         # an attempt stuck for over 5 minutes (the next press starts again)
         plans.clear_if_stale(plan)
         return _busy(request, lang)
+    if harm.paused():       # before a slot is asked for: not the busy message
+        return _confirm_paused(request, lang, plan)
     return _make_step2(request, lang, plan, token, started)
 
 

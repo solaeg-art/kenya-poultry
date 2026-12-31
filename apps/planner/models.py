@@ -193,6 +193,38 @@ class AddressTurnAwayCount(models.Model):
     turned_away = models.PositiveIntegerField(default=0)
 
 
+class ReportCount(models.Model):
+    """komy's wrong-plan and harm reports (TASK-062, FR-013, FR-014), one row
+    per East Africa Time month. Platform database; a month and two numbers,
+    nothing about any farmer, plan or address."""
+
+    month = models.DateField(primary_key=True)
+    wrong_plan = models.PositiveIntegerField(default=0)
+    harm = models.PositiveIntegerField(default=0)
+
+
+class HarmPause(models.Model):
+    """The harm pause (TASK-062, ADR-012): one row, made by the first harm
+    report, with the time it opened. Open or resuming, no new plan, step 2 or
+    picture starts. Platform database; a state and a time, no plan data."""
+
+    OPEN = "open"
+    RESUMING = "resuming"
+    STATES = [(OPEN, "open"), (RESUMING, "resuming")]
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    state = models.CharField(max_length=10, choices=STATES)
+    opened_at = models.DateTimeField()
+
+
+class HarmTurnAwayCount(models.Model):
+    """New submits turned away by the harm pause (TASK-062), one row per East
+    Africa Time day. Platform database; a day and a number."""
+
+    day = models.DateField(primary_key=True)
+    turned_away = models.PositiveIntegerField(default=0)
+
+
 class Step2Count(models.Model):
     """How many plans a day first became step 2 (TASK-027, FR-010): raised
     once for each plan when its Confirm attempt ends in step 2, never again
