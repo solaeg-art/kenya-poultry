@@ -286,6 +286,10 @@ def submit(request, lang):
                 request, lang, wording.text("page_title", lang),
                 wording.text("message_pause", lang), link_to_form=True,
             )
+        if plan is not None and plan.state != plan.STATE_WRITING and _held(plan):
+            page = _held_page(request, lang, token)
+            start.shown()           # a held step 1 counts toward the address's 5
+            return page
         if plan is not None and plan.state == plan.STATE_PRELIMINARY:
             page = _plan_page(request, lang, plan, token)
             start.shown()
@@ -463,6 +467,45 @@ def _make_plan(token, values, lang, outputs, started, start):
                     except Exception:  # noqa: BLE001 - the first error is the one to show
                         pass
                     raise
+                if keep:
+                    _copy_held(plan, admission.set_aside)
+
+
+def _copy_held(plan, set_aside_ref):
+    """The plan row's copy of a held result, after the settle's commit. A lost
+    copy changes nothing the farmer sees: the ledger is the truth."""
+    try:
+        if claude_money.step1_held(set_aside_ref):
+            plans.record_held(plan)
+    except Exception:  # noqa: BLE001 - the answer stands whatever this does
+        logging.getLogger(__name__).exception("the held result could not be copied to the plan")
+
+
+def _held(plan):
+    """May this plan's result not be shown (TASK-063)? A plan still writing is
+    not asked about an unsettled result: it has none to show yet."""
+    if not claude_money.any_marks():
+        return False
+    return claude_money.result_held(plans.set_aside_of(plan),
+                                    unsettled_too=plan.state != plan.STATE_WRITING)
+
+
+def _held_page(request, lang, token):
+    """The one page of a held plan (TASK-063): the held message and the
+    private link; no part of any result."""
+    return _message_page(
+        request, lang, wording.text("page_title", lang),
+        wording.text("message_held", lang), private=_private_link(request, lang, token))
+
+
+def _private_link(request, lang, token):
+    """The farmer's private link (TASK-008): one clickable link to the link
+    page (GET, records nothing) and the same address as text."""
+    return {
+        "link_line": wording.text("plan_link_line", lang),
+        "private_path": f"/planner/{lang}/p/{token}/",
+        "private_text": f"{request.get_host()}/planner/{lang}/p/{token}/",
+    }
 
 
 def _ai_line(plan, section, fallback_key, lang):
@@ -704,11 +747,7 @@ def _plan_page(request, lang, plan, token, help_note=False):
         "notes_heading": wording.text("step1_notes_heading", lang),
         "space_line": _ai_line(plan, "space", "standin_space", lang),
         "money_line": _ai_line(plan, "money", "standin_money", lang),
-        # The farmer's private link (TASK-008): one clickable link to the
-        # link page (GET, records nothing) and the same address as text.
-        "link_line": wording.text("plan_link_line", lang),
-        "private_path": f"/planner/{lang}/p/{token}/",
-        "private_text": f"{request.get_host()}/planner/{lang}/p/{token}/",
+        **_private_link(request, lang, token),
         # TASK-027: the Confirm button (a POST with the token in the body to
         # the fixed per-language address); page context only, never part of
         # step 1's outputs
@@ -724,7 +763,7 @@ def _plan_page(request, lang, plan, token, help_note=False):
     return _respond(request, loader.render_to_string(PLAN_TEMPLATE, context))
 
 
-def _message_page(request, lang, title, body, link_to_form=False):
+def _message_page(request, lang, title, body, link_to_form=False, private=None):
     """One fixed visitor answer, always 200 (ADR-005). `body` is one text
     or, for a refusal, the list of its lines."""
     html = loader.render_to_string(PAGE_TEMPLATE, {
@@ -734,6 +773,7 @@ def _message_page(request, lang, title, body, link_to_form=False):
         "paragraphs": [body] if isinstance(body, str) else body,
         "link_href": f"/planner/{lang}/" if link_to_form else "",
         "link_text": wording.text("start_again", lang) if link_to_form else "",
+        **(private or {}),
     })
     return _respond(request, html)
 
@@ -821,6 +861,11 @@ def _shown(request, lang, helping):
     plan = plans.lookup(token) if token else None
     if plan is None:
         return _expired(request)
+    if plan.state != plan.STATE_WRITING and _held(plan):
+        if not helping:                 # "Open my plan" is a visit; help changes nothing
+            plans.clear_if_stale(plan)
+            plans.record_visit(plan)
+        return _held_page(request, lang, token)
     if plan.state not in (plan.STATE_PRELIMINARY, plan.STATE_STEP2):
         # Still writing, or a Confirm attempt running: the busy message and
         # nothing moves. A press (not a help view) also clears an attempt
@@ -1144,9 +1189,7 @@ def _step2_page(request, lang, plan, token, help_note=False, block=None):
         "materials_heading": wording.text("step2.materials_heading", lang),
         "materials_label": wording.text("step2.materials_label", lang),
         "notes_heading": wording.text("step1_notes_heading", lang),
-        "link_line": wording.text("plan_link_line", lang),
-        "private_path": f"/planner/{lang}/p/{token}/",
-        "private_text": f"{request.get_host()}/planner/{lang}/p/{token}/",
+        **_private_link(request, lang, token),
     }
     context.update(_step2_sections(lang, s2))
     context.update(_keep_context(lang, plan, token))
@@ -1205,15 +1248,23 @@ def _settle_step2(admission, cost, shown):
         raise
 
 
-def _confirm_paused(request, lang, plan):
-    """Confirm on a step 1 plan during a harm pause (TASK-062): the press
-    counts as a visit; nothing else is written and nothing starts."""
-    if not plans.record_visit(plan):
-        return _expired(request)
-    return _message_page(
-        request, lang, wording.text("page_title", lang),
-        wording.text("message_pause_confirm", lang),
-    )
+def _confirm_paused(request, lang, plan, token):
+    """Confirm on a step 1 plan during a harm pause (TASK-063, ADR-012 (3)): the
+    press counts when pressed. It keeps the plan's set-asides, or makes the
+    late check if they were released; no request, no slot, nothing starts."""
+    try:
+        verdict = plans.confirm_in_pause(plan)
+    except Exception:  # noqa: BLE001 - the money step or the plan write failed
+        return _failed(request, lang)
+    if verdict is None:                 # gone, or another press holds it
+        return _expired(request) if plans.lookup(token) is None else _busy(request, lang)
+    if verdict == claude_money.HELD:
+        return _held_page(request, lang, token)
+    if verdict in (claude_money.OK, claude_money.LATE):
+        key = "message_pause_confirm" if verdict == claude_money.OK else "message_late"
+        return _message_page(
+            request, lang, wording.text("page_title", lang), wording.text(key, lang))
+    return _busy(request, lang)
 
 
 def _make_step2(request, lang, plan, token, started):
@@ -1253,7 +1304,7 @@ def _make_step2(request, lang, plan, token, started):
             return _failed(request, lang)
         if attempt is None:
             if verdict == claude_money.HARM_PAUSED:
-                return _confirm_paused(request, lang, plan)
+                return _confirm_paused(request, lang, plan, token)
             if verdict == claude_money.LATE:
                 # no room for step 2 at this press: nothing written, the plan
                 # stays step 1 with its link; a later press is a new check
@@ -1287,6 +1338,15 @@ def _make_step2(request, lang, plan, token, started):
             return _busy(request, lang)
         result = check.result_text(filled, layout)
         outcome = (cost, False)
+        if claude_money.settle_held_step2(admission, cost):
+            # TASK-063: a harm pause is in force: the result is paid for, held
+            # and not shown; the ledger committed first
+            held_ref, admission = admission.set_aside, None
+            if not plans.hold_step2(plan, attempt, outputs, result):
+                claude_money.drop_held_step2(held_ref)
+                return _busy(request, lang)
+            attempt = None
+            return _held_page(request, lang, token)
         if not plans.finish_step2(plan, attempt, outputs, result):
             return _busy(request, lang)
         attempt = None
@@ -1339,6 +1399,9 @@ def confirm_plan(request, lang):
     plan = plans.lookup(token) if token else None
     if plan is None:
         return _expired(request)
+    if plan.state != plan.STATE_WRITING and _held(plan):
+        # a held plan has no Confirm button: a posted one records nothing
+        return _held_page(request, lang, token)
     if plan.state == plan.STATE_STEP2:
         if not plans.record_visit(plan):
             return _expired(request)
@@ -1355,7 +1418,7 @@ def confirm_plan(request, lang):
         plans.clear_if_stale(plan)
         return _busy(request, lang)
     if harm.paused():       # before a slot is asked for: not the busy message
-        return _confirm_paused(request, lang, plan)
+        return _confirm_paused(request, lang, plan, token)
     return _make_step2(request, lang, plan, token, started)
 
 

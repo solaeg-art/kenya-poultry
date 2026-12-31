@@ -43,6 +43,17 @@ TASK-056 adds the day's overall limit of new plans (ADR-013): the locked step
 for a new step 1 checks it before both pots and raises the day's count only
 when it lets the start through.
 
+TASK-063 (ADR-007 (3), (4), (6)) adds the pause side of the money. A Confirm
+pressed during a harm pause makes no request: it keeps the plan's open
+set-asides, or, when they were released, makes the late checks and writes new
+kept ones (`confirm_in_pause`). A first step 1 settle that finds a pause in
+force holds the result: both set-asides lose their release time and are marked
+"held until resume". A step 2 result that passes then is held, paid from its
+set-aside, which stays kept (`settle_held_step2`). The marks (`ResultMark`) are
+written under the same month lock a harm report takes. Held is not kept: an
+open set-aside with no release time is kept by a Confirm unless it carries the
+"held" mark.
+
 TASK-049 adds the picture pot (`picture_money`), which shares this module's
 month lock: its set-aside is written, kept and released in the same
 transactions as the Claude one, under the same reference.
@@ -53,14 +64,14 @@ import logging
 from decimal import ROUND_UP, Decimal, InvalidOperation
 
 from django.conf import settings
-from django.db import transaction
+from django.db import ProgrammingError, transaction
 from django.db.models import F, Q, Sum
 
 from apps.core import alerts, audit, clock
 from apps.planner import client, harm, limits, picture_money, picture_status
 from apps.planner.models import (
     ClaudeCost, ClaudeDay, ClaudeDrawLink, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate,
-    ClaudeSettings,
+    ClaudeSettings, ResultMark,
 )
 
 log = logging.getLogger(__name__)
@@ -75,6 +86,11 @@ LATE = "late"            # a Confirm with no room for step 2 (the late-confirmer
 PICTURES_FULL = "pictures_full"  # inside `admit` only: given out as PAUSED
 DAY_FULL = "day_full"    # a new step 1 past the day's overall limit: the daily-limit message
 HARM_PAUSED = "harm_paused"  # TASK-062: a harm pause is in force: nothing is written
+HELD = "held"            # TASK-063: the plan's result is held: a press changes nothing
+NOT_PAUSED = "not_paused"  # TASK-063: the pause ended before the paused press's locked step
+
+# PostgreSQL's "undefined table".
+_NO_TABLE = "42P01"
 
 # The money settings (made-up design figures on test copies; the cap is
 # BR-006's). A copy may override them in its settings for tests.
@@ -250,7 +266,7 @@ class Admission:
     press made the set-aside."""
 
     def __init__(self, hold, set_aside, at, kept_at=None, created=False, drew=Decimal(0),
-                 picture_gate=None, late_pictures=None):
+                 picture_gate=None, late_pictures=None, in_pause=False):
         self.hold = hold
         self.set_aside = set_aside
         self.at = at
@@ -259,6 +275,7 @@ class Admission:
         self.drew = drew        # what the set-aside itself gave to the draw (dollars)
         self.picture_gate = picture_gate        # the gate's answer at a new step 1 or a Confirm
         self.late_pictures = late_pictures      # a Confirm's late picture check, if one was made
+        self.in_pause = in_pause                # these set-asides were kept by a press during a pause
 
     @property
     def marks_no_pictures(self):
@@ -377,6 +394,8 @@ def _admit(gate):
             release_at=now + RELEASE_AFTER)
         if pictures:
             picture_money.set_aside(aside.ref, now, release_at=aside.release_at)
+        # TASK-063: until this start's settle, a pause finds the result unsettled
+        _mark(aside.ref, ResultMark.PENDING, now)
         limits.count_start(day)
     return OK, Admission(hold.ref, aside.ref, now, picture_gate=gate)
 
@@ -406,7 +425,13 @@ def settle(admission, usd=None, keep=True):
     valued at the rate current when it is recorded.
     With `keep` False (the start showed nothing) the whole set-aside is
     released at once too. A second call for the same admission changes
-    nothing."""
+    nothing.
+
+    TASK-063: with `keep` True (the reply passed and was stored) and a harm
+    pause in force, the result is held in this same transaction. The pause is
+    read under the current month's lock, which a report takes, as well as the
+    admission's. Only the plan's first step 1 is held (ADR-007 (4)): the one
+    whose "pending" mark `_admit` wrote and no settle has removed yet."""
     now = clock.now()
     with transaction.atomic(using="default"):
         month = _lock_month(admission.at)
@@ -420,7 +445,111 @@ def settle(admission, usd=None, keep=True):
                 ref=admission.set_aside, state=ClaudeEntry.OPEN,
             ).update(state=ClaudeEntry.RELEASED, closed_at=now)
             picture_money.release_locked([admission.set_aside], now)
+        elif _paused_under_lock(now) and ResultMark.PENDING in marks_of(admission.set_aside):
+            _hold(admission.set_aside, now)
+        _settled(admission.set_aside)
     return True
+
+
+def _paused_under_lock(now):
+    """Is a harm pause in force? Read under the current month's lock, the one a
+    report takes (a request admitted last month holds only that month's). Call
+    inside a transaction."""
+    _lock_month(now)
+    return harm.paused()
+
+
+def _settled(set_aside_ref):
+    """This start's result is settled: it is no longer pending."""
+    _on_marks(ResultMark.objects.filter(entry_ref=set_aside_ref, kind=ResultMark.PENDING).delete)
+
+
+def _mark(set_aside_ref, kind, now):
+    _on_marks(lambda: ResultMark.objects.get_or_create(
+        entry_ref=set_aside_ref, kind=kind, defaults={"at": now}))
+
+
+def mark_held(set_aside_ref, now):
+    """Mark a set-aside "held until resume" (the picture pot's restore)."""
+    _mark(set_aside_ref, ResultMark.HELD, now)
+
+
+def _on_marks(action, without=None):
+    """Read or write the marks. A platform database still at an older migration
+    has no mark table, so nothing was ever held there (TASK-023's upgrade run
+    starts a plan on one): only that one error is read so."""
+    try:
+        with transaction.atomic(using="default"):     # a failed statement leaves the caller's transaction usable
+            return action()
+    except ProgrammingError as error:
+        if getattr(error.__cause__, "sqlstate", None) != _NO_TABLE:
+            raise
+        return without
+
+
+def _hold(set_aside_ref, now):
+    """Hold a first step 1 result (ADR-007 (4)): both set-asides lose their
+    release time and are marked "held until resume". Inside the month lock. A
+    set-aside no longer open (the plan was deleted) is left alone."""
+    aside = ClaudeEntry.objects.select_for_update().filter(
+        ref=set_aside_ref, state=ClaudeEntry.OPEN).first()
+    if aside is None:
+        return
+    aside.release_at = None
+    aside.save(update_fields=["release_at"])
+    picture_money.keep(set_aside_ref)
+    _mark(set_aside_ref, ResultMark.HELD, now)
+
+
+def marks_of(set_aside_ref):
+    """The kinds of mark on a plan's set-aside."""
+    return _on_marks(lambda: set(ResultMark.objects.filter(
+        entry_ref=set_aside_ref).values_list("kind", flat=True)), set())
+
+
+def any_marks():
+    """Is there any mark at all? Asked before a plan's set-aside reference is
+    read."""
+    return _on_marks(ResultMark.objects.exists, False)
+
+
+def result_held(set_aside_ref, unsettled_too=True):
+    """May this plan's result not be shown? Yes when it is held, and, with
+    `unsettled_too`, while a pause is in force over a step 1 result that is not
+    settled yet (the settle is running, failed or was stopped): the reply is
+    not shown, and no held mark is invented for it."""
+    if set_aside_ref is None:
+        return False
+    marks = marks_of(set_aside_ref)
+    if marks & {ResultMark.HELD, ResultMark.HELD_STEP2}:
+        return True
+    return unsettled_too and ResultMark.PENDING in marks and harm.paused()
+
+
+def step1_held(set_aside_ref):
+    return ResultMark.HELD in marks_of(set_aside_ref)
+
+
+def settle_held_step2(admission, usd=None):
+    """A step 2 reply passed the check: when a harm pause is in force the result
+    is held (ADR-012 (4)). In one transaction the draw becomes the actual cost,
+    the rest of the set-aside stays kept (never "held until resume") and the
+    mark is written. Returns False, with nothing changed, when no pause is in
+    force."""
+    now = clock.now()
+    with transaction.atomic(using="default"):
+        _lock_month(admission.at)
+        if not _paused_under_lock(now):
+            return False
+        settle_step2(admission, usd, shown=False)
+        _mark(admission.set_aside, ResultMark.HELD_STEP2, now)
+    return True
+
+
+def drop_held_step2(set_aside_ref):
+    """The held step 2 result could not be stored (the plan is gone or another
+    press holds it): nothing is held, so the mark goes."""
+    _on_marks(ResultMark.objects.filter(entry_ref=set_aside_ref, kind=ResultMark.HELD_STEP2).delete)
 
 
 def keep_hold_open(admission, keep=False):
@@ -429,15 +558,19 @@ def keep_hold_open(admission, keep=False):
     from the recorded cost. The hold stays OPEN, so the pot keeps counting
     it and the hourly tidy-up records it at its most-cost once it is older
     than its budget plus 10 minutes. The set-aside goes back at once unless
-    a plan was made (`keep`)."""
-    if keep:
-        return
+    a plan was made (`keep`). A plan made while a pause is in force stays
+    pending, so it is not shown (TASK-063)."""
     now = clock.now()
     with transaction.atomic(using="default"):
         _lock_month(now)
+        if keep:
+            if not harm.paused():
+                _settled(admission.set_aside)
+            return
         ClaudeEntry.objects.filter(ref=admission.set_aside, state=ClaudeEntry.OPEN).update(
             state=ClaudeEntry.RELEASED, closed_at=now)
         picture_money.release_locked([admission.set_aside], now)
+        _settled(admission.set_aside)
 
 
 def _kept_time(entry_ref):
@@ -525,6 +658,98 @@ def _confirm_admit(set_aside_ref, gate, no_pictures):
         late_pictures = picture_money.confirm(entry.ref, gate, no_pictures, now)
     return OK, Admission(hold.ref, entry.ref, now, kept_at=kept_at, created=created, drew=drew,
                          late_pictures=late_pictures, picture_gate=gate)
+
+
+def confirm_in_pause(set_aside_ref, no_pictures=False):
+    """A Confirm pressed during a harm pause (TASK-063, ADR-007 (3), (5),
+    ADR-019 (4)): it counts when pressed and makes no request. In one
+    transaction on the current month row:
+    - the plan's set-aside is still open: it is kept (release time cleared, on
+      the picture one too); this needs no rate and no matching settings;
+    - there is none (released, or a plan made before the ledger): the late
+      Claude check at this press, and only if it passes a new kept set-aside
+      and then the one picture check.
+    No hold is made. Returns (verdict, Admission or None): OK, LATE, NO_RATE,
+    SETTINGS_CHANGED, HELD or NOT_PAUSED."""
+    gate = None if no_pictures else picture_status.gate()
+    verdict, admission = _confirm_in_pause(set_aside_ref, gate, no_pictures)
+    if verdict == OK:
+        picture_money.note_late(admission.late_pictures)
+        if admission.created:
+            note_late(passed=True)
+    elif verdict == LATE:
+        note_late(passed=False)
+    elif verdict == SETTINGS_CHANGED:
+        settings_alert()
+    return verdict, admission
+
+
+def _confirm_in_pause(set_aside_ref, gate, no_pictures):
+    now = clock.now()
+    with transaction.atomic(using="default"):
+        month = _lock_month(now)
+        if not harm.paused():
+            return NOT_PAUSED, None
+        if set_aside_ref is not None and marks_of(set_aside_ref) & {ResultMark.HELD, ResultMark.PENDING}:
+            return HELD, None
+        _release_due(now, ClaudeEvent.BY_LOCKED_STEP)
+        rate = current_rate()
+        recorded = ClaudeSettings.objects.filter(id=1).first()
+        settings_ok = ((recorded is None or recorded.fingerprint == fingerprint())
+                       and picture_money.settings_match())
+        entry = None
+        if set_aside_ref is not None:
+            entry = ClaudeEntry.objects.select_for_update().filter(
+                ref=set_aside_ref, kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN).first()
+        created = entry is None
+        newly_kept = created
+        if created:
+            if rate is None:
+                return NO_RATE, None
+            if not settings_ok:
+                return SETTINGS_CHANGED, None
+            if recorded is None:
+                ClaudeSettings.objects.create(fingerprint=fingerprint(), recorded_at=now)
+            picture_money.record_settings(now)
+            most = step2_most_usd()
+            if month.recorded_kes + (_open_usd(now, include_due=True) + most) * rate > cap_kes():
+                return LATE, None
+            entry = ClaudeEntry.objects.create(
+                kind=ClaudeEntry.SET_ASIDE, usd=most, created_at=now)
+        elif entry.release_at is not None:
+            entry.release_at = None
+            entry.save(update_fields=["release_at"])
+            newly_kept = True
+        if newly_kept:
+            ClaudeEvent.objects.create(entry_ref=entry.ref, kind=ClaudeEvent.KEPT, at=now)
+            _mark(entry.ref, ResultMark.KEPT_IN_PAUSE, now)
+            kept_at = now
+        else:
+            kept_at = _kept_time(entry.ref) or now
+        # An open pair is kept whatever the settings; a late picture check is
+        # made only under the recorded ones, and never by a press that finds
+        # the pair already kept.
+        late_pictures = picture_money.confirm(
+            entry.ref, gate, no_pictures or not settings_ok or not newly_kept, now)
+        in_pause = ResultMark.KEPT_IN_PAUSE in marks_of(entry.ref)
+    admission = Admission(None, entry.ref, now, kept_at=kept_at, created=created,
+                          late_pictures=late_pictures, picture_gate=gate, in_pause=in_pause)
+    return OK, admission
+
+
+def undo_pause_confirm(admission):
+    """The plan row could not be written after a paused press's commit. A pair
+    already there stays kept (the next press finds it kept); a new one this
+    press made is released, since nothing links it."""
+    if not admission.created:
+        return
+    now = clock.now()
+    with transaction.atomic(using="default"):
+        _lock_month(now)
+        ClaudeEntry.objects.filter(ref=admission.set_aside, state=ClaudeEntry.OPEN).update(
+            state=ClaudeEntry.RELEASED, closed_at=now)
+        picture_money.release_locked([admission.set_aside], now)
+        _on_marks(ResultMark.objects.filter(entry_ref=admission.set_aside).delete)
 
 
 def settle_step2(admission, usd=None, shown=False):
@@ -621,6 +846,8 @@ def release_refs(refs, kind=None, pictures=True):
     now = clock.now()
     with transaction.atomic(using="default"):
         _lock_month(now)
+        if kind == ClaudeEvent.BY_DELETE:       # TASK-063: the marks go with the plan
+            _on_marks(ResultMark.objects.filter(entry_ref__in=refs).delete)
         if pictures:
             picture_money.release_locked(refs, now)
         else:
@@ -634,6 +861,13 @@ def release_refs(refs, kind=None, pictures=True):
         if kind is not None:
             ClaudeEvent.objects.bulk_create([_event(row.ref, kind, now, row.release_at) for row in rows])
     return len(rows)
+
+
+def held_refs():
+    """The set-aside references of held step 1 results: their set-asides have no
+    release time and are not kept."""
+    return _on_marks(lambda: set(ResultMark.objects.filter(kind=ResultMark.HELD).values_list(
+        "entry_ref", flat=True)), set())
 
 
 def kept_times(since=None, chunk=500):
@@ -715,6 +949,13 @@ def record_stopped_holds():
                     _record_cost(month, hold, None, now)
                     _take_back_draw(hold.ref)
                     recorded += 1
+    # TASK-063: a start stopped before its settle stays pending; once its
+    # attempt is long over and no pause is in force, the mark is dropped
+    pending = ResultMark.objects.filter(kind=ResultMark.PENDING, at__lt=cutoff)
+    if _on_marks(pending.exists, False):
+        with transaction.atomic(using="default"):
+            if not _paused_under_lock(now):
+                pending.delete()
     # a link whose hold is no longer open has nothing left to repair
     ClaudeDrawLink.objects.exclude(hold_ref__in=ClaudeEntry.objects.filter(
         kind=ClaudeEntry.HOLD, state=ClaudeEntry.OPEN).values("ref")).delete()
@@ -860,7 +1101,10 @@ def report(now=None):
     unconfirmed = sorted(
         ((row.release_at, row.usd) for row in rows
          if row.kind == ClaudeEntry.SET_ASIDE and row.release_at is not None), key=lambda pair: pair[0])
-    kept = [row.usd for row in rows if row.kind == ClaudeEntry.SET_ASIDE and row.release_at is None]
+    held_marks = held_refs()
+    no_time = [row for row in rows if row.kind == ClaudeEntry.SET_ASIDE and row.release_at is None]
+    kept = [row.usd for row in no_time if row.ref not in held_marks]
+    held = [row.usd for row in no_time if row.ref in held_marks]
     holds = [row.usd for row in rows if row.kind == ClaudeEntry.HOLD]
     open_usd = sum((row.usd for row in rows), Decimal(0))
     first_day, since = _window_start(now)
@@ -873,7 +1117,7 @@ def report(now=None):
         "late_seconds", flat=True).first()
     return {
         "rate": rate, "recorded_kes": recorded, "open_usd": open_usd,
-        "unconfirmed": unconfirmed, "kept": kept, "holds": holds,
+        "unconfirmed": unconfirmed, "kept": kept, "held": held, "holds": holds,
         "next_release": unconfirmed[0][0] if unconfirmed else None,
         "late_passed": sum(day.late_passed for day in month_days),
         "late_turned_away": sum(day.late_turned_away for day in month_days),
@@ -933,7 +1177,7 @@ def _kept_event_exists(ref):
     return ClaudeEvent.objects.filter(entry_ref=ref, kind=ClaudeEvent.KEPT).exists()
 
 
-def reconcile(facts):
+def reconcile(facts, held=(), held_step2=()):
     """Put the Claude pot's set-asides right after a restore of the platform
     database (the plans in the planner database were not restored).
 
@@ -951,6 +1195,11 @@ def reconcile(facts):
       or released;
     - a plan not kept whose release time has passed: its open entry is
       released.
+    TASK-063: `held` names the references whose plan row copies a held step 1
+    result and `held_step2` a held step 2 one. A held pair is re-created if
+    missing, given the held state if the restore point lost it, and never
+    released by its first start time; a held step 2's mark is written again.
+
     A re-created entry is written at the step 2 most-cost. Holds and draw
     links are left to the hourly tidy-up. A second run changes nothing.
     Returns (verdict, counts): verdict NO_RATE when komy has set no rate
@@ -976,10 +1225,15 @@ def reconcile(facts):
                     ref__in=refs[start:start + 500], kind=ClaudeEntry.SET_ASIDE):
                 existing[entry.ref] = entry
         most = step2_most_usd()
+        for ref in set(held_step2) & set(wanted):
+            _mark(ref, ResultMark.HELD_STEP2, now)
         for ref, (release_at, kept_at) in wanted.items():
             entry = existing.get(ref)
             kept = kept_at is not None
-            if not kept and release_at <= now:
+            holding = ref in held and not kept
+            if holding:
+                _mark(ref, ResultMark.HELD, now)
+            if not kept and not holding and release_at <= now:
                 if entry is not None and entry.state == ClaudeEntry.OPEN:
                     entry.state = ClaudeEntry.RELEASED
                     entry.closed_at = now
@@ -990,7 +1244,7 @@ def reconcile(facts):
                         if entry.release_at is not None else None)
                     counts["released"] += 1
                 continue
-            due = None if kept else release_at
+            due = None if kept or holding else release_at
             if entry is None or entry.state != ClaudeEntry.OPEN:
                 if entry is None:
                     entry = ClaudeEntry(ref=ref, kind=ClaudeEntry.SET_ASIDE)
@@ -1003,6 +1257,10 @@ def reconcile(facts):
                 if kept and not _kept_event_exists(ref):
                     ClaudeEvent.objects.create(entry_ref=ref, kind=ClaudeEvent.KEPT, at=kept_at)
                 counts["recreated"] += 1
+            elif holding and entry.release_at is not None:
+                entry.release_at = None
+                entry.save(update_fields=["release_at"])
+                counts["rekept"] += 1
             elif kept and (entry.release_at is not None or not _kept_event_exists(ref)):
                 if entry.release_at is not None:
                     entry.release_at = None

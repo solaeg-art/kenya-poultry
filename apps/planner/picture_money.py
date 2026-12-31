@@ -267,6 +267,12 @@ def confirm(ref, gate, no_pictures, now):
     return GIVEN
 
 
+def keep(ref):
+    """Clear the release time of the plan's open set-aside (a held result).
+    Inside the month lock."""
+    _open_set_asides([ref]).update(release_at=None)
+
+
 def release_due(now):
     """Release every picture set-aside whose release time has passed. Inside
     the month lock."""
@@ -458,14 +464,16 @@ def record_restore_correction(day, usd):
 # ------------------------------------------------------------- the restore
 
 
-def reconcile(facts):
+def reconcile(facts, held=()):
     """Put the picture set-asides right after a restore of the platform
     database, as `claude_money.reconcile` does for Claude's. `facts` holds
     (set_aside_ref, state, first_start_at, kept_at, no_pictures) per plan row.
     A plan showing step 2 gets none re-created (one restored open is kept
     again); a plan marked "no pictures" keeps none; a kept plan's set-aside is re-created or kept again; an
     unconfirmed one is re-created inside its release time and released past
-    it. A second run changes nothing. Returns the counts."""
+    it. A held step 1's set-aside (`held`, TASK-063) is re-created or given
+    the held state and never released by its first start time. A second run
+    changes nothing. Returns the counts."""
     from apps.planner import claude_money
 
     now = clock.now()
@@ -478,7 +486,10 @@ def reconcile(facts):
             entry = PictureEntry.objects.select_for_update().filter(ref=ref).first()
             is_open = entry is not None and entry.state == PictureEntry.OPEN
             release_at = first_start_at + claude_money.RELEASE_AFTER
-            kept = kept_at is not None
+            holding = ref in held and kept_at is None
+            if holding:
+                claude_money.mark_held(ref, now)
+            kept = kept_at is not None or holding       # no release time
             if no_pictures or (not kept and plan_state != "step2" and release_at <= now):
                 if is_open:
                     counts["released"] += release_locked([ref], now)
@@ -573,6 +584,10 @@ def report(now, first_day):
     drawn to zero is not counted."""
     rows = list(PictureEntry.objects.filter(state=PictureEntry.OPEN, kes__gt=0))
     unconfirmed = sorted((row.release_at, row.kes) for row in rows if row.release_at is not None)
+    from apps.planner import claude_money
+
+    held_marks = claude_money.held_refs()
+    held_results = [row.kes for row in rows if row.release_at is None and row.ref in held_marks]
     month = _month_of(now)
     month_days = list(PictureDay.objects.filter(day__gte=month))
     recorded = recorded_kes(now)
@@ -583,7 +598,9 @@ def report(now, first_day):
         "budget_kes": budget, "recorded_kes": recorded, "open_kes": total_open,
         "held_kes": held, "free_kes": budget - recorded - total_open - held,
         "unconfirmed": unconfirmed,
-        "kept": [row.kes for row in rows if row.release_at is None and row.shown_at is None],
+        "kept": [row.kes for row in rows
+                 if row.release_at is None and row.shown_at is None and row.ref not in held_marks],
+        "held_results": held_results,
         "missing": [row.kes for row in rows if row.release_at is None and row.shown_at is not None],
         "next_release": unconfirmed[0][0] if unconfirmed else None,
         "late_pictures": sum(day.late_pictures for day in month_days),

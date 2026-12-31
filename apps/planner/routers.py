@@ -35,7 +35,9 @@ class PlannerRouter:
         # TASK-057: submits turned away by the per-address limit (a day and a number).
         "addressturnawaycount",
         # TASK-062: komy's report counts, the harm pause and the submits it turned away.
-        "reportcount", "harmpause", "harmturnawaycount"})
+        "reportcount", "harmpause", "harmturnawaycount",
+        # TASK-063: held results and set-asides kept during a pause.
+        "resultmark"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":
