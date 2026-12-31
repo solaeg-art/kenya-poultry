@@ -32,6 +32,9 @@ log = logging.getLogger(__name__)
 STALE_AFTER = dt.timedelta(minutes=5)
 # A plan is deleted when its last visit is older than this (TASK-008).
 KEEP_FOR = dt.timedelta(days=30)
+# The keys of the plan row's `outputs` that copy a held result (TASK-063).
+HELD_STEP1 = "held"
+HELD_STEP2 = "held_step2"
 # Plans deleted per statement by the hourly job (the job repeats until none
 # is left, so a large backlog never holds one long statement).
 BATCH = 1000
@@ -269,7 +272,8 @@ def reconcile_claude_pot():
         return claude_money.NO_RATE, {"cleared": 0, "recreated": 0, "rekept": 0, "released": 0,
                                       "over_cap": False}
     cleared = clear_every_running_attempt()
-    verdict, counts = claude_money.reconcile(release_facts())
+    held, held_step2 = held_copies()
+    verdict, counts = claude_money.reconcile(release_facts(), held, held_step2)
     return verdict, {**counts, "cleared": cleared}
 
 
@@ -279,8 +283,93 @@ def reconcile_picture_pot():
     release facts. Returns the counts of `picture_money.reconcile` with the
     number of attempts cleared added."""
     cleared = clear_every_running_attempt()
-    counts = picture_money.reconcile(release_facts(pictures=True))
+    counts = picture_money.reconcile(release_facts(pictures=True), held_copies()[0])
     return {**counts, "cleared": cleared}
+
+
+def held_copies():
+    """The plan rows' copies of held results (TASK-063, for the restore): the
+    set-aside references of held step 1 results and of held step 2 ones."""
+    with policy.system_scope("planner: the held results of every plan are read"):
+        rows = Plan.objects.filter(set_aside_ref__isnull=False)
+        return (set(rows.filter(outputs__has_key=HELD_STEP1).values_list("set_aside_ref", flat=True)),
+                set(rows.filter(outputs__has_key=HELD_STEP2).values_list("set_aside_ref", flat=True)))
+
+
+def set_aside_of(plan):
+    """The reference of the plan's own set-aside (`find` leaves it out)."""
+    with policy.system_scope("planner: a plan's set-aside reference is read"):
+        return Plan.objects.filter(pk=plan.pk).values_list("set_aside_ref", flat=True).first()
+
+
+def record_held(plan):
+    """TASK-063 (ADR-007 (6)): the plan row's copy of a held step 1 result,
+    written after the ledger's commit. The ledger is the truth; this copy
+    serves the restore."""
+    with policy.system_scope("planner: a held result is copied to its plan"):
+        with transaction.atomic(using="planner"):
+            row = Plan.objects.select_for_update().filter(pk=plan.pk).first()
+            if row is not None:
+                Plan.objects.filter(pk=plan.pk).update(outputs={**row.outputs, HELD_STEP1: True})
+
+
+def hold_step2(plan, attempt, outputs, result):
+    """TASK-063: a held step 2 result. The row goes back to step 1, whose own
+    outputs and text stay (a remake may need them), with the step 2 result
+    beside them; nothing that treats a step 2 plan as shown sees it. It is
+    counted as step 2 here, once (ADR-012 (6)): the stored outputs say so.
+    Only while this attempt holds the row."""
+    with policy.system_scope("planner: a step 2 result is held"):
+        with transaction.atomic(using="planner"):
+            row = Plan.objects.select_for_update().filter(
+                pk=plan.pk, state=Plan.STATE_CONFIRMING, attempt=attempt).first()
+            if row is None:
+                return False
+            _add_step2_count()
+            held = {"outputs": {**outputs, "counted": True}, "result": result,
+                    "tables_used": outputs.get("tables_used", [])}
+            Plan.objects.filter(pk=plan.pk).update(
+                state=Plan.STATE_PRELIMINARY, outputs={**row.outputs, HELD_STEP2: held},
+                updated_at=clock.now())
+    return True
+
+
+def confirm_in_pause(plan):
+    """TASK-063 (ADR-007 (3), (6)): a Confirm on a step 1 plan during a harm
+    pause. Under the plan-row lock, then the month-row lock: the ledger keeps
+    or checks (`claude_money.confirm_in_pause`) and commits first; then the
+    plan row records the confirm choice and kept time. The press is a visit
+    whatever it ends as, except on a held plan. Returns the verdict, or None
+    when the plan is not (or no longer) a step 1 plan."""
+    moment = clock.now()
+    with policy.system_scope("planner: a plan is confirmed during a pause"):
+        with transaction.atomic(using="planner"):
+            row = Plan.objects.select_for_update().filter(
+                pk=plan.pk, state=Plan.STATE_PRELIMINARY).first()
+            if row is None:
+                return None
+            verdict, admission = claude_money.confirm_in_pause(row.set_aside_ref, row.no_pictures)
+            if verdict == claude_money.HELD:
+                return verdict
+            if verdict != claude_money.OK:
+                Plan.objects.filter(pk=row.pk).update(last_visit=moment)
+                return verdict
+            try:
+                _write_pause_confirm(row, moment, admission)
+            except Exception:
+                claude_money.undo_pause_confirm(admission)
+                raise
+    return verdict
+
+
+def _write_pause_confirm(row, moment, admission):
+    """The plan row's side of a paused press: the visit, the set-aside link,
+    the kept time and the confirm choice. A separate step so the write order
+    (platform commit first) can be tested with a failure here."""
+    Plan.objects.filter(pk=row.pk).update(
+        last_visit=moment, set_aside_ref=admission.set_aside, kept_at=admission.kept_at,
+        **({"outputs": {**row.outputs, "confirm": "kept in pause"}} if admission.in_pause else {}),
+        **({"no_pictures": True} if admission.marks_no_pictures else {}))
 
 
 def set_asides_with_a_plan(refs):
@@ -562,11 +651,15 @@ def count_step2(plan):
                 pk=plan.pk, state=Plan.STATE_STEP2).first()
             if row is None or row.outputs.get("counted") is not False:
                 return False
-            day = clock.today_eat()
-            Step2Count.objects.get_or_create(day=day, defaults={"count": 0})
-            Step2Count.objects.filter(day=day).update(count=F("count") + 1)
+            _add_step2_count()
             Plan.objects.filter(pk=plan.pk).update(outputs={**row.outputs, "counted": True})
     return True
+
+
+def _add_step2_count():
+    day = clock.today_eat()
+    Step2Count.objects.get_or_create(day=day, defaults={"count": 0})
+    Step2Count.objects.filter(day=day).update(count=F("count") + 1)
 
 
 def arrangement_value():

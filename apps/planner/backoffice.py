@@ -179,6 +179,9 @@ def _money_lines():
         lines += [f"  {_kes(convert(usd))}, releases {_when(at)}" for at, usd in info["unconfirmed"]]
         lines.append(f"Kept (a Confirm was let through): {len(info['kept'])}, "
                      f"{_kes(convert(sum(info['kept'], 0)))}.")
+        if info["held"]:
+            lines.append(f"Held until resume (a result kept back by a harm pause): {len(info['held'])}, "
+                         f"{_kes(convert(sum(info['held'], 0)))}.")
         sections.append("\n".join(lines))
     sections.append("Next release: " + (_when(info["next_release"]) if info["next_release"] else "nothing waiting") + ".")
     sections.append(f"Late confirmations this month: {info['late_passed']} passed, "
@@ -225,6 +228,8 @@ def _pot_lines():
     lines += [f"Picture set-asides confirmed, step 2 not yet shown: {len(info['kept'])}, {total(info['kept'])}.",
               f"Picture set-asides of confirmed plans with pictures missing: {len(info['missing'])}, "
               f"{total(info['missing'])}.",
+              *([f"Picture set-asides held until resume: {len(info['held_results'])}, "
+                 f"{total(info['held_results'])}."] if info["held_results"] else []),
               "Picture pot next release time: "
               + (_when(info["next_release"]) if info["next_release"] else "none waiting") + ".",
               f"Late picture confirmations this month: {info['late_pictures']} given pictures, "

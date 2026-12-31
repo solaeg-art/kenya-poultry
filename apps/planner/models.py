@@ -420,6 +420,33 @@ class PictureCompany(models.Model):
     stopped_alert_at = models.DateTimeField(null=True)
 
 
+class ResultMark(models.Model):
+    """TASK-063 (ADR-007 (3), (4), (6)): what a harm pause did to one plan's
+    set-asides, under their own random reference. `pending`: a step 1 start
+    whose result is not settled yet (removed by its settle); `held`: a step 1
+    result held until the resume (its set-asides carry no release time, and are
+    not kept by a Confirm); `held_step2`: a step 2 result held (its set-aside
+    stays kept); `kept_in_pause`: a Confirm pressed during a pause kept the
+    set-asides. The ledger side is the truth; the plan row holds a copy.
+    Platform database; a random reference, a kind and a time only
+    (RISK-211): no plan data."""
+
+    PENDING = "pending"
+    HELD = "held"
+    HELD_STEP2 = "held_step2"
+    KEPT_IN_PAUSE = "kept_in_pause"
+    KINDS = [(PENDING, "not settled yet"), (HELD, "held until resume"),
+             (HELD_STEP2, "step 2 held"), (KEPT_IN_PAUSE, "kept during a pause")]
+
+    ref = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    entry_ref = models.UUIDField(db_index=True)
+    kind = models.CharField(max_length=16, choices=KINDS)
+    at = models.DateTimeField(default=clock.now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["entry_ref", "kind"], name="planner_resultmark_one_each")]
+
+
 # ------------------------------------------------------- the picture pot
 # TASK-049 (ADR-019). Platform database (the router). Random references,
 # kinds, KES amounts, times and states only (RISK-211): no plan data. Every

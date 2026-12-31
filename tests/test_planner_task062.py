@@ -92,6 +92,15 @@ def money():
                  (ClaudeEntry, PictureEntry, PictureHold, PictureMonth, ClaudeDay, PictureDay))
 
 
+def kept(before, *tokens):
+    """TASK-063 (komy, K3): `before` with only the pressed plans' release time
+    cleared on their two set-asides."""
+    refs = {row(token).set_aside_ref for token in tokens}
+    cleared = tuple([{**entry, "release_at": None} if entry["ref"] in refs else entry for entry in group]
+                    for group in before[:2])
+    return cleared + before[2:]
+
+
 def days():
     return list(DailyLimitCount.objects.order_by("day").values())
 
@@ -220,7 +229,7 @@ def test_ac2_the_pause_stops_every_start_and_leaves_every_link_open(monkeypatch)
             assert confirm_paused(html, lang) and not busy(html, lang)
             assert wording.text("message_late", lang) not in _plain(html)
             assert row(token).state == Plan.STATE_PRELIMINARY and row(token).last_visit > visited
-        assert (money(), days()) == (before, counted)
+        assert (money(), days()) == (kept(before, earlier, other), counted)
 
         visited = row(earlier).last_visit
         clock.advance(minutes=1)
@@ -296,7 +305,7 @@ def test_ac3_a_report_between_the_fast_checks_and_a_confirms_locked_step(monkeyp
     clock.advance(minutes=1)
     locked = confirm(token)
     assert confirm_paused(locked)
-    assert (money(), days(), requests()) == (before, counted, asked)
+    assert (money(), days(), requests()) == (kept(before, token), counted, asked)
     assert row(token).state == Plan.STATE_PRELIMINARY and row(token).last_visit > visited
     assert confirm(token) == locked, "the same message"
     assert harm_turned() == 0, "only submits are counted"
@@ -391,7 +400,7 @@ def test_ac3_two_web_processes_and_the_worker_a_report_in_one_stops_the_other(ko
             errors = worker.stderr.read().decode(errors="replace")
             worker.stderr.close()
             assert "Traceback" not in errors
-    assert (money(), days(), plan_rows()) == (before, counted, plans_before)
+    assert (money(), days(), plan_rows()) == (kept(before, earlier), counted, plans_before)
     assert not PictureHold.objects.exists() and harm_turned() == 3
     print("two processes and the worker: report in one, 0 starts and 0 entries in the other")
 
