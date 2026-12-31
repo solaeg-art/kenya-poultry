@@ -6,7 +6,9 @@ withheld, not made, turned away because four were already running; one row a
 day), `InvalidInputCount` (refused as not fitting; one row a day) and
 `TableErrorCount` (a table gap, or cases out of order at run time; one row a
 day). Submits turned away by the day's overall limit (`DailyLimitCount`,
-TASK-056) are shown as text lines. The days are East Africa Time days, as the counters keep them, so a
+TASK-056) are shown as text lines, as are komy's own wrong-plan and harm
+reports, the harm pause and the submits it turned away (TASK-062); two
+actions record a report. The days are East Africa Time days, as the counters keep them, so a
 month is the calendar month in East Africa Time. The page shows no plan, id,
 token, answer, text, link or list of plans, and no plan-time histogram. The
 counts of the retired limits list check are no longer shown (their models go
@@ -17,8 +19,10 @@ authenticator step) and stays available when the planner switch is off
 from decimal import ROUND_DOWN, Decimal
 
 from apps.core import clock
-from apps.planner import address_limit, claude_money, limits, picture_money, picture_status, pictures, wording
-from apps.planner.models import ClaudeDay, ClaudeEvent, InvalidInputCount, OutcomeCount, Step2Count, TableErrorCount
+from apps.planner import address_limit, claude_money, harm, limits, picture_money, picture_status, pictures, wording
+from apps.planner.models import (
+    ClaudeDay, ClaudeEvent, HarmPause, InvalidInputCount, OutcomeCount, ReportCount, Step2Count, TableErrorCount,
+)
 from apps.web import backoffice as bo
 from apps.web.decorators import komy_required
 
@@ -86,6 +90,50 @@ def _address_limit_lines():
     lines.append("Each day:")
     lines += [f"  {day.isoformat()}: {days[day]}" for day in sorted(days, reverse=True)]
     return ["\n".join(lines)]
+
+
+def _report_lines():
+    """The harm pause now and the wrong-plan and harm reports of each month
+    (TASK-062, FR-013, FR-014). Text only: counts and the pause's start."""
+    pause = HarmPause.objects.first()
+    if pause is None:
+        lines = ["No harm pause is open."]
+    else:
+        lines = [f"Harm pause: {pause.state} since {_when(pause.opened_at)}. "
+                 "No new plan, step 2 or picture starts; every link still opens."]
+    rows = ReportCount.objects.order_by("-month")
+    if not rows:
+        lines.append("No wrong-plan or harm report has been recorded.")
+    else:
+        number = lambda n, what: f"{n} {what} report{'' if n == 1 else 's'}"  # noqa: E731
+        lines.append("\n".join(
+            ["Wrong-plan and harm reports, by month (East Africa Time). Counts only."]
+            + [f"  {row.month:%Y-%m}: {number(row.wrong_plan, 'wrong-plan')}, {number(row.harm, 'harm')}"
+               for row in rows]))
+    return lines
+
+
+def _harm_turn_away_lines():
+    """Submits turned away by the harm pause, per month and per day."""
+    days = harm.turn_aways()
+    if not days:
+        return ["No new plan has been turned away by the harm pause."]
+    months = {}
+    for day, number in days.items():
+        month = day.strftime("%Y-%m")
+        months[month] = months.get(month, 0) + number
+    lines = ["Turned away by the harm pause (East Africa Time).", "Each month:"]
+    lines += [f"  {month}: {months[month]}" for month in sorted(months, reverse=True)]
+    lines.append("Each day:")
+    lines += [f"  {day.isoformat()}: {days[day]}" for day in sorted(days, reverse=True)]
+    return ["\n".join(lines)]
+
+
+def _report_forms():
+    """komy's two report actions, told apart by the hidden `report` field."""
+    return [bo.form("", button, [bo.field("report", "", kind="hidden", value=kind)])
+            for kind, button in ((harm.WRONG_PLAN, "Record a wrong-plan report"),
+                                 (harm.HARM, "Record a harm report (pauses new plans)"))]
 
 
 def _rate_lines():
@@ -222,6 +270,10 @@ def _picture_lines():
 
 @komy_required
 def counts(request):
+    if request.method == "POST" and "report" in request.POST:
+        # TASK-062: a report, under the same three checks as the rate action.
+        return bo._post(
+            request, lambda: harm.record(request.POST["report"]), "The report is recorded.", "komy-planner")
     if request.method == "POST":
         # The rate action rides on this page (TASK-036): the platform's form
         # protection, the komy role and the second factor all apply.
@@ -232,11 +284,11 @@ def counts(request):
     months = monthly(days)
     month_rows = [[month] + [months[month][f] for f in FIELDS] for month in sorted(months, reverse=True)]
     day_rows = [[day.isoformat()] + [days[day][f] for f in FIELDS] for day in sorted(days, reverse=True)]
-    return bo.page(request, wording.text("komy_title", "en"), text=_rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines() + _address_limit_lines(), tables=[
+    return bo.page(request, wording.text("komy_title", "en"), text=_report_lines() + _rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines() + _address_limit_lines() + _harm_turn_away_lines(), tables=[
         bo.table("Each month (East Africa Time)", ["Month"] + HEADERS, month_rows),
         bo.table("Each day (East Africa Time)", ["Day"] + HEADERS, day_rows),
     ], forms=[
         # An empty action posts back to this page; the page's own address is
         # not repeated here.
         bo.form("", "Set the exchange rate", [bo.field("rate", _rate_label(), kind="text")]),
-    ])
+    ] + _report_forms())

@@ -13,7 +13,7 @@ from django.db import transaction
 from django.db.models import F
 
 from apps.core import alerts, clock, policy
-from apps.planner import picture_money
+from apps.planner import harm, picture_money
 from apps.planner.models import Picture, PictureCount, PictureEntry, PictureLoop, Plan
 
 log = logging.getLogger(__name__)
@@ -23,6 +23,8 @@ NUMBERS = (1, 2, 3)
 DEFAULT_LANG = "en"
 
 STOPPED = "stopped"
+# TASK-062: refused at admission by the harm pause.
+PAUSED = "paused"
 # Outcomes counted. Every one but requested, made, oversize and estimated is a
 # reason a picture was not made.
 REQUESTED = "requested"
@@ -100,8 +102,11 @@ def want_missing(plan, lang=None, from_visit=True):
 def want_at_visit(plan, lang):
     """A counted visit (TASK-052): want the plan's missing pictures once. A
     plan with rows keeps its stored language; only a plan with none takes the
-    page's. A visit never fails because of this."""
+    page's. A visit never fails because of this. During a harm pause nothing
+    is wanted again (TASK-062)."""
     try:
+        if harm.paused():
+            return
         want_missing(plan, None if rows_of(plan.pk) else lang)
     except Exception:  # noqa: BLE001 - the page is shown all the same
         log.exception("a visit could not want the plan's missing pictures")

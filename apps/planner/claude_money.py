@@ -57,7 +57,7 @@ from django.db import transaction
 from django.db.models import F, Q, Sum
 
 from apps.core import alerts, audit, clock
-from apps.planner import client, limits, picture_money, picture_status
+from apps.planner import client, harm, limits, picture_money, picture_status
 from apps.planner.models import (
     ClaudeCost, ClaudeDay, ClaudeDrawLink, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate,
     ClaudeSettings,
@@ -74,6 +74,7 @@ SETTINGS_CHANGED = "settings_changed"  # the running money settings differ from 
 LATE = "late"            # a Confirm with no room for step 2 (the late-confirmer message)
 PICTURES_FULL = "pictures_full"  # inside `admit` only: given out as PAUSED
 DAY_FULL = "day_full"    # a new step 1 past the day's overall limit: the daily-limit message
+HARM_PAUSED = "harm_paused"  # TASK-062: a harm pause is in force: nothing is written
 
 # The money settings (made-up design figures on test copies; the cap is
 # BR-006's). A copy may override them in its settings for tests.
@@ -347,6 +348,8 @@ def _admit(gate):
     now = clock.now()
     with transaction.atomic(using="default"):
         month = _lock_month(now)
+        if harm.paused():
+            return HARM_PAUSED, None
         _release_due(now, ClaudeEvent.BY_LOCKED_STEP)
         rate = current_rate()
         recorded = ClaudeSettings.objects.filter(id=1).first()
@@ -476,6 +479,8 @@ def _confirm_admit(set_aside_ref, gate, no_pictures):
     now = clock.now()
     with transaction.atomic(using="default"):
         month = _lock_month(now)
+        if harm.paused():
+            return HARM_PAUSED, None
         _release_due(now, ClaudeEvent.BY_LOCKED_STEP)
         rate = current_rate()
         recorded = ClaudeSettings.objects.filter(id=1).first()
