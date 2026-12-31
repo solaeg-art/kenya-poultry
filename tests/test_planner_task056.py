@@ -123,10 +123,9 @@ def test_ac1_sixty_starts_then_the_61st_gets_the_message_and_the_count_starts_ag
     assert busy(html) and asked() == 0
     step("the four-call busy message")
     with monkeypatch.context() as patch:
-        settings.PLANNER_CLAUDE_CAP_KES = "1"
+        patch.setattr(settings, "PLANNER_CLAUDE_CAP_KES", "1", raising=False)
         pass_fast_check(patch)
         _, html = submit()
-        settings.PLANNER_CLAUDE_CAP_KES = None
     assert paused(html) and asked() == 0
     step("the money pause at the locked step")
     assert standin.count() == 1                       # the earlier plan's only

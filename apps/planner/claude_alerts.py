@@ -13,6 +13,7 @@ import logging
 from django.db import connection, transaction
 
 from apps.core import alerts, clock
+from apps.planner import client
 from apps.planner.models import OutcomeCount
 
 log = logging.getLogger(__name__)
@@ -53,8 +54,9 @@ def _send(kind, message, key, hours):
                 if not cursor.fetchone()[0]:
                     return
             alerts.send(kind, message, dedupe_key=key, dedupe_hours=hours)
-    except Exception:  # noqa: BLE001 - an alert never breaks a page or the job
-        log.exception("the %s alert could not be raised", kind)
+    except Exception as error:  # noqa: BLE001 - an alert never breaks a page or the job
+        # the class only: an exception's own text could hold anything
+        log.error("the %s alert could not be raised: %s", kind, type(error).__name__)
 
 
 def refusal(form):
@@ -63,10 +65,12 @@ def refusal(form):
     if form is None or is_short(form):
         return
     retry_after = "present" if form.retry_after else "absent"
+    # the key tells raw forms apart, the message shows only plain identifiers
+    digest = form.digest or client.raw_digest(form.type, form.code)
     _send(KIND_REFUSAL,
           f"Claude gave a lasting refusal: HTTP {form.status}, type {form.type or 'none'}, "
           f"code {form.code or 'none'}, retry-after {retry_after}.",
-          f"{form.status} {form.type} {form.code} {retry_after}", REFUSAL_WINDOW_HOURS)
+          f"{form.status} {digest} {retry_after}", REFUSAL_WINDOW_HOURS)
 
 
 def judge_ended_day():
