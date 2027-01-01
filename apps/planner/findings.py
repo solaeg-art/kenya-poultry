@@ -55,16 +55,22 @@ def noticed(tables_used):
     return bool(wrong) and any(_key(version) in wrong for version in tables_used or [])
 
 
+def table_dirs():
+    """The directories of every table file the planner loads."""
+    return [module.TABLE_DIR for module in (fit_tables, money_tables, materials, comparison)]
+
+
+def loaded_files():
+    """(path, parsed table) of every table file the planner loads."""
+    for directory in table_dirs():
+        for path in sorted(directory.glob("*.csv")):
+            if not path.name.endswith((".sources.csv", ".approval.csv")):
+                yield path, tables.parse(path.read_bytes())
+
+
 def _loaded_versions():
     """The versions of every table file the planner loads."""
-    found = []
-    for module in (fit_tables, money_tables, materials, comparison):
-        for path in sorted(module.TABLE_DIR.glob("*.csv")):
-            if path.name.endswith((".sources.csv", ".approval.csv")):
-                continue
-            table = tables.parse(path.read_bytes())
-            found.append((table.name, table.version, table.fingerprint))
-    return found
+    return [(table.name, table.version, table.fingerprint) for _, table in loaded_files()]
 
 
 def known_versions():

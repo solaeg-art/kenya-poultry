@@ -39,7 +39,9 @@ class PlannerRouter:
         # TASK-063: held results and set-asides kept during a pause.
         "resultmark",
         # TASK-064: komy's findings.
-        "harmfinding"})
+        "harmfinding",
+        # TASK-065: the resume's progress and loaded versions.
+        "resumerun"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

@@ -463,6 +463,18 @@ class HarmFinding(models.Model):
     versions = models.JSONField(default=list)
 
 
+class ResumeRun(models.Model):
+    """TASK-065 (ADR-012, design flow 9): the latest resume's progress: one row
+    with the table versions recorded when its steps started, as
+    [table, version, fingerprint] lists, and when the pause ended (empty while
+    it is not finished). Platform database; table versions and times only."""
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    versions = models.JSONField(default=list)
+    admitted_at = models.DateTimeField()
+    ended_at = models.DateTimeField(null=True)
+
+
 # ------------------------------------------------------- the picture pot
 # TASK-049 (ADR-019). Platform database (the router). Random references,
 # kinds, KES amounts, times and states only (RISK-211): no plan data. Every

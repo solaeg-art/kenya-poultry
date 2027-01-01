@@ -59,6 +59,11 @@ plan's step 1 used withdraws a Confirm kept during a pause; the set-asides are
 marked "held until resume" and "withdrawn" (`withdraw`), and both locked
 Confirm steps keep nothing on a noticed step 1.
 
+TASK-065 (ADR-007 (4)) adds the money side of the resume: the transaction
+that ends the pause dates every set-aside marked "held until resume" (pause
+end plus 7 days) and clears the marks (`date_held`); a Confirm kept during a
+pause then makes its step 2 from the kept amounts with no room check.
+
 TASK-049 adds the picture pot (`picture_money`), which shares this module's
 month lock: its set-aside is written, kept and released in the same
 transactions as the Claude one, under the same reference.
@@ -94,6 +99,7 @@ HARM_PAUSED = "harm_paused"  # TASK-062: a harm pause is in force: nothing is wr
 HELD = "held"            # TASK-063: the plan's result is held: a press changes nothing
 NOT_PAUSED = "not_paused"  # TASK-063: the pause ended before the paused press's locked step
 NOTICED = "noticed"      # TASK-064: a finding names a version the step 1 used: nothing is kept
+REMAKE_DUE = "remake_due"  # TASK-065: the resume removed a result of the plan: nothing is kept
 
 # PostgreSQL's "undefined table".
 _NO_TABLE = "42P01"
@@ -538,6 +544,48 @@ def _result_held_back(marks):
     return ResultMark.HELD in marks and ResultMark.WITHDRAWN not in marks
 
 
+def results_to_judge(unsettled=True):
+    """(references of step 1 results, references of step 2 results) the resume
+    must judge: the held ones and, with `unsettled`, the step 1 results whose
+    settle never removed their mark (TASK-065). A withdrawn Confirm's "held"
+    mark is for no held result."""
+    def of(kind):
+        return set(_on_marks(lambda: list(ResultMark.objects.filter(kind=kind).values_list(
+            "entry_ref", flat=True)), []))
+
+    first = held_refs() - withdrawn_refs()
+    if unsettled:
+        first |= of(ResultMark.PENDING)
+    return sorted(first), sorted(of(ResultMark.HELD_STEP2))
+
+
+def date_held(until, judged):
+    """The ledger side of the pause's end (ADR-007 (4)): every open set-aside of
+    both pots marked "held until resume" gets the release time `until`; the
+    "held" and "step 2 held" marks go, and the unsettled marks of the `judged`
+    results. "withdrawn" stays. Call inside the month lock."""
+    held = held_refs()
+    ClaudeEntry.objects.filter(
+        kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN, ref__in=held).update(release_at=until)
+    picture_money.date_held(held, until)
+    ResultMark.objects.filter(
+        Q(kind__in=(ResultMark.HELD, ResultMark.HELD_STEP2))
+        | Q(kind=ResultMark.PENDING, entry_ref__in=judged)).delete()
+
+
+def kept_confirm_waits(set_aside_ref):
+    """Was this plan's Confirm kept during a harm pause, not withdrawn and with
+    its step 2 still to make (TASK-065)?"""
+    if set_aside_ref is None:
+        return False
+    marks = marks_of(set_aside_ref)
+    if ResultMark.KEPT_IN_PAUSE not in marks or marks & {ResultMark.WITHDRAWN, ResultMark.HELD_STEP2}:
+        return False
+    return ClaudeEntry.objects.filter(
+        ref=set_aside_ref, kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN,
+        release_at__isnull=True).exists()
+
+
 def kept_in_pause_refs():
     """The references of open set-asides whose Confirm was kept during a pause
     and that hold no step 2 result (TASK-064)."""
@@ -659,7 +707,9 @@ def _confirm_admit(set_aside_ref, gate, no_pictures, tables_used=()):
       or missing): a new kept set-aside is written.
     The attempt draws the step 2 most-cost from the set-aside plus free
     room: any shortfall must fit the cap (recorded plus open plus the
-    shortfall), or nothing is written and the verdict is LATE. A Confirm is
+    shortfall), or nothing is written and the verdict is LATE. A Confirm kept
+    during a harm pause and not withdrawn makes its step 2 from the kept
+    amounts with no room check (TASK-065). A Confirm is
     never turned away for a pause of new plans. A Confirm let through then
     keeps the picture set-aside or makes the one picture check
     (`picture_money.confirm`). Returns (verdict, Admission); the Admission is
@@ -690,7 +740,10 @@ def _confirm_admit(set_aside_ref, gate, no_pictures, tables_used=()):
         have = Decimal(0) if entry is None else entry.usd
         shortfall = max(Decimal(0), most - have)
         open_usd = _open_usd(now, include_due=True)
-        if month.recorded_kes + (open_usd + shortfall) * rate > cap_kes():
+        kept_in_pause = (entry is not None and entry.release_at is None
+                         and ResultMark.KEPT_IN_PAUSE in marks_of(entry.ref)
+                         and ResultMark.WITHDRAWN not in marks_of(entry.ref))
+        if not kept_in_pause and month.recorded_kes + (open_usd + shortfall) * rate > cap_kes():
             return LATE, None
         created = entry is None
         kept_at = None
@@ -1249,7 +1302,7 @@ def _kept_event_exists(ref):
     return ClaudeEvent.objects.filter(entry_ref=ref, kind=ClaudeEvent.KEPT).exists()
 
 
-def reconcile(facts, held=(), held_step2=(), withdrawn=()):
+def reconcile(facts, held=(), held_step2=(), withdrawn=(), dated=None):
     """Put the Claude pot's set-asides right after a restore of the platform
     database (the plans in the planner database were not restored).
 
@@ -1275,6 +1328,11 @@ def reconcile(facts, held=(), held_step2=(), withdrawn=()):
     Confirm. Such a pair is never kept again nor released by its first start
     time; its marks are written again if lost, and once the resume has dated it
     the date stands.
+
+    TASK-065: `dated` maps the references whose plan row copies the date the
+    resume gave to that date. Where the restored marks do not show the pair as
+    held, that date stands: the pair is neither held again nor kept again, and
+    never released by its first start time.
 
     A re-created entry is written at the step 2 most-cost. Holds and draw
     links are left to the hourly tidy-up. A second run changes nothing.
@@ -1306,7 +1364,35 @@ def reconcile(facts, held=(), held_step2=(), withdrawn=()):
         for ref, (release_at, kept_at) in wanted.items():
             entry = existing.get(ref)
             kept = kept_at is not None
-            holding = ref in held and not kept
+            until = (dated or {}).get(ref)
+            if (until is not None and (not kept or ref in withdrawn)
+                    and ResultMark.HELD not in marks_of(ref)):
+                if ref in withdrawn:
+                    _mark(ref, ResultMark.WITHDRAWN, now)
+                is_open = entry is not None and entry.state == ClaudeEntry.OPEN
+                if until <= now:
+                    if is_open:
+                        entry.state, entry.closed_at = ClaudeEntry.RELEASED, now
+                        entry.save(update_fields=["state", "closed_at"])
+                        ClaudeEvent.objects.create(
+                            entry_ref=ref, kind=ClaudeEvent.BY_JOB, at=now,
+                            late_seconds=max(0, int((now - until).total_seconds())))
+                        counts["released"] += 1
+                elif not is_open:
+                    if entry is None:
+                        entry = ClaudeEntry(ref=ref, kind=ClaudeEntry.SET_ASIDE)
+                    entry.state, entry.usd, entry.release_at = ClaudeEntry.OPEN, most, until
+                    entry.created_at, entry.closed_at = now, None
+                    entry.save()
+                    counts["recreated"] += 1
+                elif entry.release_at != until:
+                    entry.release_at = until
+                    entry.save(update_fields=["release_at"])
+                    counts["rekept"] += 1
+                continue
+            # a dated pair that the restored marks show as held again stays held
+            # (the resume cleared its plan row's "held" copy, TASK-065)
+            holding = (ref in held or until is not None) and not kept
             if holding:
                 _mark(ref, ResultMark.HELD, now)
             if ref in withdrawn:

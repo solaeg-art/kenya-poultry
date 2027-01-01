@@ -53,7 +53,7 @@ from apps.planner import (
 )
 from apps.planner import money_lines as lines
 from apps.planner.fit_tables import TableSet
-from apps.planner.models import Picture
+from apps.planner.models import Picture, ResultMark
 
 SW = "sw"
 EN = "en"
@@ -290,6 +290,10 @@ def submit(request, lang):
             page = _held_page(request, lang, token)
             start.shown()           # a held step 1 counts toward the address's 5
             return page
+        if plan is not None and _removed(plan):
+            return _remake_page(request, lang, token)
+        if plan is not None and plans.resumed_step2(plan):
+            plan = plans.show_held_step2(plan)
         if plan is not None and plan.state == plan.STATE_PRELIMINARY:
             page = _plan_page(request, lang, plan, token)
             start.shown()
@@ -430,7 +434,12 @@ def _make_plan(token, values, lang, outputs, started, start):
             limits.count(limits.WITHHELD)
             outcome = (cost, False)
             return None
-        if plans.finish(plan, outputs, check.result_text(filled)) is None:
+        # TASK-065: under a harm pause the result is unsettled here and the
+        # resume may have to check the reply again; the settle below drops the
+        # copy unless the result is held or stays unsettled
+        kept = plans.kept_reply(reply, lang)
+        stored = {**outputs, plans.HELD_REPLY: kept} if harm.paused() else outputs
+        if plans.finish(plan, stored, check.result_text(filled)) is None:
             # The attempt was stopped or its plan deleted while this request
             # ran: the result is never stored or shown; only this request's
             # own hold is settled, and the set-aside (released with the row)
@@ -466,17 +475,23 @@ def _make_plan(token, values, lang, outputs, started, start):
                         claude_money.keep_hold_open(admission, keep=keep)
                     except Exception:  # noqa: BLE001 - the first error is the one to show
                         pass
+                    if keep:
+                        _copy_held(plan, admission.set_aside, kept)
                     raise
                 if keep:
-                    _copy_held(plan, admission.set_aside)
+                    _copy_held(plan, admission.set_aside, kept)
 
 
-def _copy_held(plan, set_aside_ref):
+def _copy_held(plan, set_aside_ref, kept):
     """The plan row's copy of a held result, after the settle's commit. A lost
-    copy changes nothing the farmer sees: the ledger is the truth."""
+    copy changes nothing the farmer sees: the ledger is the truth. A result
+    neither held nor unsettled keeps no reply (TASK-065)."""
     try:
         if claude_money.step1_held(set_aside_ref):
-            plans.record_held(plan)
+            plans.record_held(plan, kept)
+        elif (plans.HELD_REPLY in plan.outputs
+                and ResultMark.PENDING not in claude_money.marks_of(set_aside_ref)):
+            plans.drop_held_reply(plan)
     except Exception:  # noqa: BLE001 - the answer stands whatever this does
         logging.getLogger(__name__).exception("the held result could not be copied to the plan")
 
@@ -496,6 +511,30 @@ def _held_page(request, lang, token):
     return _message_page(
         request, lang, wording.text("page_title", lang),
         wording.text("message_held", lang), private=_private_link(request, lang, token))
+
+
+def _removed(plan):
+    """Did the resume remove this plan's step 1 (TASK-065)?"""
+    return (plan.state == plan.STATE_PRELIMINARY
+            and (plan.outputs or {}).get(plans.REMAKE_DUE) == "step1")
+
+
+def _remake_page(request, lang, token):
+    """A result the resume removed whose remake is due (TASK-065; no visit
+    remakes it yet): the busy message and the private link; no part of any
+    result."""
+    return _message_page(
+        request, lang, wording.text("page_title", lang),
+        wording.text("message_busy", lang), private=_private_link(request, lang, token))
+
+
+def _remake_confirm(request, lang, token):
+    """A Confirm posted where a remake is due: counted as a visit; nothing is
+    kept, checked, asked or started."""
+    plan = plans.lookup(token)
+    if plan is None or not plans.record_visit(plan):
+        return _expired(request)
+    return _remake_page(request, lang, token)
 
 
 def _private_link(request, lang, token):
@@ -871,10 +910,25 @@ def link_page(request, lang, token):
     return _respond(request, html)
 
 
+def _kept_step2_waits(plan):
+    """A Confirm kept during a harm pause, not withdrawn, on a step 1 that needs
+    no remake and carries no notice: after the resume this counted visit makes
+    its step 2 (TASK-065)."""
+    outputs = plan.outputs or {}
+    if plans.REMAKE_DUE in outputs or plans.WITHDRAWN in outputs or harm.paused():
+        return False
+    return (claude_money.any_marks()
+            and claude_money.kept_confirm_waits(plans.set_aside_of(plan))
+            and not findings.noticed(plan.tables_used))
+
+
 def _shown(request, lang, helping):
     """The plan behind a POSTed token, for "Open my plan" (moves the last
     visit) or "Open for help" (writes nothing at all): step 1 until the
-    farmer has confirmed, step 2 after."""
+    farmer has confirmed, step 2 after. After a resume (TASK-065) a kept held
+    step 2 shows as written, a removed step 1 shows the busy message, and a
+    counted visit makes the step 2 of a Confirm kept during the pause."""
+    started = time.monotonic()
     if not public_on():
         return _not_available(request)
     if request.method != "POST":
@@ -902,6 +956,14 @@ def _shown(request, lang, helping):
         plan = plans.lookup(token)      # read again: the page shows the moved visit
         if plan is None:
             return _expired(request)
+    if _removed(plan):
+        return _remake_page(request, lang, token)
+    if plans.resumed_step2(plan):
+        plan = plans.as_step2(plan) if helping else plans.show_held_step2(plan)
+        if plan is None:
+            return _expired(request)
+    if not helping and plan.state == plan.STATE_PRELIMINARY and _kept_step2_waits(plan):
+        return _make_step2(request, lang, plan, token, started)
     if plan.state == plan.STATE_STEP2:
         if not helping:
             plans.count_step2(opened)  # a count a crash left unraised is raised once
@@ -1285,6 +1347,8 @@ def _confirm_paused(request, lang, plan, token):
         return _held_page(request, lang, token)
     if verdict == claude_money.NOTICED:
         return _noticed_page(request, lang, token)
+    if verdict == claude_money.REMAKE_DUE:
+        return _remake_confirm(request, lang, token)
     if verdict in (claude_money.OK, claude_money.LATE):
         key = "message_pause_confirm" if verdict == claude_money.OK else "message_late"
         return _message_page(
@@ -1333,6 +1397,8 @@ def _make_step2(request, lang, plan, token, started):
             if verdict == claude_money.NOTICED:
                 # a finding was recorded since the fast check
                 return _noticed_page(request, lang, token)
+            if verdict == claude_money.REMAKE_DUE:
+                return _remake_confirm(request, lang, token)
             if verdict == claude_money.LATE:
                 # no room for step 2 at this press: nothing written, the plan
                 # stays step 1 with its link; a later press is a new check
@@ -1370,7 +1436,7 @@ def _make_step2(request, lang, plan, token, started):
             # TASK-063: a harm pause is in force: the result is paid for, held
             # and not shown; the ledger committed first
             held_ref, admission = admission.set_aside, None
-            if not plans.hold_step2(plan, attempt, outputs, result):
+            if not plans.hold_step2(plan, attempt, outputs, result, plans.kept_reply(reply, lang)):
                 claude_money.drop_held_step2(held_ref)
                 return _busy(request, lang)
             attempt = None
@@ -1430,6 +1496,12 @@ def confirm_plan(request, lang):
     if plan.state != plan.STATE_WRITING and _held(plan):
         # a held plan has no Confirm button: a posted one records nothing
         return _held_page(request, lang, token)
+    if plan.state == plan.STATE_PRELIMINARY and plans.REMAKE_DUE in plan.outputs:
+        return _remake_confirm(request, lang, token)
+    if plans.resumed_step2(plan):
+        plan = plans.show_held_step2(plan)
+        if plan is None:
+            return _expired(request)
     if plan.state == plan.STATE_STEP2:
         if not plans.record_visit(plan):
             return _expired(request)
