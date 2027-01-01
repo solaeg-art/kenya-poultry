@@ -61,8 +61,12 @@ Confirms during the pause and a finding. Limits on this test copy: Claude KES
 | (7) switch on | new submit gets the pause message, a Confirm is kept, no request; count still 60 | 25 + 42 | 10 + 210 |
 | komy's resume, later the same day | new submit gets the daily-limit message, no request; a Confirm makes step 2; count 60 | 28 + 36 | 10 + 210 |
 
-The daily-limit message cannot show while a harm pause is in force (the pause
-is read first), so it is checked after a resume, which is not a runbook step.
+For AC2, the daily-limit message and the Confirm that makes step 2 are both
+checked after a resume, which is not a runbook step. A new plan reads the harm
+pause before the day's count (`apps/planner/views.py`, line 348 before line
+354), so while the pause is in force the pause message shows instead. At step
+(7) the pause message and a kept Confirm are what is checked. The lead ratified
+this reading of AC2 (T-097 Decisions log, 2027-01-01).
 
 ## The reconcile, state by state
 
@@ -91,9 +95,17 @@ Each test below fails at `c1da516`.
 
 | Fix | Change | Test |
 | --- | --- | --- |
-| (a) language of new pictures after a remake | they carry the language of the press that made the remake | `test_ac4_...[en-sw-changed]`, `[sw-en-changed]` |
+| (a) language of new pictures after a remake | they carry the language of the press that made the remake | the two changed-house AC4 cases, ids below |
 | (b) a running picture a remake deleted | counted "picture replaced", not "plan deleted"; money settled as before | `test_ac5_a_picture_a_remake_replaced_...[made]` |
 | (c) unreadable stored answers at a remake | one log line with fixed words; no table-error count or alert | `test_ac6_...[1]`, `[2]` |
+
+The AC4 tests that fail at `c1da516`, by pytest id:
+
+- `tests/test_planner_task067.py::test_ac4_new_pictures_carry_the_language_of_the_press_that_remade[en-sw-changed]`
+- `tests/test_planner_task067.py::test_ac4_new_pictures_carry_the_language_of_the_press_that_remade[sw-en-changed]`
+
+The unchanged-house cases of the same test end `[en-sw-unchanged]` and
+`[sw-en-unchanged]`.
 
 The log line: `planner remake not made: the stored answers no longer read`.
 
@@ -113,6 +125,11 @@ cases, the rehearsal, and the step (4) tests.
 
 ## Named limits, not fixed
 
+- Money: after a restore, a plan confirmed during a pause gets "kept during a
+  pause" back, so its step 2 is made with no room check
+  (`apps/planner/claude_money.py`, near lines 811-818). That month can pass its
+  AI limit by that plan's cost. komy accepted this money effect on 2027-01-01
+  (receipt user-turn:2027-01-01/Accept it (Recommended)).
 - T-095 review pass 2 finding 1: a kill between settle and the reply drop can
   leave `held_reply` on a never-held row.
 - T-095 review pass 2 finding 4: the picture pot's dated release writes no
