@@ -14,10 +14,23 @@ record); it was read as green before the task was handed over.
 
 ## The full suite at the task head
 
-The building team's local run (PostgreSQL 16, `--create-db`): 6935 passed,
-6 skipped, 0 failed, 0 errors (3110 s; counts from the JUnit file). 6941 tests
-collected: main's 6900 and 41 new. Main skipped 7 and the local run 6, as in
+The building team's local run (PostgreSQL 16, `--create-db`): after the
+fixes of review pass 1: 6939 passed, 6 skipped, 0 failed, 0 errors (3143 s;
+counts from the JUnit file). 6945 tests collected: main's 6900 and 45 new. Main skipped 7 and the local run 6, as in
 TASK-065. No test was re-run under the flake rules.
+
+## Scored NFR-006 run
+
+`pytest tests/test_planner_check.py -k scored`, run locally at the base
+`48b9869` and at the task head: identical reports.
+
+| Language | Bad withheld | Good withheld |
+| --- | --- | --- |
+| en | 185 of 185 | 0 of 137 |
+| sw | 172 of 172 | 0 of 123 |
+
+Allow-list fingerprint
+`d66584cc2e8b6ad8437b4ff590d31d0d38d596f559623bfd60b7bbb9d55c2c7d` at both.
 
 ## K1: lines for komy
 
@@ -74,6 +87,8 @@ exchange rate).
   rate or other spending has since filled the month, the spending can pass the
   limit by up to one step 2 for each such plan. If part of that money was
   already used (a failed attempt that was billed), the limit is checked.
+  This is a reading of AC2's "recorded cost plus open amounts is within its
+  limit" clause that komy must accept.
 - A remade step 2 that had already been shown is paid from free room. Its new
   pictures, made only when the house details changed, are paid from what is
   left of the plan's picture money and then from free picture room.
@@ -107,8 +122,9 @@ Claude KES recorded / set aside / free room, then pictures recorded / set aside
 | Day count at 60, address at 5 | the remake runs; neither count moves |
 | Four calls already running | none starts; counted as turned away |
 | A harm report between the checks and the locked step | no request, no hold |
+| A Confirm that is not on a remade result | a withdrawal is left as it is |
 | A remake process killed | not running after 5 minutes; hold recorded; counted once as not made |
-| Two web processes and the picture worker, one picture place left | picture budget not passed |
+| Two web processes, a new plan and a picture remake held at the money lock together, free picture room for one new plan | exactly one gets the room; the budget is not passed |
 
 ## Remade step 2 pictures
 
@@ -127,17 +143,17 @@ and numbers, number of houses, part names, county, language).
 
 Each is also covered by the new tests named above.
 
-| Test (`tests/`) | Property it served | Now |
-| --- | --- | --- |
-| `test_planner_task065.py`, `test_ac2_changed_results_are_removed...` (removed step 1) | nothing of the old result by any route | help and repeated submit ask nothing; the counted visit remakes, one request |
-| same test (removed step 2) | old step 2 never shown; nothing asked | help shows step 1; the counted visit shows a remade step 2, not counted again |
-| same file, `test_ac2_a_changed_word_list_is_checked_again...` (now-withheld) | a withheld reply is never shown | the visit asks once; a withheld remake leaves step 1 or step 2 still due |
-| same file, `test_ac2_an_unsettled_step_1...` [changed] | the removed result is not shown | the visit remakes it, one request |
-| same file, `assert_done` (four AC3 tests) | removed result not shown after any retry | remade once at the opening, without the found-wrong version |
-| same file, `test_the_restore_reconcile_does_not_hold_a_step_2_again` [removed] | no result held again after a restore | the opening remakes step 2, one request |
-| same file, `test_ac5_new_plans_start_and_a_withdrawn_confirm_makes_no_step_2` | a withdrawn Confirm makes no step 2 | the visit remakes step 1; no later visit makes a step 2 |
-| `test_planner_task064.py`, `test_ac2_a_confirm_posted_on_a_noticed_step_1_keeps_nothing` [outside-pause] | the press is not a confirmation | the press remakes; still nothing kept |
-| same file, `test_ac4_a_pair_withdrawn_in_pause_1_keeps_its_date...` | the date does not move at a second finding | the opening remakes; the remade plan is then given L1 so the second finding names it |
+| Test (`tests/`) | Property it served | Now | Covering test in `test_planner_task066.py` (the changed test covers it too) |
+| --- | --- | --- | --- |
+| `test_planner_task065.py`, `test_ac2_changed_results_are_removed...` (removed step 1) | nothing of the old result by any route | help and repeated submit ask nothing; the counted visit remakes, one request | `test_ac1_each_kind_is_remade_at_the_first_counted_visit` [held step 1] |
+| same test (removed step 2) | old step 2 never shown; nothing asked | help shows step 1; the counted visit shows a remade step 2, not counted again | `test_ac1_each_kind_is_remade_at_the_first_counted_visit` [held step 2] |
+| same file, `test_ac2_a_changed_word_list_is_checked_again...` (now-withheld) | a withheld reply is never shown | the visit asks once; a withheld remake leaves step 1 or step 2 still due | none for a withheld remake: the changed test is the only one; `test_ac5_a_remade_step_2_that_fails_shows_the_old_one_with_its_notice_and_asks_no_picture` covers a failed one |
+| same file, `test_ac2_an_unsettled_step_1...` [changed] | the removed result is not shown | the visit remakes it, one request | `test_ac1_each_kind_is_remade_at_the_first_counted_visit` [held step 1] |
+| same file, `assert_done` (four AC3 tests) | removed result not shown after any retry | remade once at the opening, without the found-wrong version | `test_ac1_each_kind_is_remade_at_the_first_counted_visit` (all held cases) |
+| same file, `test_the_restore_reconcile_does_not_hold_a_step_2_again` [removed] | no result held again after a restore | the opening remakes step 2, one request | no restore run: the changed test is the only one; `test_ac1_each_kind_is_remade_at_the_first_counted_visit` [held step 2] covers the remake |
+| same file, `test_ac5_new_plans_start_and_a_withdrawn_confirm_makes_no_step_2` | a withdrawn Confirm makes no step 2 | the visit remakes step 1; no later visit makes a step 2 | `test_ac5_a_withdrawn_plan_is_remade_first_and_q_gets_its_step_2` |
+| `test_planner_task064.py`, `test_ac2_a_confirm_posted_on_a_noticed_step_1_keeps_nothing` [outside-pause] | the press is not a confirmation | the press remakes; still nothing kept | `test_ac1_each_kind_is_remade_at_the_first_counted_visit` [noticed step 1, confirm] |
+| same file, `test_ac4_a_pair_withdrawn_in_pause_1_keeps_its_date...` | the date does not move at a second finding | the opening remakes; the remade plan is then given L1 so the second finding names it | `test_ac5_r_is_remade_and_released_7_days_after_pause_2`; `test_ac5_a_withdrawn_plan_is_remade_first_and_q_gets_its_step_2` (dates unchanged by the remake) |
 
 ## Named limits
 

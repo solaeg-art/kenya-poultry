@@ -10,27 +10,28 @@ versions, both stand-ins; no network, no key.
 """
 import datetime as dt
 import threading
+import time
 from contextlib import contextmanager
 from decimal import Decimal
 
 import pytest
-from django.db import connections
+from django.db import connections, transaction
 from django.test import Client
 
 from apps.core import clock, policy
 from apps.planner import (
-    check, claude_money, client, findings, harm, jobs, limits, picture_money, picture_standin, plans, resume,
+    check, claude_money, client, findings, harm, jobs, limits, picture_loop, picture_money, picture_standin, plans, resume,
     standin, wording,
 )
 from apps.planner.models import (
     ClaudeEntry, ClaudeMonth, DailyLimitCount, HarmFinding, HarmPause, OutcomeCount, Picture, PictureEntry,
-    PictureHold, PictureMonth, Plan, RemakeCount, ResultMark, ResumeRun, Step2Count,
+    PictureHold, PictureLoop, PictureMonth, Plan, RemakeCount, ResultMark, ResumeRun, Step2Count,
 )
 from tests.planner_plan_fixtures import case_by_name
 from tests.test_planner_task036 import _plain, open_kes, state as set_recorded, submit
 from tests.test_planner_task037 import confirm, is_step2, open_plan, row
 from tests.test_planner_task051_money import states, tick
-from tests.test_planner_task056 import OneWorker
+from tests.test_planner_task056 import OneWorker, _waiting_for_a_lock
 from tests.test_planner_task063 import (
     at, figures, marks, money, pair, planner_world, report_during_request, requests, says,
 )
@@ -681,6 +682,22 @@ def test_ac5_a_remade_step_2_that_fails_shows_the_old_one_with_its_notice_and_as
     assert not wanted and remakes() == 2
 
 
+@pytest.mark.parametrize("paused", [False, True], ids=["outside a pause", "in a pause"])
+@pytest.mark.parametrize("remade_result", [False, True], ids=["not remade", "remade"])
+def test_ac5_only_a_confirm_on_a_remade_result_clears_the_withdrawal(paused, remade_result):
+    at(1, 10)
+    token = plan_of()
+    ref = row(token).set_aside_ref
+    ResultMark.objects.create(entry_ref=ref, kind=ResultMark.WITHDRAWN, at=clock.now())
+    if paused:
+        harm.record(harm.HARM)
+        verdict, _ = claude_money.confirm_in_pause(ref, remade=remade_result)
+    else:
+        verdict, _ = claude_money.confirm_admit(ref, remade=remade_result)
+    assert verdict == claude_money.OK
+    assert (ResultMark.WITHDRAWN in claude_money.marks_of(ref)) == (not remade_result)
+
+
 # ------------------------------------------------------------------ AC6
 
 def test_ac6_a_report_between_the_fast_checks_and_the_locked_step_stops_the_remake(monkeypatch, versions):
@@ -730,33 +747,56 @@ def test_ac6_two_web_processes_a_submit_and_a_picture_remake_for_the_last_room(m
         for _ in range(3):
             tick()
             while queue:
-                from apps.planner import picture_loop
-
                 picture_loop.make(queue.pop(0))
         assert [s for s, _ in states(token)] == [Picture.MADE] * 3
         post(first, "/planner/en/open/", token)
         assert not findings.noticed(row(token).tables_used) and [s for s, _ in states(token)] == [Picture.WANTED] * 3
-        # room for one more per-plan limit of KES 20, and no more
+        # One side of the plan's three pictures is left to make, and its plan has
+        # no rest: the remake and the new plan both need free picture room.
+        with policy.system_scope("planner test: one picture left to make"):
+            Picture.objects.filter(plan_id=row(token).pk, number__gt=1).update(state=Picture.FAILED)
+        PictureEntry.objects.filter(ref=row(token).set_aside_ref).update(kes=0)
+        # free room: one new plan's KES 20 and no more; either side takes enough
+        # of it to refuse the other
         opened = picture_money.open_kes(clock.now())
-        PictureMonth.objects.update(recorded_kes=Decimal(10000) - opened - 20)
+        PictureMonth.objects.update(recorded_kes=Decimal(10000) - opened - picture_money.limit_kes())
+        assert picture_money.free_room(clock.now()) == picture_money.limit_kes() == 20
+        generation = PictureLoop.objects.get(id=1).generation
+        holds = PictureHold.objects.count()
         pages = {}
-        barrier = threading.Barrier(2)
 
         def new_plan():
-            barrier.wait()
             pages["new"] = second.submit()
 
-        thread = threading.Thread(target=new_plan)
-        thread.start()
-        barrier.wait()
-        tick()
-        thread.join(60)
-        recorded = PictureMonth.objects.get().recorded_kes
-        assert recorded + picture_money.open_kes(clock.now()) <= 10000
-        from apps.planner import picture_loop
+        def picture_remake():
+            try:
+                picture_loop.admit_wanted(generation)
+            finally:
+                connections.close_all()
 
+        threads = [threading.Thread(target=new_plan), threading.Thread(target=picture_remake)]
+        # hold the month row: the submit (a web process) and the remake's
+        # picture admission both meet at their locked step
+        with transaction.atomic(using="default"):
+            ClaudeMonth.objects.select_for_update().get(month=month)
+            for thread in threads:
+                thread.start()
+            deadline = time.monotonic() + 30
+            while _waiting_for_a_lock() < 2 and time.monotonic() < deadline:
+                time.sleep(0.1)
+            assert _waiting_for_a_lock() == 2, "the two do not meet at the money lock"
+            assert not pages and PictureHold.objects.count() == holds
+        for thread in threads:
+            thread.join(60)
+        # exactly one side got the last room
+        got_plan = wording.text("plan_title", "en") in _plain(pages["new"])
+        got_picture = PictureHold.objects.count() == holds + 1
+        assert got_plan != got_picture, (got_plan, got_picture)
+        if got_picture:
+            assert says(pages["new"], "message_pause") and len(queue) == 1
+        else:
+            assert not queue and states(token)[0] == (Picture.FAILED, picture_money.DID_NOT_FIT)
+        assert PictureMonth.objects.get().recorded_kes + picture_money.open_kes(clock.now()) <= 10000
         while queue:
             picture_loop.make(queue.pop(0))
     assert PictureMonth.objects.get().recorded_kes + picture_money.open_kes(clock.now()) <= 10000
-    got_plan = wording.text("plan_title", "en") in _plain(pages["new"])
-    assert got_plan or says(pages["new"], "message_pause")

@@ -838,12 +838,13 @@ def _confirm_admit(set_aside_ref, gate, no_pictures, tables_used=(), remade=Fals
         entry.usd = have - drew
         entry.save(update_fields=["usd", "release_at"])
         late_pictures = picture_money.confirm(entry.ref, gate, no_pictures, now)
-        _clear_withdrawal(set_aside_ref)
+        if remade:
+            _clear_withdrawal(set_aside_ref)
     return OK, Admission(hold.ref, entry.ref, now, kept_at=kept_at, created=created, drew=drew,
                          late_pictures=late_pictures, picture_gate=gate)
 
 
-def confirm_in_pause(set_aside_ref, no_pictures=False, tables_used=()):
+def confirm_in_pause(set_aside_ref, no_pictures=False, tables_used=(), remade=False):
     """A Confirm pressed during a harm pause (TASK-063, ADR-007 (3), (5),
     ADR-019 (4)): it counts when pressed and makes no request. In one
     transaction on the current month row:
@@ -856,7 +857,7 @@ def confirm_in_pause(set_aside_ref, no_pictures=False, tables_used=()):
     SETTINGS_CHANGED, HELD, NOT_PAUSED or NOTICED (a step 1 that carries the
     notice keeps nothing, TASK-064)."""
     gate = None if no_pictures else picture_status.gate()
-    verdict, admission = _confirm_in_pause(set_aside_ref, gate, no_pictures, tables_used)
+    verdict, admission = _confirm_in_pause(set_aside_ref, gate, no_pictures, tables_used, remade)
     if verdict == OK:
         picture_money.note_late(admission.late_pictures)
         if admission.created:
@@ -868,7 +869,7 @@ def confirm_in_pause(set_aside_ref, no_pictures=False, tables_used=()):
     return verdict, admission
 
 
-def _confirm_in_pause(set_aside_ref, gate, no_pictures, tables_used=()):
+def _confirm_in_pause(set_aside_ref, gate, no_pictures, tables_used=(), remade=False):
     now = clock.now()
     with transaction.atomic(using="default"):
         month = _lock_month(now)
@@ -908,7 +909,8 @@ def _confirm_in_pause(set_aside_ref, gate, no_pictures, tables_used=()):
             entry.release_at = None
             entry.save(update_fields=["release_at"])
             newly_kept = True
-        _clear_withdrawal(set_aside_ref)
+        if remade:
+            _clear_withdrawal(set_aside_ref)
         if newly_kept:
             ClaudeEvent.objects.create(entry_ref=entry.ref, kind=ClaudeEvent.KEPT, at=now)
             _mark(entry.ref, ResultMark.KEPT_IN_PAUSE, now)

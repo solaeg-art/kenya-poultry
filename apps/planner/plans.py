@@ -597,7 +597,7 @@ def confirm_in_pause(plan):
             if REMAKE_DUE in row.outputs:           # TASK-065: keeps nothing
                 return claude_money.REMAKE_DUE
             verdict, admission = claude_money.confirm_in_pause(
-                row.set_aside_ref, row.no_pictures, row.tables_used)
+                row.set_aside_ref, row.no_pictures, row.tables_used, remade=bool(row.outputs.get(REMADE)))
             if verdict == claude_money.HELD:
                 return verdict
             if verdict != claude_money.OK:
@@ -617,7 +617,8 @@ def _write_pause_confirm(row, moment, admission):
     (platform commit first) can be tested with a failure here."""
     Plan.objects.filter(pk=row.pk).update(
         last_visit=moment, set_aside_ref=admission.set_aside, kept_at=admission.kept_at,
-        **({"outputs": {**_without(row.outputs, WITHDRAWN), "confirm": "kept in pause"}}
+        **({"outputs": {**_without(row.outputs, *([WITHDRAWN] if row.outputs.get(REMADE) else [])),
+                        "confirm": "kept in pause"}}
            if admission.in_pause else {}),
         **({"no_pictures": True} if admission.marks_no_pictures else {}))
 
@@ -1048,7 +1049,8 @@ def _write_confirm(row, moment, admission):
         # TASK-049: a failed late picture check marks the plan for good
         **({"no_pictures": True} if admission.marks_no_pictures else {}),
         # TASK-066: pressed again on the remade step 1
-        **({"outputs": _without(row.outputs, WITHDRAWN)} if WITHDRAWN in row.outputs else {}))
+        **({"outputs": _without(row.outputs, WITHDRAWN)}
+           if WITHDRAWN in row.outputs and row.outputs.get(REMADE) else {}))
 
 
 def begin_confirm_money(plan, lang=pictures.DEFAULT_LANG):
