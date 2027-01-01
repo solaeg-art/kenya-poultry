@@ -39,6 +39,8 @@ HELD_STEP2 = "held_step2"
 # The key of `outputs` that records a Confirm withdrawn by a finding (TASK-064).
 WITHDRAWN = "withdrawn"
 WITHDRAWN_TEXT = "confirm withdrawn by finding"
+# TASK-063: the row's copy of a Confirm kept during a pause, read by the restore.
+KEPT_IN_PAUSE_TEXT = "kept in pause"
 # TASK-065. The keys of `outputs` for: which step's result the resume removed
 # ("step1" or "step2"), whose remake is then due; the AI's reply to a held step
 # 1, unfilled and with its language, for the resume's check (a held step 2 keeps
@@ -303,7 +305,8 @@ def reconcile_claude_pot():
     cleared = clear_every_running_attempt()
     held, held_step2 = held_copies()
     verdict, counts = claude_money.reconcile(
-        release_facts(), held, held_step2, withdrawn_copies(), dated=dated_copies())
+        release_facts(), held, held_step2, withdrawn_copies(), dated=dated_copies(),
+        kept_in_pause=kept_in_pause_copies())
     return verdict, {**counts, "cleared": cleared}
 
 
@@ -334,6 +337,14 @@ def withdrawn_copies():
     (TASK-064, for the restore)."""
     with policy.system_scope("planner: the withdrawn Confirms of every plan are read"):
         return set(Plan.objects.filter(set_aside_ref__isnull=False, outputs__has_key=WITHDRAWN)
+                   .values_list("set_aside_ref", flat=True))
+
+
+def kept_in_pause_copies():
+    """The set-aside references of plan rows that record a Confirm kept during
+    a pause (TASK-067, for the restore)."""
+    with policy.system_scope("planner: the Confirms kept during a pause are read"):
+        return set(Plan.objects.filter(set_aside_ref__isnull=False, outputs__confirm=KEPT_IN_PAUSE_TEXT)
                    .values_list("set_aside_ref", flat=True))
 
 
@@ -618,7 +629,7 @@ def _write_pause_confirm(row, moment, admission):
     Plan.objects.filter(pk=row.pk).update(
         last_visit=moment, set_aside_ref=admission.set_aside, kept_at=admission.kept_at,
         **({"outputs": {**_without(row.outputs, *([WITHDRAWN] if row.outputs.get(REMADE) else [])),
-                        "confirm": "kept in pause"}}
+                        "confirm": KEPT_IN_PAUSE_TEXT}}
            if admission.in_pause else {}),
         **({"no_pictures": True} if admission.marks_no_pictures else {}))
 

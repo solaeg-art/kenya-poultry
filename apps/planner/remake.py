@@ -6,8 +6,10 @@ Due for a result the resume removed and for a shown result that carries the
 ("Open my plan" or "Confirm"), before anything else that visit does: through the
 same computation, AI client, check and four-call limit as a first result, and
 through its own locked money step. It touches neither daily limit and no
-plan-time measure. The plan-row side is in `plans`; nothing here logs a plan.
+plan-time measure. The plan-row side is in `plans`; nothing here logs a plan. The one log
+line (unreadable stored answers) holds fixed words only.
 """
+import logging
 import uuid
 from decimal import Decimal
 
@@ -15,6 +17,8 @@ from apps.planner import (
     check, claude_alerts, claude_money, client, findings, limits, plans, step1, step2, tableerror, validate,
 )
 from apps.planner.fit_tables import TableSet
+
+log = logging.getLogger(__name__)
 
 # What a remake attempt ends as, for the page the visit shows.
 DONE = "done"            # stored: show the remade result
@@ -45,6 +49,9 @@ def run(plan, step, lang, started, settle, wait):
     number = 1 if step == "step1" else 2
     try:
         outputs = _compute(plan.inputs, number)
+    except step2.Unreadable:    # TASK-067: not a table problem, so no count and no alert
+        log.warning("planner remake not made: the stored answers no longer read")
+        return NOTHING
     except Exception:  # noqa: BLE001 - a gap in the shipped tables is not the farmer's input
         tableerror.record(tableerror.GAP)
         return NOTHING

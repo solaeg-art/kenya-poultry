@@ -23,7 +23,7 @@ limit across processes; the submit also reads it early, without a lock, to
 turn a submit away, and counts that submit in `turned_away`. The "requested"
 outcome count is apart: it counts Confirm attempts too.
 """
-from django.db import connections
+from django.db import connections, transaction
 from django.db.models import F
 
 from apps.core import clock
@@ -101,6 +101,21 @@ def count_daily_limit():
     """Add one to today's count of submits turned away by the day's overall
     limit."""
     _raise_daily_limit(clock.today_eat(), "turned_away")
+
+
+def fill_today(day):
+    """The restore runbook's step (4) (TASK-067): set today's (East Africa
+    Time) count of new starts to the overall limit. Any other day is refused
+    with nothing changed. Only `starts` of that one row is written; the row is
+    made when the day has none. Returns (count before, count after)."""
+    if day != clock.today_eat():
+        raise ValueError("Only today (East Africa Time) can be set. Nothing is changed.")
+    with transaction.atomic(using="default"):
+        row, _ = DailyLimitCount.objects.select_for_update().get_or_create(day=day)
+        before = row.starts
+        row.starts = DAILY_STARTS
+        row.save(update_fields=["starts"])
+    return before, row.starts
 
 
 def daily_limit_turn_aways():
