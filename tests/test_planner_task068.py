@@ -400,12 +400,20 @@ class Run:
         return book
 
 
-def refs(model):
-    return set(model.objects.values_list("pk", flat=True))
-
-
 def money_rows():
-    return refs(ClaudeEntry), refs(PictureEntry), refs(PictureHold)
+    """Every column of every money row, by model and reference, so that a row
+    changed in place differs too, not only a row added or removed."""
+    return {model: {values["ref"]: values for values in model.objects.values()}
+            for model in (ClaudeEntry, PictureEntry, PictureHold)}
+
+
+def confirms_kept(rows, *tokens):
+    """`rows` with the one change a Confirm kept in a pause makes: its plan's
+    two set-asides have no release time."""
+    kept = {row(token).set_aside_ref for token in tokens}
+    return {model: {ref: {**values, "release_at": None} if ref in kept else values
+                    for ref, values in of_model.items()}
+            for model, of_model in rows.items()}
 
 
 def pair(token):
@@ -530,9 +538,9 @@ def _run(copy, komy):
     ref = row(token).set_aside_ref
     assert plans_with(token) == 1 and copy.asked()[0] == asked + 1
     assert DailyLimitCount.objects.get(day=day(5)).starts == count + 1
-    new = ClaudeEntry.objects.filter(pk__in=after[0] - before[0])
+    new = ClaudeEntry.objects.filter(pk__in=after[ClaudeEntry].keys() - before[ClaudeEntry].keys())
     assert sorted(e.kind for e in new) == [ClaudeEntry.HOLD, ClaudeEntry.SET_ASIDE]
-    assert after[1] - before[1] == {ref} and [e.state for e in new if e.kind == ClaudeEntry.HOLD] == ["settled"]
+    assert after[PictureEntry].keys() - before[PictureEntry].keys() == {ref} and [e.state for e in new if e.kind == ClaudeEntry.HOLD] == ["settled"]
     run.step("two submits with one form token, one in each web process", "1 plan, 1 hold, 1 set-aside a pot")
 
     # ---------------- AC1 (3): a text request waiting when the report comes
@@ -613,7 +621,7 @@ def _run(copy, komy):
     confirming_x()
     run.quiet()
     assert copy.asked() == asked, "no stand-in request"
-    assert money_rows() == before, "no hold and no new set-aside"
+    assert money_rows() == confirms_kept(before, c), "no hold, no new set-aside, no other row changed"
     assert {name: message(page) for name, page in pages.items()} == {
         "submit": "paused", "Confirm": "Confirm kept", "remake": "step 1 (notice)"}
     assert plans_with(s) == 0
@@ -627,7 +635,7 @@ def _run(copy, komy):
     assert message(page) == "Confirm kept" and main_text(page) == main_text(pages["Confirm"])
     page = copy.send("open", m, p1)
     assert message(page) == "step 1 (notice)" and main_text(page) == main_text(pages["remake"])
-    assert copy.asked() == asked and money_rows() == before
+    assert copy.asked() == asked and money_rows() == confirms_kept(before, c, c2)
     run.step("harm report while a submit, a Confirm, a remake and a picture admission are held",
              "none started; locked step and fast check the same")
     assert "The harm pause has ended." in komy.press(p1, {"resume": backoffice.RESUME})
