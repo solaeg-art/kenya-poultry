@@ -10,7 +10,8 @@ TASK-056) are shown as text lines, as are komy's own wrong-plan and harm
 reports, the harm pause and the submits it turned away (TASK-062); two
 actions record a report. While a pause is in force a third records a finding,
 and the findings and the finding step's state are shown (TASK-064): table
-versions only, no plan. The days are East Africa Time days, as the counters keep them, so a
+versions only, no plan. komy resumes there too (TASK-065): a refusal names
+table and version, never a plan. The days are East Africa Time days, as the counters keep them, so a
 month is the calendar month in East Africa Time. The page shows no plan, id,
 token, answer, text, link or list of plans, and no plan-time histogram. The
 counts of the retired limits list check are no longer shown (their models go
@@ -22,7 +23,8 @@ from decimal import ROUND_DOWN, Decimal
 
 from apps.core import clock
 from apps.planner import (
-    address_limit, claude_money, findings, harm, limits, picture_money, picture_status, pictures, wording,
+    address_limit, claude_money, findings, harm, limits, picture_money, picture_status, pictures, resume,
+    wording,
 )
 from apps.planner.models import (
     ClaudeDay, ClaudeEvent, HarmPause, InvalidInputCount, OutcomeCount, ReportCount, Step2Count, TableErrorCount,
@@ -201,6 +203,57 @@ def _record_finding(posted):
     findings.record(versions)
 
 
+def _refusal_text(reason, table, version, fingerprint):
+    if reason == resume.NOT_REPLACED:
+        return (f"Found wrong and still loaded with no newer approved version: "
+                f"{_version_text(table, version, fingerprint)}.")
+    if reason == resume.NOT_RECHECKED:
+        return (f"Checked by a checker, and the newer version has no re-check yet: "
+                f"{_version_text(table, version, fingerprint)}.")
+    return "The finding step has not finished for the latest finding."
+
+
+def _resume_lines():
+    """Why a resume would be refused now (TASK-065). Table versions only."""
+    if not harm.paused():
+        return []
+    reasons = resume.refusal()
+    if not reasons:
+        return []
+    return ["\n".join(["A resume is refused now:"] + [f"  {_refusal_text(*reason)}" for reason in reasons])]
+
+
+RESUME = "start"
+FINISH = "finish"
+
+
+def _resume_forms():
+    """"Resume" while the pause is open, "Finish resume" while it is resuming."""
+    pause = HarmPause.objects.first()
+    if pause is None:
+        return []
+    button, value = (("Resume (end the harm pause)", RESUME) if pause.state == HarmPause.OPEN
+                     else ("Finish resume", FINISH))
+    return [bo.form("", button, [bo.field("resume", "", kind="hidden", value=value)])]
+
+
+def _resume(value):
+    """One press of "Resume" or "Finish resume"."""
+    if value not in (RESUME, FINISH):
+        raise ValueError("Unknown action. Nothing is changed.")
+    try:
+        outcome = resume.press() if value == RESUME else resume.finish()
+    except resume.Refused as refused:
+        raise ValueError(" ".join(["Resume refused."]
+                                  + [_refusal_text(*reason) for reason in refused.reasons]
+                                  + ["Nothing is changed."])) from None
+    if outcome is None:
+        raise ValueError("No resume is under way. Nothing is changed.")
+    if outcome != resume.ENDED:
+        raise ValueError("The resume is not finished, so the harm pause stays on. Press \"Finish resume\"; "
+                         "it is also tried every hour.")
+
+
 def _rate_lines():
     """The exchange rate now and its history, as plain lines (TASK-036)."""
     rows = claude_money.history()
@@ -353,6 +406,11 @@ def counts(request):
         # TASK-064: a finding, under the same three checks.
         return bo._post(
             request, lambda: _record_finding(request.POST), "The finding is recorded.", "komy-planner")
+    if request.method == "POST" and "resume" in request.POST:
+        # TASK-065: the resume, under the same three checks.
+        return bo._post(
+            request, lambda: _resume(request.POST["resume"]),
+            "The harm pause has ended. New plans can start.", "komy-planner")
     if request.method == "POST":
         # The rate action rides on this page (TASK-036): the platform's form
         # protection, the komy role and the second factor all apply.
@@ -363,11 +421,11 @@ def counts(request):
     months = monthly(days)
     month_rows = [[month] + [months[month][f] for f in FIELDS] for month in sorted(months, reverse=True)]
     day_rows = [[day.isoformat()] + [days[day][f] for f in FIELDS] for day in sorted(days, reverse=True)]
-    return bo.page(request, wording.text("komy_title", "en"), text=_report_lines() + _finding_lines() + _rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines() + _address_limit_lines() + _harm_turn_away_lines(), tables=[
+    return bo.page(request, wording.text("komy_title", "en"), text=_report_lines() + _finding_lines() + _resume_lines() + _rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines() + _address_limit_lines() + _harm_turn_away_lines(), tables=[
         bo.table("Each month (East Africa Time)", ["Month"] + HEADERS, month_rows),
         bo.table("Each day (East Africa Time)", ["Day"] + HEADERS, day_rows),
     ], forms=[
         # An empty action posts back to this page; the page's own address is
         # not repeated here.
         bo.form("", "Set the exchange rate", [bo.field("rate", _rate_label(), kind="text")]),
-    ] + _report_forms() + _finding_forms())
+    ] + _report_forms() + _finding_forms() + _resume_forms())

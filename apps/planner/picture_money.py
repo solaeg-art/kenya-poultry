@@ -273,6 +273,12 @@ def keep(ref):
     _open_set_asides([ref]).update(release_at=None)
 
 
+def date_held(refs, until):
+    """The resume's date on the open set-asides held until it (TASK-065).
+    Inside the month lock."""
+    _open_set_asides(refs).update(release_at=until)
+
+
 def release_due(now):
     """Release every picture set-aside whose release time has passed. Inside
     the month lock."""
@@ -464,7 +470,7 @@ def record_restore_correction(day, usd):
 # ------------------------------------------------------------- the restore
 
 
-def reconcile(facts, held=(), withdrawn=()):
+def reconcile(facts, held=(), withdrawn=(), dated=None):
     """Put the picture set-asides right after a restore of the platform
     database, as `claude_money.reconcile` does for Claude's. `facts` holds
     (set_aside_ref, state, first_start_at, kept_at, no_pictures) per plan row.
@@ -474,7 +480,9 @@ def reconcile(facts, held=(), withdrawn=()):
     it. A held step 1's set-aside (`held`, TASK-063) is re-created or given
     the held state and never released by its first start time. A withdrawn
     pair (`withdrawn`, TASK-064) is treated the same, and left as it is once the
-    resume has dated it. A second run changes nothing. Returns the counts."""
+    resume has dated it. A date the resume gave (`dated`, TASK-065) stands where
+    the restored marks do not show the pair as held. A second run changes
+    nothing. Returns the counts."""
     from apps.planner import claude_money
 
     now = clock.now()
@@ -487,7 +495,22 @@ def reconcile(facts, held=(), withdrawn=()):
             entry = PictureEntry.objects.select_for_update().filter(ref=ref).first()
             is_open = entry is not None and entry.state == PictureEntry.OPEN
             release_at = first_start_at + claude_money.RELEASE_AFTER
-            holding = ref in held and kept_at is None
+            until = (dated or {}).get(ref)
+            if (until is not None and (kept_at is None or ref in withdrawn)
+                    and not claude_money.step1_held(ref)):
+                if no_pictures or until <= now:
+                    if is_open:
+                        counts["released"] += release_locked([ref], now)
+                elif not is_open:
+                    set_aside(ref, now, release_at=until)
+                    counts["recreated"] += 1
+                elif entry.release_at != until:
+                    entry.release_at = until
+                    entry.save(update_fields=["release_at"])
+                    counts["rekept"] += 1
+                continue
+            # dated, and the restored marks show it held again (TASK-065)
+            holding = (ref in held or until is not None) and kept_at is None
             if holding:
                 claude_money.mark_held(ref, now)
             if ref in withdrawn:

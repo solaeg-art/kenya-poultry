@@ -15,6 +15,7 @@ TASK-019: the outputs are step 1's (apps/planner/step1.py).
 import datetime as dt
 import hashlib
 import logging
+from contextlib import contextmanager
 from decimal import Decimal
 from string import Formatter
 
@@ -38,6 +39,15 @@ HELD_STEP2 = "held_step2"
 # The key of `outputs` that records a Confirm withdrawn by a finding (TASK-064).
 WITHDRAWN = "withdrawn"
 WITHDRAWN_TEXT = "confirm withdrawn by finding"
+# TASK-065. The keys of `outputs` for: which step's result the resume removed
+# ("step1" or "step2"), whose remake is then due; the AI's reply to a held step
+# 1, unfilled and with its language, for the resume's check (a held step 2 keeps
+# it as "reply"); and
+# the date the resume gave the set-asides held until it (on a held step 2, the
+# mark that the resume kept it).
+REMAKE_DUE = "remake_due"
+HELD_REPLY = "held_reply"
+RESUMED = "resumed"
 # Plans deleted per statement by the hourly job (the job repeats until none
 # is left, so a large backlog never holds one long statement).
 BATCH = 1000
@@ -276,7 +286,8 @@ def reconcile_claude_pot():
                                       "over_cap": False}
     cleared = clear_every_running_attempt()
     held, held_step2 = held_copies()
-    verdict, counts = claude_money.reconcile(release_facts(), held, held_step2, withdrawn_copies())
+    verdict, counts = claude_money.reconcile(
+        release_facts(), held, held_step2, withdrawn_copies(), dated=dated_copies())
     return verdict, {**counts, "cleared": cleared}
 
 
@@ -286,17 +297,20 @@ def reconcile_picture_pot():
     release facts. Returns the counts of `picture_money.reconcile` with the
     number of attempts cleared added."""
     cleared = clear_every_running_attempt()
-    counts = picture_money.reconcile(release_facts(pictures=True), held_copies()[0], withdrawn_copies())
+    counts = picture_money.reconcile(
+        release_facts(pictures=True), held_copies()[0], withdrawn_copies(), dated=dated_copies())
     return {**counts, "cleared": cleared}
 
 
 def held_copies():
     """The plan rows' copies of held results (TASK-063, for the restore): the
-    set-aside references of held step 1 results and of held step 2 ones."""
+    set-aside references of held step 1 results and of held step 2 ones. A held
+    step 2 the resume kept is held no longer (TASK-065)."""
     with policy.system_scope("planner: the held results of every plan are read"):
         rows = Plan.objects.filter(set_aside_ref__isnull=False)
         return (set(rows.filter(outputs__has_key=HELD_STEP1).values_list("set_aside_ref", flat=True)),
-                set(rows.filter(outputs__has_key=HELD_STEP2).values_list("set_aside_ref", flat=True)))
+                set(rows.filter(outputs__has_key=HELD_STEP2).exclude(outputs__held_step2__has_key=RESUMED)
+                    .values_list("set_aside_ref", flat=True)))
 
 
 def withdrawn_copies():
@@ -305,6 +319,15 @@ def withdrawn_copies():
     with policy.system_scope("planner: the withdrawn Confirms of every plan are read"):
         return set(Plan.objects.filter(set_aside_ref__isnull=False, outputs__has_key=WITHDRAWN)
                    .values_list("set_aside_ref", flat=True))
+
+
+def dated_copies():
+    """{set-aside reference: the date the resume gave it}, from the plan rows
+    (TASK-065, for the restore)."""
+    with policy.system_scope("planner: the dates the resume gave are read"):
+        found = Plan.objects.filter(set_aside_ref__isnull=False, outputs__has_key=RESUMED).values_list(
+            "set_aside_ref", "outputs__resumed")
+        return {ref: dt.datetime.fromisoformat(until) for ref, until in found}
 
 
 def recorded_versions():
@@ -359,7 +382,13 @@ def set_aside_of(plan):
         return Plan.objects.filter(pk=plan.pk).values_list("set_aside_ref", flat=True).first()
 
 
-def record_held(plan):
+def kept_reply(reply, lang):
+    """What the resume checks again (TASK-065): the unfilled reply and the
+    language it was asked in, which the plan row holds nowhere else."""
+    return {"text": str(reply), "lang": lang}
+
+
+def record_held(plan, reply=None):
     """TASK-063 (ADR-007 (6)): the plan row's copy of a held step 1 result,
     written after the ledger's commit. The ledger is the truth; this copy
     serves the restore."""
@@ -367,10 +396,22 @@ def record_held(plan):
         with transaction.atomic(using="planner"):
             row = Plan.objects.select_for_update().filter(pk=plan.pk).first()
             if row is not None:
-                Plan.objects.filter(pk=plan.pk).update(outputs={**row.outputs, HELD_STEP1: True})
+                kept = {} if reply is None or REMAKE_DUE in row.outputs else {HELD_REPLY: reply}
+                Plan.objects.filter(pk=plan.pk).update(outputs={**row.outputs, HELD_STEP1: True, **kept})
 
 
-def hold_step2(plan, attempt, outputs, result):
+def drop_held_reply(plan):
+    """The result settled and is not held: the reply kept for the resume's
+    check goes (TASK-065)."""
+    with policy.system_scope("planner: the reply of a result not held is dropped"):
+        with transaction.atomic(using="planner"):
+            row = Plan.objects.select_for_update().filter(pk=plan.pk).first()
+            if row is not None and HELD_REPLY in row.outputs:
+                Plan.objects.filter(pk=plan.pk).update(
+                    outputs={key: value for key, value in row.outputs.items() if key != HELD_REPLY})
+
+
+def hold_step2(plan, attempt, outputs, result, reply=None):
     """TASK-063: a held step 2 result. The row goes back to step 1, whose own
     outputs and text stay (a remake may need them), with the step 2 result
     beside them; nothing that treats a step 2 plan as shown sees it. It is
@@ -385,10 +426,138 @@ def hold_step2(plan, attempt, outputs, result):
             _add_step2_count()
             held = {"outputs": {**outputs, "counted": True}, "result": result,
                     "tables_used": outputs.get("tables_used", [])}
+            if reply is not None:
+                held["reply"] = reply               # TASK-065: what the resume checks again
             Plan.objects.filter(pk=plan.pk).update(
                 state=Plan.STATE_PRELIMINARY, outputs={**row.outputs, HELD_STEP2: held},
                 updated_at=clock.now())
     return True
+
+
+# ------------------------------------------------------- the resume (TASK-065)
+
+@contextmanager
+def _row_of(set_aside_ref):
+    """The plan row naming this set-aside (or None), under its row lock."""
+    with policy.system_scope("planner: the resume judges a held result"):
+        with transaction.atomic(using="planner"):
+            yield Plan.objects.select_for_update().filter(set_aside_ref=set_aside_ref).first()
+
+
+def judge_held_step1(set_aside_ref, stale):
+    """Step 2 of the resume, for a held or unsettled step 1 result: where
+    `stale(plan)`, the text and its figures are deleted and the remake marked
+    due; the answers, the table versions and the ledger's marks stay. Returns
+    False, not judged, for a plan that is not step 1. The one exception is a
+    step 2 plan with no held mark: it was shown before the pause, and only a
+    mark its step 1's settle never removed is left."""
+    with _row_of(set_aside_ref) as row:
+        if row is None:
+            return True
+        if row.state != Plan.STATE_PRELIMINARY:
+            return row.state == Plan.STATE_STEP2 and not claude_money.step1_held(set_aside_ref)
+        if row.outputs.get(REMAKE_DUE) != "step1" and stale(row):
+            held = {key: row.outputs[key] for key in (HELD_STEP1,) if key in row.outputs}
+            Plan.objects.filter(pk=row.pk).update(
+                result="", outputs={**held, REMAKE_DUE: "step1"}, updated_at=clock.now())
+    return True
+
+
+def judge_held_step2(set_aside_ref, stale):
+    """Step 2 of the resume, for a held step 2 result: where `stale(plan,
+    held)`, it is deleted, its remake marked due and its mark removed, so the
+    plan is step 1 again; it stays counted and its set-aside stays kept.
+    Returns False while the attempt that made it still runs."""
+    with _row_of(set_aside_ref) as row:
+        if row is None:
+            return True
+        if row.state == Plan.STATE_CONFIRMING:
+            return False
+        held = row.outputs.get(HELD_STEP2)
+        if held is not None and stale(row, held):
+            outputs = {key: value for key, value in row.outputs.items() if key != HELD_STEP2}
+            Plan.objects.filter(pk=row.pk).update(
+                outputs={**outputs, REMAKE_DUE: "step2"}, updated_at=clock.now())
+            claude_money.drop_held_step2(set_aside_ref)
+    return True
+
+
+def record_resumed(dated, kept_step2, until):
+    """The plan rows' copy of the pause's end, written before the platform
+    transaction (it counts only once the ledger no longer shows the result as
+    held): the date of every set-aside in `dated`, and on each held step 2 in
+    `kept_step2` that it was kept."""
+    for ref in set(dated) | set(kept_step2):
+        with _row_of(ref) as row:
+            if row is None:
+                continue
+            outputs = dict(row.outputs)
+            if ref in dated:
+                outputs[RESUMED] = until.isoformat()
+            if ref in kept_step2 and HELD_STEP2 in outputs:
+                outputs[HELD_STEP2] = {**outputs[HELD_STEP2], RESUMED: True}
+            Plan.objects.filter(pk=row.pk).update(outputs=outputs)
+
+
+def clear_judged(step1, step2):
+    """After the pause has ended: the reply kept for the check, and the copy
+    that the result was held, go from every result the resume judged and
+    kept."""
+    for ref in step1:
+        with _row_of(ref) as row:
+            if row is None or row.outputs.get(REMAKE_DUE) == "step1":
+                continue
+            outputs = {key: value for key, value in row.outputs.items()
+                       if key not in (HELD_STEP1, HELD_REPLY)}
+            if outputs != row.outputs:
+                Plan.objects.filter(pk=row.pk).update(outputs=outputs)
+    for ref in step2:
+        with _row_of(ref) as row:
+            held = None if row is None else row.outputs.get(HELD_STEP2)
+            if held and held.get(RESUMED) and "reply" in held:
+                held = {key: value for key, value in held.items() if key != "reply"}
+                Plan.objects.filter(pk=row.pk).update(outputs={**row.outputs, HELD_STEP2: held})
+
+
+def resumed_step2(plan):
+    """A held step 2 the resume kept and no opening has shown yet, or None."""
+    if plan.state != Plan.STATE_PRELIMINARY:
+        return None
+    held = (plan.outputs or {}).get(HELD_STEP2)
+    return held if held and held.get(RESUMED) else None
+
+
+def as_step2(plan):
+    """The plan as its kept held step 2 shows it, in memory only: a help
+    opening writes nothing."""
+    held = resumed_step2(plan)
+    plan.state, plan.outputs, plan.result = Plan.STATE_STEP2, held["outputs"], held["result"]
+    plan.tables_used = held["tables_used"]
+    return plan
+
+
+def show_held_step2(plan):
+    """The first opening that shows a kept held step 2: the row becomes step 2
+    as written (already counted, in the month it was produced) and its
+    set-asides are released under the shown-step-2 rules. Returns the plan read
+    again, or None when it is gone."""
+    with policy.system_scope("planner: a held step 2 is shown after the resume"):
+        with transaction.atomic(using="planner"):
+            row = Plan.objects.select_for_update().filter(
+                pk=plan.pk, state=Plan.STATE_PRELIMINARY).first()
+            held = None if row is None else resumed_step2(row)
+            if held:
+                Plan.objects.filter(pk=row.pk).update(
+                    state=Plan.STATE_STEP2, outputs=held["outputs"], result=held["result"],
+                    tables_used=held["tables_used"], updated_at=clock.now())
+        shown = Plan.objects.filter(pk=plan.pk).first()
+    if held:
+        try:
+            claude_money.release_refs([row.set_aside_ref], ClaudeEvent.BY_SHOWN, pictures=False)
+            pictures.release_if_complete(plan.pk)
+        except Exception:  # noqa: BLE001 - step 2 stands; the hourly job releases the rest
+            log.exception("the set-asides of a shown step 2 could not be released")
+    return shown
 
 
 def confirm_in_pause(plan):
@@ -405,6 +574,8 @@ def confirm_in_pause(plan):
                 pk=plan.pk, state=Plan.STATE_PRELIMINARY).first()
             if row is None:
                 return None
+            if REMAKE_DUE in row.outputs:           # TASK-065: keeps nothing
+                return claude_money.REMAKE_DUE
             verdict, admission = claude_money.confirm_in_pause(
                 row.set_aside_ref, row.no_pictures, row.tables_used)
             if verdict == claude_money.HELD:
@@ -616,6 +787,8 @@ def begin_confirm_money(plan, lang=pictures.DEFAULT_LANG):
                 pk=plan.pk, state=Plan.STATE_PRELIMINARY).first()
             if row is None:
                 return None, None, None
+            if REMAKE_DUE in row.outputs:           # TASK-065: keeps nothing, asks nothing
+                return None, claude_money.REMAKE_DUE, None
             verdict, admission = claude_money.confirm_admit(
                 row.set_aside_ref, row.no_pictures, row.tables_used)
             if verdict != claude_money.OK:

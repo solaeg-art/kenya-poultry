@@ -50,6 +50,11 @@ def _records(path):
     return list(csv.DictReader(lines))
 
 
+def records(path):
+    """The rows of a record file beside a table file (TASK-065)."""
+    return _records(path)
+
+
 def source_rows(name):
     return _records(TABLE_DIR / f"{name}.sources.csv")
 

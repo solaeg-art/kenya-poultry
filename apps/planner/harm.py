@@ -6,7 +6,7 @@ database: nothing here names a plan, a farmer or an address. A harm report
 opens the pause; while it is open (or resuming) no new plan, step 2 or picture
 starts. A report is written under the money month-row lock, which every locked
 admission also takes before it reads the pause, so a report and an admission
-never pass each other. Nothing here ends a pause.
+never pass each other. Nothing here ends a pause (apps/planner/resume.py does).
 """
 from django.db import ProgrammingError, transaction
 from django.db.models import F
@@ -38,7 +38,9 @@ def paused():
 
 def record(kind):
     """Count one report in the month it is recorded in (East Africa Time). A
-    harm report also opens the pause; one already in force keeps its start."""
+    harm report also opens the pause; one already in force keeps its start. A
+    pause that reads "resuming" reads "open" again, so that resume does not end
+    it (TASK-065)."""
     # claude_money reads `paused`, so it is imported here, not at the top
     from apps.planner import claude_money
 
@@ -52,6 +54,7 @@ def record(kind):
         ReportCount.objects.filter(month=month).update(**{kind: F(kind) + 1})
         if kind == HARM:
             HarmPause.objects.get_or_create(id=1, defaults={"state": HarmPause.OPEN, "opened_at": now})
+            HarmPause.objects.filter(id=1, state=HarmPause.RESUMING).update(state=HarmPause.OPEN)
 
 
 def count_turn_away():
