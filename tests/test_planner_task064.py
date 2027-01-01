@@ -251,8 +251,12 @@ def test_ac2_a_confirm_posted_on_a_noticed_step_1_keeps_nothing(signed, paused):
     at(3, 10)
     before, asked = money(), requests()
     html = confirm(token)
-    assert noticed(html) and not has_confirm(html)
-    assert (money(), requests()) == (before, asked) and not ResultMark.objects.exists()
+    if paused:
+        assert noticed(html) and not has_confirm(html)
+        assert (money(), requests()) == (before, asked) and not ResultMark.objects.exists()
+    else:                       # TASK-066: the press remakes step 1 and confirms nothing
+        assert not noticed(html) and has_confirm(html)
+        assert requests()[0] == asked[0] + 1 and not ResultMark.objects.exists()
     plan = row(token)
     assert plan.state == plan.STATE_PRELIMINARY and plan.kept_at is None
     assert "confirm" not in plan.outputs and plan.last_visit == clock.now()
@@ -425,7 +429,9 @@ def test_ac4_a_pair_withdrawn_in_pause_1_keeps_its_date_at_a_second_finding(sign
     p, _ = p_and_q()
     record(signed, L1)
     until = pause_then_resume_stand_in(p)
-    assert noticed(open_plan(p))
+    html = open_plan(p)                                 # TASK-066: the visit remakes step 1
+    assert not noticed(html) and has_confirm(html)
+    use_l1(p)                                           # the second finding names a version it used
     at(5, 10)
     harm.record(harm.HARM)
     before = snapshot(p)

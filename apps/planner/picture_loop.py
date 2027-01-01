@@ -348,7 +348,8 @@ def _take(generation, picture_id, plan_id, gate):
                 elif loop.lasting_until is not None and loop.lasting_until > now:
                     reason = REASONS[picture_client.LASTING]
                 else:
-                    hold, reason = picture_money.take_hold(plan.set_aside_ref, picture.from_visit, now)
+                    hold, reason = picture_money.take_hold(
+                        plan.set_aside_ref, picture.from_visit, now, remake=picture.remake)
                 if hold is not None:
                     PictureLease.objects.create(
                         hold_ref=hold.ref, worker=WORKER, generation=generation, started_at=now,
@@ -358,7 +359,8 @@ def _take(generation, picture_id, plan_id, gate):
                 return True, None
             picture.state, picture.attempt_ref = Picture.RUNNING, hold.ref
             picture.started_at, picture.generation = now, generation
-            picture.save(update_fields=["state", "attempt_ref", "started_at", "generation"])
+            picture.details = pictures.details_of(request)      # TASK-066: the house details sent
+            picture.save(update_fields=["state", "attempt_ref", "started_at", "generation", "details"])
     return True, Job(picture.pk, plan.pk, hold.ref, request)
 
 

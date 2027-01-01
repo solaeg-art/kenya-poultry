@@ -370,14 +370,19 @@ def test_ac2_changed_results_are_removed_before_the_pause_ends_and_the_others_sh
 
     # a removed step 1: no part of it by any route
     before = money()
-    for html in (help_plan(gone1, lang), open_plan(gone1, lang), confirm(gone1, lang),
-                 submit(token=gone1, lang=lang)[1]):
+    for html in (help_plan(gone1, lang), submit(token=gone1, lang=lang)[1]):
         assert remake_page(html, gone1, lang)
     assert (money(), requests()) == (before, asked)
+    html = (open_plan if lang == "en" else confirm)(gone1, lang)    # TASK-066: a counted visit remakes it
+    assert wording.text("plan_title", lang) in _plain(html) and requests()[0] == asked[0] + 1
+    assert row(gone1).state == Plan.STATE_PRELIMINARY and "remake_due" not in row(gone1).outputs
     # a removed step 2: the plan is step 1 again; a Confirm keeps and asks nothing
-    html = open_plan(gone2, lang)
-    assert wording.text("plan_title", lang) in _plain(html) and row(gone2).state == Plan.STATE_PRELIMINARY
-    assert remake_page(confirm(gone2, lang), gone2, lang) and (money(), requests()) == (before, asked)
+    html = help_plan(gone2, lang)
+    assert wording.text("plan_title", lang) in _plain(html) and requests()[0] == asked[0] + 1
+    html = (confirm if lang == "en" else open_plan)(gone2, lang)    # TASK-066: remade as step 2
+    assert wording.text("step2.title", lang) in _plain(html) and row(gone2).state == Plan.STATE_STEP2
+    assert requests()[0] == asked[0] + 2 and Step2Count.objects.get().count == step2_count
+    asked = requests()
 
     # a kept step 1 is shown as written
     html = open_plan(kept1, lang)
@@ -433,11 +438,12 @@ def test_ac2_a_changed_word_list_is_checked_again_with_no_request(monkeypatch, s
     asked = requests()
     assert resume.press() == resume.ENDED and requests() == asked and checked == [lang]
     html = open_plan(token, lang)
-    assert requests()[0] == asked[0]
+    assert requests()[0] == asked[0] + fails            # TASK-066: a removed result is remade at the visit
     if not fails:
         assert wording.text("plan_title" if step == 1 else "step2.title", lang) in _plain(html)
-    elif step == 1:
-        assert_removed_step1(token, lang)
+    elif step == 1:                                     # the remade reply is withheld too: still due
+        assert row(token).result == "" and row(token).outputs["remake_due"] == "step1"
+        assert set(row(token).outputs) <= {"remake_due", "held", "resumed", "remakes"}
         assert remake_page(html, token, lang) and releases(token)[0] == clock.now() + dt.timedelta(days=7)
     else:
         assert row(token).state == Plan.STATE_PRELIMINARY and row(token).outputs["remake_due"] == "step2"
@@ -577,8 +583,10 @@ def test_ac2_an_unsettled_step_1_is_judged_like_a_held_one_and_gets_no_date(monk
     assert held_page(open_plan(token), token) and resume.press() == resume.ENDED
     assert not ResultMark.objects.exists()
     assert ClaudeEntry.objects.get(ref=row(token).set_aside_ref).release_at == release
+    asked = requests()[0]
     html = open_plan(token)
-    assert remake_page(html, token) if changed else shown_plan(html)
+    assert shown_plan(html) and requests()[0] == asked + changed     # TASK-066: a removed one is remade
+    assert "remake_due" not in row(token).outputs
 
 
 # ------------------------------------------------------------------ AC3
@@ -607,7 +615,10 @@ def assert_still_paused(*tokens):
 def assert_done(gone, kept):
     assert state() is None and releases(gone) == releases(kept) == [clock.now() + dt.timedelta(days=7)] * 2
     assert_removed_step1(gone)
-    assert remake_page(open_plan(gone), gone) and shown_plan(open_plan(kept))
+    asked = requests()[0]
+    assert shown_plan(open_plan(gone)) and shown_plan(open_plan(kept))   # TASK-066: the removed one is remade
+    assert requests()[0] == asked + 1 and "remake_due" not in row(gone).outputs
+    assert all(v["table"] != TABLE for v in row(gone).tables_used)
     before = snapshot(gone, kept)
     jobs.sweep()
     assert resume.finish() is None and snapshot(gone, kept) == before
@@ -820,8 +831,10 @@ def test_the_restore_reconcile_does_not_hold_a_step_2_again(monkeypatch, version
     call_command("reconcile_claude_pot")
     call_command("reconcile_picture_pot")
     assert not marks(token) & {ResultMark.HELD, ResultMark.HELD_STEP2}
+    asked = requests()[0]
     html = open_plan(token)
-    assert wording.text("plan_title" if then == "removed" else "step2.title", "en") in _plain(html)
+    assert wording.text("step2.title", "en") in _plain(html)     # TASK-066: a removed one is remade
+    assert requests()[0] == asked + (then == "removed")
 
 
 # ------------------------------------------------------------------ AC5
@@ -911,11 +924,12 @@ def test_ac5_new_plans_start_and_a_withdrawn_confirm_makes_no_step_2(monkeypatch
     assert says(submit()[1], "message_pause")
     assert resume.press() == resume.ENDED
     asked = requests()
-    html = open_plan(withdrawn)
-    assert says(html, "figure_corrected_notice") and "/confirm/" not in html
-    confirm(withdrawn)
-    assert requests() == asked and row(withdrawn).state == Plan.STATE_PRELIMINARY
+    html = open_plan(withdrawn)                         # TASK-066: the visit remakes step 1
+    assert not says(html, "figure_corrected_notice") and "/confirm/" in html
+    open_plan(withdrawn)                                # and no later visit makes a step 2 by itself
+    assert requests()[0] == asked[0] + 1 and row(withdrawn).state == Plan.STATE_PRELIMINARY
     assert states(withdrawn) == []
+    asked = requests()
     assert shown_plan(submit()[1]) and requests()[0] == asked[0] + 1
 
 

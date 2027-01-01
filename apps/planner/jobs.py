@@ -1,6 +1,7 @@
 """The planner's hourly job (TASK-008, ADR-015): plans are deleted 30 days
-after the last visit, and attempts stuck in "writing" for more than 5
-minutes are cleared and counted once as not made.
+after the last visit, and attempts stuck in "writing" or "confirming", and
+stopped remakes (TASK-066), for more than 5 minutes are cleared and counted
+once as not made.
 
 The job runs on every copy in every switch state and never reads the
 switch (ADR-014): old plans must go whether or not the public form is on.
@@ -92,7 +93,9 @@ def pictures():
 
 
 def sweep():
-    """The body of the job; the numbers go into the run row.
+    """The body of the job; the numbers go into the run row. Besides the money
+    and plan steps named below it retries komy's finding step (TASK-064) and
+    then finishes an unfinished resume (TASK-065).
 
     TASK-038: the steps that need no planner read run first and always (due
     set-asides, holds past their budget plus 10 minutes, released entries,

@@ -86,6 +86,7 @@ h2{border-bottom:none}
 <h1>{{ heading }}</h1>
 {% if help_note %}<p class="note">{{ help_note }}</p>{% endif %}
 {% if corrected_notice %}<p class="flag">{{ corrected_notice }}</p>
+{% endif %}{% if made_corrected_notice %}<p class="flag">{{ made_corrected_notice }}</p>
 {% endif %}<p class="note">{{ warning }}</p>
 <h2>{{ space_heading }}</h2>
 {% for line in space %}<p>{{ line }}</p>

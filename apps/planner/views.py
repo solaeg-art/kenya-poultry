@@ -49,7 +49,7 @@ from django.views.decorators.csrf import csrf_exempt
 from apps.core import clock
 from apps.planner import (
     address_limit, check, claude_alerts, claude_money, client, fields, findings, harm, house_view, limits, picture_request, picture_status, pictures, plans,
-    site_plan, step1, step2, step2_wording, tableerror, validate, wording,
+    remake, site_plan, step1, step2, step2_wording, tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
 from apps.planner.fit_tables import TableSet
@@ -520,17 +520,17 @@ def _removed(plan):
 
 
 def _remake_page(request, lang, token):
-    """A result the resume removed whose remake is due (TASK-065; no visit
-    remakes it yet): the busy message and the private link; no part of any
-    result."""
+    """A result the resume removed, shown when a visit brings no remade one
+    (TASK-065, TASK-066), and a visit while a remake runs: the busy message and
+    the private link; no part of any result."""
     return _message_page(
         request, lang, wording.text("page_title", lang),
         wording.text("message_busy", lang), private=_private_link(request, lang, token))
 
 
 def _remake_confirm(request, lang, token):
-    """A Confirm posted where a remake is due: counted as a visit; nothing is
-    kept, checked, asked or started."""
+    """A Confirm posted where a remake is due and none may start (a harm
+    pause): counted as a visit; nothing is kept, checked, asked or started."""
     plan = plans.lookup(token)
     if plan is None or not plans.record_visit(plan):
         return _expired(request)
@@ -763,10 +763,14 @@ def _keep_context(lang, plan, token):
 def _notice_context(lang, plan):
     """The "figure since corrected" notice (TASK-064, FR-014, design flow 13),
     on every showing of a step 1 or step 2 that used a version a finding named.
-    Page context only; a noticed step 1 shows no Confirm button."""
-    if not findings.noticed(plan.tables_used):
-        return {}
-    return {"corrected_notice": wording.text("figure_corrected_notice", lang)}
+    Page context only; a noticed step 1 shows no Confirm button. A step 2 made
+    under corrected figures says so (TASK-066)."""
+    context = {}
+    if plan.state == plan.STATE_STEP2 and (plan.outputs or {}).get(plans.CORRECTED):
+        context["made_corrected_notice"] = wording.text("made_corrected_notice", lang)
+    if findings.noticed(plan.tables_used):
+        context["corrected_notice"] = wording.text("figure_corrected_notice", lang)
+    return context
 
 
 def _noticed_page(request, lang, token):
@@ -910,6 +914,52 @@ def link_page(request, lang, token):
     return _respond(request, html)
 
 
+def _show_remade(request, lang, token):
+    """The page of a result just remade; None when the plan is gone."""
+    plan = plans.lookup(token)
+    if plan is None:
+        return _expired(request)
+    if plan.state == plan.STATE_STEP2:
+        plans.count_step2(plan)          # counted already: raises nothing
+        return _step2_page(request, lang, plan, token)
+    return _plan_page(request, lang, plan, token)
+
+
+def _remake_first(request, lang, plan, token, started):
+    """A counted visit starts what the plan's remake needs before anything else
+    (TASK-066, ADR-012 (3c)). Returns (the page, or None to go on as the plan
+    stands; whether a due remake brought nothing new)."""
+    if plans.take_remade(plan):
+        return _show_remade(request, lang, token), False
+    plan = plans.lookup(token)
+    if plan is None:
+        return _expired(request), False
+    plans.clear_remakes_of(plan)
+    step = plans.remake_due(plan)
+    if step is None:
+        return None, False
+    outcome = remake.run(plan, step, lang, started, _settle_step2,
+                         lambda made: _wait_for_remade_pictures(made, started))
+    if outcome == remake.DONE:
+        return _show_remade(request, lang, token), False
+    if outcome == remake.PAUSE:
+        return _message_page(
+            request, lang, wording.text("page_title", lang),
+            wording.text("message_pause", lang), private=_private_link(request, lang, token)), False
+    if outcome == remake.BUSY:
+        return _remake_page(request, lang, token), False
+    return None, True
+
+
+def _wait_for_remade_pictures(plan, started):
+    try:
+        pictures.release_if_complete(plan.pk)
+    except Exception:  # noqa: BLE001 - step 2 stands; the hourly job releases the rest
+        logging.getLogger(__name__).exception("the picture rest could not be released")
+    if _awaits_pictures(plan.pk):
+        _wait_for_pictures(plan.pk, started)
+
+
 def _kept_step2_waits(plan):
     """A Confirm kept during a harm pause, not withdrawn, on a step 1 that needs
     no remake and carries no notice: after the resume this counted visit makes
@@ -917,6 +967,8 @@ def _kept_step2_waits(plan):
     outputs = plan.outputs or {}
     if plans.REMAKE_DUE in outputs or plans.WITHDRAWN in outputs or harm.paused():
         return False
+    if plans.REMADE in outputs and "confirm" not in outputs:
+        return False        # TASK-066: only a press on the remade result confirms
     return (claude_money.any_marks()
             and claude_money.kept_confirm_waits(plans.set_aside_of(plan))
             and not findings.noticed(plan.tables_used))
@@ -926,8 +978,9 @@ def _shown(request, lang, helping):
     """The plan behind a POSTed token, for "Open my plan" (moves the last
     visit) or "Open for help" (writes nothing at all): step 1 until the
     farmer has confirmed, step 2 after. After a resume (TASK-065) a kept held
-    step 2 shows as written, a removed step 1 shows the busy message, and a
-    counted visit makes the step 2 of a Confirm kept during the pause."""
+    step 2 shows as written, and a counted visit makes the step 2 of a Confirm
+    kept during the pause. Before that, a counted visit remakes what is due
+    (TASK-066); a removed step 1 it could not remake shows the busy message."""
     started = time.monotonic()
     if not public_on():
         return _not_available(request)
@@ -956,6 +1009,16 @@ def _shown(request, lang, helping):
         plan = plans.lookup(token)      # read again: the page shows the moved visit
         if plan is None:
             return _expired(request)
+    unmade = False
+    if helping:
+        plan = plans.as_remade(plan)
+    else:
+        answer, unmade = _remake_first(request, lang, plan, token, started)
+        if answer is not None:
+            return answer
+        plan = plans.lookup(token)
+        if plan is None:
+            return _expired(request)
     if _removed(plan):
         return _remake_page(request, lang, token)
     if plans.resumed_step2(plan):
@@ -967,7 +1030,8 @@ def _shown(request, lang, helping):
     if plan.state == plan.STATE_STEP2:
         if not helping:
             plans.count_step2(opened)  # a count a crash left unraised is raised once
-            pictures.want_at_visit(plan, lang)
+            if not unmade:             # no picture is asked again from a wrong figure
+                pictures.want_at_visit(plan, lang)
         return _step2_page(request, lang, plan, token, help_note=helping)
     return _plan_page(request, lang, plan, token, help_note=helping)
 
@@ -1496,8 +1560,21 @@ def confirm_plan(request, lang):
     if plan.state != plan.STATE_WRITING and _held(plan):
         # a held plan has no Confirm button: a posted one records nothing
         return _held_page(request, lang, token)
+    unmade = False
+    if plans.remake_wanted(plan):
+        # TASK-066: the press starts the remake; it is not a confirmation
+        if not plans.record_visit(plan):
+            return _expired(request)
+        answer, unmade = _remake_first(request, lang, plan, token, started)
+        if answer is not None:
+            return answer
+        plan = plans.lookup(token)
+        if plan is None:
+            return _expired(request)
     if plan.state == plan.STATE_PRELIMINARY and plans.REMAKE_DUE in plan.outputs:
         return _remake_confirm(request, lang, token)
+    if unmade and plan.state == plan.STATE_PRELIMINARY and not plans.resumed_step2(plan):
+        return _noticed_page(request, lang, token)     # the press that found a remake due confirms nothing
     if plans.resumed_step2(plan):
         plan = plans.show_held_step2(plan)
         if plan is None:
@@ -1510,7 +1587,8 @@ def confirm_plan(request, lang):
         if plan is None:
             return _expired(request)
         plans.count_step2(counted)
-        pictures.want_at_visit(plan, lang)
+        if not unmade:
+            pictures.want_at_visit(plan, lang)
         return _step2_page(request, lang, plan, token)
     if plan.state != plan.STATE_PRELIMINARY:
         # writing, or a Confirm attempt running: busy, and a press clears

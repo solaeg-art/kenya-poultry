@@ -191,6 +191,18 @@ def _remove(versions):
             held.get("reply"), plan.inputs, step1.claude_outputs(outputs["base"]),
             check.step2_layout(outputs["kinds"]))
 
+    def stale_remake(plan, held):
+        outputs = held["outputs"]
+        step1_outputs = outputs if held["step"] == 1 else outputs["base"]
+        layout = check.SECTIONS if held["step"] == 1 else check.step2_layout(outputs["kinds"])
+        return changed(held["tables_used"]) or not _passes(
+            held.get("reply"), plan.inputs, step1.claude_outputs(step1_outputs), layout)
+
+    # TASK-066: a remade result kept back carries no money mark
+    remade = plans.remakes_to_judge()
+    for pk in remade:
+        plans.judge_remade(pk, stale_remake)
+
     step1_done, step2_done = set(), set()
     first, second = claude_money.results_to_judge()
     for ref in first:
@@ -199,7 +211,7 @@ def _remove(versions):
     for ref in second:
         if plans.judge_held_step2(ref, stale_step2):
             step2_done.add(ref)
-    return step1_done, step2_done
+    return step1_done, step2_done, set(remade)
 
 
 def _end(seen, versions, judged):
@@ -207,13 +219,14 @@ def _end(seen, versions, judged):
     rows get their copy of the date first; then one platform transaction under
     the month-row lock dates what is held, clears the marks and ends the pause.
     Returns False with the pause still in force."""
-    step1_done, step2_done = judged
+    step1_done, step2_done, remade = judged
     if refusal():
         return False
     ended = clock.now()
     until = ended + claude_money.RELEASE_AFTER
     dated = claude_money.held_refs()
     plans.record_resumed(dated, step2_done, until)
+    plans.record_remade_judged(remade)
     with transaction.atomic(using="default"):
         claude_money._lock_month(ended)
         if not HarmPause.objects.select_for_update().filter(state=HarmPause.RESUMING).exists():
@@ -221,13 +234,15 @@ def _end(seen, versions, judged):
         if _seen() != seen or _loaded() != versions:
             return False
         first, second = claude_money.results_to_judge(unsettled=False)
-        if set(first) - step1_done or set(second) - step2_done or claude_money.held_refs() - dated:
+        if set(first) - step1_done or set(second) - step2_done or claude_money.held_refs() - dated \
+                or set(plans.remakes_to_judge()) - remade:
             return False
         claude_money.date_held(until, step1_done | step2_done)
         HarmPause.objects.all().delete()
         ResumeRun.objects.filter(id=1).update(ended_at=ended)
     try:
         plans.clear_judged(step1_done, step2_done)
+        plans.record_remade_judged(remade, ended=True)
     except Exception:  # noqa: BLE001 - the pause has ended; a copy left over is never read again
         log.exception("the copies of the judged results could not be cleared")
     return True

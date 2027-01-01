@@ -64,6 +64,12 @@ that ends the pause dates every set-aside marked "held until resume" (pause
 end plus 7 days) and clears the marks (`date_held`); a Confirm kept during a
 pause then makes its step 2 from the kept amounts with no room check.
 
+TASK-066 (ADR-012 (3c), ADR-007 (3a), (4), (5)) adds the locked step of a
+remake (`admit_remake`): a hold only for step 1; for step 2 the set-aside's
+rest plus free room. A remake sets no mark and moves no release time. A
+Confirm on a remade plan draws on the plan's own kept amounts with no room
+check when they cover it, and clears a withdrawal's marks.
+
 TASK-049 adds the picture pot (`picture_money`), which shares this module's
 month lock: its set-aside is written, kept and released in the same
 transactions as the Claude one, under the same reference.
@@ -680,11 +686,72 @@ def _kept_time(entry_ref):
     return None if row is None else row.at
 
 
-def confirm_admit(set_aside_ref, no_pictures=False, tables_used=()):
+def admit_remake(set_aside_ref, step):
+    """The locked step for a remake (TASK-066): refused during a harm pause;
+    then (0) every due set-aside is released, (1) the settings are checked and
+    the money must fit. A remade step 1 takes only a hold and sets nothing
+    aside. A remade step 2 draws on the set-aside's rest plus free room. No day
+    count, no picture set-aside, no mark and no release time changes. The
+    attempt is settled by `settle_step2`. Returns (verdict, Admission or None)."""
+    verdict, admission = _admit_remake(set_aside_ref, step)
+    if verdict == SETTINGS_CHANGED:
+        settings_alert()
+    return verdict, admission
+
+
+def _admit_remake(set_aside_ref, step):
+    now = clock.now()
+    with transaction.atomic(using="default"):
+        month = _lock_month(now)
+        if harm.paused():
+            return HARM_PAUSED, None
+        _release_due(now, ClaudeEvent.BY_LOCKED_STEP)
+        rate = current_rate()
+        recorded = ClaudeSettings.objects.filter(id=1).first()
+        if recorded is None and rate is not None:
+            recorded = ClaudeSettings.objects.create(fingerprint=fingerprint(), recorded_at=now)
+        if rate is None:
+            return NO_RATE, None
+        picture_money.record_settings(now)
+        if ((recorded is not None and recorded.fingerprint != fingerprint())
+                or not picture_money.settings_match()):
+            return SETTINGS_CHANGED, None
+        entry = None
+        if step == 2 and set_aside_ref is not None:
+            entry = ClaudeEntry.objects.select_for_update().filter(
+                ref=set_aside_ref, kind=ClaudeEntry.SET_ASIDE, state=ClaudeEntry.OPEN).first()
+        most = step1_most_usd() if step == 1 else step2_most_usd()
+        drew = Decimal(0) if entry is None else min(entry.usd, most)
+        if month.recorded_kes + (_open_usd(now, include_due=True) + most - drew) * rate > cap_kes():
+            return PAUSED, None
+        hold = ClaudeEntry.objects.create(kind=ClaudeEntry.HOLD, usd=most, created_at=now)
+        if entry is not None:
+            entry.usd = entry.usd - drew
+            entry.save(update_fields=["usd"])
+    return OK, Admission(hold.ref, None if entry is None else entry.ref, now, drew=drew)
+
+
+def paused_now(admitted_at):
+    """Is a harm pause in force, read under the month locks a report takes
+    (TASK-066: a remake that ran when the report came is not shown)."""
+    with transaction.atomic(using="default"):
+        _lock_month(admitted_at)
+        return _paused_under_lock(clock.now())
+
+
+def _clear_withdrawal(set_aside_ref):
+    """A withdrawn Confirm pressed again on the remade step 1 (TASK-066): the
+    withdrawal's marks and the old press's mark go. Inside the month lock."""
+    if set_aside_ref is not None and ResultMark.WITHDRAWN in marks_of(set_aside_ref):
+        ResultMark.objects.filter(entry_ref=set_aside_ref, kind__in=(
+            ResultMark.WITHDRAWN, ResultMark.KEPT_IN_PAUSE)).delete()
+
+
+def confirm_admit(set_aside_ref, no_pictures=False, tables_used=(), remade=False):
     """The locked step for a Confirm (see `_confirm_admit`); a settings
     mismatch also alerts komy, after the locked step has ended."""
     gate = None if no_pictures else picture_status.gate()
-    verdict, admission = _confirm_admit(set_aside_ref, gate, no_pictures, tables_used)
+    verdict, admission = _confirm_admit(set_aside_ref, gate, no_pictures, tables_used, remade)
     if verdict == OK:
         picture_money.note_late(admission.late_pictures)
     if verdict == SETTINGS_CHANGED:
@@ -696,7 +763,7 @@ def confirm_admit(set_aside_ref, no_pictures=False, tables_used=()):
     return verdict, admission
 
 
-def _confirm_admit(set_aside_ref, gate, no_pictures, tables_used=()):
+def _confirm_admit(set_aside_ref, gate, no_pictures, tables_used=(), remade=False):
     """The locked step for a Confirm (ADR-007 (2), (3), design "The 7-day
     release"): in one transaction on the current month row, a step 1 that
     carries the notice is refused with nothing written (TASK-064), then (0) release
@@ -709,8 +776,9 @@ def _confirm_admit(set_aside_ref, gate, no_pictures, tables_used=()):
     room: any shortfall must fit the cap (recorded plus open plus the
     shortfall), or nothing is written and the verdict is LATE. A Confirm kept
     during a harm pause and not withdrawn makes its step 2 from the kept
-    amounts with no room check (TASK-065). A Confirm is
-    never turned away for a pause of new plans. A Confirm let through then
+    amounts with no room check (TASK-065). So does a Confirm on a remade plan
+    whose kept or withdrawn set-aside covers the whole attempt (TASK-066). A
+    Confirm is never turned away for a pause of new plans. A Confirm let through then
     keeps the picture set-aside or makes the one picture check
     (`picture_money.confirm`). Returns (verdict, Admission); the Admission is
     None unless the verdict is OK."""
@@ -743,7 +811,11 @@ def _confirm_admit(set_aside_ref, gate, no_pictures, tables_used=()):
         kept_in_pause = (entry is not None and entry.release_at is None
                          and ResultMark.KEPT_IN_PAUSE in marks_of(entry.ref)
                          and ResultMark.WITHDRAWN not in marks_of(entry.ref))
-        if not kept_in_pause and month.recorded_kes + (open_usd + shortfall) * rate > cap_kes():
+        # TASK-066: a remade plan confirmed before (outside a pause, or in one
+        # and then withdrawn) and wholly covered by its own set-aside
+        kept_money = (remade and entry is not None and shortfall == 0
+                      and (entry.release_at is None or ResultMark.WITHDRAWN in marks_of(entry.ref)))
+        if not (kept_in_pause or kept_money) and month.recorded_kes + (open_usd + shortfall) * rate > cap_kes():
             return LATE, None
         created = entry is None
         kept_at = None
@@ -766,6 +838,7 @@ def _confirm_admit(set_aside_ref, gate, no_pictures, tables_used=()):
         entry.usd = have - drew
         entry.save(update_fields=["usd", "release_at"])
         late_pictures = picture_money.confirm(entry.ref, gate, no_pictures, now)
+        _clear_withdrawal(set_aside_ref)
     return OK, Admission(hold.ref, entry.ref, now, kept_at=kept_at, created=created, drew=drew,
                          late_pictures=late_pictures, picture_gate=gate)
 
@@ -835,6 +908,7 @@ def _confirm_in_pause(set_aside_ref, gate, no_pictures, tables_used=()):
             entry.release_at = None
             entry.save(update_fields=["release_at"])
             newly_kept = True
+        _clear_withdrawal(set_aside_ref)
         if newly_kept:
             ClaudeEvent.objects.create(entry_ref=entry.ref, kind=ClaudeEvent.KEPT, at=now)
             _mark(entry.ref, ResultMark.KEPT_IN_PAUSE, now)
