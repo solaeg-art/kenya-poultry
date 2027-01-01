@@ -27,7 +27,8 @@ from apps.planner import (
     wording,
 )
 from apps.planner.models import (
-    ClaudeDay, ClaudeEvent, HarmPause, InvalidInputCount, OutcomeCount, ReportCount, Step2Count, TableErrorCount,
+    ClaudeDay, ClaudeEvent, HarmPause, InvalidInputCount, OutcomeCount, RemakeCount, ReportCount, Step2Count,
+    TableErrorCount,
 )
 from apps.web import backoffice as bo
 from apps.web.decorators import komy_required
@@ -376,6 +377,21 @@ def _pot_lines():
     return ["\n".join(lines)]
 
 
+def _remake_lines(now):
+    """komy's page (TASK-066, FR-012): the remake attempts of each month and of
+    each day of this month. Counts only."""
+    months, days = {}, {}
+    this_month = now.astimezone(clock.EAT).date().replace(day=1)
+    for day, number in RemakeCount.objects.values_list("day", "count"):
+        label = day.strftime("%Y-%m")
+        months[label] = months.get(label, 0) + number
+        if day >= this_month:
+            days[day.isoformat()] = number
+    lines = ([f"Plan remakes in {label}: {months[label]} requested." for label in sorted(months, reverse=True)]
+             + [f"Plan remakes on {label}: {days[label]} requested." for label in sorted(days, reverse=True)])
+    return ["\n".join(lines)] if lines else []
+
+
 def _rate_label():
     """The rate field's label, with the rate above which the picture hold is
     below its dollar figure, so komy reads it before saving."""
@@ -421,7 +437,7 @@ def counts(request):
     months = monthly(days)
     month_rows = [[month] + [months[month][f] for f in FIELDS] for month in sorted(months, reverse=True)]
     day_rows = [[day.isoformat()] + [days[day][f] for f in FIELDS] for day in sorted(days, reverse=True)]
-    return bo.page(request, wording.text("komy_title", "en"), text=_report_lines() + _finding_lines() + _resume_lines() + _rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines() + _address_limit_lines() + _harm_turn_away_lines(), tables=[
+    return bo.page(request, wording.text("komy_title", "en"), text=_report_lines() + _remake_lines(clock.now()) + _finding_lines() + _resume_lines() + _rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines() + _address_limit_lines() + _harm_turn_away_lines(), tables=[
         bo.table("Each month (East Africa Time)", ["Month"] + HEADERS, month_rows),
         bo.table("Each day (East Africa Time)", ["Day"] + HEADERS, day_rows),
     ], forms=[

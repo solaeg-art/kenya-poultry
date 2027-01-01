@@ -379,18 +379,21 @@ def _record_locked(ref, kes, at, now):
 # ------------------------------------------------- admission holds and settle
 
 
-def take_hold(ref, from_visit, now):
+def take_hold(ref, from_visit, now, remake=False):
     """The pot rule of one picture admission (ADR-019 (5), (6), Q-216, Q-222),
     inside the month lock after the due releases. Returns (hold, None) or
     (None, OVER_BUDGET or DID_NOT_FIT). The hold comes from the plan's
     set-aside rest; a rest that cannot cover it is released at once. A plan
     with no rest is paid from free room only when its picture was wanted
-    again at a counted visit."""
+    again at a counted visit. A remade step 2's new picture (`remake`,
+    TASK-066) is paid from the rest plus free room, the rest first."""
     month_row(now)
     amount = hold_kes()
     if free_room(now) < 0:
         return None, OVER_BUDGET
     entry = None if ref is None else _open_set_asides([ref]).select_for_update().first()
+    if remake:
+        return _take_remake_hold(ref, entry, amount, now)
     if entry is not None:
         if entry.kes < amount:
             release_locked([ref], now)
@@ -401,6 +404,22 @@ def take_hold(ref, from_visit, now):
         return None, DID_NOT_FIT
     return PictureHold.objects.create(
         set_aside_ref=ref, from_rest=entry is not None, kes=amount, created_at=now), None
+
+
+def _take_remake_hold(ref, entry, amount, now):
+    """ADR-019 (5)'s remake rule; a rest that cannot cover a hold even with the
+    free room is released (the one rule). Inside the month lock."""
+    rest = Decimal(0) if entry is None else entry.kes
+    if rest + max(Decimal(0), free_room(now)) < amount:
+        if entry is not None:
+            release_locked([ref], now)
+        return None, DID_NOT_FIT
+    from_rest = min(rest, amount)
+    if entry is not None:
+        entry.kes = entry.kes - from_rest
+        entry.save(update_fields=["kes"])
+    return PictureHold.objects.create(
+        set_aside_ref=ref, from_rest=from_rest > 0, rest_kes=from_rest, kes=amount, created_at=now), None
 
 
 def settle_hold(hold_ref, usd, unstarted_only=False):
@@ -434,7 +453,7 @@ def settle_hold(hold_ref, usd, unstarted_only=False):
             entry = _open_set_asides([hold.set_aside_ref]).select_for_update().filter(
                 created_at__lte=hold.created_at).first()
             if entry is not None:
-                entry.kes = entry.kes + hold.kes
+                entry.kes = entry.kes + (hold.kes if hold.rest_kes is None else hold.rest_kes)
                 entry.save(update_fields=["kes"])
         if cost > 0:
             over = _record_locked(hold.set_aside_ref, cost, hold.created_at, now)

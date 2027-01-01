@@ -129,6 +129,10 @@ class Picture(models.Model):
     size = models.PositiveIntegerField(default=0)
     data = models.BinaryField(null=True)
     model = models.CharField(max_length=100, blank=True, default="")
+    # TASK-066: the hash of the house details sent for this picture, and whether
+    # it is a remade step 2's new picture (paid under ADR-019's remake rule)
+    details = models.CharField(max_length=64, blank=True, default="")
+    remake = models.BooleanField(default=False)
 
     class Meta:
         app_label = "planner"
@@ -555,6 +559,9 @@ class PictureHold(models.Model):
     ref = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     set_aside_ref = models.UUIDField(null=True)
     from_rest = models.BooleanField(default=False)
+    # TASK-066: the part of a remake's hold taken from the rest, the other part
+    # from free room; empty for every other hold (all rest or all free room)
+    rest_kes = models.DecimalField(max_digits=18, decimal_places=6, null=True)
     state = models.CharField(max_length=8, choices=STATES, default=OPEN)
     # set just before the request goes: an open hold without it paid for nothing
     started = models.BooleanField(default=False)
@@ -598,3 +605,12 @@ class PictureCount(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["day", "outcome"], name="planner_picturecount_day")]
+
+
+class RemakeCount(models.Model):
+    """Remake attempts a day that reached the AI (TASK-066, FR-012), one row
+    per East Africa Time day. Platform database; a day and a number, nothing
+    about any farmer or plan."""
+
+    day = models.DateField(primary_key=True)
+    count = models.PositiveIntegerField(default=0)

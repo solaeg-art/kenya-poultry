@@ -41,7 +41,9 @@ class PlannerRouter:
         # TASK-064: komy's findings.
         "harmfinding",
         # TASK-065: the resume's progress and loaded versions.
-        "resumerun"})
+        "resumerun",
+        # TASK-066: the remake attempts of a day.
+        "remakecount"})
 
     def _db(self, model):
         if model._meta.app_label != "planner":

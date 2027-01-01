@@ -13,7 +13,7 @@ from django.db import transaction
 from django.db.models import F
 
 from apps.core import alerts, clock, policy
-from apps.planner import harm, picture_money
+from apps.planner import harm, picture_money, picture_request
 from apps.planner.models import Picture, PictureCount, PictureEntry, PictureLoop, Plan
 
 log = logging.getLogger(__name__)
@@ -64,12 +64,50 @@ def _create_missing(plan_id, lang, **fields):
     return len(made)
 
 
-def on_admission(plan, gate, lang):
+def details_of(request):
+    """The house details one picture request sends (its prompt: bird types and
+    numbers, houses, part names, county), as a hash (TASK-066)."""
+    return hashlib.sha256(request["prompt"].encode("utf-8")).hexdigest()
+
+
+def _drop_if_changed(plan):
+    """TASK-066 (FR-023): delete the plan's pictures when the house details of
+    its current outputs differ from those sent for them. A made picture with no
+    record of what was sent counts as changed. Returns the language of the
+    deleted rows, or None when nothing was deleted."""
+    rows = list(Picture.objects.filter(plan_id=plan.pk).order_by("number")
+                .values_list("number", "lang", "state", "details"))
+    if not rows:
+        return None
+    requests = picture_request.for_plan(plan, rows[0][1])
+    if not any((sent or state == Picture.MADE) and sent != details_of(requests[number - 1])
+               for number, _, state, sent in rows):
+        return None
+    Picture.objects.filter(plan_id=plan.pk).delete()
+    return rows[0][1]
+
+
+def on_remade(plan, lang):
+    """A remade step 2 was stored, under the plan-row lock: unchanged house
+    details keep the old pictures and ask for nothing; changed ones delete them
+    and want new ones under the remake rule (ADR-019). A "no pictures" plan
+    gets none."""
+    if plan.no_pictures:
+        return
+    had = Picture.objects.filter(plan_id=plan.pk).exists()
+    dropped = _drop_if_changed(plan)
+    if dropped or not had:
+        _create_missing(plan.pk, dropped or lang, state=Picture.WANTED, remake=True)
+
+
+def on_admission(plan, gate, lang, remade=False):
     """At a step 2 admission, under the plan-row lock: the plan's missing
     picture rows are written wanted, or failed "stopped" when the gate's
-    answer allows no picture. Rows already there are left as they are."""
+    answer allows no picture. Rows already there are left as they are, except
+    on a remade plan whose house details have changed (TASK-066)."""
+    changed = {"remake": True} if remade and _drop_if_changed(plan) else {}
     if picture_money.gate_open(gate):
-        _create_missing(plan.pk, lang, state=Picture.WANTED)
+        _create_missing(plan.pk, lang, state=Picture.WANTED, **changed)
         return
     count(STOPPED, _create_missing(plan.pk, lang, state=Picture.FAILED, reason=STOPPED,
                                    ended_at=clock.now()))
@@ -95,7 +133,7 @@ def want_missing(plan, lang=None, from_visit=True):
             changes = {"lang": lang} if lang else {}
             again = Picture.objects.filter(plan_id=row.pk, state=Picture.FAILED).update(
                 state=Picture.WANTED, reason="", attempt=F("attempt") + 1, from_visit=from_visit,
-                attempt_ref=None, wanted_at=clock.now(), ended_at=None, **changes)
+                attempt_ref=None, wanted_at=clock.now(), ended_at=None, remake=False, **changes)
             return again + _create_missing(row.pk, other, state=Picture.WANTED, from_visit=from_visit)
 
 
