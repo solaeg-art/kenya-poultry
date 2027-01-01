@@ -47,6 +47,8 @@ NO_ANSWER = "no answer"
 BAD_FORMAT = "bad format"
 TOO_BIG = "too big"
 PLAN_GONE = "plan deleted"
+# TASK-067: the row went while the plan stayed (a remake changed the house).
+REPLACED = "picture replaced"
 REASONS = {picture_client.SHORT: "short", picture_client.LASTING: "lasting",
            picture_client.CONTENT: pictures.CONTENT, picture_client.NO_PICTURE: "no picture",
            picture_client.NOT_SENT: pictures.STOPPED}
@@ -435,7 +437,8 @@ def _cost_alerts(result, usd, made):
 
 def _store(job, result, reason):
     """Store the picture, or the failure, if the plan is still there and this
-    attempt is still the row's."""
+    attempt is still the row's. A picture with no reason of its own whose row a
+    remake deleted is counted as replaced, not as its plan deleted."""
     now = clock.now()
     with policy.system_scope("planner: a picture attempt ends"):
         with transaction.atomic(using="planner"):
@@ -443,7 +446,8 @@ def _store(job, result, reason):
             picture = None if plan is None else Picture.objects.select_for_update().filter(
                 pk=job.picture_id, state=Picture.RUNNING, attempt_ref=job.hold_ref).first()
             if picture is None:
-                pictures.count(reason or PLAN_GONE)
+                replaced = plan is not None and not Picture.objects.filter(pk=job.picture_id).exists()
+                pictures.count(reason or (REPLACED if replaced else PLAN_GONE))
                 return
             picture.ended_at = now
             picture.model = picture_client._shown(result.model)

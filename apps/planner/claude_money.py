@@ -1378,7 +1378,7 @@ def _kept_event_exists(ref):
     return ClaudeEvent.objects.filter(entry_ref=ref, kind=ClaudeEvent.KEPT).exists()
 
 
-def reconcile(facts, held=(), held_step2=(), withdrawn=(), dated=None):
+def reconcile(facts, held=(), held_step2=(), withdrawn=(), dated=None, kept_in_pause=()):
     """Put the Claude pot's set-asides right after a restore of the platform
     database (the plans in the planner database were not restored).
 
@@ -1409,6 +1409,10 @@ def reconcile(facts, held=(), held_step2=(), withdrawn=(), dated=None):
     resume gave to that date. Where the restored marks do not show the pair as
     held, that date stands: the pair is neither held again nor kept again, and
     never released by its first start time.
+    TASK-067: `kept_in_pause` names the references whose plan row copies a
+    Confirm kept during a pause; its mark is written again if lost, so that a
+    re-recorded finding can withdraw it and a visit after the resume makes its
+    step 2.
 
     A re-created entry is written at the step 2 most-cost. Holds and draw
     links are left to the hourly tidy-up. A second run changes nothing.
@@ -1437,6 +1441,8 @@ def reconcile(facts, held=(), held_step2=(), withdrawn=(), dated=None):
         most = step2_most_usd()
         for ref in set(held_step2) & set(wanted):
             _mark(ref, ResultMark.HELD_STEP2, now)
+        for ref in set(kept_in_pause) & set(wanted):
+            _mark(ref, ResultMark.KEPT_IN_PAUSE, now)
         for ref, (release_at, kept_at) in wanted.items():
             entry = existing.get(ref)
             kept = kept_at is not None

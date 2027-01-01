@@ -73,31 +73,31 @@ def details_of(request):
 def _drop_if_changed(plan):
     """TASK-066 (FR-023): delete the plan's pictures when the house details of
     its current outputs differ from those sent for them. A made picture with no
-    record of what was sent counts as changed. Returns the language of the
-    deleted rows, or None when nothing was deleted."""
+    record of what was sent counts as changed. The comparison is made in the
+    old rows' language. Returns True when the rows were deleted."""
     rows = list(Picture.objects.filter(plan_id=plan.pk).order_by("number")
                 .values_list("number", "lang", "state", "details"))
     if not rows:
-        return None
+        return False
     requests = picture_request.for_plan(plan, rows[0][1])
     if not any((sent or state == Picture.MADE) and sent != details_of(requests[number - 1])
                for number, _, state, sent in rows):
-        return None
+        return False
     Picture.objects.filter(plan_id=plan.pk).delete()
-    return rows[0][1]
+    return True
 
 
 def on_remade(plan, lang):
     """A remade step 2 was stored, under the plan-row lock: unchanged house
     details keep the old pictures and ask for nothing; changed ones delete them
-    and want new ones under the remake rule (ADR-019). A "no pictures" plan
-    gets none."""
+    and want new ones under the remake rule (ADR-019), in `lang`, the language
+    of the press that made the remake. A "no pictures" plan gets none."""
     if plan.no_pictures:
         return
     had = Picture.objects.filter(plan_id=plan.pk).exists()
     dropped = _drop_if_changed(plan)
     if dropped or not had:
-        _create_missing(plan.pk, dropped or lang, state=Picture.WANTED, remake=True)
+        _create_missing(plan.pk, lang, state=Picture.WANTED, remake=True)
 
 
 def on_admission(plan, gate, lang, remade=False):
