@@ -34,7 +34,7 @@ Allow-list fingerprint
 
 ## K1: lines for komy
 
-**Not yet read by komy.**
+**Read by komy 2027-01-01.** New farmer line: receipt user-turn:2027-01-01/Reads well (Recommended). komy page lines: receipt user-turn:2027-01-01/Clear enough (Recommended).
 
 ### New farmer line
 
@@ -89,6 +89,7 @@ exchange rate).
   already used (a failed attempt that was billed), the limit is checked.
   This is a reading of AC2's "recorded cost plus open amounts is within its
   limit" clause that komy must accept.
+  komy accepted this money effect on 2027-01-01: receipt user-turn:2027-01-01/Accept it (Recommended).
 - A remade step 2 that had already been shown is paid from free room. Its new
   pictures, made only when the house details changed, are paid from what is
   left of the plan's picture money and then from free picture room.
