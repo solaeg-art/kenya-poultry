@@ -219,6 +219,18 @@ def budget_seconds():
     return BUDGET_SECONDS if value is None else float(value)
 
 
+def ai_key():
+    """The Claude key the real path uses; empty when missing. The production
+    check reads it here too (TASK-070)."""
+    return str(getattr(settings, "PLANNER_AI_CREDENTIAL", None) or "").strip()
+
+
+def ai_model():
+    """The Claude model the real path asks for; empty when missing. The
+    production check reads it here too (TASK-070)."""
+    return str(getattr(settings, "PLANNER_MODEL", None) or "").strip()
+
+
 def build_request(inputs, lang, rules):
     """The request: only the allowed inputs (the form's own fields, those
     of the bird types chosen), the language and the rule outputs. Nothing
@@ -248,7 +260,7 @@ def allowed_names(inputs):
 
 def _real_messages_kwargs(request, layout="step1"):
     """The real path's Messages request for one built request."""
-    model = getattr(settings, "PLANNER_MODEL", "")
+    model = ai_model()
     if not model:
         raise Failure(ERROR)
     return {
@@ -262,7 +274,7 @@ def _real_messages_kwargs(request, layout="step1"):
 def _real_answer(request, timeout, layout="step1"):
     """The real Messages call. No key is configured on any copy of this
     slice, so this ends as an error before any connection is made."""
-    api_key = getattr(settings, "PLANNER_AI_CREDENTIAL", None)
+    api_key = ai_key()
     if not api_key:
         raise Failure(ERROR)
     import anthropic

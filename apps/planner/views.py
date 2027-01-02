@@ -48,7 +48,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from apps.core import clock
 from apps.planner import (
-    address_limit, check, claude_alerts, claude_money, client, fields, findings, harm, house_view, limits, picture_request, picture_status, pictures, plans,
+    address_limit, check, claude_alerts, claude_money, client, fields, findings, harm, house_view, launch_checks, limits, picture_request, picture_status, pictures, plans,
     remake, site_plan, step1, step2, step2_wording, tableerror, validate, wording,
 )
 from apps.planner import money_lines as lines
@@ -74,11 +74,12 @@ def public_on():
     """The planner switch (ADR-014): off by default, on every copy. A
     copy turns it on with NAKURU_PLANNER_PUBLIC=on in its environment or
     PLANNER_PUBLIC=True in its settings; nothing needs a new value in the
-    build, where the switch keeps its default, off (Q-103 A)."""
+    build, where the switch keeps its default, off (Q-103 A). On
+    production it also stays off while a launch check fails (TASK-070)."""
     value = getattr(settings, "PLANNER_PUBLIC", None)
     if value is None:
         value = os.environ.get("NAKURU_PLANNER_PUBLIC", "")
-    return str(value).strip().lower() in ("on", "true", "yes", "1")
+    return str(value).strip().lower() in ("on", "true", "yes", "1") and not launch_checks.refusals()
 
 
 class _NoCookieWriting:

@@ -23,8 +23,8 @@ from decimal import ROUND_DOWN, Decimal
 
 from apps.core import clock
 from apps.planner import (
-    address_limit, claude_money, findings, harm, limits, picture_money, picture_status, pictures, resume,
-    wording,
+    address_limit, claude_money, findings, harm, launch_checks, limits, picture_money, picture_status, pictures,
+    resume, wording,
 )
 from apps.planner.models import (
     ClaudeDay, ClaudeEvent, HarmPause, InvalidInputCount, OutcomeCount, RemakeCount, ReportCount, Step2Count,
@@ -61,6 +61,13 @@ def monthly(days):
         for name in FIELDS:
             total[name] += entry[name]
     return months
+
+
+def _closed_lines():
+    """One line for each production check that keeps the planner closed
+    (TASK-070): the refusal's name and the setting's name, never a value."""
+    return [f"Planner closed: {refusal}. Setting: {setting}."
+            for refusal, setting in launch_checks.refusals()]
 
 
 def _daily_limit_lines():
@@ -442,7 +449,7 @@ def counts(request):
     months = monthly(days)
     month_rows = [[month] + [months[month][f] for f in FIELDS] for month in sorted(months, reverse=True)]
     day_rows = [[day.isoformat()] + [days[day][f] for f in FIELDS] for day in sorted(days, reverse=True)]
-    return bo.page(request, wording.text("komy_title", "en"), text=_report_lines() + _remake_lines(clock.now()) + _finding_lines() + _resume_lines() + _rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines() + _address_limit_lines() + _harm_turn_away_lines(), tables=[
+    return bo.page(request, wording.text("komy_title", "en"), text=_closed_lines() + _report_lines() + _remake_lines(clock.now()) + _finding_lines() + _resume_lines() + _rate_lines() + _money_lines() + _pot_lines() + _picture_lines() + _daily_limit_lines() + _address_limit_lines() + _harm_turn_away_lines(), tables=[
         bo.table("Each month (East Africa Time)", ["Month"] + HEADERS, month_rows),
         bo.table("Each day (East Africa Time)", ["Day"] + HEADERS, day_rows),
     ], forms=[
