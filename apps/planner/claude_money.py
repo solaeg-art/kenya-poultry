@@ -359,9 +359,10 @@ def settings_alert(*, in_request=False):
                 alert_hold.send("planner_settings_changed", send)
             else:
                 send()
-    except Exception:  # noqa: BLE001 - the busy message stands whatever the alert does
-        if in_request:  # the kind only: an error's own text could name the mail server
-            log.error("planner: the planner_settings_changed alert could not be sent")
+    except Exception as error:  # noqa: BLE001 - the busy message stands whatever the alert does
+        if in_request:  # the class only: an error's own text could name the mail server
+            log.error("planner: the planner_settings_changed alert could not be sent: %s",
+                      type(error).__name__)
         else:
             log.exception("the settings alert could not be sent")
 

@@ -252,7 +252,8 @@ def test_ac4_while_one_send_runs_the_same_kind_skips_at_once_and_other_kinds_are
         with caplog.at_level(logging.INFO):
             took, _ = timed(lambda: claude_alerts.refusal(refusal_form()))
         assert took < 1 and silent.connections == 1 and not Alert.objects.exists()
-        assert f"planner: the {claude_alerts.KIND_REFUSAL} alert is held" in caplog.text
+        assert f"planner: the {claude_alerts.KIND_REFUSAL} alert is already being sent" in caplog.text
+        assert "alert is held" not in caplog.text
         other = in_thread(lambda: tableerror.record(tableerror.GAP))
         wait_for(lambda: silent.connections == 2)
         running.join(20)
@@ -279,6 +280,41 @@ def test_ac4_a_failed_kind_is_held_15_minutes_as_a_kind_and_a_time_only(settings
         claude_alerts.refusal(refusal_form())
         assert silent.connections == 4
     assert not Alert.objects.exists()
+
+
+def test_ac4_a_held_kind_is_logged_as_held(caplog):
+    alert_hold._held["made_up_kind"] = clock.now()
+    calls = []
+    alert_hold.send("made_up_kind", lambda: calls.append(1))
+    assert not calls
+    assert [record.getMessage() for record in caplog.records] == ["planner: the made_up_kind alert is held"]
+
+
+def test_ac4_a_reset_while_a_send_runs_forgets_holds_but_not_the_running_send():
+    calls = []
+
+    def call():
+        alert_hold._held["made_up_other_kind"] = clock.now()
+        alert_hold.reset()
+        assert not alert_hold._held
+        alert_hold.send("made_up_kind", lambda: calls.append("second"))
+        calls.append("first")
+
+    alert_hold.send("made_up_kind", call)
+    assert calls == ["first"] and not alert_hold._running
+
+
+def test_ac3_a_failed_settings_alert_in_a_request_logs_the_error_class_and_no_text(monkeypatch, caplog):
+    def fail(*args, **kwargs):
+        raise ConnectionRefusedError("made-up mail server text")
+
+    monkeypatch.setattr(core_alerts, "send", fail)
+    ClaudeSettings.objects.create(fingerprint="made-up-other-settings", recorded_at=clock.now())
+    claude_money.settings_alert(in_request=True)
+    assert [record.getMessage() for record in caplog.records] == [
+        "planner: the planner_settings_changed alert could not be sent: ConnectionRefusedError"]
+    assert not any(record.exc_info for record in caplog.records)
+    assert "made-up mail server text" not in caplog.text
 
 
 def test_ac4_a_call_that_sends_nothing_starts_no_hold(settings):

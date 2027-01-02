@@ -41,9 +41,14 @@ came and the alert went once.
 
 ## Repeated fault on the server (AC5)
 
-Command (opt-in variable `NAKURU_PLANNER_ALERT_RUNS`):
+Command for AC5 and AC6 (opt-in variable `NAKURU_PLANNER_ALERT_RUNS`), with
+PostgreSQL running. The test settings (the `NAKURU_DB_*`, `NAKURU_LEDGER_*`
+and key variables) were exported into the shell from a local settings file
+first; the server processes inherit them. Giving the same file as
+`NAKURU_ENV_FILE=<settings file>` is the other way the test file shows.
 
 ```
+set -a; . <settings file>; set +a
 NAKURU_PLANNER_ALERT_RUNS=1 python -m pytest tests/test_planner_task071.py -k server_run -s -rs --create-db -p no:cacheprovider
 ```
 
@@ -78,10 +83,42 @@ the held requests met it first.
 
 ## Full suite at the task tree (AC7)
 
-Local run: 7043 passed, 12 skipped, 0 failed, 1 warning (51 min 37 s). Six of
-the skips are the new opt-in server cases (three AC5, three AC6); the other
-six are the suite's own opt-in runs and one deploy test that needs a program
-this machine does not have. The CI run at the task head has not been run yet.
+Local run (pass 1): 7043 passed, 12 skipped, 0 failed, 1 warning (51 min 37 s).
+Six of the skips are the new opt-in server cases (three AC5, three AC6). The
+other six are five of the suite's own opt-in runs (two in
+`test_planner_concurrency.py` and one each in `test_planner_logs.py`,
+`test_planner_task023.py` and `test_planner_threads.py`) and the logrotate
+test in `test_log_limits_deploy.py` (no logrotate here).
+
+Main's green run at `0f63a72` skipped 7, one more than those six. The one
+that did not skip locally is taken to be the browser test in
+`test_planner_house_view.py`: it skips where Playwright or its browser is not
+installed, the CI workflow installs neither, and this machine has both. This
+is read from the tests and the workflow, not from a list of main's skip names.
+On that reading CI at the task head skips 7 + 6 = 13. The CI run at the task
+head has not been run yet.
+
+## Fix pass 2 (on `a3aae43`)
+
+- A skip because a send of that kind is running now logs
+  `planner: the <kind> alert is already being sent`; the 15-minute hold still
+  logs `... is held`.
+- The settings alert's failure line inside a request adds the error's class
+  name only.
+- `alert_hold.reset()` forgets holds only, not a send that is running.
+
+Builder's runs: task071 (without the opt-in variable), task058, task061 and
+`test_build_checks.py`: 120 passed, 6 skipped (the opt-in server cases), 0
+failed. The three tests for the three changes fail without them. No full suite
+and no server run in this pass.
+
+Lead's own run at `a3aae43` (the lead's, not tester evidence): the task071,
+task058, task061, `048_inventory` and `log_limits_deploy` test files with
+`NAKURU_PLANNER_ALERT_RUNS=1`: 142 passed, 1 skipped (no logrotate), 12 min
+6 s. AC5, each kind: 2 connections (refusal at most 1 open), the submits that
+waited about 10.2 s, other submits at most 0.37 s, pages at most 0.11 s. AC6:
+at most 2 connections (refusal 1), held requests about 60 to 70 s, other
+further submits at most 0.29 s.
 
 ## Not covered here
 

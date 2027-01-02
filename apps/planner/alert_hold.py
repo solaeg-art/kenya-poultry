@@ -33,12 +33,13 @@ def send(kind, call):
     with _lock:
         since = _held.get(kind)
         # a held time later than now (the clock stepped back) holds nothing
-        skip = kind in _running or (since is not None and dt.timedelta(0) <= clock.now() - since < HOLD)
+        running = kind in _running
+        skip = running or (since is not None and dt.timedelta(0) <= clock.now() - since < HOLD)
         if not skip:
             _running.add(kind)
             _held.pop(kind, None)
     if skip:
-        log.warning("planner: the %s alert is held", kind)
+        log.warning("planner: the %s alert is %s", kind, "already being sent" if running else "held")
         return
     sent = False
     try:
@@ -53,7 +54,7 @@ def send(kind, call):
 
 
 def reset():
-    """Forget every hold (the tests)."""
+    """Forget every hold (the tests). A send that is running stays marked; it
+    unmarks itself when it ends."""
     with _lock:
-        _running.clear()
         _held.clear()
