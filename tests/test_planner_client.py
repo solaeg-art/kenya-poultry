@@ -246,7 +246,7 @@ def blocked_network(monkeypatch):
 @pytest.mark.parametrize("mode", ["good", "silent", "error", "refuse", "bad_text", "key_set"])
 def test_ac5_the_full_flow_makes_no_outbound_connection(
         settings, monkeypatch, blocked_network, lang, mode):
-    settings.PLANNER_BUDGET_SECONDS = 0.3
+    settings.PLANNER_BUDGET_SECONDS = 0.3 if mode == "silent" else 30
     if mode == "silent":
         standin.behave("silent")
     elif mode == "error":

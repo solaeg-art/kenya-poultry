@@ -14,6 +14,7 @@ confirm choice. It can be run any number of times; it runs when a finding is
 recorded and in the planner's hourly job. Nothing here names a plan or a farmer
 in a record, a page or a log line.
 """
+import csv
 import logging
 
 from django.db import Error as DatabaseFailure
@@ -60,17 +61,48 @@ def table_dirs():
     return [module.TABLE_DIR for module in (fit_tables, money_tables, materials, comparison)]
 
 
-def loaded_files():
-    """(path, parsed table) of every table file the planner loads."""
+def _table_paths():
     for directory in table_dirs():
         for path in sorted(directory.glob("*.csv")):
             if not path.name.endswith((".sources.csv", ".approval.csv")):
-                yield path, tables.parse(path.read_bytes())
+                yield path
+
+
+def loaded_files():
+    """(path, parsed table) of every table file the planner loads. A file that
+    cannot be read or parsed raises, so no resume step ever passes over it."""
+    for path in _table_paths():
+        yield path, tables.parse(path.read_bytes())
+
+
+def _version_line(path):
+    """The version a file's version line gives, or None if that cannot be read."""
+    try:
+        text = path.read_bytes().decode("utf-8", errors="replace")
+        lines = [line for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+        meta, values = list(csv.reader(lines[:2]))
+        version = values[1] if meta == ["table", "version", "checked"] else ""
+    except Exception:  # noqa: BLE001 - any file that does not read so has no known version
+        return None
+    return None if "\ufffd" in version else version or None
+
+
+def readable_files():
+    """For komy's page and a press: (`loaded_files` of the files that can be
+    read and parsed, [(table name by the file's name, version or None)] of those
+    that cannot). Never what a resume step works from."""
+    readable, unreadable = [], []
+    for path in _table_paths():
+        try:
+            readable.append((path, tables.parse(path.read_bytes())))
+        except Exception:  # noqa: BLE001 - whatever stops the read or the parse
+            unreadable.append((path.stem, _version_line(path)))
+    return readable, unreadable
 
 
 def _loaded_versions():
-    """The versions of every table file the planner loads."""
-    return [(table.name, table.version, table.fingerprint) for _, table in loaded_files()]
+    """The versions of every table file that can be read."""
+    return [(table.name, table.version, table.fingerprint) for _, table in readable_files()[0]]
 
 
 def known_versions():
@@ -111,10 +143,22 @@ def record(versions):
         log.exception("the finding step could not finish")
 
 
+def rows_if_table(queryset):
+    """The rows, or none for a platform database still at an older migration
+    that has no such table yet: only that one error is read so."""
+    try:
+        with transaction.atomic(using="default"):     # a failed read leaves the caller's transaction usable
+            return list(queryset)
+    except ProgrammingError as error:
+        if getattr(error.__cause__, "sqlstate", None) != _NO_TABLE:
+            raise
+        return []
+
+
 def history():
     """Every finding, newest first: (time, [(table, version, fingerprint)])."""
     return [(row.at, [_key(version) for version in row.versions])
-            for row in HarmFinding.objects.order_by("-id")]
+            for row in rows_if_table(HarmFinding.objects.order_by("-id"))]
 
 
 def _in_scope(states):

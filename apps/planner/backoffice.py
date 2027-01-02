@@ -205,6 +205,8 @@ def _record_finding(posted):
 
 
 def _refusal_text(reason, table, version, fingerprint):
+    if reason == resume.UNREADABLE:
+        return f"Table file that cannot be read: table {table}, version {version or 'not known'}."
     if reason == resume.NOT_REPLACED:
         return (f"Found wrong and still loaded with no newer approved version: "
                 f"{_version_text(table, version, fingerprint)}.")
@@ -215,13 +217,16 @@ def _refusal_text(reason, table, version, fingerprint):
 
 
 def _resume_lines():
-    """Why a resume would be refused now (TASK-065). Table versions only."""
+    """Why a resume would be refused now (TASK-065), after each table file that
+    cannot be read. Table versions only."""
     if not harm.paused():
         return []
-    reasons = resume.refusal()
-    if not reasons:
-        return []
-    return ["\n".join(["A resume is refused now:"] + [f"  {_refusal_text(*reason)}" for reason in reasons])]
+    files, unreadable = findings.readable_files()
+    lines = [_refusal_text(resume.UNREADABLE, name, version, None) for name, version in unreadable]
+    reasons = resume.refusal(files)
+    if reasons:
+        lines.append("\n".join(["A resume is refused now:"] + [f"  {_refusal_text(*reason)}" for reason in reasons]))
+    return lines
 
 
 RESUME = "start"
@@ -382,7 +387,7 @@ def _remake_lines(now):
     each day of this month. Counts only."""
     months, days = {}, {}
     this_month = now.astimezone(clock.EAT).date().replace(day=1)
-    for day, number in RemakeCount.objects.values_list("day", "count"):
+    for day, number in findings.rows_if_table(RemakeCount.objects.values_list("day", "count")):
         label = day.strftime("%Y-%m")
         months[label] = months.get(label, 0) + number
         if day >= this_month:
