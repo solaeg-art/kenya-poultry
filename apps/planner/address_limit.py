@@ -91,12 +91,18 @@ def _look_up(name):
     return frozenset(_plain(entry[4][0]) for entries in found[:1] for entry in entries) - {None}
 
 
+def front_door_name():
+    """The configured name of the trusted front door; empty when missing. The
+    production check reads it here too (TASK-070)."""
+    name = str(getattr(settings, "PLANNER_FRONT_DOOR", None) or "").strip()
+    return name or os.environ.get("NAKURU_PLANNER_FRONT_DOOR", "").strip()
+
+
 def _front_door():
     """The addresses of the trusted front door; empty when none is configured
     or its name cannot be looked up."""
     global _found
-    name = str(getattr(settings, "PLANNER_FRONT_DOOR", None) or "").strip()
-    name = name or os.environ.get("NAKURU_PLANNER_FRONT_DOOR", "").strip()
+    name = front_door_name()
     if not name:
         return frozenset()
     kept = _found

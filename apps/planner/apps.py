@@ -7,6 +7,7 @@ a double tap never makes two plans (ADR-005). The ready step installs the
 log controls and, for migration commands only, shows the plan model to the
 migration state. It runs no other check (ADR-016 (5), TASK-023).
 """
+import logging
 import sys
 from contextlib import contextmanager
 
@@ -107,6 +108,13 @@ class PlannerConfig(AppConfig):
         from apps.planner import picture_money
 
         picture_money.startup_check()
+
+        # TASK-070 (ADR-014): on production a missing setting keeps the
+        # planner closed. It is logged here and never stops the start.
+        from apps.planner import launch_checks
+
+        for refusal, setting in launch_checks.refusals():
+            logging.getLogger(__name__).warning("planner: closed: %s; setting %s", refusal, setting)
 
         # Migration commands (and only they) see the plan model, so the
         # check "models match migrations" covers it (T-026).
