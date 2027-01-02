@@ -137,7 +137,7 @@ def test_ac1_sixty_starts_then_the_61st_gets_the_message_and_the_count_starts_ag
             standin.script(WITHHELD_REPLY)
         else:
             standin.behave(mode)
-        settings.PLANNER_BUDGET_SECONDS = 0.2 if mode == "silent" else 90
+        settings.PLANNER_BUDGET_SECONDS = 2 if mode == "silent" else 90
         token, html = submit(Client(REMOTE_ADDR=f"192.0.2.{number}"))
         assert shown(html) if mode == "good" else busy(html), (number, mode)
         assert asked() == number

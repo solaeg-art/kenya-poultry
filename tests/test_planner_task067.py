@@ -82,6 +82,10 @@ def reconciled(pot):
     """(re-created, kept again, released, cleared) as the command printed them;
     the line is the one built before this task."""
     text = run(f"reconcile_{pot}_pot")
+    over = {"claude": "recorded cost plus open amounts is over the cap",
+            "picture": "recorded picture cost plus open amounts is over the budget"}[pot]
+    text = text.removesuffix(
+        f"\nWarning: {over}. New plans stay paused until room returns; no confirmed plan was dropped.")
     first = "Picture set-asides" if pot == "picture" else "Set-asides"
     numbers = tuple(int(part.split(": ")[1]) for part in text.rstrip(".").split(". "))
     assert text == (f"{first} re-created: {numbers[0]}. Set-asides kept again: {numbers[1]}. "

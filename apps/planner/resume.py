@@ -37,6 +37,7 @@ UNFINISHED = "unfinished"
 NOT_REPLACED = "not replaced"
 NOT_RECHECKED = "not rechecked"
 STEP_NOT_FINISHED = ("finding step not finished", None, None, None)
+UNREADABLE = "unreadable"          # (reason, table, version or None, None)
 
 # An approval-record row whose status starts so is a checker's re-check of the
 # changed values, not komy's approval (made-up record shape, ADR-003 (2), (5)).
@@ -74,10 +75,11 @@ def _checked_on_plans():
         return set()        # an unread planner database also leaves the finding step unfinished
 
 
-def refusal():
-    """Every reason a resume is refused now, or an empty list."""
+def refusal(files=None):
+    """Every reason a resume is refused now, or an empty list. komy's page gives
+    the `files` that can be read; a resume step reads them all or raises."""
     named = findings.named()
-    files = list(findings.loaded_files())
+    files = list(findings.loaded_files()) if files is None else files
     loaded = {_key(table): table for _, table in files}
     wrong = sorted(named & set(loaded))
     reasons = []
@@ -115,7 +117,17 @@ def press():
 
 
 def _refuse():
-    reasons = refusal()
+    # a file that cannot be read refuses a press: nothing can be judged without it
+    unreadable = findings.readable_files()[1]
+    if not unreadable:
+        try:
+            reasons = refusal()
+        except Exception:
+            unreadable = findings.readable_files()[1]       # a file may have broken since the look above
+            if not unreadable:
+                raise
+    if unreadable:
+        reasons = [(UNREADABLE, name, version, None) for name, version in unreadable]
     if reasons:
         raise Refused(reasons)
 

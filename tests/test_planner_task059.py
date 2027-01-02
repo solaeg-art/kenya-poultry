@@ -19,8 +19,10 @@ import datetime as dt
 import http.client
 import itertools
 import os
+import random
 import re
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -69,6 +71,31 @@ SHARE_KINDS = (claude_alerts.KIND_WITHHELD, claude_alerts.KIND_NOT_MADE)
 ADDRESSES = {"A": "192.0.2.10", "B": "198.51.100.10", "C": "203.0.113.10", "E": "192.0.2.200"}
 
 
+def _port_choices():
+    """Ports below the range the system gives to outgoing connections, so no
+    such connection takes the copy's port while it runs or once it stops."""
+    try:
+        low = int(Path("/proc/sys/net/ipv4/ip_local_port_range").read_text().split()[0])
+    except (OSError, ValueError, IndexError):
+        low = 32768                                 # the usual start
+    if low < 1024 + 50:                             # too few ports below it to choose from
+        low = 32768
+    return random.sample(range(max(1024, low - 10000), low), 50)
+
+
+def _copy_port():
+    """The first choice nothing listens on, on any local address."""
+    for port in _port_choices():
+        with socket.socket() as probe:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                probe.bind(("0.0.0.0", port))
+            except OSError:
+                continue
+        return port
+    raise AssertionError("no free port for the closed copy")
+
+
 class Copy:
     """The closed copy: its control file, the web command and the worker."""
 
@@ -76,7 +103,7 @@ class Copy:
         self.control = folder / "control.json"
         self.web_log = folder / "web.log"
         self.worker_log = folder / "worker.log"
-        self.port = _free_port()
+        self.port = _copy_port()
         self.env = {
             **os.environ,
             "DJANGO_SETTINGS_MODULE": "tests.planner_closed_copy_settings",

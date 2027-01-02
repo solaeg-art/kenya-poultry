@@ -175,6 +175,16 @@ def alive(pid):
         return False
 
 
+def port_is_free(port):
+    with socket.socket() as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind(("0.0.0.0", port))           # fails while anything listens there
+        except OSError:
+            return False
+    return True
+
+
 @pytest.mark.django_db(databases=["default", "audit", "planner"], transaction=True)
 @pytest.mark.parametrize("how", ["keyboard", "SIGTERM", "SIGHUP", "SIGALRM", "twice"])
 def test_ac4_an_interrupted_run_leaves_no_process_and_frees_the_port(how, monkeypatch, tmp_path, komy):
@@ -205,9 +215,8 @@ def test_ac4_an_interrupted_run_leaves_no_process_and_frees_the_port(how, monkey
         scripted_day(monkeypatch, tmp_path, komy, interrupted)
     assert len(started["pids"]) == 4
     closed._until(lambda: not any(alive(pid) for pid in started["pids"]), "the copy's processes to end", 10)
-    with socket.socket() as probe:
-        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        probe.bind(("0.0.0.0", started["port"]))    # fails while anything listens there
+    # a killed process reads as ended while its other threads still close its sockets
+    closed._until(lambda: port_is_free(started["port"]), "the copy's port to be free", 10)
     assert {number: signal.getsignal(number) for number in closed.INTERRUPTS} == handlers
 
 

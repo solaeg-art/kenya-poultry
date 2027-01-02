@@ -691,6 +691,9 @@ def _nothing_typed_and_no_address_is_kept(copy, logs):
     for number, address in enumerate(copy.addresses):
         sought[f"address {number}"] = address
         sought[f"address {number} digest"] = hashlib.sha256(address.encode()).hexdigest()
+        import hmac; from django.conf import settings as live  # noqa: E401, E702 - the key the copy runs with
+        keyed = hmac.new(live.SECRET_KEY.encode(), address.encode(), hashlib.sha256).hexdigest()
+        sought[f"address {number} keyed"], sought[f"address {number} keyed short"] = keyed, keyed[:32]
     found = sorted((name, place) for name, value in sought.items() for place, text in places.items()
                    if re.search(rf"(?<![\d.]){re.escape(value)}(?![\d.])", text))
     print(f"searched {len(places)} places (tables of both databases, web and worker logs, alert records) "
