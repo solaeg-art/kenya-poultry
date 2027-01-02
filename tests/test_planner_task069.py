@@ -6,15 +6,14 @@ komy's page at an older platform migration; AC5 komy's page and the resume
 while a table file cannot be read. Made-up data and documentation-range
 addresses only; both stand-ins; no network, no key.
 """
-import hashlib
-import hmac
 import socket
+import subprocess
+import sys
 import time
 from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
-from django.conf import settings as live_settings
 from django.core.management import call_command
 from django.db import ProgrammingError
 from django.test import Client
@@ -79,6 +78,19 @@ def test_ac1_an_interrupted_run_passes_when_the_first_port_choice_is_held(how, m
     assert interrupted_runs.port_is_free(chosen[-1])
 
 
+def _unreadable_range(name):
+    raise OSError("made up: no such file")
+
+
+@pytest.mark.parametrize("read", [
+    lambda: "1024\t65535", lambda: "1060\t65535", lambda: "", lambda: _unreadable_range(None)],
+    ids=["starts at 1024", "too few below", "empty", "unreadable"])
+def test_ac1_ports_are_chosen_whatever_the_system_range_says(read, monkeypatch):
+    monkeypatch.setattr(closed, "Path", lambda name: SimpleNamespace(read_text=read))
+    ports = closed._port_choices()
+    assert len(set(ports)) == 50 and all(1024 <= port < 32768 for port in ports)
+
+
 # ------------------------------------------------------------------ AC2
 
 @pytest.mark.parametrize("lang", client_flow.LANGS)
@@ -122,11 +134,21 @@ def _search(address):
     slice_run._nothing_typed_and_no_address_is_kept(copy, {"web log": VALUES["county"]})
 
 
+def _keyed_by_the_copy(address, folder):
+    """The keyed form under the key of TASK-068's closed copy: made by a process
+    with that copy's own settings and environment. The key is never printed."""
+    copy = slice_run.SliceCopy(folder)
+    code = ("import hashlib, hmac, sys; from django.conf import settings; "
+            "print(hmac.new(settings.SECRET_KEY.encode(), sys.argv[1].encode(), hashlib.sha256).hexdigest())")
+    return subprocess.run([sys.executable, "-c", code, address], cwd=closed.ROOT, env=copy.env,
+                          capture_output=True, text=True, check=True, timeout=60).stdout.strip()
+
+
 @pytest.mark.parametrize("length, named", [(64, "keyed"), (32, "keyed short")])
-def test_ac3_the_address_search_finds_a_planted_keyed_form(length, named):
+def test_ac3_the_address_search_finds_a_planted_keyed_form(length, named, tmp_path):
     address = "203.0.113.77"
     _search(address)                                    # nothing planted: 0 matches
-    keyed = hmac.new(live_settings.SECRET_KEY.encode(), address.encode(), hashlib.sha256).hexdigest()
+    keyed = _keyed_by_the_copy(address, tmp_path)
     Alert.objects.create(kind="made_up_control", message=f"made up {keyed[:length]} end",
                          dedupe_key="made-up-control", at=clock.now())
     with pytest.raises(AssertionError, match=f"'address 0 {named}'"):
@@ -249,3 +271,26 @@ def test_ac5_a_file_that_breaks_while_the_resume_runs_leaves_it_resuming(version
     monkeypatch.setattr(resume, "_seen", then_broken)
     assert resume.press() == resume.UNFINISHED
     assert HarmPause.objects.get().state == HarmPause.RESUMING
+
+
+@pytest.mark.parametrize("button", ["press", "finish"])
+def test_ac5_a_file_that_breaks_between_the_two_reads_is_refused(button, versions, monkeypatch):
+    at(1, 10)
+    harm.record(harm.HARM)
+    if button == "finish":
+        HarmPause.objects.update(state=HarmPause.RESUMING)
+    state = HarmPause.objects.get().state
+    read, looks = findings.readable_files, []
+
+    def then_broken():
+        found = read()
+        if not looks:
+            _break(versions)
+        looks.append(found)
+        return found
+
+    monkeypatch.setattr(findings, "readable_files", then_broken)
+    with pytest.raises(resume.Refused) as refused:
+        getattr(resume, button)()
+    assert refused.value.reasons == [(resume.UNREADABLE, "made_up_broken", "made-up-B1", None)]
+    assert HarmPause.objects.get().state == state and not ResumeRun.objects.exists()

@@ -101,7 +101,8 @@ def readable_files():
 
 
 def _loaded_versions():
-    """The versions of every table file that can be read."""
+    """The versions of every table file that can be read: what the finding
+    form offers and a finding may name. No resume step reads this."""
     return [(table.name, table.version, table.fingerprint) for _, table in readable_files()[0]]
 
 

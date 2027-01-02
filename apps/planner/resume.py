@@ -118,7 +118,16 @@ def press():
 
 def _refuse():
     # a file that cannot be read refuses a press: nothing can be judged without it
-    reasons = [(UNREADABLE, name, version, None) for name, version in findings.readable_files()[1]] or refusal()
+    unreadable = findings.readable_files()[1]
+    if not unreadable:
+        try:
+            reasons = refusal()
+        except Exception:
+            unreadable = findings.readable_files()[1]       # a file may have broken since the look above
+            if not unreadable:
+                raise
+    if unreadable:
+        reasons = [(UNREADABLE, name, version, None) for name, version in unreadable]
     if reasons:
         raise Refused(reasons)
 

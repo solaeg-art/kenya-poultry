@@ -74,7 +74,12 @@ ADDRESSES = {"A": "192.0.2.10", "B": "198.51.100.10", "C": "203.0.113.10", "E": 
 def _port_choices():
     """Ports below the range the system gives to outgoing connections, so no
     such connection takes the copy's port while it runs or once it stops."""
-    low = int(Path("/proc/sys/net/ipv4/ip_local_port_range").read_text().split()[0])
+    try:
+        low = int(Path("/proc/sys/net/ipv4/ip_local_port_range").read_text().split()[0])
+    except (OSError, ValueError, IndexError):
+        low = 32768                                 # the usual start
+    if low < 1024 + 50:                             # too few ports below it to choose from
+        low = 32768
     return random.sample(range(max(1024, low - 10000), low), 50)
 
 
