@@ -13,7 +13,7 @@ import logging
 from django.db import connection, transaction
 
 from apps.core import alerts, clock
-from apps.planner import client
+from apps.planner import alert_hold, client
 from apps.planner.models import OutcomeCount
 
 log = logging.getLogger(__name__)
@@ -42,11 +42,12 @@ def is_short(form):
     return (form.status, form.type) in SHORT_FORMS
 
 
-def _send(kind, message, key, hours):
+def _send(kind, message, key, hours, *, in_request=False):
     """alerts.send, whole or not at all: if the email or SMS cannot be
     queued, no alert record is left to hold back the next try. Of two calls
-    for the same alert at once, one sends and the other does nothing."""
-    try:
+    for the same alert at once, one sends and the other does nothing. Inside
+    a farmer's request it also goes through the process's hold."""
+    def attempt():
         with transaction.atomic():
             with connection.cursor() as cursor:
                 cursor.execute("SELECT pg_try_advisory_xact_lock(hashtextextended(%s, 0))",
@@ -54,6 +55,12 @@ def _send(kind, message, key, hours):
                 if not cursor.fetchone()[0]:
                     return
             alerts.send(kind, message, dedupe_key=key, dedupe_hours=hours)
+
+    try:
+        if in_request:
+            alert_hold.send(kind, attempt)
+        else:
+            attempt()
     except Exception as error:  # noqa: BLE001 - an alert never breaks a page or the job
         # the class only: an exception's own text could hold anything
         log.error("the %s alert could not be raised: %s", kind, type(error).__name__)
@@ -70,7 +77,7 @@ def refusal(form):
     _send(KIND_REFUSAL,
           f"Claude gave a lasting refusal: HTTP {form.status}, type {form.type or 'none'}, "
           f"code {form.code or 'none'}, retry-after {retry_after}.",
-          f"{form.status} {digest} {retry_after}", REFUSAL_WINDOW_HOURS)
+          f"{form.status} {digest} {retry_after}", REFUSAL_WINDOW_HOURS, in_request=True)
 
 
 def judge_ended_day():

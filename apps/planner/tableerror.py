@@ -17,6 +17,7 @@ import logging
 from django.db.models import F
 
 from apps.core import alerts, clock
+from apps.planner import alert_hold
 from apps.planner.models import TableErrorCount
 
 GAP = "gap"
@@ -50,6 +51,7 @@ def record(kind):
         log.error("planner table error count could not be written")
         today = "unknown"
     try:
-        alerts.send("planner_table_error", _MESSAGE[kind].format(today=today))
+        message = _MESSAGE[kind].format(today=today)
+        alert_hold.send("planner_table_error", lambda: alerts.send("planner_table_error", message))
     except Exception:  # noqa: BLE001 - the answer to the farmer does not depend on the alert
         log.error("planner table error alert could not be sent")

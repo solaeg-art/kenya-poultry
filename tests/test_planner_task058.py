@@ -266,6 +266,7 @@ def test_an_alert_that_cannot_be_raised_changes_nothing_and_is_tried_again(broke
     assert open_money() == 0 and limits.in_use() == 0 and not _plans()
     assert not alerts(), "no record holds back the next try"
     assert "could not be raised" in caplog.text
+    clock.set(clock.now() + dt.timedelta(minutes=16))
     plan_request()
     assert len(alerts()) == 1
 
