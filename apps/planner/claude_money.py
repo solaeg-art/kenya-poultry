@@ -84,7 +84,7 @@ from django.db import ProgrammingError, transaction
 from django.db.models import F, Q, Sum
 
 from apps.core import alerts, audit, clock
-from apps.planner import client, findings, harm, limits, picture_money, picture_status
+from apps.planner import alert_hold, client, findings, harm, limits, picture_money, picture_status
 from apps.planner.models import (
     ClaudeCost, ClaudeDay, ClaudeDrawLink, ClaudeEntry, ClaudeEvent, ClaudeMonth, ClaudeRate,
     ClaudeSettings, ResultMark,
@@ -203,7 +203,7 @@ def fast_verdict():
     settings_ok = settings_ok and picture_money.settings_match()
     verdict = _decide(recorded, _open_usd(now), rate, settings_ok)
     if verdict == SETTINGS_CHANGED:
-        settings_alert()
+        settings_alert(in_request=True)
     elif verdict == PAUSED:
         note_pause(recorded, rate, now)
     elif (verdict == OK and not picture_money.has_room(now)
@@ -332,11 +332,13 @@ def release_due():
         return _release_due(now, ClaudeEvent.BY_JOB)
 
 
-def settings_alert():
+def settings_alert(*, in_request=False):
     """The running copy's money settings differ from the recorded ones: komy
     gets one alert a day for each pot that differs. The text holds no count
     and no plan data, and a failure to send never changes the farmer's answer
-    (the busy message)."""
+    (the busy message). Inside a farmer's request (`in_request`) each alert is
+    sent whole or not at all, through the process's hold; the picture job
+    calls it without."""
     try:
         recorded = ClaudeSettings.objects.filter(id=1).first()
         differing = []
@@ -345,14 +347,23 @@ def settings_alert():
         if not picture_money.settings_match():
             differing.append(("picture", "planner-picture-settings-changed"))
         for pot, key in differing:
-            alerts.send(
-                "planner_settings_changed",
-                f"A running copy of the planner has {pot} money settings that differ from the "
-                "recorded ones, so it starts nothing new. Run the re-sizing step, or restart "
-                "that copy with the recorded settings.",
-                dedupe_key=key, dedupe_hours=24)
+            def send():
+                alerts.send(
+                    "planner_settings_changed",
+                    f"A running copy of the planner has {pot} money settings that differ from the "
+                    "recorded ones, so it starts nothing new. Run the re-sizing step, or restart "
+                    "that copy with the recorded settings.",
+                    dedupe_key=key, dedupe_hours=24)
+
+            if in_request:
+                alert_hold.send("planner_settings_changed", send)
+            else:
+                send()
     except Exception:  # noqa: BLE001 - the busy message stands whatever the alert does
-        log.exception("the settings alert could not be sent")
+        if in_request:  # the kind only: an error's own text could name the mail server
+            log.error("planner: the planner_settings_changed alert could not be sent")
+        else:
+            log.exception("the settings alert could not be sent")
 
 
 def admit():
@@ -361,7 +372,7 @@ def admit():
     gate = picture_status.gate()
     verdict, admission = _admit(gate)
     if verdict == SETTINGS_CHANGED:
-        settings_alert()
+        settings_alert(in_request=True)
     elif verdict == PAUSED:
         note_pause(_month_recorded(), current_rate(), clock.now())
     elif verdict == PICTURES_FULL:
@@ -695,7 +706,7 @@ def admit_remake(set_aside_ref, step):
     attempt is settled by `settle_step2`. Returns (verdict, Admission or None)."""
     verdict, admission = _admit_remake(set_aside_ref, step)
     if verdict == SETTINGS_CHANGED:
-        settings_alert()
+        settings_alert(in_request=True)
     return verdict, admission
 
 
@@ -755,7 +766,7 @@ def confirm_admit(set_aside_ref, no_pictures=False, tables_used=(), remade=False
     if verdict == OK:
         picture_money.note_late(admission.late_pictures)
     if verdict == SETTINGS_CHANGED:
-        settings_alert()
+        settings_alert(in_request=True)
     elif verdict == LATE:
         note_late(passed=False)
     elif verdict == OK and admission.created:
@@ -865,7 +876,7 @@ def confirm_in_pause(set_aside_ref, no_pictures=False, tables_used=(), remade=Fa
     elif verdict == LATE:
         note_late(passed=False)
     elif verdict == SETTINGS_CHANGED:
-        settings_alert()
+        settings_alert(in_request=True)
     return verdict, admission
 
 

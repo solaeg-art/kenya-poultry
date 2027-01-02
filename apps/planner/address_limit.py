@@ -30,6 +30,7 @@ from django.conf import settings
 from django.db.models import F
 
 from apps.core import alerts, clock
+from apps.planner import alert_hold
 from apps.planner.models import AddressTurnAwayCount
 
 log = logging.getLogger(__name__)
@@ -68,9 +69,9 @@ def _report(line, kind, text):
     """One fixed log line and one alert a day, neither holding any address."""
     log.warning(line)
     try:
-        alerts.send(kind, text, dedupe_key="planner", dedupe_hours=ALERT_HOURS)
+        alert_hold.send(kind, lambda: alerts.send(kind, text, dedupe_key="planner", dedupe_hours=ALERT_HOURS))
     except Exception:  # noqa: BLE001 - an alert that cannot be sent never stops a farmer's plan
-        log.error("planner: the front-door alert could not be sent")
+        log.error("planner: the %s alert could not be sent", kind)
 
 
 def _look_up(name):
@@ -139,9 +140,11 @@ def _today():
 
 
 def reset():
-    """Empty the counts and forget the last lookup (the tests)."""
+    """Empty the counts and the alert holds, and forget the last lookup (the
+    tests)."""
     global _found
     _found = None
+    alert_hold.reset()
     with _lock:
         _starts.clear()
 

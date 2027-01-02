@@ -135,6 +135,7 @@ def test_ac2_the_error_line_names_the_kind_and_the_class_only(monkeypatch, caplo
     assert line.exc_info is None and line.exc_text is None and line.stack_info is None
     assert MARKER not in caplog.text and "Traceback" not in caplog.text
     assert not alerts(), "no record holds back the next try"
+    closed.clock.set(closed.clock.now() + closed.dt.timedelta(minutes=16))
     plan_request()
     assert len(alerts()) == 1
 

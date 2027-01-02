@@ -207,3 +207,5 @@ ALLOWED_HOSTS = []
 # production startup refuses it set on.
 PLANNER_PICTURE_CREDENTIAL = env("NAKURU_PLANNER_PICTURE_CREDENTIAL", "")
 PLANNER_PICTURE_STANDIN = env("NAKURU_PLANNER_PICTURE_STANDIN")
+# Every SMTP send gives up after 10 silent seconds (ADR-025, TASK-071).
+EMAIL_TIMEOUT = 10
